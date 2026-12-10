@@ -22,6 +22,7 @@ export function createCorrectionTool(handle: (request: CorrectionCaseRequest) =>
       untilTask: Type.Optional(
         Type.String({
           description:
+            // i18n-exempt: served to the first mate, stays English
             "On offer, the key of the open task that builds this rule for good, when the captain wants it applied until that task merges.",
         }),
       ),

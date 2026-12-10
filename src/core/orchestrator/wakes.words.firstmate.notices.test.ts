@@ -887,7 +887,7 @@ const CASES: WordsCases<FirstmateNoticeWakeKind> = {
           id: "d:d-7q2kx9",
           revision: 2,
           text: "Careful review runs only before the captain's approval.",
-          task: "INF-10752",
+          taskKey: "INF-10752",
           closed: "cancelled",
         },
       },

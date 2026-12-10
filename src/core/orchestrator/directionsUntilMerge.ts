@@ -67,7 +67,7 @@ export class DirectionsUntilMerge {
             id: `d:${direction.id}`,
             revision: direction.revision,
             text: direction.text,
-            task: task.key,
+            taskKey: task.key,
             closed: task.closedReason ?? task.status,
           },
           once: `direction-until-unmerged:${direction.id}:${direction.revision}`,

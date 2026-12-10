@@ -114,7 +114,7 @@ describe("a direction kept until a build merges", () => {
               id: `d:${kept.id}`,
               revision: 1,
               text: RULE,
-              task: build.key,
+              taskKey: build.key,
               closed: reason,
             },
             once: `direction-until-unmerged:${kept.id}:1`,

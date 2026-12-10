@@ -111,7 +111,8 @@ export type FirstmateWakeKind =
   | "model-unasked"
   | "seat-moved"
   | "taken-back"
-  | "directions-to-confirm";
+  | "directions-to-confirm"
+  | "direction-until-unmerged";
 
 /**
  * The first mate's kinds each wake family words, read from the family's own

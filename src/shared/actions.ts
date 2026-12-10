@@ -1123,6 +1123,7 @@ const actionLines = {
               project: row.scopeName,
               revision: row.revision,
               heard: row.heard ?? false,
+              // i18n-exempt: read served to the first mate, never shown to a person
               ...(row.until ? { until: `${row.until.key} merges` } : {}),
               text: row.text,
             })),
@@ -1134,6 +1135,7 @@ const actionLines = {
       const { op, direction, wasHeard } = result as KnowledgeDirectionChanged;
       const id = `d:${direction.id}`;
       if (op === "retire") return { id, revision: direction.revision, retired: true };
+      // i18n-exempt: answer served to the first mate, never shown to a person
       const until = direction.until ? { until: `${direction.until.key} merges` } : {};
       if (direction.heard)
         return { id, revision: direction.revision, heard: direction.heard, ...until };

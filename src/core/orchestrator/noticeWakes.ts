@@ -59,7 +59,7 @@ export type NoticeFacts =
       revision: number;
       text: string;
       /** The task's key. */
-      task: string;
+      taskKey: string;
       /** How it closed: its close reason. */
       closed: string;
     }
@@ -814,7 +814,7 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
     `The captain kept this instruction for your project (${facts.id}, revision ${facts.revision}). Apply it where it concerns your current work; it grants no new permission.\n${facts.text}`,
   "directions-to-confirm": renderDirectionsToConfirm,
   "direction-until-unmerged": (facts) =>
-    `[fm-op] Standing direction ${facts.id} (revision ${facts.revision}) was kept until ${facts.task} merges, and ${facts.task} closed without merging (${facts.closed}). The direction still stands. If another open task now carries the same build, revise ${facts.id} with until naming that task. Otherwise ask the captain on one card whether to keep it as a lasting direction (revise it with until null) or retire it. Its wording: ${facts.text}`,
+    `[fm-op] Standing direction ${facts.id} (revision ${facts.revision}) was kept until ${facts.taskKey} merges, and ${facts.taskKey} closed without merging (${facts.closed}). The direction still stands. If another open task now carries the same build, revise ${facts.id} with until naming that task. Otherwise ask the captain on one card whether to keep it as a lasting direction (revise it with until null) or retire it. Its wording: ${facts.text}`,
   "correction-input": (facts) =>
     `A new captain input is queued for a closed question: ${facts.source.key}.`,
   "correction-review": (facts) =>

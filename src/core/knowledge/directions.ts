@@ -452,6 +452,7 @@ export function renderDirections(rows: readonly KnowledgeDirectionRow[]): string
     ...(rows.length ? [] : ["No current standing directions."]),
     ...(rows.some((row) => row.until)
       ? [
+          // i18n-exempt: served to the first mate and crew, which stays English
           "One with until applies now and stands until that task merges, when the app retires it; if the task closes unmerged, the direction stands.",
         ]
       : []),
@@ -464,6 +465,7 @@ export function renderDirections(rows: readonly KnowledgeDirectionRow[]): string
         authority: row.authority,
         revision: row.revision,
         heard: row.heard ? servedHeard(row.heard) : false,
+        // i18n-exempt: served to the first mate and crew, which stays English
         ...(row.until ? { until: `${row.until.key} merges` } : {}),
         text: row.text,
       }),

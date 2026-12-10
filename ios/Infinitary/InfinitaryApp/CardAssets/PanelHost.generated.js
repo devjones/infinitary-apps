@@ -62513,6 +62513,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `pull request`;
   }
+  function feedDirectionRetiredAtMerge(input2) {
+    const text = input2.text;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُوقف التوجيه الذي بقي حتى هذا الدمج: ${text}`;
+      case "de":
+        return `Die Vorgabe, die bis zu diesem Zusammenführen galt, ist beendet: ${text}`;
+      case "es":
+        return `La directriz que regía hasta esta fusión queda retirada: ${text}`;
+      case "fr":
+        return `La consigne qui valait jusqu’à cette fusion est retirée : ${text}`;
+      case "ja":
+        return `このマージまで保っていた方針を終了しました：${text}`;
+      case "ko":
+        return `이 병합까지 유지한 지침을 종료했어요: ${text}`;
+      case "pt-BR":
+        return `A diretriz mantida até esta mesclagem foi retirada: ${text}`;
+      case "ru":
+        return `Указание, действовавшее до этого слияния, снято: ${text}`;
+      case "vi":
+        return `Chỉ dẫn được giữ đến lần gộp này đã được gỡ: ${text}`;
+      case "zh-Hans":
+        return `保留到本次合并的指引已停用：${text}`;
+      case "zh-Hant":
+        return `保留到本次合併的指引已停用：${text}`;
+      case "en-XA":
+        return `[Ţĥé ðîŕéçţîöñ ķéþţ ûñţîļ ţĥîš ɱéŕĝé îš ŕéţîŕéð: ${text} ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The direction kept until this merge is retired: ‬${text}`;
+    }
+    return `The direction kept until this merge is retired: ${text}`;
+  }
   function feedDiscarded() {
     switch (currentLanguage()) {
       case "ar":
@@ -198443,6 +198475,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedDeliveryInPlace,
     feedDeliveryLocal,
     feedDeliveryPull,
+    feedDirectionRetiredAtMerge,
     feedDiscarded,
     feedDiskFilling,
     feedDiskLow,
@@ -204079,6 +204112,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedDeliveryInPlace": [],
     "feedDeliveryLocal": [],
     "feedDeliveryPull": [],
+    "feedDirectionRetiredAtMerge": ["text"],
     "feedDiscarded": [],
     "feedDiskFilling": ["computer"],
     "feedDiskLow": ["computer"],
@@ -211940,6 +211974,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** The task's key, for `crewmate-tab` and `standing`. */
     task: string().min(1).max(64).optional()
   });
+  const knowledgeDirectionUntilSchema = object({
+    taskId: string().min(1),
+    key: string().min(1)
+  });
   const knowledgeDirectionRowSchema = object({
     id: string(),
     kind: literal("direction"),
@@ -211951,7 +211989,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     revision: number().int().positive(),
     updatedAt: number(),
     /** Where the captain's words for the current revision were heard; absent when they were not. */
-    heard: knowledgeDirectionHeardSchema.optional()
+    heard: knowledgeDirectionHeardSchema.optional(),
+    /** The task whose merge retires the direction; absent when nothing but a change retires it. */
+    until: knowledgeDirectionUntilSchema.optional()
   });
   const knowledgeDirectionsArgsSchema = knowledgeConceptsArgsSchema;
   discriminatedUnion("state", [
@@ -211980,7 +212020,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         scope: scopeSchema,
         evidence: string(),
         at: number(),
-        heard: knowledgeDirectionHeardSchema.optional()
+        heard: knowledgeDirectionHeardSchema.optional(),
+        until: knowledgeDirectionUntilSchema.optional()
       })
     ),
     page: number().int().nonnegative(),
@@ -211995,6 +212036,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const directionChangeTextSchema = string().min(1).max(4e3);
   const directionChangeReasonSchema = string().min(1).max(400);
   const directionChangeRevisionSchema = number().int().positive().optional();
+  const directionChangeUntilSchema = strictObject({ task: string().trim().min(1).max(64), key: string().min(1).optional() }).nullable().optional();
   discriminatedUnion("op", [
     strictObject({
       op: literal("add"),
@@ -212007,6 +212049,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
        * project's id, read by its crewmates too.
        */
       scope: scopeSchema.optional(),
+      until: directionChangeUntilSchema,
       reason: directionChangeReasonSchema,
       heard: knowledgeDirectionHeardSchema.optional()
     }),
@@ -212016,6 +212059,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       text: directionChangeTextSchema,
       /** A new scope, as add takes it; the id and history stay. Absent keeps the current one. */
       scope: scopeSchema.optional(),
+      until: directionChangeUntilSchema,
       expectedRevision: directionChangeRevisionSchema,
       reason: directionChangeReasonSchema,
       heard: knowledgeDirectionHeardSchema.optional()

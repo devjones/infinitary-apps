@@ -297,6 +297,7 @@ export class CorrectionCases {
         text: offer.text,
         scope: offer.projectId,
         expectedRevision: offer.expectedRevision,
+        // i18n-exempt: tool answer served to the first mate, never shown to a person
         ...(offer.until ? { until: `${offer.until.key} merges` } : {}),
       },
     };
