@@ -1,3 +1,4 @@
+import type { CardAction } from "@shared/cards";
 import { describe, expect, it } from "vitest";
 import { setup } from "../../../tests/helpers/cardServiceHarness";
 
@@ -56,7 +57,7 @@ function run(events: readonly Event[]): void {
   const cards = make();
   let round = 0;
   let legend = "What should happen with the finding?";
-  let actions = [send];
+  let actions: CardAction[] = [send];
   const body = () =>
     `<h2>Findings</h2><p>The export skips empty rows.</p><h2>Checked</h2><p>Reviewed at version ${round}.</p>${question(legend)}`;
   const write = (more: { reply?: string; answersMessage?: number } = {}) =>

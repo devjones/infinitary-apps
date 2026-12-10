@@ -27,7 +27,10 @@ function parts(version: Version, identities = true): NavigationPart[] {
  * change under no heading by its place alone.
  */
 export type RevisionPlace =
-  | { kind: "title" | "preview" | "whole" | "buttons" }
+  | { kind: "title" }
+  | { kind: "preview" }
+  | { kind: "whole" }
+  | { kind: "buttons" }
   | { kind: "area"; label: string; number: number | undefined; start: number }
   | { kind: "unnamed"; start: number };
 

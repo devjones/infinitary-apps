@@ -126,7 +126,7 @@ export class CardRelease {
     const quiet =
       !answer &&
       card.lifecycleId !== undefined &&
-      this.host.cardStore.quietNext(card.id, card.lifecycleId, withAppDecline(card));
+      this.host.cardStore.quiet.next(card.id, card.lifecycleId, withAppDecline(card));
     if (card.minimized && !card.awaiting && written && !quiet) {
       const { minimized: _aside, ...back } = card;
       this.ops.saveCard(back);

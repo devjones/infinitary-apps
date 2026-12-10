@@ -517,7 +517,7 @@ export class CardEmits {
       const quiet =
         !answer &&
         existing.lifecycleId !== undefined &&
-        this.host.cardStore.quietNext(resolved, existing.lifecycleId, withAppDecline(revised));
+        this.host.cardStore.quiet.next(resolved, existing.lifecycleId, withAppDecline(revised));
       const aside = existing.minimized === true && (stillAsked || quiet);
       const stamped = this.stack.evidence.stamp({
         ...revised,

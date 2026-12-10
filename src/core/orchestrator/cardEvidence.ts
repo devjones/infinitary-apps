@@ -459,7 +459,7 @@ export class CardEvidence {
   /**
    * Current-update sightings are independent of lifecycle-wide historical
    * offer sightings; an update that quietly follows one the captain read
-   * reads as seen (`CardStore.updateRead`).
+   * reads as seen (`QuietUpdates.read`).
    */
   updateState(card: Card): Pick<Card, "currentUpdateId" | "currentUpdateSeen"> {
     if (!card.lifecycleId || !card.offerId) return {};
@@ -468,7 +468,7 @@ export class CardEvidence {
     return currentUpdateId
       ? {
           currentUpdateId,
-          currentUpdateSeen: store.updateRead(card.id, card.lifecycleId, currentUpdateId),
+          currentUpdateSeen: store.quiet.read(card.id, card.lifecycleId, currentUpdateId),
         }
       : {};
   }
