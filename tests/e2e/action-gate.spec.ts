@@ -7,7 +7,7 @@ import { allowedStop } from "../../src/core/orchestrator/cardYeses";
 import { blockedText } from "../../src/core/policy/actionOrder";
 import { ANTIGRAVITY_PROVIDER_ID, ANTIGRAVITY_SIGN_IN_WORDS } from "../../src/shared/antigravity";
 import { scratchDir } from "../helpers/scratchDirs";
-import { agyHome, standInAgy } from "./agyStandIn";
+import { ANTIGRAVITY_ON, agyHome, standInAgy } from "./agyStandIn";
 import { answerDecisionsWithJev, type JevStandIn, startJevStandIn } from "./jevStandIn";
 import { type LaunchedApp, launchApp } from "./launch";
 import { MOCK_MODEL_ID, MOCK_PROVIDER_ID } from "./mockModels";
@@ -308,7 +308,7 @@ test("an Antigravity crewmate's commands are reviewed by the picked decision mod
     prepareHome: agyHome(agy),
     // Records any review question that reaches the person's own model instead of Jev.
     scenarios: [actionGate(join(scratchDir("infinitary-action-gate-agy-"), "ran.txt"))],
-    env: { INFINITARY_JEV_URL: jev.url },
+    env: { ...ANTIGRAVITY_ON, INFINITARY_JEV_URL: jev.url },
   });
   const { app, page } = launched;
   await app.evaluate(({ shell }) => {
