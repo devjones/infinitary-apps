@@ -350,8 +350,10 @@ export function sourceOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
     unknownValues: [],
   };
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return unreadable;
-  const values: Record<string, boolean | string | string[] | Record<string, string[]> | PolicyLocks> =
-    {};
+  const values: Record<
+    string,
+    boolean | string | string[] | Record<string, string[]> | PolicyLocks
+  > = {};
   const unknownKeys: string[] = [];
   const unknownValues: PolicyUnknownValue[] = [];
   const localValues: Record<string, unknown> = {};
@@ -392,7 +394,9 @@ export function sourceOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
           unknown(key, name);
           continue;
         }
-        lists[name] = items.filter((item) => rule.item.safeParse(item).success || unknown(key, item));
+        lists[name] = items.filter(
+          (item) => rule.item.safeParse(item).success || unknown(key, item),
+        );
       }
       values[key] = lists;
       continue;
