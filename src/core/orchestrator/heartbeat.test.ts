@@ -18,7 +18,7 @@ import { ScheduleStore } from "../storage/scheduleStore";
 import { FIRSTMATE_USAGE_TASK_ID, UsageStore } from "../storage/usageStore";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
-import { HEARTBEAT_LINE, heartbeatBeat } from "./heartbeat";
+import { HEARTBEAT_LINE, heartbeatBeat, heartbeatDue, heartbeatFacts } from "./heartbeat";
 import { IdleLadder, type IdleLadderHost } from "./idleLadder";
 import { BROUGHT_RULE_REFUSAL, Scheduler } from "./scheduler";
 
@@ -352,5 +352,86 @@ describe("when a beat goes out", () => {
     f.clock.now += 60 * MINUTE;
     f.scheduler.tick(f.clock.now);
     expect(f.beats()).toHaveLength(1);
+  });
+});
+
+describe("what a check reads", () => {
+  // Once a beat is due, the scheduler asks on every tick until one goes; reading the first
+  // mate's request history on each ask stalled the main process every minute (INF-11174).
+  it("reads the first mate's requests only when a quiet beat could go, in every case of seat, new row, last beat and last request", () => {
+    const now = T0 + 120 * MINUTE;
+    let cases = 0;
+    for (const seat of [CLAUDE_PROVIDER_ID, "openai-codex"])
+      for (const newRow of [false, true])
+        for (const beatAgo of [undefined, 54, 55])
+          for (const requestAgo of [undefined, 49, 50, 57, 58]) {
+            const f = fixture(seat);
+            f.scheduler.keepBrought(true);
+            if (beatAgo !== undefined) {
+              const firedAt = now - beatAgo * MINUTE;
+              f.schedules.recordFire(
+                {
+                  scheduleId: HEARTBEAT_RULE_ID,
+                  revision: 1,
+                  plannedAt: firedAt,
+                  firedAt,
+                  catchUp: false,
+                  missed: 0,
+                  prompt: HEARTBEAT_LINE,
+                },
+                { nextFire: firedAt + 55 * MINUTE, state: "enabled" },
+                firedAt,
+                () => null,
+              );
+              const [run] = f.schedules.runs(HEARTBEAT_RULE_ID);
+              if (!run) throw new Error("The beat was not recorded.");
+              f.schedules.settle(run.id, {
+                delivery: "handled",
+                at: firedAt + MINUTE / 2,
+                tasks: [],
+                cards: [],
+              });
+            }
+            if (requestAgo !== undefined) {
+              f.clock.now = now - requestAgo * MINUTE;
+              f.request();
+            }
+            let reads = 0;
+            const host = {
+              schedules: f.schedules,
+              usage: {
+                lastReading: (taskId: string) => f.usage.lastReading(taskId),
+                readingsSince: (taskId: string, since: number) => {
+                  reads += 1;
+                  return f.usage.readingsSince(taskId, since);
+                },
+              },
+              tasks: f.tasks,
+              inbox: f.inbox,
+              waits: new IdleLadder({ tasks: f.tasks } as IdleLadderHost),
+            };
+            const answer = heartbeatDue(heartbeatFacts(host, newRow), now);
+            // docs/automation.md, "The heartbeat": 55 minutes since the last beat, then a new
+            // row, or a seat whose cache lasts an hour 50 to under 58 minutes after its last
+            // request; one quiet beat at most here, so none of these cases rests, and with no
+            // beat yet there are no beats' requests to read.
+            const beatPassed = beatAgo === undefined || beatAgo >= 55;
+            const quietWindow =
+              seat === CLAUDE_PROVIDER_ID &&
+              requestAgo !== undefined &&
+              requestAgo >= 50 &&
+              requestAgo < 58;
+            const label = { seat, newRow, beatAgo, requestAgo };
+            expect({ ...label, read: reads > 0 }).toEqual({
+              ...label,
+              read: beatAgo !== undefined && beatPassed && !newRow && quietWindow,
+            });
+            expect({ ...label, answer }).toEqual({
+              ...label,
+              answer: beatPassed && (newRow || quietWindow) ? "deliver" : "wait",
+            });
+            cases += 1;
+          }
+    expect(cases).toBe(60);
   });
 });
