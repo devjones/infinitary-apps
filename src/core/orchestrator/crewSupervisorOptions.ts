@@ -17,6 +17,7 @@ import type {
   TaskBrowserRequest,
 } from "@shared/taskBrowser";
 import type { CrewmateBrowser } from "../browser/taskBrowsers";
+import type { ComputerCopiesSide } from "../computers/copies";
 import type { TaskFiles } from "../files/taskFiles";
 import type {
   DownloadArtifactInput,
@@ -345,6 +346,11 @@ export type CrewSupervisorOptions = {
    * reach or not yet caught up. Absent, every task runs on this Mac.
    */
   machines?: CrewMachines;
+  /**
+   * The working copies on a computer, the home's own for null, through the
+   * computer port (`../computers/copies.ts`).
+   */
+  copiesOf?: (deviceId: string | null) => ComputerCopiesSide;
   /**
    * Whether a computer is connected on an older Firstmate and takes no new
    * work until it is updated (`Computers.takesNoWorkUntilUpdated`): a task

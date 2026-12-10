@@ -1775,6 +1775,7 @@ public enum PhoneMessages {
     public static func `feedClaudeBypassWithheld`() -> String { PhoneWords.format("feedClaudeBypassWithheld", []) }
     public static func `feedComputerControlOff`(`name`: String, `where`: String) -> String { PhoneWords.format("feedComputerControlOff", [`name`, `where`]) }
     public static func `feedComputerControlOn`(`name`: String, `where`: String) -> String { PhoneWords.format("feedComputerControlOn", [`name`, `where`]) }
+    public static func `feedComputerCopiesKept`(`count`: Int, `name`: String, `titles`: String) -> String { PhoneWords.format("feedComputerCopiesKept", [`count`, `name`, `titles`]) }
     public static func `feedComputerJoinedControlOnly`(`computer`: String, `name`: String) -> String { PhoneWords.format("feedComputerJoinedControlOnly", [`computer`, `name`]) }
     public static func `feedComputerJoinedControlOnlyLocal`(`computer`: String, `name`: String) -> String { PhoneWords.format("feedComputerJoinedControlOnlyLocal", [`computer`, `name`]) }
     public static func `feedComputerJoinedControlOnlyPrivate`(`computer`: String, `name`: String) -> String { PhoneWords.format("feedComputerJoinedControlOnlyPrivate", [`computer`, `name`]) }
@@ -8718,6 +8719,7 @@ extension PhoneWords {
         "feedClaudeBypassWithheld": [],
         "feedComputerControlOff": ["name", "where"],
         "feedComputerControlOn": ["name", "where"],
+        "feedComputerCopiesKept": ["count", "name", "titles"],
         "feedComputerJoinedControlOnly": ["computer", "name"],
         "feedComputerJoinedControlOnlyLocal": ["computer", "name"],
         "feedComputerJoinedControlOnlyPrivate": ["computer", "name"],
@@ -13956,6 +13958,7 @@ extension PhoneWords {
         "devicesHomeLeftRunning": "count",
         "feedBatchFormedMany": "count",
         "feedBatchMergedMany": "count",
+        "feedComputerCopiesKept": "count",
         "feedRepairsCapped": "rounds",
         "feedTagCheckFinished": "count",
         "feedTagCheckFinishedMissed": "count",

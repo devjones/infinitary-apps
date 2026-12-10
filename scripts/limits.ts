@@ -1154,6 +1154,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     SESSION_COPY_FROM_MAX: physical(
       "past it the home names staged skills only for sessions that computer still holds",
     ),
+    CHECKED_FILES_MAX_PER_ORDER: physical("batched: the rest go in the next order"),
   },
   "src/shared/workCopies.ts": {
     RENAMED_FROM_LIMIT: physical(

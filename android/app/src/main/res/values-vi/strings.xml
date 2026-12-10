@@ -1906,6 +1906,9 @@
     <string name="feedClaudeBypassWithheld">một chính sách của Claude Code không cho thủy thủ này dùng chế độ bỏ qua quyền lẫn chế độ tự động, nên thủy thủ này không thể chạy lệnh hay sửa tệp</string>
     <string name="feedComputerControlOff">%1$s không còn điều khiển được thuyền phó của bạn.%2$s</string>
     <string name="feedComputerControlOn">%1$s giờ có thể điều khiển thuyền phó của bạn.%2$s</string>
+    <plurals name="feedComputerCopiesKept">
+        <item quantity="other">%2$s: %1$s tác vụ đã đóng giữ lại bản sao làm việc vì công việc của chúng chưa lưu được trước: %3$s.</item>
+    </plurals>
     <string name="feedComputerJoinedControlOnly">%2$s đã tham gia. Máy này có thể điều khiển thuyền phó của bạn và không nhận công việc. Các tác vụ và cuộc trò chuyện của thuyền phó vẫn ở trên %1$s.</string>
     <string name="feedComputerJoinedControlOnlyLocal">%2$s đã tham gia. Máy này có thể điều khiển thuyền phó của bạn và không nhận công việc. Các tác vụ và cuộc trò chuyện của thuyền phó vẫn ở trên %1$s. Máy đã liên lạc với %1$s qua mạng này.</string>
     <string name="feedComputerJoinedControlOnlyPrivate">%2$s đã tham gia. Máy này có thể điều khiển thuyền phó của bạn và không nhận công việc. Các tác vụ và cuộc trò chuyện của thuyền phó vẫn ở trên %1$s. Máy đã liên lạc với %1$s qua mạng riêng của bạn.</string>

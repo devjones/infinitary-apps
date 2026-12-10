@@ -7,7 +7,7 @@ import type { Card, ChoiceCarriedRecord } from "@shared/cards";
 import { plainProblem, type TypedFailure } from "@shared/plainProblem";
 import { opensPullRequest } from "@shared/repos";
 import type { TaskDeliveryMode } from "@shared/tasks";
-import { retireClosedCopy } from "../computers/copyClose";
+import { recordsCopy, retireClosedCopy } from "../computers/copyClose";
 import { mergingClose } from "../storage/changeProjection";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -482,7 +482,7 @@ export class TaskClosing {
     // Its stops run and the programs holding its folders end before they go.
     await this.host.leftovers?.settled(taskId);
     const closed = record;
-    if (closed?.worktreeDir && closed.workspaceState !== "removed") {
+    if (closed && recordsCopy(closed) && closed.workspaceState !== "removed") {
       // Every close keeps a copy whose work cannot be saved (INF-3169's one
       // drop); only dropping the closed task again removes it.
       const { retiring } = step("close-worktree", () => ({
@@ -661,7 +661,7 @@ export class TaskClosing {
     options: { keepAlways?: boolean; noteKept?: boolean },
   ): Promise<"removed" | "kept" | "none"> {
     const record = this.host.tasks.get(taskId);
-    if (!record?.worktreeDir || record.workspaceState !== "present") return "none";
+    if (!record || !recordsCopy(record) || record.workspaceState !== "present") return "none";
     if (record.status !== "done" && record.status !== "dropped") return "none";
     if (this.host.runtimeState(taskId) !== undefined) return "none";
     // A close's sweep of what the task left running goes first (docs/leftover-programs.md).
@@ -689,7 +689,13 @@ export class TaskClosing {
     // PlacedSessions observes the closed record and PlacedCopies saves and
     // retires its copy there, at reconnect if necessary. A remote path must
     // never be inspected here or marked removed before that owner confirms it.
-    if (record.deviceId) return record.workspaceState === "present" ? "kept" : "none";
+    // A retry waits for its predecessor's save there, and a discard for its removal.
+    if (record.deviceId) {
+      if (record.workspaceState !== "present") return "none";
+      if (!this.host.placed?.retireClosedCopy || !(options.keepAlways || options.force))
+        return "kept";
+      return this.host.placed.retireClosedCopy(record.id, options.force ? { discard: true } : {});
+    }
     const workspace = workspaceOf(record);
     const closed = await retireClosedCopy(
       this.host.tasks,

@@ -1343,6 +1343,26 @@
       <string>%3$@: пакет %2$@ слит с %1$ld изменениями, по одному коммиту на каждое.</string>
     </dict>
   </dict>
+  <key>feedComputerCopiesKept</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%2$@: %1$ld закрытая задача сохраняет рабочую копию, потому что её работу не удалось сначала сохранить: %3$@.</string>
+      <key>few</key>
+      <string>%2$@: %1$ld закрытые задачи сохраняют рабочие копии, потому что их работу не удалось сначала сохранить: %3$@.</string>
+      <key>many</key>
+      <string>%2$@: %1$ld закрытых задач сохраняют рабочие копии, потому что их работу не удалось сначала сохранить: %3$@.</string>
+      <key>other</key>
+      <string>%2$@: %1$ld закрытой задачи сохраняют рабочие копии, потому что их работу не удалось сначала сохранить: %3$@.</string>
+    </dict>
+  </dict>
   <key>feedRepairsCapped</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

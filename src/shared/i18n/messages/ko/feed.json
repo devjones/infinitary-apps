@@ -65,6 +65,10 @@
   "feedClaudeBypassWithheld": "Claude Code 정책 때문에 이 선원은 권한 우회도 자동 모드도 쓸 수 없어 명령을 실행하거나 파일을 편집할 수 없습니다",
   "feedComputerControlOff": "{name} 컴퓨터는 이제 일등항해사를 조작할 수 없어요.{where}",
   "feedComputerControlOn": "{name} 컴퓨터가 이제 일등항해사를 조작할 수 있어요.{where}",
+  "feedComputerCopiesKept": {
+    "plural": "count",
+    "other": "{name}: 닫힌 작업 {count}개는 작업을 먼저 저장할 수 없어서 작업 사본을 그대로 두고 있어요: {titles}."
+  },
   "feedComputerJoinedControlOnly": "{name} 컴퓨터가 참여했어요. 일등항해사를 조작할 수 있고 작업은 맡지 않아요. 일등항해사의 작업과 대화는 {computer}에 그대로 있어요.",
   "feedComputerJoinedControlOnlyLocal": "{name} 컴퓨터가 참여했어요. 일등항해사를 조작할 수 있고 작업은 맡지 않아요. 일등항해사의 작업과 대화는 {computer}에 그대로 있어요. 이 네트워크로 {computer}에 연결했어요.",
   "feedComputerJoinedControlOnlyPrivate": "{name} 컴퓨터가 참여했어요. 일등항해사를 조작할 수 있고 작업은 맡지 않아요. 일등항해사의 작업과 대화는 {computer}에 그대로 있어요. 개인 네트워크로 {computer}에 연결했어요.",

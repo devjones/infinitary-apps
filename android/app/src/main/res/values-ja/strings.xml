@@ -1906,6 +1906,9 @@
     <string name="feedClaudeBypassWithheld">Claude Code のポリシーにより権限のバイパスも自動モードも使えないため、この乗組員はコマンドの実行やファイルの編集ができません</string>
     <string name="feedComputerControlOff">%1$s は一等航海士を操作できなくなりました。%2$s</string>
     <string name="feedComputerControlOn">%1$s が一等航海士を操作できるようになりました。%2$s</string>
+    <plurals name="feedComputerCopiesKept">
+        <item quantity="other">%2$s: 閉じたタスク %1$s 件は、作業を先に保存できなかったため作業コピーを残しています: %3$s。</item>
+    </plurals>
     <string name="feedComputerJoinedControlOnly">%2$s が参加しました。一等航海士を操作でき、作業は引き受けません。一等航海士のタスクと会話は%1$sに残ります。</string>
     <string name="feedComputerJoinedControlOnlyLocal">%2$s が参加しました。一等航海士を操作でき、作業は引き受けません。一等航海士のタスクと会話は%1$sに残ります。このネットワーク経由で%1$sに接続しました。</string>
     <string name="feedComputerJoinedControlOnlyPrivate">%2$s が参加しました。一等航海士を操作でき、作業は引き受けません。一等航海士のタスクと会話は%1$sに残ります。プライベートネットワーク経由で%1$sに接続しました。</string>

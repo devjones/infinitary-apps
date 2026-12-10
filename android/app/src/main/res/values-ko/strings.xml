@@ -1906,6 +1906,9 @@
     <string name="feedClaudeBypassWithheld">Claude Code 정책 때문에 이 선원은 권한 우회도 자동 모드도 쓸 수 없어 명령을 실행하거나 파일을 편집할 수 없습니다</string>
     <string name="feedComputerControlOff">%1$s 컴퓨터는 이제 일등항해사를 조작할 수 없어요.%2$s</string>
     <string name="feedComputerControlOn">%1$s 컴퓨터가 이제 일등항해사를 조작할 수 있어요.%2$s</string>
+    <plurals name="feedComputerCopiesKept">
+        <item quantity="other">%2$s: 닫힌 작업 %1$s개는 작업을 먼저 저장할 수 없어서 작업 사본을 그대로 두고 있어요: %3$s.</item>
+    </plurals>
     <string name="feedComputerJoinedControlOnly">%2$s 컴퓨터가 참여했어요. 일등항해사를 조작할 수 있고 작업은 맡지 않아요. 일등항해사의 작업과 대화는 %1$s에 그대로 있어요.</string>
     <string name="feedComputerJoinedControlOnlyLocal">%2$s 컴퓨터가 참여했어요. 일등항해사를 조작할 수 있고 작업은 맡지 않아요. 일등항해사의 작업과 대화는 %1$s에 그대로 있어요. 이 네트워크로 %1$s에 연결했어요.</string>
     <string name="feedComputerJoinedControlOnlyPrivate">%2$s 컴퓨터가 참여했어요. 일등항해사를 조작할 수 있고 작업은 맡지 않아요. 일등항해사의 작업과 대화는 %1$s에 그대로 있어요. 개인 네트워크로 %1$s에 연결했어요.</string>

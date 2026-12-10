@@ -1973,6 +1973,10 @@
     <string name="feedClaudeBypassWithheld">eine Claude-Code-Richtlinie lässt diesem Crewmitglied weder das Umgehen von Berechtigungen noch den automatischen Modus, daher kann es keine Befehle ausführen und keine Dateien bearbeiten</string>
     <string name="feedComputerControlOff">%1$s kann deinen ersten Offizier nicht mehr steuern.%2$s</string>
     <string name="feedComputerControlOn">%1$s kann deinen ersten Offizier jetzt steuern.%2$s</string>
+    <plurals name="feedComputerCopiesKept">
+        <item quantity="one">%2$s: %1$s geschlossene Aufgabe behält ihre Arbeitskopie, weil ihre Arbeit nicht zuerst gesichert werden konnte: %3$s.</item>
+        <item quantity="other">%2$s: %1$s geschlossene Aufgaben behalten ihre Arbeitskopien, weil ihre Arbeit nicht zuerst gesichert werden konnte: %3$s.</item>
+    </plurals>
     <string name="feedComputerJoinedControlOnly">%2$s ist beigetreten. Er kann deinen ersten Offizier steuern und übernimmt keine Arbeit. Die Aufgaben und die Unterhaltung deines ersten Offiziers bleiben auf %1$s.</string>
     <string name="feedComputerJoinedControlOnlyLocal">%2$s ist beigetreten. Er kann deinen ersten Offizier steuern und übernimmt keine Arbeit. Die Aufgaben und die Unterhaltung deines ersten Offiziers bleiben auf %1$s. Er hat sich in diesem Netzwerk mit %1$s verbunden.</string>
     <string name="feedComputerJoinedControlOnlyPrivate">%2$s ist beigetreten. Er kann deinen ersten Offizier steuern und übernimmt keine Arbeit. Die Aufgaben und die Unterhaltung deines ersten Offiziers bleiben auf %1$s. Er hat sich in deinem privaten Netzwerk mit %1$s verbunden.</string>

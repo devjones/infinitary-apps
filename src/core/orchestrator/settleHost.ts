@@ -8,6 +8,7 @@ import type { RepoDelivery } from "@shared/repos";
 import type { Deliverable } from "@shared/routingPolicy";
 import type { NamingRule } from "@shared/runbooks";
 import type { ServedWakeOrigin } from "@shared/servedFrame";
+import type { ComputerCopiesSide } from "../computers/copies";
 import type { ForgePull } from "../forge";
 import type { EmittedCardInput } from "../session/tools";
 import type { InboxStore } from "../storage/inboxStore";
@@ -176,7 +177,17 @@ export type SettleServiceHost = {
   placed?: {
     workStatus(taskId: string): Promise<{ dirty: boolean; unlandedCommits: number } | null>;
     bringBranchHome(taskId: string): Promise<string | undefined>;
+    retireClosedCopy?(
+      taskId: string,
+      options?: { discard?: boolean },
+    ): Promise<"removed" | "kept" | "none">;
   };
+  /**
+   * The working copies on a computer, the home's own for null, through the
+   * computer port (`../computers/copies.ts`); absent, a task's work is read
+   * from its record's working copy here or `placed`.
+   */
+  copiesOf?: (deviceId: string | null) => ComputerCopiesSide;
   /** The personal workspace's running dot ends with the task. */
   endLiveTask(taskId: string): void;
   /**

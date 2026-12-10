@@ -11,6 +11,7 @@ import {
   type WorkShape,
   type WorkShapeAsk,
 } from "@shared/routingPolicy";
+import { recordsCopy } from "../computers/copyClose";
 import { withoutFirstmateHint } from "../overflow";
 import { CLASSIFY_TIMEOUT_MS } from "../routing/decisionKindClassifier";
 import { KIND_SOURCE, type KindInput, resolveKind } from "../routing/kindClassifier";
@@ -150,9 +151,10 @@ export function resolveEscalation(
       tier: servedFloor,
       ...(previous.model ? { previousModel: previous.model } : {}),
       ...(previous.outcome ? { previousOutcome: previous.outcome } : {}),
-      // The attempt's worktree and branch go when it is superseded; what
-      // it did is saved on its kept ref first (`supersedeAttempt`).
-      ...(previous.worktreeDir && previous.workspaceState === "present"
+      // The attempt's worktree and branch go when it is superseded, here or
+      // on the computer that ran it; what it did is saved on its kept ref
+      // here first (`supersedeAttempt`).
+      ...(recordsCopy(previous) && previous.workspaceState === "present"
         ? { previousWork: keptRefFor(previous.id) }
         : {}),
       // A failure leaves its pull request open (`TaskClosing.closeRecord`):

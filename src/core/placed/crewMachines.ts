@@ -460,6 +460,14 @@ export type CrewMachines = {
    * callbacks answered - is set aside, so the new one's numbers start fresh.
    */
   forgetExecution?(taskId: string): void;
+  /**
+   * A closed task's working copy there retired now, for a close that waits
+   * on it (`PlacedSessions.retireClosedCopy`); `discard` is the person's own.
+   */
+  retireClosedCopy?(
+    taskId: string,
+    options?: { discard?: boolean },
+  ): Promise<"removed" | "kept" | "none">;
   /** What the task's working copy there holds unmerged; null while nobody can tell. */
   workStatus(taskId: string): Promise<{ dirty: boolean; unlandedCommits: number } | null>;
   /**
