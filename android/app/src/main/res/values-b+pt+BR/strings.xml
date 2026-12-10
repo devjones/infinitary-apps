@@ -3053,6 +3053,7 @@
     <string name="panelChangeFirstmateModel">O modelo do imediato</string>
     <string name="panelChangeFont">Fontes</string>
     <string name="panelChangeHomeMoveCancel">Cancelar uma mudança do registro</string>
+    <string name="panelChangeHomeOnly">%1$s fica no computador onde seu imediato roda. Altere na janela do Infinitary nesse computador. Nada foi alterado.</string>
     <string name="panelChangeInboxLink">Vincular uma caixa de entrada</string>
     <string name="panelChangeIntegrationCheck">Verificar uma integração</string>
     <string name="panelChangeIntegrationSettings">As configurações de uma integração</string>
@@ -3065,6 +3066,7 @@
     <string name="panelChangeNotGranted">Este painel não pode alterar %1$s. Nada foi alterado.</string>
     <string name="panelChangeNotifications">Notificações</string>
     <string name="panelChangeOrigin">Um painel nunca altera onde fica o código de um projeto nem para onde ele é enviado. Nada foi alterado.</string>
+    <string name="panelChangeOwnWindow">%1$s pertence à janela de cada computador. Altere nos Ajustes deste dispositivo. Nada foi alterado.</string>
     <string name="panelChangePanel">Onde ficam os painéis</string>
     <string name="panelChangePanelCollapse">Recolher ou abrir um painel</string>
     <string name="panelChangePersonalResources">Seus recursos pessoais</string>

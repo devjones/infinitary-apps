@@ -3359,6 +3359,7 @@
     <string name="panelChangeFirstmateModel">نموذج نائب القبطان</string>
     <string name="panelChangeFont">الخطوط</string>
     <string name="panelChangeHomeMoveCancel">إلغاء نقل السجل</string>
+    <string name="panelChangeHomeOnly">%1$s يبقى على الحاسوب الذي يعمل عليه نائب القبطان. غيّره في نافذة Infinitary هناك. لم يتغير شيء.</string>
     <string name="panelChangeInboxLink">ربط صندوق وارد</string>
     <string name="panelChangeIntegrationCheck">فحص تكامل</string>
     <string name="panelChangeIntegrationSettings">إعدادات تكامل</string>
@@ -3371,6 +3372,7 @@
     <string name="panelChangeNotGranted">لا يمكن لهذه اللوحة تغيير %1$s. لم يتغير شيء.</string>
     <string name="panelChangeNotifications">الإشعارات</string>
     <string name="panelChangeOrigin">لا تغيّر اللوحة أبدًا مكان رمز المشروع أو المكان الذي يُدفع إليه. لم يتغير شيء.</string>
+    <string name="panelChangeOwnWindow">%1$s يخص نافذة كل حاسوب. غيّره في إعدادات هذا الجهاز. لم يتغير شيء.</string>
     <string name="panelChangePanel">أماكن اللوحات</string>
     <string name="panelChangePanelCollapse">طي لوحة أو فتحها</string>
     <string name="panelChangePersonalResources">مواردك الشخصية</string>

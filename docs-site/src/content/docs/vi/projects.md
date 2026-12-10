@@ -17,7 +17,7 @@ source:
   "#focus-on-one-project":
     "063e21dd28f4633a"
   "#how-changes-reach-your-project":
-    "e59a15e275048bee"
+    "08ea8336b0fb6240"
   "#settings-from-a-projects-files":
     "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
@@ -213,6 +213,7 @@ Nếu các kiểm tra vẫn đang chạy, nút sẽ ghi **Gộp khi các kiểm 
 Trên một dự án dùng pull request theo lô, bảng **Lô** cho phép bạn tự điều khiển các lô của dự án, và thuyền phó của bạn cũng làm như vậy khi bạn yêu cầu.
 **Bắt đầu ngay** bắt đầu lô đang chờ trước khi hết thời gian chờ giữa các lô.
 **Tạm dừng** giữ lại các lô mới, kể cả khi đã quá thời gian chờ đó và sau khi khởi động lại, cho đến khi bạn nhấn **Tiếp tục**.
+Các nút này hoạt động như vậy trong cửa sổ Infinitary trên một máy tính khác đang điều khiển thuyền phó của bạn.
 **Dừng** đóng lô đang được kiểm tra sau khi hỏi bạn: các thay đổi của lô quay về đầu hàng, giữ nguyên sự chấp thuận, và chờ ở trạng thái tạm dừng cho đến khi bạn bắt đầu chúng.
 Các kiểm tra của lô còn đang chạy tại nơi lưu trữ dự án sẽ bị hủy, trừ trên Bitbucket Data Center, nơi các kiểm tra do một dịch vụ khác chạy.
 **Thử lại** xuất hiện đầu tiên trên một lô đang tạm giữ khi một cài đặt chặn việc gộp, không có tác vụ sửa chữa nào đang xử lý lô, hoặc không có gì đang đẩy lô tiến lên (tác vụ sửa chữa đã dừng, không có kiểm tra nào đang chạy và không có bản sửa nào đang đến); nút này kết hợp lại lô và chạy lại mọi kiểm tra từ đầu.

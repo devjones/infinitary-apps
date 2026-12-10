@@ -1706,6 +1706,20 @@ export type ActionActor =
       viewVersion?: string;
       /** The contract changes that paired view's hello listed, as its connection heard them. */
       viewChanges?: readonly string[];
+      /**
+       * A window's own setting a panel changed on the captain's press in
+       * another computer's window (docs/ui-plugins.md, "Changing settings"):
+       * that computer's window, the line, and its value as read there. Set
+       * only by `personal/panelChange.ts`.
+       */
+      window?: {
+        deviceId: string;
+        name: string;
+        /** Its catalog line's name; a plain string, since the catalog's own lines read this type. */
+        action: string;
+        read?: unknown;
+        sets?: string[];
+      };
     }
   | {
       kind: "firstmate";

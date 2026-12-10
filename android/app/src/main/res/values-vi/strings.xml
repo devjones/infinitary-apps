@@ -2849,6 +2849,7 @@
     <string name="panelChangeFirstmateModel">Mô hình của thuyền phó</string>
     <string name="panelChangeFont">Phông chữ</string>
     <string name="panelChangeHomeMoveCancel">Hủy việc chuyển hồ sơ</string>
+    <string name="panelChangeHomeOnly">%1$s thuộc về máy tính nơi thuyền phó của bạn chạy. Hãy thay đổi trong cửa sổ Infinitary trên máy đó. Không có gì thay đổi.</string>
     <string name="panelChangeInboxLink">Liên kết hộp thư đến</string>
     <string name="panelChangeIntegrationCheck">Kiểm tra một tích hợp</string>
     <string name="panelChangeIntegrationSettings">Cài đặt của một tích hợp</string>
@@ -2861,6 +2862,7 @@
     <string name="panelChangeNotGranted">Bảng này không được phép thay đổi %1$s. Không có gì thay đổi.</string>
     <string name="panelChangeNotifications">Thông báo</string>
     <string name="panelChangeOrigin">Bảng không bao giờ thay đổi nơi lưu trữ mã nguồn của dự án hay nơi đẩy lên. Không có gì thay đổi.</string>
+    <string name="panelChangeOwnWindow">%1$s thuộc về cửa sổ riêng của từng máy tính. Hãy thay đổi trong Cài đặt của thiết bị này. Không có gì thay đổi.</string>
     <string name="panelChangePanel">Vị trí đặt các bảng</string>
     <string name="panelChangePanelCollapse">Thu gọn hoặc mở một bảng</string>
     <string name="panelChangePersonalResources">Tài nguyên cá nhân của bạn</string>

@@ -7,7 +7,7 @@ source:
   "#add-a-computer":
     "4c6a82734bedff90"
   "#control-your-first-mate-from-another-computer":
-    "6611076f89277d62"
+    "ad2a81c593365b72"
   "#keep-several-first-mates":
     "decff17a7e449bcd"
   "#rename-a-computer":
@@ -107,6 +107,8 @@ Mỗi máy tính giữ Giao diện, Bàn phím và Bảng riêng của mình.
 Các chủ đề và phong cách nhạc riêng của bạn là ngoại lệ: mọi máy tính đều hiển thị cùng những chủ đề và phong cách đó, được giữ trên máy tính nơi thuyền phó của bạn sống, và mỗi máy tính vẫn tự chọn cái nó dùng và phát.
 Khi bạn nhờ thuyền phó đổi một trong các cài đặt đó từ một máy tính, thuyền phó đọc và đổi cài đặt trên chính máy tính đó, trừ khi bạn nêu tên máy khác.
 Các mục Cài đặt khác được đọc và thay đổi trên máy tính nơi thuyền phó của bạn sống.
+Một bảng thay đổi cài đặt, như **Lô**, cũng hoạt động ở đó: cài đặt của thuyền phó thay đổi trên máy tính nơi thuyền phó sống, còn giao diện riêng của máy tính này thay đổi trên chính máy tính này.
+Những cài đặt chỉ máy tính nơi thuyền phó sống mới có, như mở khi đăng nhập, không có ở đó.
 
 Để dừng, mở Cài đặt → **Thiết bị** trên máy tính đó và nhấn **Rời khỏi**.
 Để cắt một máy tính khỏi máy tính nơi thuyền phó của bạn sống, mở menu của nó, ba dấu chấm trên hàng của nó, và chọn **Gỡ bỏ**.

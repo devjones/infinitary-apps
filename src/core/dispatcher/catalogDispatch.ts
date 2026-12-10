@@ -120,10 +120,27 @@ export function createCatalogDispatch({
       if (actor.window && !isWindowChannel(channel))
         throw new Error(`${actor.action} changes the first mate's computer, never a window's own.`);
     }
+    if (actor.kind === "captain" && actor.window && invokeContract[channel].effect === "change") {
+      if (
+        !isWindowChannel(channel) ||
+        ACTIONS[actor.window.action as ActionName]?.change !== channel
+      )
+        throw new Error(
+          `${actor.window.action} changes the first mate's computer, never a window's own.`,
+        );
+    }
     // A window's own request, the first mate asked of that computer's window
-    // (docs/view.md, "What the first mate asks of a window"); every other is
-    // answered here.
-    const window = actor.kind === "firstmate" ? actor.window : undefined;
+    // (docs/view.md, "What the first mate asks of a window"), or a panel
+    // pressed in that window changed; every other is answered here.
+    const window =
+      actor.kind === "captain" || actor.kind === "firstmate" ? actor.window : undefined;
+    // The line a window's request is built for.
+    const windowAction =
+      actor.kind === "firstmate"
+        ? actor.action
+        : actor.kind === "captain"
+          ? (actor.window?.action as ActionName | undefined)
+          : undefined;
     // A window sets only the fields this request sets (`ActionLine.sets`),
     // each with the value the first mate read (`changes`), and refuses when
     // one moved there to another value since; it answers its own value from
@@ -176,9 +193,8 @@ export function createCatalogDispatch({
         return read.get(current) as Promise<unknown>;
       };
     };
-    // A window's own value is the one the first mate built its request from.
-    const ownCurrent =
-      actor.kind === "firstmate" && actor.action ? ACTIONS[actor.action].current : null;
+    // A window's own value is the one the first mate, or the panel, built its request from.
+    const ownCurrent = windowAction ? ACTIONS[windowAction].current : null;
     const readBefore = readOnce(
       window?.read !== undefined && ownCurrent ? [ownCurrent, window.read] : undefined,
     );
@@ -309,18 +325,13 @@ export function createCatalogDispatch({
           );
       }
     }
-    if (
-      window &&
-      actor.kind === "firstmate" &&
-      actor.action &&
-      WINDOW_VALUE_OF[channel as WindowChannel]
-    ) {
+    if (window && windowAction && WINDOW_VALUE_OF[channel as WindowChannel]) {
       // Every field this request sets travels, one it sets to the value read
       // included, so one the window moved since is checked, never dropped;
       // a field it leaves alone stays the window's own.
-      const base = (before.get(actor.action) ?? {}) as Record<string, unknown>;
+      const base = (before.get(windowAction) ?? {}) as Record<string, unknown>;
       const sets = window.sets;
-      changes = (ACTIONS[actor.action].fields ?? [])
+      changes = (ACTIONS[windowAction].fields ?? [])
         .filter((field) => !field.includes("=") && (!sets || sets.includes(field)))
         .map((field) => ({ field, was: base[field] }));
     }

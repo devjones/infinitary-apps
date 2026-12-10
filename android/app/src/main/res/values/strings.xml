@@ -2951,6 +2951,7 @@
     <string name="panelChangeFirstmateModel">The first mate\'s model</string>
     <string name="panelChangeFont">Fonts</string>
     <string name="panelChangeHomeMoveCancel">Cancel a move of the record</string>
+    <string name="panelChangeHomeOnly">%1$s stays with the computer your first mate runs on. Change it in Infinitary\'s window there. Nothing was changed.</string>
     <string name="panelChangeInboxLink">Link an inbox</string>
     <string name="panelChangeIntegrationCheck">Check an integration</string>
     <string name="panelChangeIntegrationSettings">An integration\'s settings</string>
@@ -2963,6 +2964,7 @@
     <string name="panelChangeNotGranted">This panel may not change %1$s. Nothing was changed.</string>
     <string name="panelChangeNotifications">Notifications</string>
     <string name="panelChangeOrigin">A panel never changes where a project\'s code lives or where it is pushed. Nothing was changed.</string>
+    <string name="panelChangeOwnWindow">%1$s belongs to each computer\'s own window. Change it in this device\'s own Settings. Nothing was changed.</string>
     <string name="panelChangePanel">Where panels sit</string>
     <string name="panelChangePanelCollapse">Fold or open a panel</string>
     <string name="panelChangePersonalResources">Your personal resources</string>

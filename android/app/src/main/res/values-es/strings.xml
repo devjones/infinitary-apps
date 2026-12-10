@@ -3053,6 +3053,7 @@
     <string name="panelChangeFirstmateModel">El modelo del primer oficial</string>
     <string name="panelChangeFont">Fuentes</string>
     <string name="panelChangeHomeMoveCancel">Cancelar un traslado del registro</string>
+    <string name="panelChangeHomeOnly">%1$s pertenece al ordenador donde se ejecuta tu primer oficial. Cámbialo en la ventana de Infinitary de ese ordenador. No se cambió nada.</string>
     <string name="panelChangeInboxLink">Vincular una bandeja de entrada</string>
     <string name="panelChangeIntegrationCheck">Comprobar una integración</string>
     <string name="panelChangeIntegrationSettings">Los ajustes de una integración</string>
@@ -3065,6 +3066,7 @@
     <string name="panelChangeNotGranted">Este panel no puede cambiar %1$s. No se cambió nada.</string>
     <string name="panelChangeNotifications">Notificaciones</string>
     <string name="panelChangeOrigin">Un panel nunca cambia dónde está el código de un proyecto ni adónde se envía. No se cambió nada.</string>
+    <string name="panelChangeOwnWindow">%1$s pertenece a la ventana propia de cada ordenador. Cámbialo en los Ajustes de este dispositivo. No se cambió nada.</string>
     <string name="panelChangePanel">Dónde están los paneles</string>
     <string name="panelChangePanelCollapse">Plegar o abrir un panel</string>
     <string name="panelChangePersonalResources">Tus recursos personales</string>

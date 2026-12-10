@@ -2541,6 +2541,7 @@
 "panelChangeFirstmateModel" = "Модель старпома";
 "panelChangeFont" = "Шрифты";
 "panelChangeHomeMoveCancel" = "Отменить перенос журнала";
+"panelChangeHomeOnly" = "%1$@ относится к компьютеру, на котором работает ваш старпом. Измените это в окне Infinitary на нём. Ничего не изменено.";
 "panelChangeInboxLink" = "Создать ссылку на команду Infinitary";
 "panelChangeIntegrationCheck" = "Проверить интеграцию";
 "panelChangeIntegrationSettings" = "Настройки интеграции";
@@ -2553,6 +2554,7 @@
 "panelChangeNotGranted" = "Эта панель не может менять настройку %1$@. Ничего не изменено.";
 "panelChangeNotifications" = "Уведомления";
 "panelChangeOrigin" = "Панель никогда не меняет, где размещён код проекта и куда он отправляется. Ничего не изменено.";
+"panelChangeOwnWindow" = "%1$@ относится к собственному окну каждого компьютера. Измените это в настройках этого устройства. Ничего не изменено.";
 "panelChangePanel" = "Расположение панелей";
 "panelChangePanelCollapse" = "Свернуть или развернуть панель";
 "panelChangePersonalResources" = "Ваши личные ресурсы";

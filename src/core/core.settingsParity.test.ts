@@ -23,6 +23,7 @@ import { createActionTrail } from "./dispatcher/actionTrail";
 import { type CoreHandlers, createCatalogDispatch } from "./dispatcher/catalogDispatch";
 import { HOME_MOVE_WORDS } from "./homeMove/words";
 import { type Core, startCore } from "./index";
+import { panelChange } from "./personal/panelChange";
 import { createAppTools } from "./pi/appTools";
 import { catalogRefreshesSettled } from "./pi/modelRuntime";
 import { STANDBY_WORDS } from "./standby/words";
@@ -1200,6 +1201,55 @@ describe("the first mate's Settings actions, driven through the whole core", () 
         });
         return true;
       });
+
+  // The approved plan's part 1 (panel setting changes from another computer's window): a
+  // window's own setting pressed in a panel there changes that window and, as the first
+  // mate's change there does, its Activity line names the computer. A run of presses there
+  // settles as one line (docs/orchestrator-contract.md, "Settled runs"), apart from this
+  // computer's own run on the same setting.
+  it("changes the look of the Mac whose panel was pressed, naming that Mac on Activity", async () => {
+    const devices = vi
+      .spyOn(core.services.computers, "list")
+      .mockReturnValue([device({ id: "studio", name: "Studio" })]);
+    const theirs: Parameters<typeof playWindow>[1] = {
+      appearance: { ...(await appearance()), usageUnit: "tokens" },
+    };
+    const window = playWindow("studio", theirs);
+    const was = await appearance();
+    try {
+      await core.dispatch("inf:settings:appearance:set", [{ ...was, usageUnit: "usd" }]);
+      const here = await appearance();
+      const before = operations().length;
+      const titles = () =>
+        operations()
+          .slice(before)
+          .map((task) => task.title);
+      const press = (unit: string, where?: { view: string }) =>
+        panelChange(
+          core.dispatch,
+          () => "Look",
+          "look",
+          "usage-unit",
+          { unit },
+          where,
+          async (view) => (view === "studio" ? { deviceId: "studio", name: "Studio" } : null),
+        );
+      expect(await press("usd", { view: "studio" })).toEqual({ ok: true });
+      expect(theirs.appearance.usageUnit).toBe("usd");
+      expect(await appearance()).toEqual(here);
+      expect(titles()).toEqual(["usage shown in usd on Studio"]);
+      expect(await press("tokens", { view: "studio" })).toEqual({ ok: true });
+      expect(theirs.appearance.usageUnit).toBe("tokens");
+      expect(titles()).toEqual([]);
+      expect(await press("tokens")).toEqual({ ok: true });
+      expect(await press("usd", { view: "studio" })).toEqual({ ok: true });
+      expect(titles()).toEqual(["usage shown in tokens", "usage shown in usd on Studio"]);
+    } finally {
+      await core.dispatch("inf:settings:appearance:set", [was]);
+      window.mockRestore();
+      devices.mockRestore();
+    }
+  });
 
   it("changes the named Mac's own look through its window, and leaves this computer's alone", async () => {
     const devices = vi

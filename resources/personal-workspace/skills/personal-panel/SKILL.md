@@ -199,7 +199,10 @@ With `"actions": ["theme", "window-size"]` in `manifest.json` it gets
 mate's `app_change` does, with the same value (`PanelChangeSetting` lists the settings a panel
 may name). It counts only while the captain's own click or key is in the panel, as a move
 does, and answers `{ ok: true }` or `{ ok: false, text }` in the app's words; the feed names
-the panel. A panel drawn on another computer's window or the phone gets no `settings`.
+the panel. In another computer's window a setting that lives with the first mate changes
+there, a window's own look, layout or update changes that computer's own window, and one
+that stays with the first mate's computer (start at login, the Dock, dictation) answers
+`{ ok: false, text }` and is left out of what that window may change.
 Any panel, whatever it reads, may start the captain's next message: `point.draft(words)`
 puts one line at the head of the message field for him to finish, from his own click or key,
 and sends nothing. Any panel may also open Settings from his own click or key:

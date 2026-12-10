@@ -95,6 +95,7 @@ function viewOf(folder: AppPanelFolder, version: string): AppPanelView {
     moves: manifest.moves === true,
     reads: [...(manifest.reads ?? [])],
     sql: [...(manifest.sql ?? [])],
+    ...(manifest.actions?.length ? { actions: [...manifest.actions] } : {}),
     cardViews: [...views],
     cards: manifest.cards ?? {},
     header: manifest.header ?? [],

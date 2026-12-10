@@ -2648,6 +2648,7 @@ public enum PhoneMessages {
     public static func `panelChangeFirstmateModel`() -> String { PhoneWords.format("panelChangeFirstmateModel", []) }
     public static func `panelChangeFont`() -> String { PhoneWords.format("panelChangeFont", []) }
     public static func `panelChangeHomeMoveCancel`() -> String { PhoneWords.format("panelChangeHomeMoveCancel", []) }
+    public static func `panelChangeHomeOnly`(`setting`: String) -> String { PhoneWords.format("panelChangeHomeOnly", [`setting`]) }
     public static func `panelChangeInboxLink`() -> String { PhoneWords.format("panelChangeInboxLink", []) }
     public static func `panelChangeIntegrationCheck`() -> String { PhoneWords.format("panelChangeIntegrationCheck", []) }
     public static func `panelChangeIntegrationSettings`() -> String { PhoneWords.format("panelChangeIntegrationSettings", []) }
@@ -2660,6 +2661,7 @@ public enum PhoneMessages {
     public static func `panelChangeNotGranted`(`setting`: String) -> String { PhoneWords.format("panelChangeNotGranted", [`setting`]) }
     public static func `panelChangeNotifications`() -> String { PhoneWords.format("panelChangeNotifications", []) }
     public static func `panelChangeOrigin`() -> String { PhoneWords.format("panelChangeOrigin", []) }
+    public static func `panelChangeOwnWindow`(`setting`: String) -> String { PhoneWords.format("panelChangeOwnWindow", [`setting`]) }
     public static func `panelChangePanel`() -> String { PhoneWords.format("panelChangePanel", []) }
     public static func `panelChangePanelCollapse`() -> String { PhoneWords.format("panelChangePanelCollapse", []) }
     public static func `panelChangePersonalResources`() -> String { PhoneWords.format("panelChangePersonalResources", []) }
@@ -9557,6 +9559,7 @@ extension PhoneWords {
         "panelChangeFirstmateModel": [],
         "panelChangeFont": [],
         "panelChangeHomeMoveCancel": [],
+        "panelChangeHomeOnly": ["setting"],
         "panelChangeInboxLink": [],
         "panelChangeIntegrationCheck": [],
         "panelChangeIntegrationSettings": [],
@@ -9569,6 +9572,7 @@ extension PhoneWords {
         "panelChangeNotGranted": ["setting"],
         "panelChangeNotifications": [],
         "panelChangeOrigin": [],
+        "panelChangeOwnWindow": ["setting"],
         "panelChangePanel": [],
         "panelChangePanelCollapse": [],
         "panelChangePersonalResources": [],

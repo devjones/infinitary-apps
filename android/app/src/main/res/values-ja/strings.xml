@@ -2849,6 +2849,7 @@
     <string name="panelChangeFirstmateModel">一等航海士のモデル</string>
     <string name="panelChangeFont">フォント</string>
     <string name="panelChangeHomeMoveCancel">記録の移動を取り消す</string>
+    <string name="panelChangeHomeOnly">%1$sは一等航海士が動いているコンピュータのものです。そのコンピュータのInfinitaryのウインドウで変更してください。何も変更されていません。</string>
     <string name="panelChangeInboxLink">受信トレイをリンク</string>
     <string name="panelChangeIntegrationCheck">連携を確認</string>
     <string name="panelChangeIntegrationSettings">連携の設定</string>
@@ -2861,6 +2862,7 @@
     <string name="panelChangeNotGranted">このパネルは %1$s を変更できません。何も変更していません。</string>
     <string name="panelChangeNotifications">通知</string>
     <string name="panelChangeOrigin">パネルはプロジェクトのコードの場所やプッシュ先を変更しません。何も変更していません。</string>
+    <string name="panelChangeOwnWindow">%1$sは各コンピュータのウインドウごとの設定です。このデバイスの設定で変更してください。何も変更されていません。</string>
     <string name="panelChangePanel">パネルの配置</string>
     <string name="panelChangePanelCollapse">パネルを折りたたむ・開く</string>
     <string name="panelChangePersonalResources">個人リソース</string>

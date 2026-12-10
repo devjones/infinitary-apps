@@ -3053,6 +3053,7 @@
     <string name="panelChangeFirstmateModel">Le modèle du second</string>
     <string name="panelChangeFont">Polices</string>
     <string name="panelChangeHomeMoveCancel">Annuler un déplacement du registre</string>
+    <string name="panelChangeHomeOnly">%1$s reste sur l’ordinateur où tourne votre second. Modifiez-le dans la fenêtre d’Infinitary sur cet ordinateur. Rien n’a été modifié.</string>
     <string name="panelChangeInboxLink">Lier une boîte de réception</string>
     <string name="panelChangeIntegrationCheck">Vérifier une intégration</string>
     <string name="panelChangeIntegrationSettings">Les réglages d’une intégration</string>
@@ -3065,6 +3066,7 @@
     <string name="panelChangeNotGranted">Ce panneau ne peut pas modifier %1$s. Rien n’a été modifié.</string>
     <string name="panelChangeNotifications">Notifications</string>
     <string name="panelChangeOrigin">Un panneau ne modifie jamais l’endroit où se trouve le code d’un projet ni celui où il est poussé. Rien n’a été modifié.</string>
+    <string name="panelChangeOwnWindow">%1$s appartient à la fenêtre propre de chaque ordinateur. Modifiez-le dans les Réglages de cet appareil. Rien n’a été modifié.</string>
     <string name="panelChangePanel">L’emplacement des panneaux</string>
     <string name="panelChangePanelCollapse">Replier ou ouvrir un panneau</string>
     <string name="panelChangePersonalResources">Vos ressources personnelles</string>

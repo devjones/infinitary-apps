@@ -108,6 +108,8 @@ const HOME_RESET = contractChange("home-reset");
 const PICTURE_SETS = contractChange("message-picture-sets");
 /** The first mate takes any attached file up to 25 MB together in one message (docs/composer.md, "Files"). */
 const ANY_FILES = contractChange("message-any-files");
+/** A panel's setting change from a view (`panel-settings-from-a-view.md`). */
+const PANEL_SETTINGS = contractChange("panel-settings-from-a-view");
 /** The first mate takes >25 MB file references up to 1 GB (`message-file-references.md`). */
 const FILE_REFERENCES = contractChange("message-file-references");
 /** A project's name and tags changed from here (`paired-project-edits.md`). */
@@ -825,6 +827,7 @@ export class ViewBackend {
       ...(listsChange(state.homeChanges, HOME_RESET) ? { homeResets: true as const } : {}),
       ...(listsChange(state.homeChanges, PICTURE_SETS) ? { pictureSets: true as const } : {}),
       ...(listsChange(state.homeChanges, ANY_FILES) ? { anyFiles: true as const } : {}),
+      ...(listsChange(state.homeChanges, PANEL_SETTINGS) ? { panelSettings: true as const } : {}),
       ...(listsChange(state.homeChanges, FILE_REFERENCES) ? { fileReferences: true as const } : {}),
       ...(listsChange(state.homeChanges, SIGN_IN_ATTEMPTS)
         ? { signInAttempts: true as const }

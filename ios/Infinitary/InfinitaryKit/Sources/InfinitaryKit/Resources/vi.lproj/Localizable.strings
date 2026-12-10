@@ -2541,6 +2541,7 @@
 "panelChangeFirstmateModel" = "Mô hình của thuyền phó";
 "panelChangeFont" = "Phông chữ";
 "panelChangeHomeMoveCancel" = "Hủy việc chuyển hồ sơ";
+"panelChangeHomeOnly" = "%1$@ thuộc về máy tính nơi thuyền phó của bạn chạy. Hãy thay đổi trong cửa sổ Infinitary trên máy đó. Không có gì thay đổi.";
 "panelChangeInboxLink" = "Liên kết hộp thư đến";
 "panelChangeIntegrationCheck" = "Kiểm tra một tích hợp";
 "panelChangeIntegrationSettings" = "Cài đặt của một tích hợp";
@@ -2553,6 +2554,7 @@
 "panelChangeNotGranted" = "Bảng này không được phép thay đổi %1$@. Không có gì thay đổi.";
 "panelChangeNotifications" = "Thông báo";
 "panelChangeOrigin" = "Bảng không bao giờ thay đổi nơi lưu trữ mã nguồn của dự án hay nơi đẩy lên. Không có gì thay đổi.";
+"panelChangeOwnWindow" = "%1$@ thuộc về cửa sổ riêng của từng máy tính. Hãy thay đổi trong Cài đặt của thiết bị này. Không có gì thay đổi.";
 "panelChangePanel" = "Vị trí đặt các bảng";
 "panelChangePanelCollapse" = "Thu gọn hoặc mở một bảng";
 "panelChangePersonalResources" = "Tài nguyên cá nhân của bạn";

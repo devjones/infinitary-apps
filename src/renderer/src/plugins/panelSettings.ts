@@ -1,7 +1,11 @@
 import * as m from "@shared/i18n/messages.generated";
+import { panelChangePlace } from "@shared/panelChangePlace";
 import type { PanelMoveResult, PanelSettingChanges } from "@shared/personal/contracts";
 import { actionNameSchema } from "@shared/plugins/manifest";
+import type { ThisMac } from "@shared/thisMac";
 import { z } from "zod";
+import { useShellStore } from "../app/store";
+import { changesOff, changesOffWords, isView } from "../devices/viewWords";
 
 /**
  * Changing a setting from a panel, the window's side (docs/ui-plugins.md,
@@ -25,8 +29,29 @@ export type SettingChanger = (
   value: Record<string, unknown>,
 ) => Promise<PanelMoveResult>;
 
+/**
+ * A press while the first mate's computer is out of reach, or this window
+ * may only read, answers at once in the words a card's button says, and is
+ * never sent later: the grant stays through a drop so the page is not
+ * rebuilt (`viewPanelChanges`).
+ */
+export async function changeFrom(
+  thisMac: ThisMac | null,
+  send: SettingChanger,
+  ...[extensionId, action, value]: Parameters<SettingChanger>
+): Promise<PanelMoveResult> {
+  if (isView(thisMac) && changesOff(thisMac)) return { ok: false, text: changesOffWords(thisMac) };
+  return send(extensionId, action, value);
+}
+
 const changeForReal: SettingChanger = (extensionId, action, value) =>
-  window.infinitary.plugins.changeSetting(extensionId, action, value);
+  changeFrom(
+    useShellStore.getState().thisMac,
+    (id, name, to) => window.infinitary.plugins.changeSetting(id, name, to),
+    extensionId,
+    action,
+    value,
+  );
 
 const changeSchema = z.strictObject({
   action: actionNameSchema,
@@ -67,4 +92,25 @@ export function frameSettingsAction(
     const arg = (value ?? {}) as { action?: unknown; value?: unknown };
     return settings.change(arg.action as never, arg.value as Record<string, unknown>);
   };
+}
+
+/**
+ * The granted settings a panel may change in this window (docs/ui-plugins.md,
+ * "Changing settings"): every one in the window of the first mate's computer.
+ * In a window of another computer, none while the first mate there does not
+ * take the change from a view (`panelSettings`, the
+ * `panel-settings-from-a-view` contract change) or this window may only read
+ * (`readOnly`); otherwise the settings that live with the first mate and this
+ * window's own, never those that stay with the first mate's computer. A
+ * contact drop keeps them: the grant is in the frame's config, so dropping it
+ * would rebuild the page on every drop and return, and a press meanwhile
+ * answers with the wait words instead (`changeFrom`).
+ */
+export function viewPanelChanges(
+  thisMac: ThisMac | null,
+  granted: readonly string[],
+): readonly string[] {
+  if (!isView(thisMac)) return granted;
+  if (thisMac.panelSettings !== true || thisMac.readOnly !== null) return [];
+  return granted.filter((action) => panelChangePlace(action) !== "home");
 }

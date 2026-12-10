@@ -28,7 +28,13 @@ import type { RemoteLoginRefusedAnswer } from "@shared/remoteLogin";
 import { opensPullRequest, repoRemovalRefusal } from "@shared/repos";
 import { resolveTakingWork } from "@shared/workComputer";
 import { WORK_SETUP_ONLY } from "@shared/workSetup";
-import { asAView, askedFromAView, askingView, askingViewLists } from "./askedFromAView";
+import {
+  asAView,
+  askedFromAView,
+  askingView,
+  askingViewActor,
+  askingViewLists,
+} from "./askedFromAView";
 import { batchesViewOf } from "./batches/viewSources";
 import { browserPolicyResult, withoutBrowserAttachment } from "./browser/browserPolicy";
 import { type BrowserViewer, BrowserViews } from "./browser/browserViews";
@@ -65,7 +71,7 @@ import {
   appPanelsFor,
   appPanelVersion,
 } from "./personal/appPanelsServed";
-import { panelChange } from "./personal/panelChange";
+import { panelChange, windowOfDevice } from "./personal/panelChange";
 import { readPanelGraph } from "./personal/panelGraph";
 import {
   type PanelLibraryFile,
@@ -1536,7 +1542,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       services.personal.integrationsRequest(extensionId, request, options),
     "inf:plugins:ask-again": (extensionId, integration, action) =>
       services.personal.askAgain(extensionId, integration, action),
-    // A panel's change of a setting it was granted, run as the captain (`personal/panelChange.ts`).
+    // A panel's change of a setting it was granted, run as the captain
+    // (`personal/panelChange.ts`), from whichever window or phone asked it.
     "inf:plugins:settings:change": (extensionId, action, value) =>
       panelChange(
         outer,
@@ -1546,6 +1553,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         extensionId,
         action,
         value,
+        askingViewActor(),
+        windowOfDevice(outer),
       ),
   };
 
@@ -1753,9 +1762,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       );
       return result;
     }
-    // A change asked of a paired Mac's window waits on that connection, so
+    // A change asked of a paired Mac's window, by the first mate or a panel
+    // pressed there, waits on that connection, so
     // it holds only that window's other changes, never this computer's.
-    const window = actor?.kind === "firstmate" ? actor.window : undefined;
+    const window =
+      actor?.kind === "firstmate" || actor?.kind === "captain" ? actor.window : undefined;
     if (window) {
       const result = (windowTails.get(window.deviceId) ?? Promise.resolve()).then(() =>
         dispatch(channel, rawArgs, actor),

@@ -2849,6 +2849,7 @@
     <string name="panelChangeFirstmateModel">大副的模型</string>
     <string name="panelChangeFont">字體</string>
     <string name="panelChangeHomeMoveCancel">取消記錄的遷移</string>
+    <string name="panelChangeHomeOnly">%1$s屬於執行大副的那台電腦。請在那台電腦的 Infinitary 視窗中變更。沒有任何更改。</string>
     <string name="panelChangeInboxLink">連結收件匣</string>
     <string name="panelChangeIntegrationCheck">檢查整合</string>
     <string name="panelChangeIntegrationSettings">整合的設定</string>
@@ -2861,6 +2862,7 @@
     <string name="panelChangeNotGranted">此面板不能變更 %1$s。沒有任何變更。</string>
     <string name="panelChangeNotifications">通知</string>
     <string name="panelChangeOrigin">面板從不變更專案程式碼所在的位置或推送到的位置。沒有任何變更。</string>
+    <string name="panelChangeOwnWindow">%1$s屬於每台電腦自己的視窗。請在此裝置自己的設定中變更。沒有任何更改。</string>
     <string name="panelChangePanel">面板的位置</string>
     <string name="panelChangePanelCollapse">摺疊或展開面板</string>
     <string name="panelChangePersonalResources">你的個人資源</string>

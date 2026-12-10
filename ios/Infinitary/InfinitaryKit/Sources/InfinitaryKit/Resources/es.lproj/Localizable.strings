@@ -2541,6 +2541,7 @@
 "panelChangeFirstmateModel" = "El modelo del primer oficial";
 "panelChangeFont" = "Fuentes";
 "panelChangeHomeMoveCancel" = "Cancelar un traslado del registro";
+"panelChangeHomeOnly" = "%1$@ pertenece al ordenador donde se ejecuta tu primer oficial. Cámbialo en la ventana de Infinitary de ese ordenador. No se cambió nada.";
 "panelChangeInboxLink" = "Vincular una bandeja de entrada";
 "panelChangeIntegrationCheck" = "Comprobar una integración";
 "panelChangeIntegrationSettings" = "Los ajustes de una integración";
@@ -2553,6 +2554,7 @@
 "panelChangeNotGranted" = "Este panel no puede cambiar %1$@. No se cambió nada.";
 "panelChangeNotifications" = "Notificaciones";
 "panelChangeOrigin" = "Un panel nunca cambia dónde está el código de un proyecto ni adónde se envía. No se cambió nada.";
+"panelChangeOwnWindow" = "%1$@ pertenece a la ventana propia de cada ordenador. Cámbialo en los Ajustes de este dispositivo. No se cambió nada.";
 "panelChangePanel" = "Dónde están los paneles";
 "panelChangePanelCollapse" = "Plegar o abrir un panel";
 "panelChangePersonalResources" = "Tus recursos personales";

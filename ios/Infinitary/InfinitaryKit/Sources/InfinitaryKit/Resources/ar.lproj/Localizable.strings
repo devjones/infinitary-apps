@@ -2541,6 +2541,7 @@
 "panelChangeFirstmateModel" = "نموذج نائب القبطان";
 "panelChangeFont" = "الخطوط";
 "panelChangeHomeMoveCancel" = "إلغاء نقل السجل";
+"panelChangeHomeOnly" = "%1$@ يبقى على الحاسوب الذي يعمل عليه نائب القبطان. غيّره في نافذة Infinitary هناك. لم يتغير شيء.";
 "panelChangeInboxLink" = "ربط صندوق وارد";
 "panelChangeIntegrationCheck" = "فحص تكامل";
 "panelChangeIntegrationSettings" = "إعدادات تكامل";
@@ -2553,6 +2554,7 @@
 "panelChangeNotGranted" = "لا يمكن لهذه اللوحة تغيير %1$@. لم يتغير شيء.";
 "panelChangeNotifications" = "الإشعارات";
 "panelChangeOrigin" = "لا تغيّر اللوحة أبدًا مكان رمز المشروع أو المكان الذي يُدفع إليه. لم يتغير شيء.";
+"panelChangeOwnWindow" = "%1$@ يخص نافذة كل حاسوب. غيّره في إعدادات هذا الجهاز. لم يتغير شيء.";
 "panelChangePanel" = "أماكن اللوحات";
 "panelChangePanelCollapse" = "طي لوحة أو فتحها";
 "panelChangePersonalResources" = "مواردك الشخصية";

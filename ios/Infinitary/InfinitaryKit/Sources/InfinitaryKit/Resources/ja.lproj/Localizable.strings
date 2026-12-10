@@ -2541,6 +2541,7 @@
 "panelChangeFirstmateModel" = "一等航海士のモデル";
 "panelChangeFont" = "フォント";
 "panelChangeHomeMoveCancel" = "記録の移動を取り消す";
+"panelChangeHomeOnly" = "%1$@は一等航海士が動いているコンピュータのものです。そのコンピュータのInfinitaryのウインドウで変更してください。何も変更されていません。";
 "panelChangeInboxLink" = "受信トレイをリンク";
 "panelChangeIntegrationCheck" = "連携を確認";
 "panelChangeIntegrationSettings" = "連携の設定";
@@ -2553,6 +2554,7 @@
 "panelChangeNotGranted" = "このパネルは %1$@ を変更できません。何も変更していません。";
 "panelChangeNotifications" = "通知";
 "panelChangeOrigin" = "パネルはプロジェクトのコードの場所やプッシュ先を変更しません。何も変更していません。";
+"panelChangeOwnWindow" = "%1$@は各コンピュータのウインドウごとの設定です。このデバイスの設定で変更してください。何も変更されていません。";
 "panelChangePanel" = "パネルの配置";
 "panelChangePanelCollapse" = "パネルを折りたたむ・開く";
 "panelChangePersonalResources" = "個人リソース";

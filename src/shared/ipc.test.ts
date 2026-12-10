@@ -726,6 +726,9 @@ describe("ipc contract", () => {
       "inf:plugins:personal:mounts",
       "inf:plugins:remove",
       "inf:plugins:retry",
+      // The captain asked why the Batches panel on another device shows no Start or Pause:
+      // a panel's granted setting change from any window (panel-settings-from-a-view).
+      "inf:plugins:settings:change",
       "inf:plugins:update",
       "inf:policy:get",
       "inf:projects:list",

@@ -2541,6 +2541,7 @@
 "panelChangeFirstmateModel" = "O modelo do imediato";
 "panelChangeFont" = "Fontes";
 "panelChangeHomeMoveCancel" = "Cancelar uma mudança do registro";
+"panelChangeHomeOnly" = "%1$@ fica no computador onde seu imediato roda. Altere na janela do Infinitary nesse computador. Nada foi alterado.";
 "panelChangeInboxLink" = "Vincular uma caixa de entrada";
 "panelChangeIntegrationCheck" = "Verificar uma integração";
 "panelChangeIntegrationSettings" = "As configurações de uma integração";
@@ -2553,6 +2554,7 @@
 "panelChangeNotGranted" = "Este painel não pode alterar %1$@. Nada foi alterado.";
 "panelChangeNotifications" = "Notificações";
 "panelChangeOrigin" = "Um painel nunca altera onde fica o código de um projeto nem para onde ele é enviado. Nada foi alterado.";
+"panelChangeOwnWindow" = "%1$@ pertence à janela de cada computador. Altere nos Ajustes deste dispositivo. Nada foi alterado.";
 "panelChangePanel" = "Onde ficam os painéis";
 "panelChangePanelCollapse" = "Recolher ou abrir um painel";
 "panelChangePersonalResources" = "Seus recursos pessoais";

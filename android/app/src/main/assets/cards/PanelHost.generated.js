@@ -78015,6 +78015,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Cancel a move of the record`;
   }
+  function panelChangeHomeOnly(input2) {
+    const setting = input2.setting;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${setting} يبقى على الحاسوب الذي يعمل عليه نائب القبطان. غيّره في نافذة Infinitary هناك. لم يتغير شيء.`;
+      case "de":
+        return `${setting} gehört zu dem Computer, auf dem dein erster Offizier läuft. Ändere es dort im Fenster von Infinitary. Nichts wurde geändert.`;
+      case "es":
+        return `${setting} pertenece al ordenador donde se ejecuta tu primer oficial. Cámbialo en la ventana de Infinitary de ese ordenador. No se cambió nada.`;
+      case "fr":
+        return `${setting} reste sur l’ordinateur où tourne votre second. Modifiez-le dans la fenêtre d’Infinitary sur cet ordinateur. Rien n’a été modifié.`;
+      case "ja":
+        return `${setting}は一等航海士が動いているコンピュータのものです。そのコンピュータのInfinitaryのウインドウで変更してください。何も変更されていません。`;
+      case "ko":
+        return `${setting}은(는) 일등항해사가 실행되는 컴퓨터에 속해요. 그 컴퓨터의 Infinitary 창에서 바꿔 주세요. 아무것도 바뀌지 않았어요.`;
+      case "pt-BR":
+        return `${setting} fica no computador onde seu imediato roda. Altere na janela do Infinitary nesse computador. Nada foi alterado.`;
+      case "ru":
+        return `${setting} относится к компьютеру, на котором работает ваш старпом. Измените это в окне Infinitary на нём. Ничего не изменено.`;
+      case "vi":
+        return `${setting} thuộc về máy tính nơi thuyền phó của bạn chạy. Hãy thay đổi trong cửa sổ Infinitary trên máy đó. Không có gì thay đổi.`;
+      case "zh-Hans":
+        return `${setting}属于运行大副的那台电脑。请在那台电脑的 Infinitary 窗口中更改。没有任何更改。`;
+      case "zh-Hant":
+        return `${setting}屬於執行大副的那台電腦。請在那台電腦的 Infinitary 視窗中變更。沒有任何更改。`;
+      case "en-XA":
+        return `[${setting} šţáýš ŵîţĥ ţĥé çöɱþûţéŕ ýöûŕ ƒîŕšţ ɱáţé ŕûñš öñ. Çĥáñĝé îţ îñ Îñƒîñîţáŕý'š ŵîñðöŵ ţĥéŕé. Ñöţĥîñĝ ŵáš çĥáñĝéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${setting}‮ stays with the computer your first mate runs on. Change it in Infinitary's window there. Nothing was changed.‬`;
+    }
+    return `${setting} stays with the computer your first mate runs on. Change it in Infinitary's window there. Nothing was changed.`;
+  }
   function panelChangeInboxLink() {
     switch (currentLanguage()) {
       case "ar":
@@ -78387,6 +78419,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮A panel never changes where a project's code lives or where it is pushed. Nothing was changed.‬`;
     }
     return `A panel never changes where a project's code lives or where it is pushed. Nothing was changed.`;
+  }
+  function panelChangeOwnWindow(input2) {
+    const setting = input2.setting;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${setting} يخص نافذة كل حاسوب. غيّره في إعدادات هذا الجهاز. لم يتغير شيء.`;
+      case "de":
+        return `${setting} gehört zum eigenen Fenster jedes Computers. Ändere es in den Einstellungen dieses Geräts. Nichts wurde geändert.`;
+      case "es":
+        return `${setting} pertenece a la ventana propia de cada ordenador. Cámbialo en los Ajustes de este dispositivo. No se cambió nada.`;
+      case "fr":
+        return `${setting} appartient à la fenêtre propre de chaque ordinateur. Modifiez-le dans les Réglages de cet appareil. Rien n’a été modifié.`;
+      case "ja":
+        return `${setting}は各コンピュータのウインドウごとの設定です。このデバイスの設定で変更してください。何も変更されていません。`;
+      case "ko":
+        return `${setting}은(는) 각 컴퓨터의 창마다 따로 있어요. 이 기기의 설정에서 바꿔 주세요. 아무것도 바뀌지 않았어요.`;
+      case "pt-BR":
+        return `${setting} pertence à janela de cada computador. Altere nos Ajustes deste dispositivo. Nada foi alterado.`;
+      case "ru":
+        return `${setting} относится к собственному окну каждого компьютера. Измените это в настройках этого устройства. Ничего не изменено.`;
+      case "vi":
+        return `${setting} thuộc về cửa sổ riêng của từng máy tính. Hãy thay đổi trong Cài đặt của thiết bị này. Không có gì thay đổi.`;
+      case "zh-Hans":
+        return `${setting}属于每台电脑自己的窗口。请在此设备自己的设置中更改。没有任何更改。`;
+      case "zh-Hant":
+        return `${setting}屬於每台電腦自己的視窗。請在此裝置自己的設定中變更。沒有任何更改。`;
+      case "en-XA":
+        return `[${setting} ƀéļöñĝš ţö éáçĥ çöɱþûţéŕ'š öŵñ ŵîñðöŵ. Çĥáñĝé îţ îñ ţĥîš ðéṽîçé'š öŵñ Šéţţîñĝš. Ñöţĥîñĝ ŵáš çĥáñĝéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${setting}‮ belongs to each computer's own window. Change it in this device's own Settings. Nothing was changed.‬`;
+    }
+    return `${setting} belongs to each computer's own window. Change it in this device's own Settings. Nothing was changed.`;
   }
   function panelChangePanel() {
     switch (currentLanguage()) {
@@ -198629,6 +198693,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangeFirstmateModel,
     panelChangeFont,
     panelChangeHomeMoveCancel,
+    panelChangeHomeOnly,
     panelChangeInboxLink,
     panelChangeIntegrationCheck,
     panelChangeIntegrationSettings,
@@ -198641,6 +198706,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangeNotGranted,
     panelChangeNotifications,
     panelChangeOrigin,
+    panelChangeOwnWindow,
     panelChangePanel,
     panelChangePanelCollapse,
     panelChangePersonalResources,
@@ -204256,6 +204322,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangeFirstmateModel": [],
     "panelChangeFont": [],
     "panelChangeHomeMoveCancel": [],
+    "panelChangeHomeOnly": ["setting"],
     "panelChangeInboxLink": [],
     "panelChangeIntegrationCheck": [],
     "panelChangeIntegrationSettings": [],
@@ -204268,6 +204335,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangeNotGranted": ["setting"],
     "panelChangeNotifications": [],
     "panelChangeOrigin": [],
+    "panelChangeOwnWindow": ["setting"],
     "panelChangePanel": [],
     "panelChangePanelCollapse": [],
     "panelChangePersonalResources": [],
@@ -217402,6 +217470,13 @@ ${FRAME_KEYBOARD_SCRIPT}
        * (docs/composer.md, "Files").
        */
       anyFiles: literal(true).optional(),
+      /**
+       * The first mate's computer takes a panel's setting change from this
+       * window (the `panel-settings-from-a-view` contract change), so its
+       * panels get the settings they were granted (docs/ui-plugins.md,
+       * "Changing settings").
+       */
+      panelSettings: literal(true).optional(),
       /**
        * The first mate takes >25 MB file references in one message (the
        * `message-file-references` contract change), so a computer that runs work

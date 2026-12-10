@@ -2541,6 +2541,7 @@
 "panelChangeFirstmateModel" = "Modell des Ersten Offiziers";
 "panelChangeFont" = "Schriften";
 "panelChangeHomeMoveCancel" = "Umzug der Aufzeichnung abbrechen";
+"panelChangeHomeOnly" = "%1$@ gehört zu dem Computer, auf dem dein erster Offizier läuft. Ändere es dort im Fenster von Infinitary. Nichts wurde geändert.";
 "panelChangeInboxLink" = "Postfach verknüpfen";
 "panelChangeIntegrationCheck" = "Integration prüfen";
 "panelChangeIntegrationSettings" = "Einstellungen einer Integration";
@@ -2553,6 +2554,7 @@
 "panelChangeNotGranted" = "Dieses Panel darf %1$@ nicht ändern. Nichts wurde geändert.";
 "panelChangeNotifications" = "Mitteilungen";
 "panelChangeOrigin" = "Ein Panel ändert nie, wo der Code eines Projekts liegt oder wohin er gepusht wird. Nichts wurde geändert.";
+"panelChangeOwnWindow" = "%1$@ gehört zum eigenen Fenster jedes Computers. Ändere es in den Einstellungen dieses Geräts. Nichts wurde geändert.";
 "panelChangePanel" = "Wo Panels sitzen";
 "panelChangePanelCollapse" = "Panel ein- oder ausklappen";
 "panelChangePersonalResources" = "Deine persönlichen Ressourcen";
