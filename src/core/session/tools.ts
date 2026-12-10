@@ -635,9 +635,14 @@ export type SecretUsesElsewhere = {
    * A bring from another tool there, raised on the home's own card, and its
    * press, delivery, status and withdrawal (docs/secrets.md, "Bringing
    * secrets from another tool"); absent where that computer's command
-   * offers no bring.
+   * offers no bring. `call` is the work call's own id: a press's kept keys
+   * go to one `next` call, and again only to that call asked again.
    */
-  bring?(computer: UseComputer, input: PlacedSecretBringInput): Promise<PlacedSecretBringAnswer>;
+  bring?(
+    computer: UseComputer,
+    input: PlacedSecretBringInput,
+    call: string,
+  ): Promise<PlacedSecretBringAnswer>;
 };
 
 export type ToolOutput = {

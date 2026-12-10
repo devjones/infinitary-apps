@@ -462,6 +462,35 @@ export class ProtectedSecrets implements SecretsBackend {
     );
   }
 
+  /**
+   * A bring's kept keys for a program on a computer that runs work
+   * (docs/secrets.md, "A tool on a computer that runs work"): the run that
+   * computer bound, as one-time a use as a bring here (`prepareBringProgram`),
+   * so a saved Allow never skips the confirmation, and its keys go there once
+   * through `use.hand`. No allowance or project key: a bring here has neither.
+   */
+  async prepareBringElsewhere(use: ElsewhereUse, request: string): Promise<Prepared> {
+    if (this.recovering || this.retired) return undefined;
+    const ready = this.ready;
+    const input = elsewhereInjection(use);
+    // A bring reads only what the program prints: no file argument is bound.
+    if (!ready || !input || use.facts.inputs.length > 0 || !(await this.custodyCurrent()))
+      return undefined;
+    const entries = await this.crewEntries(ready, input.env);
+    if (!entries) return undefined;
+    const facts = structuredClone(use.facts);
+    const recipient: PreparedRecipient = {
+      facts,
+      ...elsewhereOperations(use.computer.id, facts, undefined),
+      // That computer checks its bound files again right before the start.
+      check: async () => true,
+      launch: async (values, _base, authorized, launched) =>
+        authorized() ? use.hand(request, values, authorized, launched) : "changed",
+      dispose: async () => {},
+    };
+    return this.offerUse(ready, request, input, entries, recipient, {}, use.computer, true);
+  }
+
   /** Every secret a crew request names, each one the crew may use; nothing when any is not. */
   private async crewEntries(
     ready: Ready,

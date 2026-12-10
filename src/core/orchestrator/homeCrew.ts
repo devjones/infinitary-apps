@@ -502,7 +502,8 @@ export function startHomeCrew({
               // An ask there is the same ask as one here: the task's own, raised on this Mac's card.
               ask: (_computer, input) => later.secrets().askElsewhere(taskId, input),
               // A bring there is kept here; the card names that computer.
-              bring: (computer, input) => later.secretBrings().elsewhere(taskId, computer, input),
+              bring: (computer, input, call) =>
+                later.secretBrings().elsewhere(taskId, computer, input, call),
             }),
           },
         }

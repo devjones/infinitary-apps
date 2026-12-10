@@ -169,6 +169,7 @@ When the tool is on another of your computers that runs work, name that computer
 The card still appears on the computer where your first mate lives, with an **On computer** line naming the computer the command runs on.
 When you choose **Bring into Secrets**, that computer runs the command and sends only the secrets you ticked, once, over the connection between your computers.
 **Read it** sends every value the file holds once, so the card can list their names, and Secrets still keeps only what you tick.
+When that command needs a key Secrets keeps, you confirm it the same way, and Infinitary sends the key to that computer for that one run only.
 
 ## Keys for your integrations
 

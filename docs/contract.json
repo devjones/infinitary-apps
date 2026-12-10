@@ -136927,6 +136927,118 @@
                             "additionalProperties": false
                           }
                         ]
+                      },
+                      "unlock": {
+                        "type": "object",
+                        "properties": {
+                          "executable": {
+                            "type": "object",
+                            "properties": {
+                              "path": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "sha256": {
+                                "type": "string",
+                                "pattern": "^[0-9a-f]{64}$"
+                              },
+                              "copied": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "sha256",
+                              "copied"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "interpreter": {
+                            "type": "object",
+                            "properties": {
+                              "path": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "sha256": {
+                                "type": "string",
+                                "pattern": "^[0-9a-f]{64}$"
+                              },
+                              "copied": {
+                                "type": "boolean"
+                              },
+                              "arg": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "sha256",
+                              "copied"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "argv": {
+                            "minItems": 1,
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "inputs": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "path": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "sha256": {
+                                  "type": "string",
+                                  "pattern": "^[0-9a-f]{64}$"
+                                },
+                                "index": {
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "required": [
+                                "path",
+                                "sha256",
+                                "index"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "cwd": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "env": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string"
+                            },
+                            "additionalProperties": {
+                              "type": "string"
+                            }
+                          },
+                          "delivery": {
+                            "type": "string",
+                            "const": "environment"
+                          }
+                        },
+                        "required": [
+                          "executable",
+                          "argv",
+                          "inputs",
+                          "cwd",
+                          "env",
+                          "delivery"
+                        ],
+                        "additionalProperties": false
                       }
                     },
                     "required": [
@@ -137508,6 +137620,15 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "keys": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "string"
+                    }
                   }
                 },
                 "required": [

@@ -52,6 +52,11 @@ export type SecretUsesThereOptions = {
   /** The environment a recipient keeps its few variables from (`hostEnv`). */
   environment: () => NodeJS.ProcessEnv;
   log?: (line: string) => void;
+  /**
+   * Where this task's receipts are kept on this computer's disk, never a
+   * value (`PlacedTasks.secretReceipts`), so they outlive a restart here.
+   */
+  kept?: { read(): UseReceipt[]; write(receipts: UseReceipt[]): void };
 };
 
 type Ended = Extract<PlacedSecretUseInput, { op: "ended" }>["result"];
@@ -97,13 +102,23 @@ export class SecretUsesThere implements SecretsCommand {
   cancelBring?: SecretBringCommand["cancelBring"];
   /** The home's brings for this task while it takes them; one follower, so a press runs once. */
   private bringsHome: SecretBringsHome | undefined;
+  private bringsTakeKeys = false;
   private brings: SecretBringsThere | undefined;
 
-  constructor(private readonly options: SecretUsesThereOptions) {}
+  constructor(private readonly options: SecretUsesThereOptions) {
+    // Nothing in this process follows a use asked before it started.
+    for (const receipt of options.kept?.read() ?? [])
+      this.receiptsSeen.set(receipt.request, afterRestart(receipt));
+  }
 
-  /** The home takes brings from here, or no longer does (a conversation opened again without them). */
-  offerBrings(home: SecretBringsHome | undefined): void {
+  /**
+   * The home takes brings from here, or no longer does (a conversation opened
+   * again without them). `takesKeys` says whether it lists
+   * `secret-bring-uses-elsewhere`, so a bring may hand kept keys to a program here.
+   */
+  offerBrings(home: SecretBringsHome | undefined, takesKeys = false): void {
     this.bringsHome = home;
+    this.bringsTakeKeys = takesKeys;
     if (!home) {
       this.bring = undefined;
       this.bringStatus = undefined;
@@ -118,6 +133,7 @@ export class SecretUsesThere implements SecretsCommand {
           return this.bringsHome(input);
         },
         environment: this.options.environment,
+        keysRunsDir: () => (this.bringsTakeKeys ? this.options.runsDir : undefined),
         ...(this.options.log ? { log: this.options.log } : {}),
       });
     this.brings = brings;
@@ -221,9 +237,18 @@ export class SecretUsesThere implements SecretsCommand {
     return asked;
   }
 
+  /**
+   * The home's receipt, or this task's kept one when the home no longer
+   * knows the use as this task's here (either side started again since),
+   * read as the home's journal reads a use a restart cut off.
+   */
   async status(request: string): Promise<UseReceipt | undefined> {
     const answer = await this.options.home.use({ op: "status", request });
-    return this.seen("receipt" in answer ? answer.receipt : null);
+    const receipt = this.seen("receipt" in answer ? answer.receipt : null);
+    if (receipt) return receipt;
+    const kept = this.receiptsSeen.get(request);
+    if (!kept || this.running.has(request)) return kept ? { ...kept } : undefined;
+    return this.seen(afterRestart(kept));
   }
 
   async cancel(request: string): Promise<UseReceipt | undefined> {
@@ -362,6 +387,25 @@ export class SecretUsesThere implements SecretsCommand {
     if (!receipt) return undefined;
     const kept = { ...receipt };
     this.receiptsSeen.set(kept.request, kept);
+    try {
+      this.options.kept?.write(this.receipts());
+    } catch {
+      // The receipt still answers from memory; only a restart here forgets it.
+      // i18n-exempt: a log line, never shown
+      this.options.log?.("a Secrets receipt could not be kept on disk");
+    }
     return { ...kept };
   }
+}
+
+/**
+ * A receipt no process here follows any more, as the home's journal reads a
+ * use a restart cut off (docs/secrets.md, "Journal and reconciliation"): one
+ * still waiting is `invalidated`, and one executing is `unknown`, since its
+ * program may have run.
+ */
+function afterRestart(receipt: UseReceipt): UseReceipt {
+  if (receipt.state === "waiting") return { ...receipt, state: "invalidated" };
+  if (receipt.state === "executing") return { ...receipt, state: "unknown" };
+  return { ...receipt };
 }

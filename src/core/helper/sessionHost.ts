@@ -152,6 +152,8 @@ const JOINED_CREW_PROMPT = contractChange("joined-crew-prompt");
 const SECRET_ASK_HOW = contractChange("secret-ask-how");
 /** A home that answers a status read of an ask (`secret-ask-status.md`). */
 const SECRET_ASK_STATUS = contractChange("secret-ask-status");
+/** A home that hands a bring's kept keys to its program here (`secret-bring-uses-elsewhere.md`). */
+const SECRET_BRING_USES_ELSEWHERE = contractChange("secret-bring-uses-elsewhere");
 
 type Flush = { seq: number; resolve: () => void; reject: (error: Error) => void };
 
@@ -1366,6 +1368,11 @@ export class SessionHost {
       new SecretUsesThere({
         runsDir,
         environment: () => hostEnv(),
+        kept: {
+          read: () => this.options.tasks.secretReceipts(held.task),
+          write: (receipts) => this.options.tasks.keepSecretReceipts(held.task, receipts),
+        },
+        log: (line) => this.log(line),
         home: {
           list: () => catalog.list(),
           use: async (input) =>
@@ -1398,6 +1405,7 @@ export class SessionHost {
               await this.call(held, "inf:work:secret-bring", { callId: randomUUID(), input }),
             )
         : undefined,
+      listsChange(this.options.homeChanges?.() ?? null, SECRET_BRING_USES_ELSEWHERE),
     );
     return uses;
   }

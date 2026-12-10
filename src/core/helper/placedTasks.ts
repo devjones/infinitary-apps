@@ -20,6 +20,7 @@ import {
 } from "@shared/cardPictures";
 import { turnFailedSchema } from "@shared/events";
 import type { KeptFilesKeep } from "@shared/keptFiles";
+import { secretStateSchema } from "@shared/secrets";
 import {
   PLACED_COPY_CHUNK_BYTES,
   type PlacedEventRecord,
@@ -144,6 +145,15 @@ const PLACED_KEPT_PARTS: ReadonlySet<string> = new Set([
   "outbox.jsonl",
   "work",
 ]);
+
+/** One Secrets receipt as a task here keeps it: the closed receipt shape, so no value fits. */
+const keptSecretReceiptSchema = z.strictObject({
+  request: z.string().min(1),
+  state: secretStateSchema,
+  exitCode: z.number().int().optional(),
+  reason: z.literal("confirmation").optional(),
+});
+export type KeptSecretReceipt = z.infer<typeof keptSecretReceiptSchema>;
 
 export class PlacedTasks {
   readonly tasksDir: string;
@@ -669,6 +679,37 @@ export class PlacedTasks {
     } catch {
       // As the rows say: the next start says less.
     }
+  }
+
+  /**
+   * The task's Secrets receipts here (docs/secrets.md, "On a computer that
+   * runs work"): each use's request, state, exit code and why it was
+   * unavailable, never a value, so its command lists and answers them after
+   * this computer starts again. Rows that do not parse are left out.
+   */
+  secretReceipts(task: string): KeptSecretReceipt[] {
+    let raw: unknown;
+    try {
+      raw = JSON.parse(readFileSync(join(this.folders(task).root, "secret-receipts.json"), "utf8"));
+    } catch {
+      return [];
+    }
+    if (!Array.isArray(raw)) return [];
+    return raw.flatMap((row) => {
+      const receipt = keptSecretReceiptSchema.safeParse(row);
+      return receipt.success ? [receipt.data] : [];
+    });
+  }
+
+  /** Written whole, then moved into place, and never into a folder that is gone. */
+  keepSecretReceipts(task: string, receipts: readonly KeptSecretReceipt[]): void {
+    const { root } = this.folders(task);
+    if (!existsSync(root)) return;
+    const file = join(root, "secret-receipts.json");
+    const rows = receipts.map((receipt) => keptSecretReceiptSchema.parse(receipt));
+    const temporary = `${file}.next`;
+    writeFileSync(temporary, `${JSON.stringify(rows)}\n`, { mode: 0o600 });
+    renameSync(temporary, file);
   }
 
   /** A task id names a folder: anything but a minted one is refused before a path is built. */

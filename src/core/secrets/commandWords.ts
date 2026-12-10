@@ -162,10 +162,10 @@ export const SECRET_BRING_WORDS = {
   // i18n-exempt: served to the asking agent, which reads English
   unlockNotApproved:
     "The approval sent with Bring did not pass, so the program did not run and nothing was kept.",
-  /** A bring from a computer that runs work asks nothing that hands kept keys to a program there. */
+  /** A bring with kept keys from a computer that runs work whose home does not list `secret-bring-uses-elsewhere`. */
   // i18n-exempt: served to the asking agent, which reads English
   usesNotThere:
-    "Unlock keys (uses) are handed only to a program on the computer that keeps Secrets, so nothing was asked. Bring without uses, or name the tool and the secrets in your report so the first mate can start a task there.",
+    "The computer that keeps Secrets runs an older Infinitary that cannot hand unlock keys (uses) to a program on this computer, so nothing was asked. Bring without uses, or name the tool and the secrets in your report so the first mate can start a task on the computer that keeps Secrets.",
   /** The computer that runs work did not run the source and send what it read within the bring's lifetime. */
   // i18n-exempt: served to the asking agent, which reads English
   unreached:
