@@ -1,12 +1,13 @@
 import type { CrewApproval } from "@shared/approvalMode";
 import { describe, expect, it } from "vitest";
-import { approvalRefusal } from "./placedSpecs";
+import { ACTION_GATE, approvalRefusal } from "./placedSpecs";
 
 /**
  * Review INF-11094's R3 on the approval-modes-policy part of INF-10461's
- * plan: a computer without `crew-approval.md` is refused a crewmate outside
- * Full access or under review rules, and the refusal holds only while that is
- * still so, so its task goes on once the mode returns to Full access.
+ * plan: a computer that cannot ask the home's action gate (`action-gate.md`)
+ * is refused a crewmate outside Full access or under review rules, and the
+ * refusal holds only while that is still so, so its task goes on once the
+ * mode returns to Full access.
  */
 describe("a computer that cannot take the crew's approval", () => {
   const RULES = {
@@ -19,7 +20,7 @@ describe("a computer that cannot take the crew's approval", () => {
   it("is refused while the crew runs outside Full access, until the mode returns to it", () => {
     let now: CrewApproval = { mode: "auto", autoReview: RULES };
     const refusal = approvalRefusal({ approval: () => now }, "work-mac", () => false);
-    expect(refusal?.change).toBe("crew-approval");
+    expect(refusal?.change).toBe(ACTION_GATE);
     expect(refusal?.deviceId).toBe("work-mac");
     expect(refusal?.stillRequired?.()).toBe(true);
     now = { mode: "full", autoReview: RULES };
