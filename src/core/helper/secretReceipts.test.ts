@@ -35,6 +35,7 @@ const INPUT = {
   value: TOKEN,
   expectedVersion: 0,
   expectedRevision: null,
+  environment: "Production",
 } satisfies SecretEntryInput;
 const BUILD_MAC = { id: "work-mac-1", label: "Build Mac" };
 const TASK = "deploy-task";
