@@ -973,13 +973,14 @@ Its retry job names `!cancelled()` too: a job condition without a status functio
 Once the desktop sweep ends, the batch retries only the native and parallel Mac lanes that GitHub never placed, once, at the same source and on the same queue.
 Failed code checks or a failed group confirm prevent a retry; the later confirm waits for the retry.
 A cancellation without the allocation annotation never qualifies.
+The reading, `Read hosted Mac allocation cancellations`, and the recovery proof below wait out a server error or a lost connection on each GitHub read as the `failures` job does (`scripts/github-patience.mjs`), since either one's own failed check holds the batch, even one whose Mac lanes were all placed.
 After a passing retry and a successful batch verdict, a separate proof job whose name carries `[infinitary-recovery]` pairs each replaced check ID with its passing same-attempt retry job ID (`recordMacRecovery` in `scripts/batch-mac-retry.mjs`) and emits an `infinitary-recovered: <originalId>-><replacementId>[,...]` notice.
 A failed or missing retry still blocks.
 GitHub keeps the cancelled check and can still label the overall workflow failed even when the retry passed.
 Infinitary waits for the verdict instead of holding on an unplaced hosted-runner cancellation in the active batch attempt.
 After that attempt ends, it clears only the exact verified cancellation named by a passing `[infinitary-recovery]` job's notice and backed by its own distinct passing replacement job in that same attempt (`docs/forge.md`, "A held batch").
 Every unrelated failure still blocks.
-An alpha cut, a rehearsal's too, makes the same retry in `release.yml` (`planCutMacRetry` in `scripts/batch-mac-retry.mjs`) once its desktop checks end.
+An alpha cut, a rehearsal's too, makes the same retry in `release.yml` (`planCutMacRetry` in `scripts/batch-mac-retry.mjs`) once its desktop checks end, its reading waiting out GitHub not answering the same way.
 Since the cut confirms no failed test (`docs/alpha.md`, "Failed alpha checks"), it retries only when no job of the cut failed and every desktop check that neither passed nor skipped is a hosted Mac lane GitHub never placed.
 A passing retry then stands for the desktop checks in the update check's, the upload's and the publication's conditions; a retry GitHub again never places, or one that fails, holds the cut as the first refusal did, and a failed retry lane stops the cut like any failed job.
 GitHub still ends a recovered cut's run failed, though it published.

@@ -245,13 +245,20 @@ jobs:
             scripts/batch-pull.mjs
             scripts/batch-stop.mjs
             scripts/check-lanes.mjs
+            scripts/github-patience.mjs
             scripts/unplaced-jobs.mjs
           sparse-checkout-cone-mode: false
+      # Each read waits out a server error or a lost connection, as the
+      # failures job's do: this job's own failed check holds the batch, and a
+      # 502 on the run's jobs once held one with no Mac lane left unplaced
+      # (batch run 48409139967).
       - id: read
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
         with:
           script: |
             const {pathToFileURL} = require('node:url');
+            const {waitOutGitHub} = await import(pathToFileURL(`${process.env.GITHUB_WORKSPACE}/scripts/github-patience.mjs`).href);
+            waitOutGitHub(github, {log: core.info});
             const {planMacRetry} = await import(pathToFileURL(`${process.env.GITHUB_WORKSPACE}/scripts/batch-mac-retry.mjs`).href);
             await planMacRetry({github, context, core, attempt: Number(process.env.GITHUB_RUN_ATTEMPT)});
 
@@ -619,14 +626,19 @@ jobs:
             scripts/batch-pull.mjs
             scripts/batch-stop.mjs
             scripts/check-lanes.mjs
+            scripts/github-patience.mjs
             scripts/unplaced-jobs.mjs
           sparse-checkout-cone-mode: false
+      # Its reads wait out GitHub not answering too: a failed proof holds a
+      # batch whose retry and verdict passed.
       - uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
         env:
           REPLACED: ${{ needs.read-mac-retry.outputs.replaced }}
         with:
           script: |
             const {pathToFileURL} = require('node:url');
+            const {waitOutGitHub} = await import(pathToFileURL(`${process.env.GITHUB_WORKSPACE}/scripts/github-patience.mjs`).href);
+            waitOutGitHub(github, {log: core.info});
             const {recordMacRecovery} = await import(pathToFileURL(`${process.env.GITHUB_WORKSPACE}/scripts/batch-mac-retry.mjs`).href);
             await recordMacRecovery({
               github,

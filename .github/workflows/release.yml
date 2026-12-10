@@ -806,6 +806,7 @@ jobs:
             scripts/batch-pull.mjs
             scripts/batch-stop.mjs
             scripts/check-lanes.mjs
+            scripts/github-patience.mjs
             scripts/unplaced-jobs.mjs
           sparse-checkout-cone-mode: false
       - name: Wait until GitHub takes the job's token
@@ -817,6 +818,9 @@ jobs:
         if: ${{ !cancelled() && steps.checkout.outcome == 'failure' }}
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with: *mac-retry-checkout
+      # Each read waits out a server error or a lost connection, as the
+      # batch's reading does: a read that fails plans no retry, and the cut
+      # holds on a lane the retry would have answered.
       - id: read
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
         env:
@@ -824,6 +828,8 @@ jobs:
         with:
           script: |
             const {pathToFileURL} = require('node:url');
+            const {waitOutGitHub} = await import(pathToFileURL(`${process.env.GITHUB_WORKSPACE}/scripts/github-patience.mjs`).href);
+            waitOutGitHub(github, {log: core.info});
             const {planCutMacRetry} = await import(pathToFileURL(`${process.env.GITHUB_WORKSPACE}/scripts/batch-mac-retry.mjs`).href);
             await planCutMacRetry({github, context, core, attempt: Number(process.env.GITHUB_RUN_ATTEMPT), trigger: process.env.TRIGGER});
 
