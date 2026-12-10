@@ -422,6 +422,7 @@ function quietLookHarness(options: {
   ahead?: () => number;
   readWorkflow?: NonNullable<Parameters<typeof setup>[1]>["readWorkflow"];
   readRunWatch?: NonNullable<Parameters<typeof setup>[1]>["readRunWatch"];
+  readCheckWatch?: NonNullable<Parameters<typeof setup>[1]>["readCheckWatch"];
 }) {
   const configDir = defaultClaudeConfigDir();
   const clientClock = new Ticker();
@@ -488,6 +489,7 @@ function quietLookHarness(options: {
     usageLedger: { at: hostNow },
     ...(options.readWorkflow ? { readWorkflow: options.readWorkflow } : {}),
     ...(options.readRunWatch ? { readRunWatch: options.readRunWatch } : {}),
+    ...(options.readCheckWatch ? { readCheckWatch: options.readCheckWatch } : {}),
   });
   const ledger = new UsageStore(harness.db);
   const transcript = () =>
@@ -737,7 +739,13 @@ describe.runIf(QUIET_LOOK_LIVE)("the quiet look on a real Claude crewmate, on th
     "a look for %s is answered in one request with no tool call and leaves the task as it was",
     async (wait) => {
       let ahead = 0;
-      const h = quietLookHarness({ dueAt: () => Number.POSITIVE_INFINITY, ahead: () => ahead });
+      const h = quietLookHarness({
+        dueAt: () => Number.POSITIVE_INFINITY,
+        ahead: () => ahead,
+        // The app always has a check reader, and the idle ladder reads watched checks as
+        // moving only beside one; its first reading falls due hours past this run.
+        ...(wait === "checks" ? { readCheckWatch: () => new Promise<never>(() => {}) } : {}),
+      });
       try {
         const { taskId } = await h.supervisor.intake.commission({
           title: wait === "checks" ? "Report whether the checks passed" : "Publish after the batch",
