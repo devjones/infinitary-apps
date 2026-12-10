@@ -491,7 +491,10 @@ export class Batches {
     // Its batch is ready to merge and waits for a member's answer to the captain's newer words.
     const wait = record.open?.waits?.[0];
     return status.kind === "in-batch" && wait
-      ? { ...status, words: BATCH_STATUS_WORDS.waitsFor(memberName(this.options, record, wait.taskId)) }
+      ? {
+          ...status,
+          words: BATCH_STATUS_WORDS.waitsFor(memberName(this.options, record, wait.taskId)),
+        }
       : status;
   }
 
@@ -1566,4 +1569,3 @@ export class Batches {
     return record;
   }
 }
-

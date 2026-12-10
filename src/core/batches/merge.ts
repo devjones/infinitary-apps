@@ -406,7 +406,11 @@ export class BatchMerges {
       const label = this.host.label(repo, open);
       for (const wait of overdue)
         this.host.options.note(
-          BATCH_WORDS.leftForWords(repo.name, label, memberName(this.host.options, record, wait.taskId)),
+          BATCH_WORDS.leftForWords(
+            repo.name,
+            label,
+            memberName(this.host.options, record, wait.taskId),
+          ),
         );
       return this.host.recombine(repo, this.host.save(repo.id, left), "none");
     }
@@ -416,7 +420,11 @@ export class BatchMerges {
     for (const wait of waits)
       if (!open.waits?.some((before) => before.taskId === wait.taskId))
         this.host.options.note(
-          BATCH_WORDS.waitsForWords(repo.name, label, memberName(this.host.options, record, wait.taskId)),
+          BATCH_WORDS.waitsForWords(
+            repo.name,
+            label,
+            memberName(this.host.options, record, wait.taskId),
+          ),
         );
     return saved;
   }
