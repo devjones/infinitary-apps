@@ -83,7 +83,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `subscriptions-tab.md`: the Subscriptions tab and the honesty rules its rows keep.
 - `usage.md`: Settings → Usage and the usage ledger's models and estimates.
 - `usage-report.md`: Infinitary's own usage report to a company's or a person's collector, one format per destination.
-- `audit-stream.md`: the crew's pages, downloads and integration calls, sent to an organization's managed collector.
+- `audit-stream.md`: the crew's pages, downloads, integration calls and shell commands, sent to an organization's managed collector.
 - `freeze-recorder.md`: the freeze recorder, its watchdog thread and the freeze journey.
 
 ## Accounts, models and quota

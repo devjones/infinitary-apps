@@ -13,7 +13,7 @@ source:
   "#integrations-you-connect":
     "dd7b886dec3befd4"
   "#your-companys-usage-reporting":
-    "e24a583ce8460231"
+    "d7ded540f0390558"
   "#your-own-usage-reporting":
     "d2c1673e20be1e05"
   "#your-organizations-policy-address":
@@ -92,6 +92,7 @@ O Infinitary também envia para essa configuração cada etapa com falha do trab
 As próprias palavras do erro só vão quando essa configuração envia detalhes de ferramentas, com as chaves ocultas.
 Ele também envia para essa configuração cada página que o navegador da sua tripulação abre ou que lhe é recusada, cada arquivo que ele baixa com o tamanho e o hash SHA-256 do arquivo, e cada chamada de integração com o que a permitiu, nunca enquanto você mesmo está no controle do navegador.
 O endereço completo de uma página, o nome de um arquivo baixado e os detalhes de uma chamada só vão quando essa configuração envia detalhes de ferramentas, com as chaves ocultas; caso contrário, vão só o site e os nomes.
+Ele também envia cada comando de shell que seu imediato ou sua tripulação pede, com o modo como terminou, como o Claude Code envia os seus; o comando completo e a pasta onde ele rodou só vão quando essa configuração envia detalhes de ferramentas, com as chaves ocultas, e caso contrário vai só o nome do programa.
 A cada poucos minutos, ele também envia que o app está rodando, com o nome e a conta do computador, a versão e o que a política da sua organização desliga.
 Se esse lugar não puder ser alcançado, o Infinitary guarda no computador o que enviaria por até 7 dias, e Ajustes → **Uso** diz isso.
 Ajustes → **Geral** mostra esse lugar em **Definido pela sua organização**, e cada um dos seus outros computadores envia os próprios erros para a configuração gerenciada nele.

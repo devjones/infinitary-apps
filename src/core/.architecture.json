@@ -2141,12 +2141,12 @@
     {
       "from": "usageReport",
       "to": "session",
-      "why": "hears each failed turn of the sessions this computer's own factories open"
+      "why": "hears each failed turn and each shell command of the sessions this computer's own factories open"
     },
     {
       "from": "helper",
       "to": "usageReport",
-      "why": "sends that computer's own errors, heartbeat and browsers' audit events to its managed collector"
+      "why": "sends that computer's own errors, heartbeat, and its browsers' and sessions' audit events to its managed collector"
     },
     {
       "from": "antigravity",
