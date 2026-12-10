@@ -46,7 +46,6 @@ const TASK_TITLE = "Check Antigravity account switch";
  * (INF-11256's plan) and cannot answer the first mate itself.
  */
 const FIRSTMATE_ACCOUNT = "acct_openrouter_firstmate";
-const FIRSTMATE_MODEL = { provider: MOCK_KEY_PROVIDER_ID, id: "~openai/gpt-luna-latest" };
 
 function seedFirstmateAccount(userDataDir: string) {
   seedAccountStore(userDataDir, MOCK_KEY_PROVIDER_ID, FIRSTMATE_ACCOUNT);
@@ -277,43 +276,17 @@ test("connects two Antigravity accounts, runs the active one out, clicks the swi
     });
 
     await test.step("run a task on Personal, exhaust Personal, click switch card, and see work move to Work", async () => {
-      // Keep the first mate on the OpenRouter key while routing crewmate
-      // tasks to Antigravity: both models take a slot as the Intelligence
-      // tab places them, so routing stands on the person's own placements.
-      const keys = [
-        `${FIRSTMATE_MODEL.provider}/${FIRSTMATE_MODEL.id}`,
-        `${ANTIGRAVITY_PROVIDER_ID}/${model.id}`,
-      ];
-      const slotted = () =>
-        page.evaluate(async (wanted) => {
-          const view = await window.infinitary.models.slots();
-          return wanted.map(
-            (key) =>
-              view.models.find((entry) => `${entry.provider}/${entry.id}` === key)?.slots ?? null,
-          );
-        }, keys);
-      // A model has to be in the pool before it can take a slot.
-      await expect
-        .poll(async () => (await slotted()).includes(null), { timeout: 30_000 })
-        .toBe(false);
+      // Nothing is placed: the first mate takes the Auto pick on the OpenRouter
+      // key, which has no starter rows beside Antigravity's, and a pin sends
+      // crewmate tasks to Antigravity.
       await page.evaluate(
-        async ([wanted, firstmate, agyProvider, modelId]) => {
-          for (const key of wanted)
-            await window.infinitary.models.setSlotMembership(key, "medium", true);
-          await window.infinitary.settings.setFirstmateModel(firstmate);
-          await window.infinitary.settings.setRouting({
+        ([agyProvider, modelId]) =>
+          window.infinitary.settings.setRouting({
             dynamicRouting: true,
             pins: [{ provider: agyProvider, id: modelId }],
-          });
-          // The window re-reads the first-run gate on a quota push; a slot change pushes none.
-          await window.infinitary.quota.refresh();
-        },
-        [keys, FIRSTMATE_MODEL, ANTIGRAVITY_PROVIDER_ID, model.id] as const,
+          }),
+        [ANTIGRAVITY_PROVIDER_ID, model.id] as const,
       );
-      // The Antigravity model keeps the level its starter row gives it beside medium.
-      await expect
-        .poll(slotted)
-        .toEqual([expect.arrayContaining(["medium"]), expect.arrayContaining(["medium"])]);
 
       // Close Settings back to the main stage.
       await page.getByRole("button", { name: "Back", exact: true }).click();

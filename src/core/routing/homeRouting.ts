@@ -38,6 +38,8 @@ export type HomeRouting = {
   slots: ModelSlots;
   /** The routing boundary: the sign-in gate, then the slot record. */
   routableModels: () => ReturnType<ModelSlots["routable"]>["models"];
+  /** The routing boundary over the providers that can answer the first mate. */
+  firstmateRoutableModels: () => ReturnType<ModelSlots["routable"]>["models"];
   /** The decision-model pool (W1 S10). */
   decisionServedModels: () => ReturnType<ModelSlots["routable"]>["models"];
   /** What a named decision offering may bind. */
@@ -201,6 +203,7 @@ export function startHomeRouting(options: {
    * gate, and a picker reads its listed part (`slots.listedOf`).
    */
   const routableModels = () => slots.routable(availableModels()).models;
+  const firstmateRoutableModels = () => slots.firstmateRoutable(availableModels()).models;
   /**
    * The decision-model pool (W1 S10): every routable model a classifier
    * session can be created on - Pi-served in process, Claude-served on the
@@ -260,6 +263,7 @@ export function startHomeRouting(options: {
     capabilityFor,
     slots,
     routableModels,
+    firstmateRoutableModels,
     decisionServedModels,
     decisionNamedModels,
     accounts,
