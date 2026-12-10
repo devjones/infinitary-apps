@@ -46,6 +46,12 @@ const SET: { [K in keyof SessionSpec]?: Partial<HeldSpec> } = {
   runbookSkills: {
     runbookSkills: [{ name: "careful-change", files: { "SKILL.md": "# Careful" } }],
   },
+  runbooks: {
+    runbooks: [
+      { id: "careful-change", source: "builtin" },
+      { id: "team-deploys", source: "installed" },
+    ],
+  },
   tools: { tools: [{ name: "report" }, { name: "emit_card" }] as unknown as HeldSpec["tools"] },
   appCommands: { appCommands: [{ name: "note_progress" }] as unknown as HeldSpec["tools"] },
   shape: {
