@@ -1,7 +1,8 @@
-import { execFileSync } from "node:child_process";
+import { execFile, execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { delimiter, dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { promisify } from "node:util";
 import { describe, expect, it, vi } from "vitest";
 import {
   checkChangedLanes,
@@ -19,6 +20,7 @@ import { jobCores, jobMemory } from "../scripts/job-cores";
 import { recordProof, workingTree } from "../scripts/rebase-recheck";
 import { AXI_ADDRESS_ENV, AXI_KEY_ENV, AXI_VERSION_ENV } from "../src/core/axi/channel";
 import { hostEnv } from "../src/core/hostEnv";
+import { loadGroupExists } from "../src/core/placed/loadLine";
 import { LOAD_COMMAND } from "../src/shared/load";
 import type { ResourceObservation } from "../src/shared/resources";
 import { E2E_MAX_WORKERS } from "./e2e/lanes";
@@ -67,6 +69,7 @@ const reading: ResourceObservation = {
     fileBackedBytes: 6_852_624 * 1024,
   },
 };
+const execFileAsync = promisify(execFile);
 const module = pathToFileURL(join(repoRoot, "scripts", "heavy-run-place.ts")).href;
 const computerLine = computerLines();
 
@@ -690,6 +693,115 @@ vitest.close();
       ]);
       expect(run.output()).not.toContain("Asking this computer's load line");
       await expect.poll(runs).toEqual([]);
+    } finally {
+      run.child.kill("SIGKILL");
+    }
+  });
+});
+
+/** Whether a process is still running: a zombie waiting for its parent to read its status has ended. */
+function running(pid: number): boolean {
+  const state = spawnSync("ps", ["-o", "stat=", "-p", String(pid)], {
+    encoding: "utf8",
+  }).stdout.trim();
+  return state !== "" && !state.startsWith("Z");
+}
+
+/**
+ * A self-placed run's program as `pnpm test:repeats` has it: the runner takes its
+ * place, then waits blocked in `spawnSync` on a child that starts a child of its
+ * own, as the repeat script waits on Vitest and Vitest on its workers. Each says
+ * its process number when it starts.
+ */
+function selfPlacedRun() {
+  const grandchild = "console.log('grandchild ' + process.pid); setInterval(() => {}, 60000)";
+  const child = `console.log('child ' + process.pid); require('node:child_process').spawn(process.execPath, ['-e', ${JSON.stringify(grandchild)}], { stdio: 'inherit' }); setInterval(() => {}, 60000)`;
+  return `
+import { spawnSync } from "node:child_process";
+import { takeHeavyRunPlace } from ${JSON.stringify(module)};
+const place = await takeHeavyRunPlace("unit-repeats", { log: (line) => console.log(line) });
+console.log("runner " + process.pid);
+spawnSync(process.execPath, ["-e", ${JSON.stringify(child)}], { stdio: "inherit" });
+place.close();
+console.log("runner went on");
+`;
+}
+
+const pidsOf = (output: string) =>
+  ["runner", "child", "grandchild"].map((name) =>
+    Number(new RegExp(`^${name} (\\d+)$`, "m").exec(output)?.[1]),
+  );
+
+/**
+ * INF-11464: a cancelled `pnpm test:repeats` left its repeat script and Vitest
+ * running and writing results after the line had let its place go, since the
+ * place-keeping program it held was all the cancel stopped.
+ * Fixture: the real task channel, native wrappers and supervisor over a
+ * disposable line, a runner blocked on a child with a child of its own, and
+ * the crewmate's own `infinitary-load-axi cancel`.
+ * Failure: a runner, child or grandchild still running when the line finds the
+ * place's group ended, a cancel needing the kill, or a place closed by its run
+ * stopping the run that closed it.
+ */
+describe("a self-placed run's place in this computer's load line", () => {
+  it("a cancel stops the runner and the programs under it before the line lets the place go", async () => {
+    const { line, shell, runs, groupExists } = await computerLine();
+    line.observe(reading, null);
+    const env = shell("repeats");
+    const run = start(process.execPath, ["--input-type=module", "-e", selfPlacedRun()], env);
+    try {
+      // Admission and three program starts, on a computer that may be busy.
+      await expect.poll(run.output, { timeout: 10_000 }).toMatch(/^grandchild \d+$/m);
+      const pids = pidsOf(run.output());
+      expect(pids.every(running)).toBe(true);
+      const [held] = line.forTask("repeats").groups();
+      if (!held) throw new Error("the run holds a place");
+      // The line lets a place go once it finds the place's group ended.
+      let stillRunning: number[] | undefined;
+      groupExists.mockImplementation((group) => {
+        const exists = loadGroupExists(group);
+        if (!exists && group === held.pid) stillRunning ??= pids.filter(running);
+        return exists;
+      });
+      const cancelled = await execFileAsync(join(axiBin, LOAD_COMMAND), ["cancel", held.id], {
+        env,
+        encoding: "utf8",
+      });
+      expect(cancelled.stdout).toContain(`cancelled: ${held.id}\nwas: running\nsignal: TERM`);
+      expect(stillRunning).toEqual([]);
+      expect(runs()).toEqual([]);
+      expect(await run.exited).not.toBe(0);
+      expect(run.output()).not.toContain("runner went on");
+      expect(pids.filter(running)).toEqual([]);
+    } finally {
+      for (const pid of pidsOf(run.output())) if (pid && running(pid)) process.kill(pid, "SIGKILL");
+    }
+  });
+
+  it("a run that lets its place go itself goes on", async () => {
+    const { line, shell, runs } = await computerLine();
+    line.observe(reading, null);
+    const run = start(
+      process.execPath,
+      [
+        "--input-type=module",
+        "-e",
+        `
+import { takeHeavyRunPlace } from ${JSON.stringify(module)};
+const place = await takeHeavyRunPlace("unit-repeats", { log: (line) => console.log(line) });
+place.close();
+console.log("closed");
+process.stdin.once("data", () => console.log("runner went on"));
+`,
+      ],
+      shell("repeats"),
+    );
+    try {
+      await expect.poll(run.output, { timeout: 10_000 }).toContain("closed");
+      await expect.poll(runs, { timeout: 10_000 }).toEqual([]);
+      run.child.stdin.end("go\n");
+      expect(await run.exited).toBe(0);
+      expect(run.output()).toContain("runner went on");
     } finally {
       run.child.kill("SIGKILL");
     }
