@@ -339,11 +339,11 @@ describe("how wide a card is on the stage (Q5 to Q7)", () => {
 });
 
 describe("how wide a maximized card is (FI3-1133, extent A)", () => {
-  it("takes the window less 16 px each side with no panel docked, whatever width it asked for", () => {
+  it("takes the window less 16 px each side with no panel expanded, whatever width it asked for, and folds the rails' collapsed headers away", () => {
     for (const window of [960, 1200, 1440, 1728, 2560])
       expect(maximizedPlacement(window, NONE(), false)).toEqual({
         home: "none",
-        folded: false,
+        folded: true,
         card: window - THREAD_STAGE_MARGIN,
         thread: 0,
       });
@@ -352,13 +352,13 @@ describe("how wide a maximized card is (FI3-1133, extent A)", () => {
   it("keeps an open thread at its own width beside it, and the card takes the rest", () => {
     expect(maximizedPlacement(960, NONE(), true)).toEqual({
       home: "beside",
-      folded: false,
+      folded: true,
       card: 568,
       thread: 360,
     });
     expect(maximizedPlacement(1440, NONE(), true)).toEqual({
       home: "beside",
-      folded: false,
+      folded: true,
       card: 1048,
       thread: 360,
     });
@@ -373,7 +373,7 @@ describe("how wide a maximized card is (FI3-1133, extent A)", () => {
   it("puts the thread in place where the two cannot both fit, as the stage does", () => {
     expect(maximizedPlacement(700, NONE(), true)).toEqual({
       home: "in-place",
-      folded: false,
+      folded: true,
       card: 668,
       thread: 0,
     });
@@ -527,9 +527,10 @@ describe("where a browser's docked request goes", () => {
       page: 1920 - BOTH(1920) - THREAD_STAGE_MARGIN - THREAD_MAX,
       column: THREAD_MAX,
     });
+    // With no panel expanded the rails fold away, collapsed headers and all (#362's review).
     expect(requestPlacement(960, 0, page, undefined, true)).toEqual({
       open: false,
-      folded: false,
+      folded: true,
       page: 960 - THREAD_STAGE_MARGIN,
       column: 0,
     });

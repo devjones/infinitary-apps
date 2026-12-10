@@ -136,11 +136,13 @@ export type MaximizedStage = { folded: boolean; stage: number };
  * "Maximize"): the window less the docked panels' symmetric room, as on the
  * ordinary stage and as the side-by-side columns count it (`columnBand`),
  * while that leaves `MAXIMIZED_PANELS_ROOM` inside its margin; else the
- * panels fold and the window is the stage. With no panel docked it is the
- * window, as it always was.
+ * panels fold and the window is the stage. With no panel expanded the
+ * window is the stage and the rails fold too, as they always did: their
+ * collapsed headers would stand under a view that runs to the window's foot
+ * (#362's review, finding F1).
  */
 export function maximizedStage(windowWidth: number, railsWidth: number): MaximizedStage {
-  if (railsWidth <= 0) return { folded: false, stage: windowWidth };
+  if (railsWidth <= 0) return { folded: true, stage: windowWidth };
   const docked = windowWidth - railsWidth;
   return docked - THREAD_STAGE_MARGIN >= MAXIMIZED_PANELS_ROOM
     ? { folded: false, stage: docked }

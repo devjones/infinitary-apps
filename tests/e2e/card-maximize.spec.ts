@@ -14,7 +14,7 @@ import type { Card } from "../../src/shared/cards";
 import { scratchDir } from "../helpers/scratchDirs";
 import { ANY_CARD_BODY_SELECTOR, cardBody } from "./frames";
 import { launchApp } from "./launch";
-import { intersects, type Rect, resizeWindow, settled, within } from "./layout";
+import { type Rect, resizeWindow, settled, within } from "./layout";
 import { promptInput } from "./prompt";
 import { expandDock, openGroup, pressRow, recordCard } from "./rails";
 import {
@@ -155,7 +155,7 @@ test("a card maximizes into the window and comes back with its page, answers, re
     const surface = cardSurface(page);
     let usual: Rect = { x: 0, y: 0, width: 0, height: 0 };
 
-    await test.step("Maximize gives the same card the window, with the main message aside and the collapsed Tasks header at the foot", async () => {
+    await test.step("Maximize gives the same card the window, with the panels and the main message aside", async () => {
       await clickInBody(answer);
       await expect(answer).toBeChecked();
       await reply.fill("draft beside the card");
@@ -177,24 +177,16 @@ test("a card maximizes into the window and comes back with its page, answers, re
       await sizeControl(page, MAXIMIZE_LABEL).click();
       await expect(sizeControl(page, RESTORE_LABEL)).toBeFocused();
       await expect(promptInput(page)).toBeHidden();
+      await expect(page.locator('[data-side-panel="now"]')).toBeHidden();
       const big = await settled(page, () =>
         surface.evaluate((e) => e.getBoundingClientRect().toJSON()),
       );
-      // A collapsed panel asks for no room, so the card keeps the window and
-      // the header stays at the window's foot beside the pager (#362's plan).
-      const tasks = page.locator('[data-side-panel="now"]');
-      await expect.poll(() => drawn(tasks)).toBe(true);
-      const header = await box(page, '[data-side-panel="now"]');
-      expect(header.y).toBeGreaterThanOrEqual(big.y + big.height);
-      for (const control of await page.locator("[data-card-pager] button").all())
-        expect(
-          intersects(header, await control.evaluate((e) => e.getBoundingClientRect().toJSON())),
-        ).toBe(false);
       expect(big.width).toBeGreaterThan(usual.width);
       expect(big.height).toBeGreaterThan(usual.height);
       expect(within(big, await windowBox(page))).toEqual([]);
       const bar = await box(page, "[data-topbar]");
       expect(big.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+      // The pager keeps its own lane under the card.
       expect(within(await box(page, "[data-card-pager]"), await windowBox(page))).toEqual([]);
       expect((await box(page, "[data-card-pager]")).y).toBeGreaterThanOrEqual(big.y + big.height);
       await expect.poll(() => partInView(page, frame, reading)).toBe(true);
