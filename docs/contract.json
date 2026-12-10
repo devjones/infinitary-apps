@@ -168797,6 +168797,31 @@
                         ]
                       }
                     },
+                    "runbooks": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                          },
+                          "source": {
+                            "type": "string",
+                            "enum": [
+                              "builtin",
+                              "installed",
+                              "personal"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "source"
+                        ]
+                      }
+                    },
                     "tools": {
                       "maxItems": 64,
                       "type": "array",

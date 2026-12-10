@@ -4,6 +4,7 @@ import { PROTOCOL_VERSION } from "@shared/ipc";
 import { type EffectivePolicy, NO_POLICY } from "@shared/managedPolicy";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { scriptedClaudeWorld } from "../../../tests/helpers/scriptedClaudeContract";
 import {
   api,
   model,
@@ -161,5 +162,121 @@ describe("a computer's own policy on what its crewmates read", () => {
     const homes = await served(at);
     expect(homes).toContain("The project's rule.");
     expect(homes).not.toContain("project-rivets");
+  });
+});
+
+/**
+ * One function holds a session to its own computer's policy, the strictest
+ * winning (INF-11366's approved plan, part 5; docs/managed-policy.md, "A
+ * session's own computer"): a home that sends no approval no longer gives a
+ * crewmate there Full access its policy does not allow, and a runbook the
+ * home served that this computer's policy keeps off opens nothing.
+ */
+describe("a computer's own policy on a session's approval and runbooks", () => {
+  beforeEach(() => {
+    opens = 0;
+  });
+
+  const REVIEW = { environment: [], allow: [], soft_deny: [], hard_deny: ["Never push to main"] };
+
+  it("opens a Claude crewmate under its own Automatic review when the home sends no approval, and keeps a stricter mode the home sent", async () => {
+    vi.stubEnv("HOME", scratchDir("infinitary-policy-computer-"));
+    const claude = await scriptedClaudeWorld();
+    let policy: EffectivePolicy = {
+      ...NO_POLICY,
+      allowedApprovalModes: ["auto"],
+      autoReview: REVIEW,
+    };
+    const at = await placed({ claude, policy: () => policy });
+    try {
+      await open(at, { binding: { backend: "claude" }, model: claude.model });
+      const opened = at.opened.at(-1);
+      expect(opened?.approval?.()).toEqual({ mode: "auto", autoReview: REVIEW });
+
+      policy = NO_POLICY;
+      expect(opened?.approval?.()).toEqual({ mode: "full" });
+
+      await open(at, {
+        binding: { backend: "claude" },
+        model: claude.model,
+        approval: { mode: "ask" },
+      });
+      expect(at.opened.at(-1)?.approval?.()).toEqual({ mode: "ask" });
+    } finally {
+      if (!claude.released()) claude.endClient();
+    }
+  });
+
+  it("refuses a crewmate on another model, at its open and at each prompt, while its own policy keeps the crew outside Full access", async () => {
+    vi.stubEnv("HOME", scratchDir("infinitary-policy-computer-"));
+    let policy: EffectivePolicy = { ...NO_POLICY, allowedApprovalModes: ["auto", "ask"] };
+    const at = await placed({ policy: () => policy });
+    const asked = api.requests.length;
+    await expect(open(at)).rejects.toThrow(/only a Claude model works under that/);
+    expect(at.opened).toHaveLength(0);
+
+    policy = NO_POLICY;
+    await open(at);
+    expect(await served(at)).toContain("You are a crewmate on another Mac.");
+    expect(api.requests.length).toBe(asked + 1);
+
+    policy = { ...NO_POLICY, allowedApprovalModes: ["ask"] };
+    await expect(
+      at.order("inf:session:prompt", [{ orderId: "rows:tightened", task: TASK, text: "Go." }]),
+    ).rejects.toThrow(/only a Claude model works under that/);
+    expect(api.requests.length).toBe(asked + 1);
+  });
+
+  it("refuses a runbook the home served that its own policy keeps off, and opens with it once the lock is gone", async () => {
+    vi.stubEnv("HOME", scratchDir("infinitary-policy-computer-"));
+    let policy: EffectivePolicy = { ...NO_POLICY, runbooks: { "team-deploys": false } };
+    const at = await placed({ homeChanges: ["session-policy"], policy: () => policy });
+    const runbooks = [
+      { id: "careful-change", source: "builtin" },
+      { id: "team-deploys", source: "installed" },
+    ];
+    const runbookSkills = [
+      {
+        name: "team-deploys",
+        files: {
+          "SKILL.md":
+            "---\nname: team-deploys\ndescription: Deploy the team's way.\n---\nDeploy.\n",
+        },
+      },
+    ];
+    await expect(open(at, { runbooks, runbookSkills })).rejects.toThrow(
+      "This computer's administrator policy keeps the runbooks team-deploys off",
+    );
+    expect(at.opened).toHaveLength(0);
+
+    // A runbook the home left out, or one the lock keeps on, opens as sent.
+    await open(at, { runbooks: runbooks.slice(0, 1) });
+    expect(at.opened).toHaveLength(1);
+
+    policy = { ...NO_POLICY, runbooks: { "team-deploys": true } };
+    await open(at, { runbooks, runbookSkills });
+    expect(at.opened.at(-1)?.runbookSkills?.map(({ name }) => name)).toEqual(["team-deploys"]);
+  });
+
+  it("refuses the person's own runbook under its own disablePersonalResources", async () => {
+    vi.stubEnv("HOME", scratchDir("infinitary-policy-computer-"));
+    const at = await placed({
+      homeChanges: ["session-policy"],
+      policy: () => ({ ...NO_POLICY, disablePersonalResources: true }),
+    });
+    await expect(open(at, { runbooks: [{ id: "my-notes", source: "personal" }] })).rejects.toThrow(
+      "keeps the runbooks my-notes off",
+    );
+    await open(at, { runbooks: [{ id: "careful-change", source: "builtin" }] });
+    expect(at.opened).toHaveLength(1);
+  });
+
+  it("refuses a home that names no runbooks while its own policy locks one off", async () => {
+    vi.stubEnv("HOME", scratchDir("infinitary-policy-computer-"));
+    const at = await placed({
+      policy: () => ({ ...NO_POLICY, runbooks: { "team-deploys": false } }),
+    });
+    await expect(open(at)).rejects.toThrow("its home does not name the runbooks it serves");
+    expect(at.opened).toHaveLength(0);
   });
 });

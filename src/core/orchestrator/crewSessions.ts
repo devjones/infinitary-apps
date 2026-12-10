@@ -19,7 +19,8 @@ import { crewmateHandoverDir, crewmateSessionsDir, crewmateTempDir } from "../pa
 import { NeedsNewConversation, NothingOpenedThere } from "../placed/crewMachines";
 import { parseAccountKey } from "../placed/placedAccounts";
 import { sameModel } from "../placed/placedSpecs";
-import { crewRunbookText } from "../runbooks/runbooks";
+import { SessionPolicyRefusal, sessionPolicy } from "../policy/sessionPolicy";
+import { crewRunbookText, crewServing } from "../runbooks/runbooks";
 import { summaryCompaction } from "../session/compaction";
 import {
   type ConversationFacts,
@@ -202,16 +203,21 @@ export class CrewSessions {
         : { noAppSearch: true as const }),
       ...crewWebSearch(this.core.options, task.id, crewmate, binding),
     };
-    const policy = this.core.options.policyOf?.(task.id) ?? NO_POLICY;
+    const ownPolicy = () => this.core.options.policyOf?.(task.id) ?? NO_POLICY;
+    const policy = ownPolicy();
     if (policy.disableRepositorySkills && !this.core.facts.isPersonalTask(task.id))
       Object.assign(briefed, { noRepositorySkills: true as const });
     task.backend = binding.backend;
     let runbookSkills: SessionSpec["runbookSkills"];
+    let servedRunbooks: SessionSpec["runbooks"];
     if (this.core.options.runbooks) {
       const served = this.core.options.runbooks.crew(
         this.core.briefs.runbookFacts(task.id, briefed.procedure, binding.backend),
-        { personal: !policy.disablePersonalResources },
+        crewServing(policy),
       );
+      const shaped = sessionPolicy({ runbooks: served.served }, policy);
+      if (shaped.refusal) throw new SessionPolicyRefusal(shaped.refusal);
+      servedRunbooks = shaped.runbooks;
       Object.assign(briefed, {
         runbookText: crewRunbookText(served),
       });
@@ -263,8 +269,11 @@ export class CrewSessions {
     const summaryPoint = this.core.options.summaryPoint;
     if (summaryPoint) spec.compaction = () => summaryCompaction(summaryPoint());
     const crewApproval = this.core.options.crewApproval;
-    if (crewApproval) spec.approval = () => crewApproval(crewmate.machineId);
+    if (crewApproval)
+      spec.approval = () =>
+        sessionPolicy({ approval: crewApproval(crewmate.machineId) }, ownPolicy()).approval;
     if (runbookSkills && !spec.fenced) spec.runbookSkills = runbookSkills;
+    if (servedRunbooks) spec.runbooks = servedRunbooks;
     // A computer that runs work resolves its own (`SessionHost`); a fenced
     // session has no shell to commit from.
     const commitName = this.core.options.commitName;
