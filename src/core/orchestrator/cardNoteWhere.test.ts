@@ -196,6 +196,16 @@ describe("a note names its place in words (INF-11399 part note-place-words)", ()
     expect(line?.endsWith("…")).toBe(true);
   });
 
+  it("reads words picked from an option's first letter in that option, not the one before it", () => {
+    // The pick starts where the option before it ends, so its offset is also that option's end.
+    const card = {
+      ...PICKS_CARD,
+      body: "<fieldset><legend>Which reply?</legend><label>Alpha</label><label>Beta</label></fieldset>",
+    } as Card;
+    const [placed] = withNoteWhere(card, [noteOn(card, 0, "Bet", 1)]);
+    expect(placed?.where).toEqual({ found: true, line: "Beta", question: "Which reply?" });
+  });
+
   it("replaces a place a view sent with the one the host reads", () => {
     const card = { ...PICKS_CARD } as Card;
     const note = noteOn(card, 1, "Start a plan now", 1);

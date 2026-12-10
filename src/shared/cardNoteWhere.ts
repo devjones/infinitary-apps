@@ -60,13 +60,14 @@ export function noteWhere(card: NoteWhereBody, note: CardNote): NoteWhere | unde
   const texts = textNodes(part);
   const drawn = texts.map((node) => node.data ?? "").join("");
   if (!landsOnExcerpt(drawn, note)) return { found: false, why: "moved" };
-  // The text node the picked words start in, by the frame's own boundary rule (`annotationBoundary`).
+  // The text node the picked words start in. A start at a node's very end opens the next node's
+  // words, so the place is read there, though the frame's own boundary rule paints from the end.
   let at: { node: Node; offset: number } | undefined;
   if (note.span) {
     let remaining = note.span.start;
     for (const node of texts) {
       const length = (node.data ?? "").length;
-      if (remaining <= length) {
+      if (remaining < length || (remaining === length && node === texts.at(-1))) {
         at = { node, offset: remaining };
         break;
       }
