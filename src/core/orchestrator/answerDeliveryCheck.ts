@@ -96,6 +96,8 @@ export type DeliveryTurnEnd = {
  */
 export class AnswerDeliveryCheck {
   private adopted = new Set<string>();
+  /** The adopted messages whose words the batch carries: parked captain turns. */
+  private spoken = new Set<string>();
   private retryAsk: string | undefined;
   /** The running turn reads an answer a captain's message waits on. */
   private answerTurn = false;
@@ -127,6 +129,7 @@ export class AnswerDeliveryCheck {
       const facts = row.facts;
       if (facts?.kind === "captain-turn" && facts.askId) {
         this.adopted.add(facts.askId);
+        this.spoken.add(facts.askId);
       } else if (facts?.kind === "answer-missing") {
         this.adopted.add(facts.askId);
         this.retryAsk = facts.askId;
@@ -168,6 +171,21 @@ export class AnswerDeliveryCheck {
   /** The saved messages a drained batch carried back to the running turn. */
   adoptedAsks(): string[] {
     return [...this.adopted];
+  }
+
+  /**
+   * The adopted messages the captain sent into the running turn, their words
+   * served in it. A message a requested-response wake or the one retry
+   * carries back is judged and attributed here, but its words are not the
+   * turn's (docs/task-capture.md, "Mechanics").
+   */
+  spokenAsks(): string[] {
+    return [...this.spoken];
+  }
+
+  /** The captain's live words start the running turn: theirs until it ends. */
+  spoke(askId: string): void {
+    this.spoken.add(askId);
   }
 
   /** The messages the running turn has read so far. */
@@ -263,6 +281,7 @@ export class AnswerDeliveryCheck {
 
   clear(): void {
     this.adopted.clear();
+    this.spoken.clear();
     this.retryAsk = undefined;
     this.answerTurn = false;
   }

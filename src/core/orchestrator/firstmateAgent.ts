@@ -993,11 +993,17 @@ export class FirstmateAgent {
     return this.running && (this.turn.read.has(askId) || steered);
   }
 
-  /** The captain's messages the running turn holds, read or accepted as a steer, oldest first. */
+  /**
+   * The captain's messages the running turn holds, oldest first: those they
+   * sent into it - live words, a parked captain turn, a steer - read or
+   * accepted as a steer. A message another wake carries back for judging is
+   * read but not held: its words are not served.
+   */
   private heldMessages(): string[] {
     if (!this.running) return [];
     const steered = this.acceptedSteers.flatMap((steer) => (steer.askId ? [steer.askId] : []));
-    return [...new Set([...this.turn.read, ...steered])];
+    const sent = new Set([...this.delivery.spokenAsks(), ...steered]);
+    return [...new Set([...[...this.turn.read].filter((id) => sent.has(id)), ...steered])];
   }
 
   /** The words of the captain's messages, by their saved message. */
@@ -1020,7 +1026,7 @@ export class FirstmateAgent {
           ? [source.words]
           : [],
     );
-    return [...this.wordsOf([...this.turn.read]), ...acts];
+    return [...this.wordsOf(this.heldMessages()), ...acts];
   }
 
   /**
@@ -1180,6 +1186,7 @@ export class FirstmateAgent {
     this.options.supervisor.intake.firstmateTurnBegan();
     this.quiet.began();
     if (!inboxRows) this.lane.servedSources.clear();
+    if (this.turn.liveCaptain?.askId) this.delivery.spoke(this.turn.liveCaptain.askId);
     this.expectRead(
       input.framed.text,
       [

@@ -131,6 +131,54 @@ describe("relayed words and a click keep their own authority beside another sour
     await end(f);
   });
 
+  // INF-11328's review, G1: an action naming an earlier turn's message beside
+  // the report's origin takes the report's authority, which the hands card
+  // shows and the least the sources give does not.
+  it("gives an action naming an earlier message and the report the report's hands card", async () => {
+    const f = setup({
+      seedTasks: [{ id: "t1", title: "Find the Acme MCP address", status: "idle" }],
+    });
+    f.agent.bindAppDispatch(
+      async (channel) => (channel === "inf:integrations:list" ? view : true) as never,
+    );
+    const earlierWords = "keep the integration list tidy";
+    await f.agent.converse(earlierWords);
+    const earlier = askOf(f, earlierWords);
+    await toolsOf(f.specs).get("create_task")?.execute("file", {
+      title: "Tidy the integration list",
+      goal: "The integration list holds only servers in use.",
+      user_words: earlierWords,
+      ask_id: earlier,
+    });
+    await end(f);
+    const inbox = new InboxStore(f.db);
+    inbox.enqueueWake(FIRSTMATE_RECIPIENT, relayedReport(), "crewmate-report", "t1");
+    inbox.enqueueWake(FIRSTMATE_RECIPIENT, "[fm-op] the nightly sweep found nothing", "agent");
+    f.agent.pokeInbox();
+    await vi.advanceTimersByTimeAsync(3_100);
+    await tick();
+    expect(f.session.prompts.at(-1)).not.toContain(earlierWords);
+    const add = async (named: Record<string, unknown>) =>
+      (
+        await toolsOf(f.specs)
+          .get("app_change")
+          ?.execute("add", {
+            action: "integration-add",
+            value: EU,
+            evidence: "give me the filled-in form for Acme EU",
+            ...named,
+          })
+      )?.content[0]?.text ?? "";
+    const titles = () => f.supervisor.cards.snapshot().map((card) => card.title);
+    expect(await add({ ask_id: earlier })).toContain(
+      "several sources that carry different authority",
+    );
+    expect(titles()).toEqual([]);
+    await add({ ask_id: earlier, origin: f.tasks.get("t1")?.key });
+    expect(titles()).toEqual(["Add Acme EU"]);
+    await end(f);
+  });
+
   // A click is that card's choice: the captain's message steered into its
   // turn gives an action naming the message the captain's typed authority,
   // and the click keeps its own for the action naming the card.

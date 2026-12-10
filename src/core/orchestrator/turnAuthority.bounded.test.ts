@@ -39,7 +39,8 @@ fakeClockEachTest();
  * relayed report alone or beside a notice, a run the captain asked for, a
  * notice after an earlier turn's message, and their messages or a relayed
  * report beside a notice after an earlier one, named alone or beside an
- * origin - x each naming that turn admits. Each case runs two consent
+ * origin, and a crewmate's answer to the captain's question served in a turn
+ * of its own - x each naming that turn admits. Each case runs two consent
  * checks on the real agent: schedule_prompt (enabled or draft) and
  * update_task cost_limit (set only on the captain's words).
  */
@@ -64,7 +65,10 @@ const EXPECTED: Record<Naming, { schedule: string; costLimit: string }> = {
 function fixture() {
   const store = new ScheduleStore(openInMemoryDatabase());
   const scheduler = new Scheduler({ store, notify: () => {}, broadcastEvent: () => {} });
-  const f = setup({ scheduler, seedTasks: [{ id: "t1", title: "Ship the tag", status: "idle" }] });
+  const f = setup({
+    scheduler,
+    seedTasks: [{ id: "t1", title: "Ship the tag", status: "idle", sessionFile: "/tmp/t1.jsonl" }],
+  });
   const tool = (name: string) => {
     const found = f.specs.at(-1)?.tools.find((entry) => entry.name === name);
     if (!found) throw new Error(`Missing ${name}`);
@@ -168,7 +172,8 @@ type Source =
   | "asked-for run"
   | "earlier message"
   | "messages after an earlier one"
-  | "relayed report and notice after an earlier one";
+  | "relayed report and notice after an earlier one"
+  | "requested response";
 type SourceNaming =
   | "omitted"
   | "empty"
@@ -205,6 +210,8 @@ const SOURCE_CASES: [Source, SourceNaming, typeof CAPTAINS][] = [
   ["messages after an earlier one", "earlier", CAPTAINS],
   ["relayed report and notice after an earlier one", "earlier", REFUSED],
   ["relayed report and notice after an earlier one", "earlier and report", NONE],
+  ["requested response", "omitted", NONE],
+  ["requested response", "message", NONE],
 ];
 
 const EARLIER = "keep the release notes in step with the tag";
@@ -253,6 +260,22 @@ describe("each source a turn holds keeps its own authority", () => {
     }
     if (source === "messages" || source === "messages after an earlier one")
       await f.agent.converse(WORDS);
+    if (source === "requested response") {
+      // The captain's question goes to the crewmate; its answer comes back
+      // in a turn of its own that serves the answer, never the question.
+      await f.agent.converse(WORDS);
+      await f.tool("steer_crewmate").run({ task_id: "t1", message: "Is the stable tag watched?" });
+      f.session.emitTurnEnd("I'll answer once it reports.");
+      f.session.resolveNextPrompt();
+      await tick();
+      const [request] = inbox.pendingResponses("t1");
+      if (!request) throw new Error("No open request on t1");
+      inbox.submitResponse(
+        { requestId: request.id, responseId: "r1", status: "answered" },
+        { task: "t1", session: null },
+        "Yes, every day at noon.",
+      );
+    }
     if (source === "earlier message") {
       await f.agent.converse(WORDS);
       const earlier = f.tasks.capture.listAsks().find((entry) => entry.text === WORDS)?.id;
@@ -316,6 +339,10 @@ describe("each source a turn holds keeps its own authority", () => {
         "scheduled",
       );
     if (!source.startsWith("messages") && source !== "earlier message") await drain();
+    if (source === "requested response") {
+      expect(f.session.prompts.at(-1)).toContain("Yes, every day at noon.");
+      expect(f.session.prompts.at(-1)).not.toContain(WORDS);
+    }
     if (afterEarlier) expect(f.session.prompts.at(-1)).not.toContain(EARLIER);
     expect(f.session.prompts.length).toBeGreaterThan(0);
     const ask = f.tasks.capture.listAsks().find((entry) => entry.text === WORDS);
