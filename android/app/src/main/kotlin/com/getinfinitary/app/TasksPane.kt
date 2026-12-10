@@ -285,7 +285,7 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Int, openTa
                             Text(rest.title.uppercase(), style = PhoneFonts.micro, color = palette.muted,
                                 modifier = Modifier.padding(top = PhoneTheme.space2, bottom = 2.dp).semantics { heading() }.testTag("subline-${rest.raw}"))
                         }
-                        TaskRow(session, row, part, list, { open(it) }, ::act, { start(it, "start-task") }, row == part.rows.last() && part.aside.isEmpty())
+                        TaskRow(session, session.canChange, row, part, list, { open(it) }, ::act, { start(it, "start-task") }, row == part.rows.last() && part.aside.isEmpty())
                     }
                     items(part.aside, key = { "aside-${part.id}-${it.id}" }) { card ->
                         Row(
@@ -368,6 +368,9 @@ private fun GroupHeader(part: PhoneTaskList.Part, open: Boolean, toggle: () -> U
 @Composable
 private fun TaskRow(
     session: PhoneSession,
+    // Passed in rather than read from the session inside: the row skips recomposition when its arguments are unchanged,
+    // so a reach change would leave its Start and moves as they were.
+    canChange: Boolean,
     row: PhoneTaskList.Row,
     part: PhoneTaskList.Part,
     list: PhoneTaskList,
@@ -426,7 +429,7 @@ private fun TaskRow(
             // One press starts the task with no ask, as on the Mac; a start it cannot make says why in the row's moves.
             controls.start?.takeIf { it.reason == null }?.let { rowStart ->
                 Spacer(Modifier.width(PhoneTheme.space2))
-                PhoneButton(rowStart.label, enabled = session.canChange, tag = "row-start-${task.id}") { start(task) }
+                PhoneButton(rowStart.label, enabled = canChange, tag = "row-start-${task.id}") { start(task) }
             }
         }
         if (!last) HorizontalDivider(Modifier.align(Alignment.BottomStart).padding(start = (32 + row.depth * 20).dp), color = palette.line)
@@ -438,7 +441,7 @@ private fun TaskRow(
                     PhoneRowMoves.Item.separator -> HorizontalDivider(color = palette.line)
                     is PhoneRowMoves.Item.entry -> {
                         val entry = item.entry
-                        val enabled = !entry.disabled && (session.canChange || entry.id == PhoneRowMoves.Entry.ID.open || entry.id == PhoneRowMoves.Entry.ID.card)
+                        val enabled = !entry.disabled && (canChange || entry.id == PhoneRowMoves.Entry.ID.open || entry.id == PhoneRowMoves.Entry.ID.card)
                         DropdownMenuItem(
                             text = {
                                 Column {

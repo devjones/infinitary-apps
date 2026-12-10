@@ -255,7 +255,7 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
                     CrewStatus(state, live, now, stopping = stopping, canChange = session.canChange, stop = ::stop)
                     if (state == PhoneRecord.CrewState.closed) {
                         Text(PhoneRecordWords.crewClosed, style = PhoneFonts.callout, color = palette.muted, modifier = Modifier.testTag("crew-closed"))
-                    } else SteerBox(session, task, crew, state == PhoneRecord.CrewState.working, busy != null, { steerFocused = it }) { kind, args, restore ->
+                    } else SteerBox(session, session.canChange, task, crew, state == PhoneRecord.CrewState.working, busy != null, { steerFocused = it }) { kind, args, restore ->
                         change(kind, args, "steer-task", PhoneRequest.`steer`, restore)
                     }
                 } else if (bar != null && showsBar) {
@@ -611,6 +611,8 @@ private fun CrewStatus(state: PhoneRecord.CrewState, live: PhoneCrewLive?, now: 
 @Composable
 private fun SteerBox(
     session: PhoneSession,
+    // Passed in rather than read from the session inside, so a reach change redraws the box (see TaskRow).
+    canChange: Boolean,
     task: PhoneTask,
     crew: PhoneCrew?,
     working: Boolean,
@@ -637,7 +639,7 @@ private fun SteerBox(
             loading = false
         }
     }
-    val sendable = (draft.isNotBlank() || photos.isNotEmpty()) && !busy && !loading && session.canChange
+    val sendable = (draft.isNotBlank() || photos.isNotEmpty()) && !busy && !loading && canChange
 
     fun steer() {
         if (!sendable) return
@@ -663,7 +665,7 @@ private fun SteerBox(
         ) {
             IconButton(
                 onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                enabled = !loading && !busy && session.canChange && PhonePictureBudget.hasRoom(photos.map { it.data.size }, sets),
+                enabled = !loading && !busy && canChange && PhonePictureBudget.hasRoom(photos.map { it.data.size }, sets),
                 modifier = Modifier.size(44.dp).testTag("steer-photos").semantics { contentDescription = PhoneMessages.`phoneComposerPhotos`() },
             ) { Icon(PhoneIcons.image, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(18.dp)) }
             Box(Modifier.weight(1f).padding(vertical = PhoneTheme.space2), contentAlignment = Alignment.CenterStart) {

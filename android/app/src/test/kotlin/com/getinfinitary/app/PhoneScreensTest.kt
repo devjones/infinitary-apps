@@ -6,7 +6,9 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -381,6 +383,25 @@ class PhoneScreensTest {
         compose.waitForIdle()
         compose.onNodeWithTag("task-record").assertDoesNotExist()
         compose.onNodeWithTag("task-${task["id"].text}").assertIsDisplayed()
+    }
+
+    /**
+     * The stop-steer-continue scenario's adverse case: while the computer is out of reach the Crewmate tab's controls are
+     * off, the steer box's photo button among them, though nothing else on the record changed.
+     */
+    @Test fun leavingReachTurnsTheSteerBoxOff() {
+        val board = reading("several projects")["board"]!!
+        val task = board["tasks"].list.first { it["activity"].text == "running" && it["waitingCardId"].text == null }
+        val computer = StandInComputer(mapOf(PhoneRequest.`board`.raw to board, PhoneRequest.`detail`.raw to task))
+        val session = inReach(computer)
+        compose.onNodeWithTag("tab-tasks").performClick()
+        compose.onNodeWithTag("task-${task["id"].text}").performClick()
+        compose.onNodeWithTag("record-tab-crewmate").performClick()
+        compose.onNodeWithTag("steer-photos").assertIsEnabled()
+        computer.cancel(1001)
+        // Changes stop at once; the reach words wait out the session's patience before saying so.
+        until { session.changesOff.value != null }
+        compose.onNodeWithTag("steer-photos").assertIsNotEnabled()
     }
 
     /** Activity keeps only the focused project's lines, as the kit's recorded `kept` reading names them. */
