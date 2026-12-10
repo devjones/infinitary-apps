@@ -108,7 +108,7 @@ describe("a direction kept until a task is done", () => {
   // waiting task by any done close that did not stop or replace it.
   const reasons = Object.keys(CLOSE_EVENT_KIND) as TaskClosedReason[];
   const unfinished = ["cancelled", "discarded", "failed", "superseded"];
-  const kinds = [
+  const kinds: { name: string; shape?: WorkShape }[] = [
     { name: "build", shape: undefined },
     { name: "release wait", shape: RELEASE_WAIT },
     { name: "first mate task", shape: { kind: "chore", doer: "firstmate" } },
