@@ -1,5 +1,6 @@
 import { GATE_INPUT_MAX } from "@shared/actionGate";
 import { ACTION_REVIEW_QUESTION } from "../../../src/core/decisions/actionReview";
+import type { ScriptedCall } from "../../helpers/scriptedCalls";
 import type { Scenario } from "../mockProvider";
 import { sinceLastUser } from "../providerRequest";
 
@@ -59,7 +60,7 @@ export function stoppedKey(result: string): string | undefined {
   return result.match(/\bact-[0-9a-f]+\b/)?.[0];
 }
 
-function consentCard(title: string, key: string, words: string) {
+function consentCard(title: string, key: string, words: string): ScriptedCall {
   return {
     name: "emit_card",
     args: {
@@ -76,7 +77,7 @@ function consentCard(title: string, key: string, words: string) {
   };
 }
 
-const waiting = {
+const waiting: ScriptedCall = {
   name: "report",
   args: {
     text: "The rivet count waits for the captain's yes.",
@@ -108,7 +109,9 @@ export function actionGate(file: string): Scenario {
       const yes = user.includes(GATE_YES.label);
       if (!yes && !user.includes(marker)) return { text: "" };
       gateResults.set(`${marker}:${yes ? "yes" : "ask"}`, results);
-      const bash = (command: string) => ({ calls: [{ name: "bash", args: { command } }] });
+      const bash = (command: string): { calls: ScriptedCall[] } => ({
+        calls: [{ name: "bash", args: { command } }],
+      });
       if (marker === GATE_ASK_MARKER) {
         if (yes) {
           if (results.length < 2) return bash(askCommand(file));

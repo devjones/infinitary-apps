@@ -1,8 +1,8 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { GateRecord } from "@shared/actionGate";
-import { DECISION_APPROVAL_VERSION } from "@shared/decisionUses";
 import type { DecisionsSettings } from "@shared/decisions";
+import { DECISION_APPROVAL_VERSION } from "@shared/decisionUses";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import type { StubApi } from "../../../tests/helpers/anthropicDialect";
 import { PI_CONTRACT_MODEL, piContractWorld } from "../../../tests/helpers/piContractWorld";
