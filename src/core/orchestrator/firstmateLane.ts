@@ -161,6 +161,7 @@ export class FirstmateLane {
         this.host.delivery.waitingOn(row).length > 0 ||
         row.facts?.kind === "project-setup" ||
         row.facts?.kind === "device-add" ||
+        row.facts?.kind === "terminal-step" ||
         row.facts?.kind === "panel-update-asked" ||
         row.facts?.kind === "move-space-asked" ||
         (row.facts?.kind === "captain-start" && row.facts.move === "start") ||

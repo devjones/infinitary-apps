@@ -921,6 +921,23 @@ cardRecordWhy
 cardRecordYouSaid		
 cardReplyHint		
 cardRequiredActionCrewBrowser		
+cardRequiredActionTerminalClosed		
+cardRequiredActionTerminalCompletes		
+cardRequiredActionTerminalDeclined		
+cardRequiredActionTerminalFolder	folder	
+cardRequiredActionTerminalFolderEdits		
+cardRequiredActionTerminalFolderMissing	computer	
+cardRequiredActionTerminalFolderVersion		
+cardRequiredActionTerminalIRanIt		
+cardRequiredActionTerminalNoTerminal	computer	
+cardRequiredActionTerminalOlder	computer	
+cardRequiredActionTerminalOpen	computer	
+cardRequiredActionTerminalOpened	computer	
+cardRequiredActionTerminalRan	computer,exit	
+cardRequiredActionTerminalRun		
+cardRequiredActionTerminalUnknown	computer	
+cardRequiredActionTerminalVersion	version	
+cardRequiredActionTerminalWhere	computers	
 cardRequiredActionWaits	task	
 cardRequiredActionsLead		
 cardReviewFinding		
@@ -6601,6 +6618,17 @@ taskWaitNotStarted	task
 taskWaitOn	on	
 taskWaitOnUntil	on,time	
 taskWaitOnUpdate	on	
+terminalStepClose		
+terminalStepCommand		
+terminalStepExited		
+terminalStepFolder	folder	
+terminalStepFolderEdits		
+terminalStepFolderMissing		
+terminalStepFolderVersion		
+terminalStepFrom	title	
+terminalStepNotRun		
+terminalStepPress		
+terminalStepVersion	version	
 trayOpen		
 trayQuit		
 uiButtonPending		

@@ -193,6 +193,38 @@ const CASES: WordsCases<FirstmateCaptainWakeKind> = {
         '[fm-op] the captain finished signing in to GitHub (github.com) after choosing Sign in to GitHub on card "Sign in to GitHub to clone alori" (alori-sign-in). Continue from where that card left off.',
     },
   ],
+  "terminal-step": [
+    {
+      name: "the command exited non-zero, with the end of its output (docs/required-actions.md, outside issue #399)",
+      wake: {
+        facts: {
+          kind: "terminal-step",
+          task: { id: "t-rebuild", key: "INF-7" },
+          card: { id: "card-rebuild", title: "Rebuild this Mac's system" },
+          computer: "Studio",
+          exit: 1,
+          output: "error: attribute 'darwin-rebuild' missing\n```quoted```",
+        },
+      },
+      words:
+        "[fm-op] the captain pressed Run in Terminal on step \"Rebuild this Mac's system\" (INF-7, card card-rebuild) on Studio, and the command exited with status 1. The step is offered again, as It failed is. Answer on that card: find out why, and correct the step or offer the captain what to do next.\nThe end of its output:\n````\nerror: attribute 'darwin-rebuild' missing\n```quoted```\n````",
+    },
+    {
+      name: "the folder was off the step's version, so nothing ran",
+      wake: {
+        facts: {
+          kind: "terminal-step",
+          task: { id: "t-rebuild", key: "INF-7" },
+          card: { id: "card-rebuild", title: "Rebuild this Mac's system" },
+          computer: "Studio",
+          refused: "folder-version",
+          head: "0123456789abcdef0123456789abcdef01234567",
+        },
+      },
+      words:
+        "[fm-op] the captain pressed Run in Terminal on step \"Rebuild this Mac's system\" (INF-7, card card-rebuild) on Studio, and nothing ran: its folder is at 0123456789abcdef0123456789abcdef01234567, not the step's version. The step is offered again, as It failed is. Answer on that card: find out why, and correct the step or offer the captain what to do next.",
+    },
+  ],
   "device-add": [
     {
       name: "added, with the line that finished it",

@@ -86,7 +86,6 @@ import { startHomePlugins } from "./plugins/homePlugins";
 import { createMediatedFetch } from "./plugins/mediatedFetch";
 import { PluginRecords } from "./plugins/pluginRecords";
 import { policyOnComputer, SaidPolicies } from "./policy/computerPolicies";
-
 import { crewApprovals } from "./policy/crewApprovals";
 import { createManagedPolicy } from "./policy/managedPolicy";
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "./policy/policyAddress";
@@ -136,6 +135,7 @@ import { keptRunningAt } from "./tasks/keptRunning";
 import { leftoverProgramsAt } from "./tasks/leftoverPrograms";
 import { TaskService } from "./tasks/taskService";
 import { WorkPresentation } from "./tasks/workPresentation";
+import { startTerminalSteps } from "./terminalStep/startTerminalSteps";
 import { DEV_STARTER_SETTING, readStarterSession } from "./update/devStarter";
 import { createInstalledUpdateChecker } from "./update/updateChecker";
 import { crewWorkFor } from "./update/updateWork";
@@ -1257,6 +1257,15 @@ export async function createServices(
     firstmate.notifyOp(wake, "agent");
   });
   homeDevices.cardAdds.attach((wake) => firstmate.notifyOp(wake, "agent"));
+  startTerminalSteps({
+    homeName,
+    tasks,
+    supervisor,
+    devices,
+    workDevices,
+    standIns,
+    tell: (wake) => firstmate.notifyOp(wake, "agent"),
+  });
   const observeFseventsd = startHomeFseventsd({
     homeName,
     app: host.app,

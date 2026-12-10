@@ -33,7 +33,7 @@ source:
   "#merge-cards":
     "2d88f0eeb6edcf79"
   "#things-only-you-can-do":
-    "3394ebb4aa65ec32"
+    "52154e4ea4e4ca4d"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Cartões e decisões
@@ -291,6 +291,12 @@ Se não deu certo, cole o que você viu no campo dele e escolha **Falhou**, e o 
 Uma etapa feita num site também pode oferecer **Fazer no navegador da tripulação**: o seu imediato inicia uma tarefa que faz a etapa no navegador da tripulação, e lá você só entra na conta, digita um código, paga ou escolhe.
 **Agora não** deixa o cartão em Aguardando você, em Tarefas.
 **Recusar** diz que você não vai fazer: o cartão fecha, a etapa é descartada e o seu imediato recebe a sua recusa com o que você escreveu.
+
+Uma etapa que precisa de permissões de administrador, como reconstruir o sistema de um Mac, mostra o comando exato por inteiro, com **Copiar**.
+Na janela do Infinitary em um computador que a etapa indica, **Executar no Terminal** abre o comando no seu próprio terminal lá.
+Seu terminal mostra o comando de novo e só o executa quando você pressiona Return; fechar a janela não executa nada.
+Como terminou volta para a conversa do cartão com o final da saída, e uma etapa concluída pelo sucesso do comando se conclui sozinha.
+Em uma janela em outro computador, ou no seu celular, o cartão diz onde tocar em **Executar no Terminal**.
 
 ## Cartões anteriores {#past-cards}
 

@@ -538,6 +538,7 @@ export class CardActions {
         throw new CardChoiceUnavailableError("undeclared");
       this.core.hostOps.checkFseventsd(card.id, chosen.effect.op === FSEVENTSD_AUTO_RESTART_OP);
     }
+    this.core.hostOps.checkTerminalStep(chosen, source, card.taskId);
     if (chosen.effect?.kind === "host" && chosen.effect.op === FSEVENTSD_AUTO_OFF_OP) {
       if (source !== "chrome" || card.author !== "host" || chosen.effect.arg !== card.id)
         throw new CardChoiceUnavailableError("undeclared");

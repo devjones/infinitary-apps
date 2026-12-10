@@ -1,4 +1,5 @@
 import type {
+  CardAction,
   CardAnswer,
   DropTaskReview,
   HostEffect,
@@ -35,11 +36,13 @@ import {
   queueStartedRefusal,
 } from "@shared/taskQueue";
 import { type CrewStop, isUnstartedWork } from "@shared/tasks";
+import { TERMINAL_STEP_OP } from "@shared/terminalStep";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { FIRSTMATE_TASK_CLOSE_WORDS } from "../tasks/firstmateTasks";
 import { TaskService } from "../tasks/taskService";
 import { QUEUED_GO_LINE } from "../tasks/taskStarts";
+import type { TerminalStepRefusal, TerminalSteps } from "../terminalStep/terminalSteps";
 import { CardChoiceUnavailableError } from "./cardActions";
 import { cardQuestionHolds, unreadFirstmateChoices } from "./cardHeldStart";
 import type { CrewCore } from "./crewCore";
@@ -47,6 +50,7 @@ import type { InterruptSource } from "./crewRuntime";
 import type { PluginConsentHandler, ProjectSetupHandler } from "./crewSupervisorOptions";
 import { stallCardId } from "./idleLadder";
 import { awaitsGo } from "./readyGo";
+import { REQUIRED_ACTION_TERMINAL } from "./requiredActionCard";
 import { describeStatus } from "./settleService";
 import { planUnfiledWake } from "./startWakes";
 
@@ -193,6 +197,34 @@ export class HostOps {
     this.fseventsdOff.check(id);
   }
 
+  private terminalSteps: Pick<TerminalSteps, "check" | "start"> | undefined;
+
+  /** Run in Terminal on a step's card (docs/required-actions.md, "A step that runs in your terminal"). */
+  setTerminalSteps(handler: Pick<TerminalSteps, "check" | "start">): void {
+    this.terminalSteps = handler;
+  }
+
+  /**
+   * Refuses a press of Run in Terminal before its card closes, and passes
+   * every other choice: it opens only from the step's own button, in a window
+   * in front of a computer the step names (docs/required-actions.md, "A step
+   * that runs in your terminal"); elsewhere the card stays up and says where.
+   */
+  checkTerminalStep(
+    chosen: CardAction,
+    source: "chrome" | "frame",
+    cardTaskId: string | undefined,
+  ): void {
+    if (chosen.effect?.kind !== "host" || chosen.effect.op !== TERMINAL_STEP_OP) return;
+    if (source !== "chrome" || chosen.id !== REQUIRED_ACTION_TERMINAL)
+      throw new CardChoiceUnavailableError("undeclared");
+    const refusal: TerminalStepRefusal | undefined = this.terminalSteps
+      ? this.terminalSteps.check(chosen.effect.arg, cardTaskId)
+      : { refused: "changed" };
+    if (refusal?.refused === "changed") throw new CardChoiceUnavailableError("action-changed");
+    if (refusal) throw new Error(refusal.words);
+  }
+
   private projectSetup: ProjectSetupHandler | null = null;
 
   constructor(private readonly core: CrewCore) {}
@@ -249,6 +281,9 @@ export class HostOps {
       }
       case "defer-required-action":
         if (effect.arg) this.core.options.tasks.delivery.deferCaptainAction(effect.arg);
+        return {};
+      case TERMINAL_STEP_OP:
+        void this.terminalSteps?.start(effect.arg);
         return {};
       case "retry-firstmate":
         this.core.hooks().retryConverse();

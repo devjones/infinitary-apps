@@ -8,7 +8,11 @@ import {
 } from "@shared/presentationDestination";
 import { RISK_DIMENSIONS, RISK_WORDS } from "@shared/risk";
 import { placed } from "./presentationSections";
-import { presentationHtmlText as html, presentationMarkdownText as md } from "./presentationText";
+import {
+  presentationHtmlText as html,
+  presentationMarkdownText as md,
+  presentationCommandMarkdown,
+} from "./presentationText";
 import { githubAttachmentUrl } from "./providers/github/attachments";
 import { gitlabAttachmentUrl } from "./providers/gitlab/attachments";
 import { type RecordSectionLookup, recordSections } from "./recordSections";
@@ -111,9 +115,14 @@ export function tieredPresentationMarkdown(
         action.prerequisites.length
           ? `Prerequisites: ${action.prerequisites.map(md).join(", ")}`
           : "",
+        // i18n-exempt: a story line, published where the project lives as its other lines are
+        action.terminal ? `Command: ${presentationCommandMarkdown(action.terminal.command)}` : "",
         action.completion.kind === "manual"
           ? `Confirmation: ${md(action.completion.label)}`
-          : `Required device version: ${md(action.completion.deviceId)} ${md(action.completion.minVersion)}`,
+          : action.completion.kind === "terminal"
+            ? // i18n-exempt: a story line, published where the project lives as its other lines are
+              "Completes when its command exits with status 0"
+            : `Required device version: ${md(action.completion.deviceId)} ${md(action.completion.minVersion)}`,
       ]
         .filter(Boolean)
         .join("\n\n"),

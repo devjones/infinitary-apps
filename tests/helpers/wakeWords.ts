@@ -103,6 +103,7 @@ export type FirstmateWakeKind =
   | "project-setup"
   | "forge-sign-in"
   | "device-add"
+  | "terminal-step"
   | "project-change"
   | "scheduled"
   | "welcome"

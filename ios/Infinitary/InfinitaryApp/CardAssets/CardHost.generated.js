@@ -33588,6 +33588,544 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Do it in the crew's browser`;
   }
+  function cardRequiredActionTerminalClosed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعمل شيء: أُغلقت الطرفية قبل أن تضغط Return.`;
+      case "de":
+        return `Nichts lief: Das Terminal wurde geschlossen, bevor du Return gedrückt hast.`;
+      case "es":
+        return `No se ejecutó nada: la terminal se cerró antes de que pulsaras Return.`;
+      case "fr":
+        return `Rien ne s’est exécuté : le terminal s’est fermé avant que vous appuyiez sur Retour.`;
+      case "ja":
+        return `何も実行されませんでした。Return キーを押す前にターミナルが閉じられました。`;
+      case "ko":
+        return `아무것도 실행되지 않았어요. Return 키를 누르기 전에 터미널이 닫혔어요.`;
+      case "pt-BR":
+        return `Nada foi executado: o terminal foi fechado antes de você pressionar Return.`;
+      case "ru":
+        return `Ничего не выполнено: терминал закрылся до того, как вы нажали Return.`;
+      case "vi":
+        return `Không có gì chạy: terminal đã đóng trước khi bạn nhấn Return.`;
+      case "zh-Hans":
+        return `什么都没有运行：在你按下 Return 键之前终端已关闭。`;
+      case "zh-Hant":
+        return `什麼都沒有執行：在你按下 Return 鍵之前終端機已關閉。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ ŕáñ: ţĥé ţéŕɱîñáļ çļöšéð ƀéƒöŕé ýöû þŕéššéð Ŕéţûŕñ. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing ran: the terminal closed before you pressed Return.‬`;
+    }
+    return `Nothing ran: the terminal closed before you pressed Return.`;
+  }
+  function cardRequiredActionTerminalCompletes() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تكتمل الخطوة عندما ينتهي الأمر بالحالة 0.`;
+      case "de":
+        return `Der Schritt ist erledigt, wenn der Befehl mit Status 0 endet.`;
+      case "es":
+        return `El paso se completa cuando el comando termina con estado 0.`;
+      case "fr":
+        return `L’étape est terminée quand la commande se termine avec le statut 0.`;
+      case "ja":
+        return `コマンドが終了ステータス 0 で終わると、このステップは完了します。`;
+      case "ko":
+        return `명령이 상태 0으로 끝나면 이 단계가 완료돼요.`;
+      case "pt-BR":
+        return `A etapa é concluída quando o comando termina com status 0.`;
+      case "ru":
+        return `Шаг выполнен, когда команда завершится с кодом 0.`;
+      case "vi":
+        return `Bước này hoàn tất khi lệnh kết thúc với mã trạng thái 0.`;
+      case "zh-Hans":
+        return `命令以状态 0 退出时，此步骤即完成。`;
+      case "zh-Hant":
+        return `指令以狀態 0 結束時，此步驟即完成。`;
+      case "en-XA":
+        return `[Ţĥé šţéþ çöɱþļéţéš ŵĥéñ ţĥé çöɱɱáñð éẋîţš ŵîţĥ šţáţûš 0. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The step completes when the command exits with status 0.‬`;
+    }
+    return `The step completes when the command exits with status 0.`;
+  }
+  function cardRequiredActionTerminalDeclined() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعمل شيء: كُتب شيء آخر غير Return أولًا.`;
+      case "de":
+        return `Nichts lief: Vor Return wurde etwas anderes eingegeben.`;
+      case "es":
+        return `No se ejecutó nada: se escribió otra cosa antes de Return.`;
+      case "fr":
+        return `Rien ne s’est exécuté : autre chose que Retour a été tapé d’abord.`;
+      case "ja":
+        return `何も実行されませんでした。Return キーの前に別の文字が入力されました。`;
+      case "ko":
+        return `아무것도 실행되지 않았어요. Return 키 대신 다른 입력이 먼저 들어왔어요.`;
+      case "pt-BR":
+        return `Nada foi executado: algo diferente de Return foi digitado antes.`;
+      case "ru":
+        return `Ничего не выполнено: сначала было введено что-то кроме Return.`;
+      case "vi":
+        return `Không có gì chạy: đã gõ thứ khác trước khi nhấn Return.`;
+      case "zh-Hans":
+        return `什么都没有运行：先输入了 Return 键以外的内容。`;
+      case "zh-Hant":
+        return `什麼都沒有執行：先輸入了 Return 鍵以外的內容。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ ŕáñ: šöɱéţĥîñĝ öţĥéŕ ţĥáñ Ŕéţûŕñ ŵáš ţýþéð ƒîŕšţ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing ran: something other than Return was typed first.‬`;
+    }
+    return `Nothing ran: something other than Return was typed first.`;
+  }
+  function cardRequiredActionTerminalFolder(input2) {
+    const folder = input2.folder;
+    switch (currentLanguage()) {
+      case "ar":
+        return `في المجلد ${folder}`;
+      case "de":
+        return `Im Ordner ${folder}`;
+      case "es":
+        return `En la carpeta ${folder}`;
+      case "fr":
+        return `Dans le dossier ${folder}`;
+      case "ja":
+        return `フォルダー ${folder} で`;
+      case "ko":
+        return `${folder} 폴더에서`;
+      case "pt-BR":
+        return `Na pasta ${folder}`;
+      case "ru":
+        return `В папке ${folder}`;
+      case "vi":
+        return `Trong thư mục ${folder}`;
+      case "zh-Hans":
+        return `在文件夹 ${folder} 中`;
+      case "zh-Hant":
+        return `在資料夾 ${folder} 中`;
+      case "en-XA":
+        return `[Îñ ţĥé ƒöļðéŕ ${folder} ~~~~~]`;
+      case "ar-XB":
+        return `‮In the folder ‬${folder}`;
+    }
+    return `In the folder ${folder}`;
+  }
+  function cardRequiredActionTerminalFolderEdits() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعمل شيء: في مجلد الخطوة تعديلات غير محفوظة.`;
+      case "de":
+        return `Nichts lief: Der Ordner des Schritts hat nicht übernommene Änderungen.`;
+      case "es":
+        return `No se ejecutó nada: la carpeta del paso tiene cambios sin confirmar.`;
+      case "fr":
+        return `Rien ne s’est exécuté : le dossier de l’étape contient des modifications non validées.`;
+      case "ja":
+        return `何も実行されませんでした。このステップのフォルダーに未コミットの変更があります。`;
+      case "ko":
+        return `아무것도 실행되지 않았어요. 이 단계의 폴더에 커밋하지 않은 변경이 있어요.`;
+      case "pt-BR":
+        return `Nada foi executado: a pasta da etapa tem alterações não confirmadas.`;
+      case "ru":
+        return `Ничего не выполнено: в папке шага есть незафиксированные правки.`;
+      case "vi":
+        return `Không có gì chạy: thư mục của bước này có thay đổi chưa commit.`;
+      case "zh-Hans":
+        return `什么都没有运行：此步骤的文件夹有未提交的改动。`;
+      case "zh-Hant":
+        return `什麼都沒有執行：此步驟的資料夾有未提交的變更。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ ŕáñ: ţĥé šţéþ'š ƒöļðéŕ ĥáš ûñçöɱɱîţţéð éðîţš. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing ran: the step's folder has uncommitted edits.‬`;
+    }
+    return `Nothing ran: the step's folder has uncommitted edits.`;
+  }
+  function cardRequiredActionTerminalFolderMissing(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعمل شيء: مجلد الخطوة غير موجود على ${computer}.`;
+      case "de":
+        return `Nichts lief: Der Ordner des Schritts ist nicht auf ${computer}.`;
+      case "es":
+        return `No se ejecutó nada: la carpeta del paso no está en ${computer}.`;
+      case "fr":
+        return `Rien ne s’est exécuté : le dossier de l’étape n’est pas sur ${computer}.`;
+      case "ja":
+        return `何も実行されませんでした。このステップのフォルダーが ${computer} にありません。`;
+      case "ko":
+        return `아무것도 실행되지 않았어요. 이 단계의 폴더가 ${computer}에 없어요.`;
+      case "pt-BR":
+        return `Nada foi executado: a pasta da etapa não está em ${computer}.`;
+      case "ru":
+        return `Ничего не выполнено: папки шага нет на компьютере ${computer}.`;
+      case "vi":
+        return `Không có gì chạy: thư mục của bước này không có trên ${computer}.`;
+      case "zh-Hans":
+        return `什么都没有运行：${computer} 上没有此步骤的文件夹。`;
+      case "zh-Hant":
+        return `什麼都沒有執行：${computer} 上沒有此步驟的資料夾。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ ŕáñ: ţĥé šţéþ'š ƒöļðéŕ îš ñöţ öñ ${computer}. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing ran: the step's folder is not on ‬${computer}‮.‬`;
+    }
+    return `Nothing ran: the step's folder is not on ${computer}.`;
+  }
+  function cardRequiredActionTerminalFolderVersion() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعمل شيء: مجلد الخطوة على إصدار غير الذي تذكره الخطوة.`;
+      case "de":
+        return `Nichts lief: Der Ordner des Schritts ist auf einer anderen Version als der, die der Schritt nennt.`;
+      case "es":
+        return `No se ejecutó nada: la carpeta del paso está en otra versión distinta de la que indica el paso.`;
+      case "fr":
+        return `Rien ne s’est exécuté : le dossier de l’étape est à une autre version que celle qu’elle indique.`;
+      case "ja":
+        return `何も実行されませんでした。このステップのフォルダーが、ステップの指定とは別のバージョンです。`;
+      case "ko":
+        return `아무것도 실행되지 않았어요. 이 단계의 폴더가 단계에 적힌 것과 다른 버전이에요.`;
+      case "pt-BR":
+        return `Nada foi executado: a pasta da etapa está em outra versão que não a indicada pela etapa.`;
+      case "ru":
+        return `Ничего не выполнено: папка шага на другой версии, чем указана в шаге.`;
+      case "vi":
+        return `Không có gì chạy: thư mục của bước này ở phiên bản khác với phiên bản bước đã nêu.`;
+      case "zh-Hans":
+        return `什么都没有运行：此步骤的文件夹不在步骤指定的版本上。`;
+      case "zh-Hant":
+        return `什麼都沒有執行：此步驟的資料夾不在步驟指定的版本上。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ ŕáñ: ţĥé šţéþ'š ƒöļðéŕ îš áţ áñöţĥéŕ ṽéŕšîöñ ţĥáñ ţĥé šţéþ ñáɱéš. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing ran: the step's folder is at another version than the step names.‬`;
+    }
+    return `Nothing ran: the step's folder is at another version than the step names.`;
+  }
+  function cardRequiredActionTerminalIRanIt() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `شغّلته`;
+      case "de":
+        return `Ich habe ihn ausgeführt`;
+      case "es":
+        return `Lo ejecuté`;
+      case "fr":
+        return `Je l’ai exécutée`;
+      case "ja":
+        return `実行しました`;
+      case "ko":
+        return `실행했어요`;
+      case "pt-BR":
+        return `Eu executei`;
+      case "ru":
+        return `Команда выполнена`;
+      case "vi":
+        return `Tôi đã chạy`;
+      case "zh-Hans":
+        return `我已运行`;
+      case "zh-Hant":
+        return `我已執行`;
+      case "en-XA":
+        return `[Î ŕáñ îţ ~~~]`;
+      case "ar-XB":
+        return `‮I ran it‬`;
+    }
+    return `I ran it`;
+  }
+  function cardRequiredActionTerminalNoTerminal(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تُفتح طرفية على ${computer}. انسخ الأمر وشغّله هناك بنفسك.`;
+      case "de":
+        return `Auf ${computer} hat sich kein Terminal geöffnet. Kopiere den Befehl und führe ihn dort selbst aus.`;
+      case "es":
+        return `No se abrió ninguna terminal en ${computer}. Copia el comando y ejecútalo allí tú mismo.`;
+      case "fr":
+        return `Aucun terminal ne s’est ouvert sur ${computer}. Copiez la commande et exécutez-la vous-même là-bas.`;
+      case "ja":
+        return `${computer} でターミナルが開きませんでした。コマンドをコピーして、そこで自分で実行してください。`;
+      case "ko":
+        return `${computer}에서 터미널이 열리지 않았어요. 명령을 복사해서 거기서 직접 실행하세요.`;
+      case "pt-BR":
+        return `Nenhum terminal foi aberto em ${computer}. Copie o comando e execute-o lá você mesmo.`;
+      case "ru":
+        return `На компьютере ${computer} не открылся терминал. Скопируйте команду и выполните её там сами.`;
+      case "vi":
+        return `Không có terminal nào mở trên ${computer}. Hãy sao chép lệnh và tự chạy ở đó.`;
+      case "zh-Hans":
+        return `${computer} 上没有打开终端。请复制这条命令，自己在那里运行。`;
+      case "zh-Hant":
+        return `${computer} 上沒有開啟終端機。請複製這行指令，自己在那裡執行。`;
+      case "en-XA":
+        return `[Ñö ţéŕɱîñáļ öþéñéð öñ ${computer}. Çöþý ţĥé çöɱɱáñð áñð ŕûñ îţ ţĥéŕé ýöûŕšéļƒ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No terminal opened on ‬${computer}‮. Copy the command and run it there yourself.‬`;
+    }
+    return `No terminal opened on ${computer}. Copy the command and run it there yourself.`;
+  }
+  function cardRequiredActionTerminalOlder(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعمل على ${computer} إصدار أقدم من Infinitary لا يستطيع فتح هذه الخطوة. حدّثه، أو انسخ الأمر وشغّله هناك.`;
+      case "de":
+        return `Auf ${computer} läuft ein älteres Infinitary, das diesen Schritt nicht öffnen kann. Aktualisiere es oder kopiere den Befehl und führe ihn dort aus.`;
+      case "es":
+        return `${computer} tiene una versión anterior de Infinitary que no puede abrir este paso. Actualízala, o copia el comando y ejecútalo allí.`;
+      case "fr":
+        return `${computer} utilise une version plus ancienne d’Infinitary qui ne peut pas ouvrir cette étape. Mettez-la à jour, ou copiez la commande et exécutez-la là-bas.`;
+      case "ja":
+        return `${computer} の Infinitary は古く、このステップを開けません。アップデートするか、コマンドをコピーしてそこで実行してください。`;
+      case "ko":
+        return `${computer}의 Infinitary는 이전 버전이라 이 단계를 열 수 없어요. 업데이트하거나 명령을 복사해서 거기서 실행하세요.`;
+      case "pt-BR":
+        return `${computer} usa uma versão mais antiga do Infinitary que não consegue abrir esta etapa. Atualize-a, ou copie o comando e execute-o lá.`;
+      case "ru":
+        return `На компьютере ${computer} стоит старая версия Infinitary, которая не может открыть этот шаг. Обновите её или скопируйте команду и выполните её там.`;
+      case "vi":
+        return `${computer} đang chạy Infinitary bản cũ, không mở được bước này. Hãy cập nhật, hoặc sao chép lệnh và chạy ở đó.`;
+      case "zh-Hans":
+        return `${computer} 上的 Infinitary 版本较旧，无法打开此步骤。请更新它，或复制这条命令在那里运行。`;
+      case "zh-Hant":
+        return `${computer} 上的 Infinitary 版本較舊，無法開啟此步驟。請更新它，或複製這行指令在那裡執行。`;
+      case "en-XA":
+        return `[${computer} ŕûñš áñ öļðéŕ Îñƒîñîţáŕý ţĥáţ çáññöţ öþéñ ţĥîš šţéþ. Ûþðáţé îţ, öŕ çöþý ţĥé çöɱɱáñð áñð ŕûñ îţ ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ runs an older Infinitary that cannot open this step. Update it, or copy the command and run it there.‬`;
+    }
+    return `${computer} runs an older Infinitary that cannot open this step. Update it, or copy the command and run it there.`;
+  }
+  function cardRequiredActionTerminalOpen(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذه الخطوة مفتوحة بالفعل في الطرفية على ${computer}.`;
+      case "de":
+        return `Dieser Schritt ist bereits in deinem Terminal auf ${computer} geöffnet.`;
+      case "es":
+        return `Este paso ya está abierto en tu terminal en ${computer}.`;
+      case "fr":
+        return `Cette étape est déjà ouverte dans votre terminal sur ${computer}.`;
+      case "ja":
+        return `このステップはすでに ${computer} のターミナルで開いています。`;
+      case "ko":
+        return `이 단계는 이미 ${computer}의 터미널에서 열려 있어요.`;
+      case "pt-BR":
+        return `Esta etapa já está aberta no seu terminal em ${computer}.`;
+      case "ru":
+        return `Этот шаг уже открыт в вашем терминале на компьютере ${computer}.`;
+      case "vi":
+        return `Bước này đã được mở trong terminal của bạn trên ${computer}.`;
+      case "zh-Hans":
+        return `此步骤已在 ${computer} 上的终端中打开。`;
+      case "zh-Hant":
+        return `此步驟已在 ${computer} 上的終端機中開啟。`;
+      case "en-XA":
+        return `[Ţĥîš šţéþ îš áļŕéáðý öþéñ îñ ýöûŕ ţéŕɱîñáļ öñ ${computer}. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This step is already open in your terminal on ‬${computer}‮.‬`;
+    }
+    return `This step is already open in your terminal on ${computer}.`;
+  }
+  function cardRequiredActionTerminalOpened(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `فُتحت في الطرفية على ${computer}. لن يعمل شيء حتى تضغط Return هناك.`;
+      case "de":
+        return `In deinem Terminal auf ${computer} geöffnet. Nichts läuft, bevor du dort Return drückst.`;
+      case "es":
+        return `Abierto en tu terminal en ${computer}. No se ejecuta nada hasta que pulses Return allí.`;
+      case "fr":
+        return `Ouvert dans votre terminal sur ${computer}. Rien ne s’exécute avant que vous y appuyiez sur Retour.`;
+      case "ja":
+        return `${computer} のターミナルで開きました。そこで Return キーを押すまで何も実行されません。`;
+      case "ko":
+        return `${computer}의 터미널에서 열었어요. 거기서 Return 키를 누르기 전에는 아무것도 실행되지 않아요.`;
+      case "pt-BR":
+        return `Aberto no seu terminal em ${computer}. Nada é executado até você pressionar Return lá.`;
+      case "ru":
+        return `Открыто в вашем терминале на компьютере ${computer}. Ничего не выполнится, пока вы не нажмёте там Return.`;
+      case "vi":
+        return `Đã mở trong terminal của bạn trên ${computer}. Không có gì chạy cho đến khi bạn nhấn Return ở đó.`;
+      case "zh-Hans":
+        return `已在 ${computer} 上的终端中打开。在那里按下 Return 键之前，什么都不会运行。`;
+      case "zh-Hant":
+        return `已在 ${computer} 上的終端機中開啟。在那裡按下 Return 鍵之前，什麼都不會執行。`;
+      case "en-XA":
+        return `[Öþéñéð îñ ýöûŕ ţéŕɱîñáļ öñ ${computer}. Ñöţĥîñĝ ŕûñš ûñţîļ ýöû þŕéšš Ŕéţûŕñ ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Opened in your terminal on ‬${computer}‮. Nothing runs until you press Return there.‬`;
+    }
+    return `Opened in your terminal on ${computer}. Nothing runs until you press Return there.`;
+  }
+  function cardRequiredActionTerminalRan(input2) {
+    const computer = input2.computer;
+    const exit = input2.exit;
+    switch (currentLanguage()) {
+      case "ar":
+        return `عمل الأمر في الطرفية على ${computer} وانتهى بالحالة ${exit}.`;
+      case "de":
+        return `Er lief in deinem Terminal auf ${computer} und endete mit Status ${exit}.`;
+      case "es":
+        return `Se ejecutó en tu terminal en ${computer} y terminó con estado ${exit}.`;
+      case "fr":
+        return `Elle s’est exécutée dans votre terminal sur ${computer} et s’est terminée avec le statut ${exit}.`;
+      case "ja":
+        return `${computer} のターミナルで実行され、終了ステータス ${exit} で終わりました。`;
+      case "ko":
+        return `${computer}의 터미널에서 실행됐고 상태 ${exit}(으)로 끝났어요.`;
+      case "pt-BR":
+        return `Foi executado no seu terminal em ${computer} e terminou com status ${exit}.`;
+      case "ru":
+        return `Команда выполнилась в вашем терминале на компьютере ${computer} и завершилась с кодом ${exit}.`;
+      case "vi":
+        return `Lệnh đã chạy trong terminal của bạn trên ${computer} và kết thúc với mã trạng thái ${exit}.`;
+      case "zh-Hans":
+        return `已在 ${computer} 上的终端中运行，退出状态为 ${exit}。`;
+      case "zh-Hant":
+        return `已在 ${computer} 上的終端機中執行，結束狀態為 ${exit}。`;
+      case "en-XA":
+        return `[Îţ ŕáñ îñ ýöûŕ ţéŕɱîñáļ öñ ${computer} áñð éẋîţéð ŵîţĥ šţáţûš ${exit}. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It ran in your terminal on ‬${computer}‮ and exited with status ‬${exit}‮.‬`;
+    }
+    return `It ran in your terminal on ${computer} and exited with status ${exit}.`;
+  }
+  function cardRequiredActionTerminalRun() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تشغيل في الطرفية`;
+      case "de":
+        return `Im Terminal ausführen`;
+      case "es":
+        return `Ejecutar en Terminal`;
+      case "fr":
+        return `Exécuter dans Terminal`;
+      case "ja":
+        return `ターミナルで実行`;
+      case "ko":
+        return `터미널에서 실행`;
+      case "pt-BR":
+        return `Executar no Terminal`;
+      case "ru":
+        return `Выполнить в Терминале`;
+      case "vi":
+        return `Chạy trong Terminal`;
+      case "zh-Hans":
+        return `在终端中运行`;
+      case "zh-Hant":
+        return `在終端機中執行`;
+      case "en-XA":
+        return `[Ŕûñ îñ Ţéŕɱîñáļ ~~~~~]`;
+      case "ar-XB":
+        return `‮Run in Terminal‬`;
+    }
+    return `Run in Terminal`;
+  }
+  function cardRequiredActionTerminalUnknown(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تعد النتيجة من ${computer}، لذا ما زالت الخطوة تنتظر.`;
+      case "de":
+        return `Das Ergebnis kam nicht von ${computer} zurück, also wartet der Schritt weiter.`;
+      case "es":
+        return `El resultado no volvió desde ${computer}, así que el paso sigue esperando.`;
+      case "fr":
+        return `Le résultat n’est pas revenu de ${computer}, donc l’étape attend toujours.`;
+      case "ja":
+        return `${computer} から結果が戻らなかったため、このステップはまだ待っています。`;
+      case "ko":
+        return `${computer}에서 결과가 돌아오지 않아 이 단계는 아직 기다리고 있어요.`;
+      case "pt-BR":
+        return `O resultado não voltou de ${computer}, então a etapa continua esperando.`;
+      case "ru":
+        return `Результат не пришёл с компьютера ${computer}, поэтому шаг всё ещё ждёт.`;
+      case "vi":
+        return `Kết quả không gửi về từ ${computer}, nên bước này vẫn đang chờ.`;
+      case "zh-Hans":
+        return `${computer} 没有返回结果，所以此步骤仍在等待。`;
+      case "zh-Hant":
+        return `${computer} 沒有傳回結果，所以此步驟仍在等待。`;
+      case "en-XA":
+        return `[Ţĥé ŕéšûļţ ðîð ñöţ çöɱé ƀáçķ ƒŕöɱ ${computer}, šö ţĥé šţéþ šţîļļ ŵáîţš. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The result did not come back from ‬${computer}‮, so the step still waits.‬`;
+    }
+    return `The result did not come back from ${computer}, so the step still waits.`;
+  }
+  function cardRequiredActionTerminalVersion(input2) {
+    const version2 = input2.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `على الإصدار ${version2}، دون أي تعديلات غير محفوظة`;
+      case "de":
+        return `Auf Version ${version2}, ohne nicht übernommene Änderungen`;
+      case "es":
+        return `En la versión ${version2}, sin nada sin confirmar`;
+      case "fr":
+        return `À la version ${version2}, sans rien de non validé`;
+      case "ja":
+        return `バージョン ${version2}、未コミットの変更なし`;
+      case "ko":
+        return `버전 ${version2}, 커밋하지 않은 변경 없음`;
+      case "pt-BR":
+        return `Na versão ${version2}, sem nada por confirmar`;
+      case "ru":
+        return `На версии ${version2}, без незафиксированных правок`;
+      case "vi":
+        return `Ở phiên bản ${version2}, không có thay đổi chưa commit`;
+      case "zh-Hans":
+        return `位于版本 ${version2}，没有未提交的改动`;
+      case "zh-Hant":
+        return `位於版本 ${version2}，沒有未提交的變更`;
+      case "en-XA":
+        return `[Åţ ṽéŕšîöñ ${version2}, ŵîţĥ ñöţĥîñĝ ûñçöɱɱîţţéð ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮At version ‬${version2}‮, with nothing uncommitted‬`;
+    }
+    return `At version ${version2}, with nothing uncommitted`;
+  }
+  function cardRequiredActionTerminalWhere(input2) {
+    const computers = input2.computers;
+    switch (currentLanguage()) {
+      case "ar":
+        return `اضغط ‏«تشغيل في الطرفية» في نافذة Infinitary على ${computers}. تعرض الطرفية هذا الأمر مرة أخرى ولا تشغّله إلا عندما تضغط Return.`;
+      case "de":
+        return `Wähle „Im Terminal ausführen“ im Infinitary-Fenster auf ${computers}. Dein Terminal zeigt diesen Befehl noch einmal und führt ihn erst aus, wenn du Return drückst.`;
+      case "es":
+        return `Pulsa Ejecutar en Terminal en la ventana de Infinitary en ${computers}. Tu terminal vuelve a mostrar este comando y solo lo ejecuta cuando pulsas Return.`;
+      case "fr":
+        return `Choisissez Exécuter dans Terminal dans la fenêtre d’Infinitary sur ${computers}. Votre terminal affiche à nouveau cette commande et ne l’exécute que lorsque vous appuyez sur Retour.`;
+      case "ja":
+        return `${computers} の Infinitary のウインドウで「ターミナルで実行」を押してください。ターミナルにこのコマンドがもう一度表示され、Return キーを押したときだけ実行されます。`;
+      case "ko":
+        return `${computers}의 Infinitary 창에서 터미널에서 실행을 누르세요. 터미널에 이 명령이 다시 표시되고, Return 키를 눌러야만 실행돼요.`;
+      case "pt-BR":
+        return `Toque em Executar no Terminal na janela do Infinitary em ${computers}. Seu terminal mostra este comando de novo e só o executa quando você pressiona Return.`;
+      case "ru":
+        return `Нажмите «Выполнить в Терминале» в окне Infinitary на компьютере ${computers}. Терминал ещё раз покажет эту команду и выполнит её, только когда вы нажмёте Return.`;
+      case "vi":
+        return `Nhấn Chạy trong Terminal trong cửa sổ Infinitary trên ${computers}. Terminal sẽ hiện lại lệnh này và chỉ chạy khi bạn nhấn Return.`;
+      case "zh-Hans":
+        return `在 ${computers} 上的 Infinitary 窗口中按“在终端中运行”。终端会再次显示这条命令，只有在你按下 Return 键后才会运行。`;
+      case "zh-Hant":
+        return `在 ${computers} 上的 Infinitary 視窗中按「在終端機中執行」。終端機會再次顯示這行指令，只有在你按下 Return 鍵後才會執行。`;
+      case "en-XA":
+        return `[Þŕéšš Ŕûñ îñ Ţéŕɱîñáļ îñ Îñƒîñîţáŕý'š ŵîñðöŵ öñ ${computers}. Ýöûŕ ţéŕɱîñáļ šĥöŵš ţĥîš çöɱɱáñð áĝáîñ áñð ŕûñš îţ öñļý ŵĥéñ ýöû þŕéšš Ŕéţûŕñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Press Run in Terminal in Infinitary's window on ‬${computers}‮. Your terminal shows this command again and runs it only when you press Return.‬`;
+    }
+    return `Press Run in Terminal in Infinitary's window on ${computers}. Your terminal shows this command again and runs it only when you press Return.`;
+  }
   function cardRequiredActionWaits(input2) {
     const task = input2.task;
     switch (currentLanguage()) {
@@ -185957,6 +186495,350 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Waiting on ${on} · it waits for an app update`;
   }
+  function terminalStepClose() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ذهبت النتيجة إلى بطاقة الخطوة. اضغط Return لإغلاق هذه النافذة.`;
+      case "de":
+        return `Das Ergebnis ging an die Karte des Schritts. Drücke Return, um dieses Fenster zu schließen.`;
+      case "es":
+        return `Su resultado se envió a la tarjeta del paso. Pulsa Return para cerrar esta ventana.`;
+      case "fr":
+        return `Son résultat est allé sur la carte de l’étape. Appuyez sur Retour pour fermer cette fenêtre.`;
+      case "ja":
+        return `結果はステップのカードに送られました。このウインドウを閉じるには Return キーを押してください。`;
+      case "ko":
+        return `결과는 단계 카드로 보냈어요. 이 창을 닫으려면 Return 키를 누르세요.`;
+      case "pt-BR":
+        return `O resultado foi para o cartão da etapa. Pressione Return para fechar esta janela.`;
+      case "ru":
+        return `Результат отправлен на карточку шага. Нажмите Return, чтобы закрыть это окно.`;
+      case "vi":
+        return `Kết quả đã gửi tới thẻ của bước. Nhấn Return để đóng cửa sổ này.`;
+      case "zh-Hans":
+        return `结果已发送到步骤的卡片。按 Return 键关闭此窗口。`;
+      case "zh-Hant":
+        return `結果已傳送到步驟的卡片。按 Return 鍵關閉此視窗。`;
+      case "en-XA":
+        return `[Îţš ŕéšûļţ ŵéñţ ţö ţĥé šţéþ'š çáŕð. Þŕéšš Ŕéţûŕñ ţö çļöšé ţĥîš ŵîñðöŵ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its result went to the step's card. Press Return to close this window.‬`;
+    }
+    return `Its result went to the step's card. Press Return to close this window.`;
+  }
+  function terminalStepCommand() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الأمر، تمامًا كما سيعمل:`;
+      case "de":
+        return `Der Befehl, genau so, wie er ausgeführt wird:`;
+      case "es":
+        return `El comando, exactamente como se ejecutará:`;
+      case "fr":
+        return `La commande, exactement telle qu’elle s’exécutera :`;
+      case "ja":
+        return `実行されるとおりのコマンド:`;
+      case "ko":
+        return `실행될 명령 그대로:`;
+      case "pt-BR":
+        return `O comando, exatamente como será executado:`;
+      case "ru":
+        return `Команда — ровно так, как она выполнится:`;
+      case "vi":
+        return `Lệnh, đúng như sẽ chạy:`;
+      case "zh-Hans":
+        return `命令，与将要运行的完全一致：`;
+      case "zh-Hant":
+        return `指令，與將要執行的完全一致：`;
+      case "en-XA":
+        return `[Ţĥé çöɱɱáñð, éẋáçţļý áš îţ ŵîļļ ŕûñ: ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The command, exactly as it will run:‬`;
+    }
+    return `The command, exactly as it will run:`;
+  }
+  function terminalStepExited() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم. حالة الخروج:`;
+      case "de":
+        return `Fertig. Exit-Status:`;
+      case "es":
+        return `Listo. Estado de salida:`;
+      case "fr":
+        return `Terminé. Statut de sortie :`;
+      case "ja":
+        return `完了。終了ステータス:`;
+      case "ko":
+        return `완료. 종료 상태:`;
+      case "pt-BR":
+        return `Pronto. Status de saída:`;
+      case "ru":
+        return `Готово. Код завершения:`;
+      case "vi":
+        return `Xong. Mã trạng thái thoát:`;
+      case "zh-Hans":
+        return `完成。退出状态：`;
+      case "zh-Hant":
+        return `完成。結束狀態：`;
+      case "en-XA":
+        return `[Ðöñé. Éẋîţ šţáţûš: ~~~~~~]`;
+      case "ar-XB":
+        return `‮Done. Exit status:‬`;
+    }
+    return `Done. Exit status:`;
+  }
+  function terminalStepFolder(input2) {
+    const folder = input2.folder;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المجلد: ${folder}`;
+      case "de":
+        return `Ordner: ${folder}`;
+      case "es":
+        return `Carpeta: ${folder}`;
+      case "fr":
+        return `Dossier : ${folder}`;
+      case "ja":
+        return `フォルダー: ${folder}`;
+      case "ko":
+        return `폴더: ${folder}`;
+      case "pt-BR":
+        return `Pasta: ${folder}`;
+      case "ru":
+        return `Папка: ${folder}`;
+      case "vi":
+        return `Thư mục: ${folder}`;
+      case "zh-Hans":
+        return `文件夹：${folder}`;
+      case "zh-Hant":
+        return `資料夾：${folder}`;
+      case "en-XA":
+        return `[Ƒöļðéŕ: ${folder} ~~~]`;
+      case "ar-XB":
+        return `‮Folder: ‬${folder}`;
+    }
+    return `Folder: ${folder}`;
+  }
+  function terminalStepFolderEdits() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في هذا المجلد تعديلات غير محفوظة، لذا لم يعمل شيء.`;
+      case "de":
+        return `Dieser Ordner hat nicht übernommene Änderungen, also lief nichts.`;
+      case "es":
+        return `Esa carpeta tiene cambios sin confirmar, así que no se ejecutó nada.`;
+      case "fr":
+        return `Ce dossier contient des modifications non validées, donc rien ne s’est exécuté.`;
+      case "ja":
+        return `そのフォルダーに未コミットの変更があるため、何も実行されませんでした。`;
+      case "ko":
+        return `그 폴더에 커밋하지 않은 변경이 있어서 아무것도 실행되지 않았어요.`;
+      case "pt-BR":
+        return `Essa pasta tem alterações não confirmadas, então nada foi executado.`;
+      case "ru":
+        return `В этой папке есть незафиксированные правки, поэтому ничего не выполнено.`;
+      case "vi":
+        return `Thư mục đó có thay đổi chưa commit, nên không có gì chạy.`;
+      case "zh-Hans":
+        return `那个文件夹有未提交的改动，所以什么都没有运行。`;
+      case "zh-Hant":
+        return `那個資料夾有未提交的變更，所以什麼都沒有執行。`;
+      case "en-XA":
+        return `[Ţĥáţ ƒöļðéŕ ĥáš ûñçöɱɱîţţéð éðîţš, šö ñöţĥîñĝ ŕáñ. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That folder has uncommitted edits, so nothing ran.‬`;
+    }
+    return `That folder has uncommitted edits, so nothing ran.`;
+  }
+  function terminalStepFolderMissing() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا المجلد غير موجود هنا، لذا لم يعمل شيء.`;
+      case "de":
+        return `Dieser Ordner ist hier nicht vorhanden, also lief nichts.`;
+      case "es":
+        return `Esa carpeta no está aquí, así que no se ejecutó nada.`;
+      case "fr":
+        return `Ce dossier n’est pas ici, donc rien ne s’est exécuté.`;
+      case "ja":
+        return `そのフォルダーがここにないため、何も実行されませんでした。`;
+      case "ko":
+        return `그 폴더가 여기 없어서 아무것도 실행되지 않았어요.`;
+      case "pt-BR":
+        return `Essa pasta não está aqui, então nada foi executado.`;
+      case "ru":
+        return `Этой папки здесь нет, поэтому ничего не выполнено.`;
+      case "vi":
+        return `Thư mục đó không có ở đây, nên không có gì chạy.`;
+      case "zh-Hans":
+        return `这里没有那个文件夹，所以什么都没有运行。`;
+      case "zh-Hant":
+        return `這裡沒有那個資料夾，所以什麼都沒有執行。`;
+      case "en-XA":
+        return `[Ţĥáţ ƒöļðéŕ îš ñöţ ĥéŕé, šö ñöţĥîñĝ ŕáñ. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That folder is not here, so nothing ran.‬`;
+    }
+    return `That folder is not here, so nothing ran.`;
+  }
+  function terminalStepFolderVersion() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا المجلد على إصدار آخر، لذا لم يعمل شيء. هو على:`;
+      case "de":
+        return `Dieser Ordner ist auf einer anderen Version, also lief nichts. Er ist auf:`;
+      case "es":
+        return `Esa carpeta está en otra versión, así que no se ejecutó nada. Está en:`;
+      case "fr":
+        return `Ce dossier est à une autre version, donc rien ne s’est exécuté. Il est à :`;
+      case "ja":
+        return `そのフォルダーは別のバージョンのため、何も実行されませんでした。現在のバージョン:`;
+      case "ko":
+        return `그 폴더가 다른 버전이라 아무것도 실행되지 않았어요. 현재 버전:`;
+      case "pt-BR":
+        return `Essa pasta está em outra versão, então nada foi executado. Ela está em:`;
+      case "ru":
+        return `Эта папка на другой версии, поэтому ничего не выполнено. Сейчас она на:`;
+      case "vi":
+        return `Thư mục đó ở phiên bản khác, nên không có gì chạy. Phiên bản hiện tại:`;
+      case "zh-Hans":
+        return `那个文件夹在另一个版本上，所以什么都没有运行。它当前位于：`;
+      case "zh-Hant":
+        return `那個資料夾在另一個版本上，所以什麼都沒有執行。它目前位於：`;
+      case "en-XA":
+        return `[Ţĥáţ ƒöļðéŕ îš áţ áñöţĥéŕ ṽéŕšîöñ, šö ñöţĥîñĝ ŕáñ. Îţ îš áţ: ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That folder is at another version, so nothing ran. It is at:‬`;
+    }
+    return `That folder is at another version, so nothing ran. It is at:`;
+  }
+  function terminalStepFrom(input2) {
+    const title = input2.title;
+    switch (currentLanguage()) {
+      case "ar":
+        return `من خطوتك: ${title}`;
+      case "de":
+        return `Aus deinem Schritt: ${title}`;
+      case "es":
+        return `De tu paso: ${title}`;
+      case "fr":
+        return `Depuis votre étape : ${title}`;
+      case "ja":
+        return `ステップ: ${title}`;
+      case "ko":
+        return `단계: ${title}`;
+      case "pt-BR":
+        return `Da sua etapa: ${title}`;
+      case "ru":
+        return `Из вашего шага: ${title}`;
+      case "vi":
+        return `Từ bước của bạn: ${title}`;
+      case "zh-Hans":
+        return `来自你的步骤：${title}`;
+      case "zh-Hant":
+        return `來自你的步驟：${title}`;
+      case "en-XA":
+        return `[Ƒŕöɱ ýöûŕ šţéþ: ${title} ~~~~~~]`;
+      case "ar-XB":
+        return `‮From your step: ‬${title}`;
+    }
+    return `From your step: ${title}`;
+  }
+  function terminalStepNotRun() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كتبت شيئًا قبل Return، لذا لم يعمل شيء.`;
+      case "de":
+        return `Du hast vor Return etwas eingegeben, also lief nichts.`;
+      case "es":
+        return `Escribiste algo antes de Return, así que no se ejecutó nada.`;
+      case "fr":
+        return `Vous avez tapé quelque chose avant Retour, donc rien ne s’est exécuté.`;
+      case "ja":
+        return `Return キーの前に何か入力されたため、何も実行されませんでした。`;
+      case "ko":
+        return `Return 키 전에 무언가를 입력해서 아무것도 실행되지 않았어요.`;
+      case "pt-BR":
+        return `Você digitou algo antes de Return, então nada foi executado.`;
+      case "ru":
+        return `Вы ввели что-то перед Return, поэтому ничего не выполнено.`;
+      case "vi":
+        return `Bạn đã gõ gì đó trước khi nhấn Return, nên không có gì chạy.`;
+      case "zh-Hans":
+        return `你在按 Return 键之前输入了内容，所以什么都没有运行。`;
+      case "zh-Hant":
+        return `你在按 Return 鍵之前輸入了內容，所以什麼都沒有執行。`;
+      case "en-XA":
+        return `[Ýöû ţýþéð šöɱéţĥîñĝ ƀéƒöŕé Ŕéţûŕñ, šö ñöţĥîñĝ ŕáñ. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮You typed something before Return, so nothing ran.‬`;
+    }
+    return `You typed something before Return, so nothing ran.`;
+  }
+  function terminalStepPress() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اضغط Return لتشغيله، أو أغلق هذه النافذة للإلغاء.`;
+      case "de":
+        return `Drücke Return, um ihn auszuführen, oder schließe dieses Fenster, um abzubrechen.`;
+      case "es":
+        return `Pulsa Return para ejecutarlo, o cierra esta ventana para cancelar.`;
+      case "fr":
+        return `Appuyez sur Retour pour l’exécuter, ou fermez cette fenêtre pour annuler.`;
+      case "ja":
+        return `実行するには Return キーを押してください。キャンセルするにはこのウインドウを閉じてください。`;
+      case "ko":
+        return `실행하려면 Return 키를 누르고, 취소하려면 이 창을 닫으세요.`;
+      case "pt-BR":
+        return `Pressione Return para executar, ou feche esta janela para cancelar.`;
+      case "ru":
+        return `Нажмите Return, чтобы выполнить, или закройте это окно, чтобы отменить.`;
+      case "vi":
+        return `Nhấn Return để chạy, hoặc đóng cửa sổ này để hủy.`;
+      case "zh-Hans":
+        return `按 Return 键运行，或关闭此窗口以取消。`;
+      case "zh-Hant":
+        return `按 Return 鍵執行，或關閉此視窗以取消。`;
+      case "en-XA":
+        return `[Þŕéšš Ŕéţûŕñ ţö ŕûñ îţ, öŕ çļöšé ţĥîš ŵîñðöŵ ţö çáñçéļ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Press Return to run it, or close this window to cancel.‬`;
+    }
+    return `Press Return to run it, or close this window to cancel.`;
+  }
+  function terminalStepVersion(input2) {
+    const version2 = input2.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `على الإصدار ${version2}، دون أي تعديلات غير محفوظة.`;
+      case "de":
+        return `Auf Version ${version2}, ohne nicht übernommene Änderungen.`;
+      case "es":
+        return `En la versión ${version2}, sin nada sin confirmar.`;
+      case "fr":
+        return `À la version ${version2}, sans rien de non validé.`;
+      case "ja":
+        return `バージョン ${version2}、未コミットの変更はありません。`;
+      case "ko":
+        return `버전 ${version2}, 커밋하지 않은 변경이 없어요.`;
+      case "pt-BR":
+        return `Na versão ${version2}, sem nada por confirmar.`;
+      case "ru":
+        return `На версии ${version2}, незафиксированных правок нет.`;
+      case "vi":
+        return `Ở phiên bản ${version2}, không có thay đổi chưa commit.`;
+      case "zh-Hans":
+        return `位于版本 ${version2}，没有未提交的改动。`;
+      case "zh-Hant":
+        return `位於版本 ${version2}，沒有未提交的變更。`;
+      case "en-XA":
+        return `[Åţ ṽéŕšîöñ ${version2}, ŵîţĥ ñöţĥîñĝ ûñçöɱɱîţţéð. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮At version ‬${version2}‮, with nothing uncommitted.‬`;
+    }
+    return `At version ${version2}, with nothing uncommitted.`;
+  }
   function trayOpen() {
     switch (currentLanguage()) {
       case "ar":
@@ -197125,6 +198007,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardRecordYouSaid,
     cardReplyHint,
     cardRequiredActionCrewBrowser,
+    cardRequiredActionTerminalClosed,
+    cardRequiredActionTerminalCompletes,
+    cardRequiredActionTerminalDeclined,
+    cardRequiredActionTerminalFolder,
+    cardRequiredActionTerminalFolderEdits,
+    cardRequiredActionTerminalFolderMissing,
+    cardRequiredActionTerminalFolderVersion,
+    cardRequiredActionTerminalIRanIt,
+    cardRequiredActionTerminalNoTerminal,
+    cardRequiredActionTerminalOlder,
+    cardRequiredActionTerminalOpen,
+    cardRequiredActionTerminalOpened,
+    cardRequiredActionTerminalRan,
+    cardRequiredActionTerminalRun,
+    cardRequiredActionTerminalUnknown,
+    cardRequiredActionTerminalVersion,
+    cardRequiredActionTerminalWhere,
     cardRequiredActionWaits,
     cardRequiredActionsLead,
     cardReviewFinding,
@@ -201670,6 +202569,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskWaitOn,
     taskWaitOnUntil,
     taskWaitOnUpdate,
+    terminalStepClose,
+    terminalStepCommand,
+    terminalStepExited,
+    terminalStepFolder,
+    terminalStepFolderEdits,
+    terminalStepFolderMissing,
+    terminalStepFolderVersion,
+    terminalStepFrom,
+    terminalStepNotRun,
+    terminalStepPress,
+    terminalStepVersion,
     trayOpen,
     trayQuit,
     uiButtonPending,
@@ -202754,6 +203664,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardRecordYouSaid": [],
     "cardReplyHint": [],
     "cardRequiredActionCrewBrowser": [],
+    "cardRequiredActionTerminalClosed": [],
+    "cardRequiredActionTerminalCompletes": [],
+    "cardRequiredActionTerminalDeclined": [],
+    "cardRequiredActionTerminalFolder": ["folder"],
+    "cardRequiredActionTerminalFolderEdits": [],
+    "cardRequiredActionTerminalFolderMissing": ["computer"],
+    "cardRequiredActionTerminalFolderVersion": [],
+    "cardRequiredActionTerminalIRanIt": [],
+    "cardRequiredActionTerminalNoTerminal": ["computer"],
+    "cardRequiredActionTerminalOlder": ["computer"],
+    "cardRequiredActionTerminalOpen": ["computer"],
+    "cardRequiredActionTerminalOpened": ["computer"],
+    "cardRequiredActionTerminalRan": ["computer", "exit"],
+    "cardRequiredActionTerminalRun": [],
+    "cardRequiredActionTerminalUnknown": ["computer"],
+    "cardRequiredActionTerminalVersion": ["version"],
+    "cardRequiredActionTerminalWhere": ["computers"],
     "cardRequiredActionWaits": ["task"],
     "cardRequiredActionsLead": [],
     "cardReviewFinding": [],
@@ -207299,6 +208226,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskWaitOn": ["on"],
     "taskWaitOnUntil": ["on", "time"],
     "taskWaitOnUpdate": ["on"],
+    "terminalStepClose": [],
+    "terminalStepCommand": [],
+    "terminalStepExited": [],
+    "terminalStepFolder": ["folder"],
+    "terminalStepFolderEdits": [],
+    "terminalStepFolderMissing": [],
+    "terminalStepFolderVersion": [],
+    "terminalStepFrom": ["title"],
+    "terminalStepNotRun": [],
+    "terminalStepPress": [],
+    "terminalStepVersion": ["version"],
     "trayOpen": [],
     "trayQuit": [],
     "uiButtonPending": [],
@@ -207911,6 +208849,119 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     strictObject({ ok: literal(false), refused: abilityRefusalSchema })
   ]);
   const deviceMakeSchema = _enum(["link", "command", "user-command"]);
+  const TERMINAL_OUTPUT_CHARS = 16e3;
+  function refusedCharacter(code, allowLines) {
+    if ((code === 10 || code === 9) && allowLines) return void 0;
+    if (code < 32 || code === 127 || code >= 128 && code <= 159) return "a control character";
+    if (code === 8203 || code === 8204 || code === 8205 || code === 8288 || code === 65279 || code === 6158)
+      return "a zero-width character";
+    if (code === 8206 || code === 8207 || code === 1564 || code >= 8234 && code <= 8238 || code >= 8294 && code <= 8297)
+      return "a direction-changing character";
+    if (code >= 55296 && code <= 57343) return "a lone surrogate";
+    return void 0;
+  }
+  function firstRefusedCharacter(text, allowLines) {
+    let position = 0;
+    for (let index = 0; index < text.length; ) {
+      const code = text.codePointAt(index);
+      position += 1;
+      const paired = code > 65535;
+      const why = refusedCharacter(code, allowLines);
+      if (why) return { position, code, why };
+      index += paired ? 2 : 1;
+    }
+    return void 0;
+  }
+  function hex(code) {
+    return `U+${code.toString(16).toUpperCase().padStart(4, "0")}`;
+  }
+  function refuseCharacters(text, allowLines, path, ctx) {
+    const found = firstRefusedCharacter(text, allowLines);
+    if (!found) return;
+    ctx.addIssue({
+      code: "custom",
+      path,
+      message: `character ${found.position} (${hex(found.code)}) is ${found.why}; ${allowLines ? "a command may hold newlines and tabs, but no other control, zero-width or direction-changing character" : "it may hold no control, zero-width or direction-changing character"}, so the terminal shows exactly what runs`
+    });
+  }
+  const computerId = string().min(1).max(128);
+  const requiredActionTerminalSchema = object({
+    command: string().min(1),
+    on: array(computerId).min(1),
+    folder: string().min(1).max(1024).optional(),
+    version: string().optional()
+  }).strict().superRefine((terminal, ctx) => {
+    refuseCharacters(terminal.command, true, ["command"], ctx);
+    if (terminal.command.trim() === "")
+      ctx.addIssue({ code: "custom", path: ["command"], message: "the command is blank" });
+    if (terminal.folder !== void 0) {
+      refuseCharacters(terminal.folder, false, ["folder"], ctx);
+      if (!isAbsoluteFolder(terminal.folder))
+        ctx.addIssue({
+          code: "custom",
+          path: ["folder"],
+          message: "the folder must be absolute, such as /Users/sam/project or C:\\Users\\sam\\project, never relative"
+          // i18n-exempt: a refusal served to the model stays English
+        });
+    }
+    if (terminal.version !== void 0) {
+      if (terminal.folder === void 0)
+        ctx.addIssue({
+          code: "custom",
+          path: ["version"],
+          message: "a version pins a folder: name the folder it must be at, or leave version out"
+          // i18n-exempt: a refusal served to the model stays English
+        });
+      if (!/^[0-9a-f]{40}$/.test(terminal.version))
+        ctx.addIssue({
+          code: "custom",
+          path: ["version"],
+          message: "the version is a full 40-character commit id from git rev-parse"
+        });
+    }
+    if (new Set(terminal.on).size !== terminal.on.length)
+      ctx.addIssue({ code: "custom", path: ["on"], message: "a computer is named twice" });
+  });
+  function isAbsoluteFolder(folder) {
+    return /^\//.test(folder) || /^[A-Za-z]:[\\/]/.test(folder) || /^\\\\[^\\]/.test(folder);
+  }
+  const TERMINAL_STEP_OP = "run-terminal-step";
+  object({
+    task: string().min(1),
+    generation: number().int().positive(),
+    /** The computers the button may show on, so each window can drop it elsewhere. */
+    on: array(computerId).min(1)
+  });
+  const TERMINAL_STEP_ORDER = "inf:computer:terminal-step";
+  const terminalStepRunSchema = object({
+    runId: string().min(1).max(64),
+    task: string().min(1).max(128),
+    generation: number().int().positive(),
+    title: string().min(1).max(200),
+    command: string().min(1),
+    folder: string().min(1).max(1024).optional(),
+    version: string().optional()
+  });
+  discriminatedUnion("status", [
+    object({
+      status: literal("ran"),
+      exit: number().int(),
+      output: string().max(TERMINAL_OUTPUT_CHARS)
+    }),
+    object({
+      status: literal("not-run"),
+      reason: _enum(["declined", "closed", "folder-missing", "folder-version", "folder-edits"]),
+      /** What the folder was at, for a folder off its version. */
+      head: string().max(64).optional()
+    }),
+    object({ status: literal("no-terminal") }),
+    object({ status: literal("unknown") })
+  ]);
+  ({
+    [TERMINAL_STEP_ORDER]: {
+      request: tuple([terminalStepRunSchema])
+    }
+  });
   const FSEVENTSD_RESTART_OP = "restart-fseventsd";
   const FSEVENTSD_AUTO_RESTART_OP = "restart-fseventsd-automatic";
   const FSEVENTSD_AUTO_OFF_OP = "turn-off-fseventsd-automatic";
@@ -207952,7 +209003,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secrets-keep",
     "turn-on-event-screen",
     "secrets-bring",
-    "answer-run-card"
+    "answer-run-card",
+    // Run in Terminal on a step's card (`arg` = `TerminalStepPress` as JSON; docs/required-actions.md).
+    TERMINAL_STEP_OP
   ];
   const settleEffectSchema = object({
     kind: literal("settle"),
@@ -208301,7 +209354,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         kind: literal("device-version"),
         deviceId: string().min(1).max(64),
         minVersion: string().regex(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/)
-      })
+      }),
+      object({ kind: literal("terminal") })
     ]
   );
   const requiredActionSchema = object({
@@ -208320,7 +209374,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * The host of the website the step is done on, such as play.google.com: its card then offers
      * to hand the step to a task's browser (docs/required-actions.md, "A step on a website").
      */
-    site: string().max(253).regex(/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/).optional()
+    site: string().max(253).regex(/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/).optional(),
+    /**
+     * The exact command the step runs in the captain's own terminal, on their
+     * press and Return (docs/required-actions.md, "A step that runs in your terminal").
+     */
+    terminal: requiredActionTerminalSchema.optional()
   });
   const requiredActionsSchema = array(requiredActionSchema).max(20);
   const newRequiredActionSchema = requiredActionSchema.extend({ whyOnlyYou });
@@ -208368,7 +209427,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     presentedGeneration: number().int().nonnegative(),
     activatedAt: number(),
     completedAt: number().optional(),
-    cancelledReason: string().optional()
+    cancelledReason: string().optional(),
+    /** A terminal step the captain ran: which run exited 0, and on which computer. */
+    ran: object({ runId: string(), computer: string() }).optional()
   });
   const requiredActionStatusSchema = object({
     cardId: string(),
@@ -213976,9 +215037,9 @@ ${FRAME_KEYBOARD_SCRIPT}
   function parseCardDataFileName(name) {
     const match = DATA_FILE_NAME.exec(name);
     if (!match) return void 0;
-    const [, taskId2, hex] = match;
-    if (!taskId2 || !hex) return void 0;
-    return { taskId: taskId2, id: `${taskId2}-${hex}`, fileName: name };
+    const [, taskId2, hex2] = match;
+    if (!taskId2 || !hex2) return void 0;
+    return { taskId: taskId2, id: `${taskId2}-${hex2}`, fileName: name };
   }
   function cardDataName(src) {
     const prefix = `${APP_FRAME_SCHEME}://${CARD_DATA_HOST}/`;
@@ -231575,8 +232636,8 @@ svg { ${pinned} }
   };
   const APART = { accentHot: 0.12, accentDanger: 0.12, hotDanger: 0.06 };
   const SHIPPED_ON_ACCENT = "#05070d";
-  const hexToRgb = (hex) => {
-    const h = hex.replace("#", "");
+  const hexToRgb = (hex2) => {
+    const h = hex2.replace("#", "");
     return [0, 2, 4].map((i) => Number.parseInt(h.slice(i, i + 2), 16) / 255);
   };
   const rgbToHex = (rgb) => `#${rgb.map(
@@ -231607,8 +232668,8 @@ svg { ${pinned} }
       gamma(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s)
     ];
   }
-  function toLch(hex) {
-    const [L, a, b] = rgbToOklab(hexToRgb(hex));
+  function toLch(hex2) {
+    const [L, a, b] = rgbToOklab(hexToRgb(hex2));
     return { L, C: Math.hypot(a, b), H: (Math.atan2(b, a) * 180 / Math.PI + 360) % 360 };
   }
   const inGamut = (rgb) => rgb.every((v) => v >= -5e-4 && v <= 1.0005);
@@ -231625,8 +232686,8 @@ svg { ${pinned} }
     }
     return rgbToHex(at(lo));
   }
-  function luminance(hex) {
-    const [r, g, b] = hexToRgb(hex).map(linear);
+  function luminance(hex2) {
+    const [r, g, b] = hexToRgb(hex2).map(linear);
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   }
   function contrast(a, b) {
@@ -231638,8 +232699,8 @@ svg { ${pinned} }
     const q = rgbToOklab(hexToRgb(b));
     return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
   }
-  const rgba = (hex, alpha) => {
-    const [r, g, b] = hexToRgb(hex).map((v) => Math.round(v * 255));
+  const rgba = (hex2, alpha) => {
+    const [r, g, b] = hexToRgb(hex2).map((v) => Math.round(v * 255));
     return `rgba(${r}, ${g}, ${b}, ${alpha})`;
   };
   function lift(color, ground, floor, dark) {

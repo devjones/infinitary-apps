@@ -48,6 +48,7 @@ import {
   tailscaleOrders,
   tailscaleTargetsOf,
 } from "@shared/tailscale";
+import { TERMINAL_STEP_ORDER, terminalStepOrders } from "@shared/terminalStep";
 import { placedTaskFolders, worktreesDirOf } from "@shared/work";
 import { browserOrders, isBrowserOrderChannel } from "@shared/workBrowsers";
 import {
@@ -109,6 +110,7 @@ import { type LoadLine, workLoadLine } from "../placed/loadLine";
 import { answerPlacementFacts } from "../placed/placementFacts";
 import { readProcessPass } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
+import { hostPlatform } from "../platform";
 import { createManagedPolicy } from "../policy/managedPolicy";
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "../policy/policyAddress";
 import { policyForHome, reportPolicy } from "../policy/reportPolicy";
@@ -133,6 +135,7 @@ import { runKeptJobHere } from "../tasks/keptRunning";
 import type { LeftBehindHere } from "../tasks/leftBehind";
 import { leftBehindHere } from "../tasks/leftoverPrograms";
 import { keptRoot } from "../tasks/taskStops";
+import { runInTerminal } from "../terminalStep/opener";
 import type { createOrgTelemetry } from "../usageReport/createOrgTelemetry";
 import type { ComputerAccounts } from "./accounts";
 import {
@@ -557,6 +560,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     isolatedResources,
     fseventsdFixture: fileEventsFixture,
     fseventsdFixturePrompt: fileEventsFixturePrompt,
+    terminalOpener,
   } = readStandIns(packaged, process.env);
   const fileEventsRun: FseventsdRun = {
     isolated: isolatedResources === true,
@@ -1363,6 +1367,14 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           fileEventsRun,
           turnOn?.automatic === true ? options.fseventsdHelper : undefined,
         );
+      }
+      // A step the captain pressed Run in Terminal for, in a window in front of this computer.
+      if (channel === TERMINAL_STEP_ORDER) {
+        const [run] = terminalStepOrders[TERMINAL_STEP_ORDER].request.parse(args);
+        return runInTerminal(run, {
+          platform: hostPlatform(),
+          ...(terminalOpener ? { standIn: terminalOpener } : {}),
+        });
       }
       if (channel === FSEVENTSD_AUTO_OFF_ORDER) {
         resourceOrders[FSEVENTSD_AUTO_OFF_ORDER].request.parse(args);

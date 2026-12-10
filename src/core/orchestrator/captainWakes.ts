@@ -213,6 +213,25 @@ export type CaptainFacts =
       lines: string[];
     }
   | {
+      /**
+       * The captain pressed Run in Terminal on a step's card and it did not
+       * complete the step: the command exited non-zero, or its folder was not
+       * ready, so nothing ran (docs/required-actions.md, "A step that runs in
+       * your terminal"). The card is offered again, as It failed does.
+       */
+      kind: "terminal-step";
+      task: { id: string; key: string };
+      card: { id: string; title: string };
+      /** The computer's name it ran on. */
+      computer: string;
+      exit?: number;
+      /** The end of its output, as the card's thread shows it. */
+      output?: string;
+      refused?: string;
+      /** What the folder was at, for a folder off the step's version. */
+      head?: string;
+    }
+  | {
       kind: "project-change";
       outcome: "applied" | "not-now" | "failed";
       title: string;
@@ -617,6 +636,25 @@ function renderDeviceAdd(facts: Extract<WakeFacts, { kind: "device-add" }>): str
   return `[fm-op] the captain chose on your card to add the ${COMPUTER.one} at ${facts.address}, and it was not added. The app said: ${said} Tell the captain in full what happened and what it says to do, and offer the next step on one card: what those words say to try, or another way to add it.`;
 }
 
+/** How Run in Terminal ended without completing the step, as the first mate hears it once. */
+function renderTerminalStep(facts: Extract<WakeFacts, { kind: "terminal-step" }>): string {
+  const lead = `[fm-op] the captain pressed Run in Terminal on step "${facts.card.title}" (${facts.task.key}, card ${facts.card.id}) on ${facts.computer}`;
+  // i18n-exempt: a wake served to the first mate, never shown to a person
+  const how =
+    facts.exit !== undefined
+      ? `, and the command exited with status ${facts.exit}.${facts.output ? "" : " It printed nothing."}`
+      : `, and nothing ran: ${facts.refused === "folder-missing" ? "its folder is not on that computer" : facts.refused === "folder-version" ? `its folder is at ${facts.head || "an unreadable version"}, not the step's version` : "its folder has uncommitted edits"}.`;
+  // i18n-exempt: a wake served to the first mate, never shown to a person
+  const next = ` The step is offered again, as It failed is. Answer on that card: find out why, and correct the step or offer the captain what to do next.`;
+  if (facts.exit === undefined || !facts.output) return `${lead}${how}${next}`;
+  // A fence longer than any run of backticks in the output keeps the output inside it.
+  const fence = "`".repeat(
+    Math.max(3, ...[...facts.output.matchAll(/`+/g)].map((run) => run[0].length + 1)),
+  );
+  // i18n-exempt: a wake served to the first mate, never shown to a person
+  return `${lead}${how}${next}\nThe end of its output:\n${fence}\n${facts.output}\n${fence}`;
+}
+
 /** How the standing yes's own send ended, in the wake's words. */
 function standingSendWords(sent: WriteAskOutcome): string {
   // i18n-exempt: served to the first mate
@@ -931,6 +969,7 @@ export const CAPTAIN_WORDS: KindWords<CaptainFacts> = {
     // i18n-exempt: a wake served to the first mate, never shown to a person
     `[fm-op] the captain finished signing in to ${facts.name} (${facts.host}) after choosing ${facts.actionLabel} on card "${facts.card.title}" (${facts.card.id}). Continue from where that card left off.`,
   "device-add": (facts) => renderDeviceAdd(facts),
+  "terminal-step": (facts) => renderTerminalStep(facts),
   "crewmate-tab-line": (facts) =>
     [
       CREWMATE_TAB_STEER_LEAD,

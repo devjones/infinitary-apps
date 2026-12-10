@@ -255,6 +255,12 @@ A step done on a website can also offer **Do it in the crew's browser**: your fi
 **Not now** leaves it under Waiting on you in Tasks.
 **Decline** says you will not do it: the card closes, the step is dropped, and your first mate hears your no with anything you typed.
 
+A step that needs an administrator, such as rebuilding a Mac's system, shows its exact command whole, with **Copy**.
+In Infinitary's window on a computer the step names, **Run in Terminal** opens the command in your own terminal there.
+Your terminal shows the command again and runs it only when you press Return; closing the window runs nothing.
+How it ended comes back to the card's thread with the end of its output, and a step that is done when its command succeeds completes on its own.
+In a window on another computer, or on your phone, the card says where to press **Run in Terminal**.
+
 ## Past cards
 
 A card you answered is kept.

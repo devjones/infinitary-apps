@@ -12,6 +12,7 @@ import { carriedFooters } from "../workspace/naming";
 import type { AttachmentMediaType } from "./attachments";
 import {
   presentationMarkdownText as markdown,
+  presentationCommandMarkdown,
   presentationHtmlText,
   presentationRegionMarkers,
 } from "./presentationText";
@@ -178,9 +179,14 @@ function legacyPresentationMarkdown(
         action.prerequisites.length
           ? `Prerequisites: ${action.prerequisites.map(markdown).join(", ")}`
           : "",
+        // i18n-exempt: a story line, published where the project lives as its other lines are
+        action.terminal ? `Command: ${presentationCommandMarkdown(action.terminal.command)}` : "",
         action.completion.kind === "manual"
           ? `Confirmation: ${markdown(action.completion.label)}`
-          : `Required device version: ${markdown(action.completion.deviceId)} ${markdown(action.completion.minVersion)}`,
+          : action.completion.kind === "terminal"
+            ? // i18n-exempt: a story line, published where the project lives as its other lines are
+              "Completes when its command exits with status 0"
+            : `Required device version: ${markdown(action.completion.deviceId)} ${markdown(action.completion.minVersion)}`,
       ]
         .filter(Boolean)
         .join("\n\n"),

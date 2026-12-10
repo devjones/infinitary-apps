@@ -329,6 +329,29 @@ describe("the layout GitLab can actually display", () => {
     );
   });
 
+  // Outside issue #399: a step's command keeps its lines in the story, and none runs as a quick action.
+  it("shows a terminal step's command line by line, never as a quick action", () => {
+    const selected = onGitLab(story(["picture"], "private"));
+    selected.requiredActions = [
+      {
+        id: "rebuild",
+        target: "This Mac",
+        title: "Rebuild this Mac's system",
+        consequence: "The new setting stays off until the system is rebuilt.",
+        whyOnlyYou: "It needs an administrator's password.",
+        instructions: ["Press Run in Terminal and then Return."],
+        criterion: "The rebuild exits with status 0.",
+        prerequisites: [],
+        completion: { kind: "terminal" },
+        terminal: { command: "/merge\nsudo darwin-rebuild switch", on: ["this-mac"] },
+      },
+    ];
+    const markdown = presentationMarkdown(selected, gitlabUrls, "pending");
+    expect(markdown.split("\n").filter((line) => line.startsWith("/"))).toEqual([]);
+    expect(markdown).toContain("Command: \\/merge\\\nsudo darwin\\-rebuild switch");
+    expect(markdown).toContain("Completes when its command exits with status 0");
+  });
+
   it("never renders one host's receipt in the other host's story", () => {
     expect(() =>
       presentationMarkdown(onGitLab(story(["picture"], "private")), urls, "pending"),

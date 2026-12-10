@@ -97,6 +97,11 @@ export type StandIns = {
   releaseNotesDir?: string;
   /** Where card pushes to a phone are posted instead of Infinitary's relay (docs/phone-push.md). */
   pushRelayUrl?: string;
+  /**
+   * The program that stands in for the system's opener of a terminal step,
+   * called with the wrapper's path (docs/required-actions.md, "A step that runs in your terminal").
+   */
+  terminalOpener?: string;
 };
 
 const PACKAGED: StandIns = { joinsFromAnotherMac: false };
@@ -158,6 +163,7 @@ export function readStandIns(
     user: text(env, "STAND_IN_USER"),
     ...(ownSshPort > 0 && ownSshPort < 65_536 ? { ownSshPort } : {}),
     publishedTap: text(env, "PUBLISHED_TAP"),
+    terminalOpener: text(env, "TERMINAL_OPENER"),
     ssh: text(env, "SSH"),
     dnsSd: text(env, "DNS_SD"),
     privacyLog: text(env, "PRIVACY_LOG"),
