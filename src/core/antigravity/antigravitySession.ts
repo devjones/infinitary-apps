@@ -13,8 +13,6 @@ import { servedTextBlocks } from "@shared/servedFrame";
 import { hostEnv, withTaskShell } from "../hostEnv";
 import type { ServedInstructions, ServedState } from "../orchestrator/seat";
 import { hostPlatform } from "../platform";
-import { acpPass, gateAction } from "../policy/actionKinds";
-import { gateCall } from "../policy/gateCall";
 import { stageRunbookSkills } from "../runbooks/runbooks";
 import { modelTurnsErrorMessage, outputCapErrorMessage } from "../session/bounds";
 import {
@@ -63,7 +61,7 @@ import {
   unlinkAntigravityToken,
 } from "./antigravityFolder";
 import { AntigravityRecord } from "./antigravityRecord";
-import { writeCrewHooks } from "./crewHooks";
+import { CrewGate, pickOption, writeCrewHooks } from "./crewHooks";
 import { withoutKeptAnswers, withoutKeptWords } from "./seatOutsideWords";
 import { agyCut, agyFieldGuide, agyNotEnabled } from "./toolBudget";
 
@@ -397,11 +395,7 @@ export class AntigravitySession implements ModelSession {
   private life: "open" | "disposed" = "open";
   private readonly listeners = new Set<(event: SessionEvent) => void>();
   private held: string[] = [];
-  /**
-   * The gate's words for each call it stopped since the last prompt went
-   * out: the protocol's rejection carries none, so they head the next one.
-   */
-  private stopped: string[] = [];
+  private readonly gate = new CrewGate(() => this.spec);
   private record: AntigravityRecord | undefined;
   private model: OfferedModel | undefined;
   /** The model the owner was last told of. */
@@ -1107,41 +1101,14 @@ export class AntigravitySession implements ModelSession {
         (this.seat && !this.seatAllows(isRecord(params.toolCall) ? params.toolCall : {}))
       ) {
         if (!starting) void this.abort(ANTIGRAVITY_WORDS.notIsolated);
-        const no = options.find((option) => option.kind === "reject_once");
-        return no && typeof no.optionId === "string"
-          ? { outcome: { outcome: "selected", optionId: no.optionId } }
-          : { outcome: { outcome: "cancelled" } };
+        return pickOption(options, "reject_once");
       }
       // A command the program asks leave for is one the agent asked for,
       // whether or not it later reports the call.
       if (isRecord(params.toolCall)) this.noteShell(params.toolCall);
-      if (!this.seat) {
-        const call = isRecord(params.toolCall) ? params.toolCall : {};
-        const tool =
-          typeof call.name === "string" && call.name !== ""
-            ? call.name
-            : typeof call.kind === "string"
-              ? call.kind
-              : "tool";
-        const verdict = await gateCall(
-          this.spec.approval?.(),
-          this.spec.actionGate,
-          gateAction("antigravity", tool, call.rawInput ?? {}, acpPass(this.spec.cwd, call)),
-        );
-        if (!verdict.run) {
-          if (verdict.text) this.stopped.push(verdict.text);
-          const no = options.find((option) => option.kind === "reject_once");
-          return no && typeof no.optionId === "string"
-            ? { outcome: { outcome: "selected", optionId: no.optionId } }
-            : { outcome: { outcome: "cancelled" } };
-        }
-      }
-      // Once, never always: a remembered grant would skip the gate on the
-      // next such call and leave rules behind in the program's settings.
-      const pick = options.find((option) => option.kind === "allow_once");
-      return pick && typeof pick.optionId === "string"
-        ? { outcome: { outcome: "selected", optionId: pick.optionId } }
-        : { outcome: { outcome: "cancelled" } };
+      return this.seat
+        ? pickOption(options, "allow_once")
+        : this.gate.answer(params.toolCall, options);
     }
     throw new AcpError(-32601, `Infinitary does not answer ${method}.`);
   }
@@ -1402,10 +1369,7 @@ export class AntigravitySession implements ModelSession {
     const blocks: Record<string, unknown>[] = [];
     const lead = this.instructionsHeld ? undefined : this.instructionsText();
     if (lead) blocks.push({ type: "text", text: lead });
-    const stopped = this.stopped.splice(0);
-    // The program joins a prompt's text blocks with nothing between them
-    // (agy 1.5.26), so the gate's words end with a blank line of their own.
-    if (stopped.length > 0) blocks.push({ type: "text", text: `${stopped.join("\n\n")}\n\n` });
+    blocks.push(...this.gate.words());
     blocks.push(...promptBlocks(text, images));
     this.emit({ type: "request_started" });
     this.sayModel();
