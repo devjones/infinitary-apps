@@ -25,6 +25,15 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 250
+    },
+    "ownPlaceCommands": {
+      "maxItems": 64,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      }
     }
   },
   "additionalProperties": false

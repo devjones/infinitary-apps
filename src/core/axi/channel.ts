@@ -69,6 +69,7 @@ import type { FeedbackOpInput } from "./feedbackCommands";
 import type { FilesOpInput } from "./fileCommands";
 import { type LoadConnection, loadAxi } from "./loadCommands";
 import { CREW_SHELL_PROGRAM, ownTaskCommand } from "./names";
+import { ownPlaceCommands } from "./ownPlace";
 import {
   AXI_KEY_HEADER,
   type AxiCallMessage,
@@ -327,14 +328,14 @@ async function within<T>(
 }
 
 /**
- * The load wrapper's own operations, its claims, launch receipt and end-of-run
- * peak, which the host answers without a command process; their help is the
+ * The load wrapper's own operations, its listed commands, claims, launch
+ * receipt and end-of-run peak, which the host answers without a command process; their help is the
  * dispatcher's, in a command process as before.
  */
 function loadOperation(argv: string[]): boolean {
   const flags = argv.includes("--") ? argv.slice(0, argv.indexOf("--")) : argv;
   return (
-    (argv[0] === "claim" || argv[0] === "receipt" || argv[0] === "peak") &&
+    (argv[0] === "claim" || argv[0] === "receipt" || argv[0] === "peak" || argv[0] === "own") &&
     !flags.includes("--help")
   );
 }
@@ -814,7 +815,10 @@ export class AxiChannel {
     const { tool, deadline } = command;
     const parkedKey =
       tool === LOAD_COMMAND &&
-      (message.op === "load.claim" || message.op === "load.receipt" || message.op === "load.peak")
+      (message.op === "load.claim" ||
+        message.op === "load.receipt" ||
+        message.op === "load.peak" ||
+        message.op === "load.own")
         ? `${tool}:${message.command}`
         : tool;
     const parked = grant.parked.get(parkedKey);
@@ -827,7 +831,7 @@ export class AxiChannel {
     // Every answer and refusal speaks in the words the task's conversation names the app's tools in.
     const work: Promise<OpAnswer> = withAppToolWords(grant.appToolWords, () =>
       tool === LOAD_COMMAND
-        ? this.load(grant, message, signal)
+        ? this.load(grant, message, command.cwd, signal)
         : tool === INTEGRATIONS_COMMAND
           ? this.integrate(
               grant,
@@ -869,11 +873,13 @@ export class AxiChannel {
   private async load(
     grant: Grant,
     message: AxiCallMessage,
+    cwd: string,
     signal?: AbortSignal,
   ): Promise<IntegrationChannelAnswer> {
     const load = grant.tools.load;
     if (!load) return { text: "This task has no load command.", refused: "refused" };
     try {
+      if (message.op === "load.own") return { data: { commands: await ownPlaceCommands(cwd) } };
       if (message.op === "load.read") return { data: load.read() };
       if (message.op === "load.groups") return { data: { groups: load.groups() } };
       if (message.op === "load.cancel") {
