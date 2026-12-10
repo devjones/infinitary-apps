@@ -544,7 +544,7 @@ const EMIT_CARD_NESTED_CARRIERS: Record<string, string> = {
   "required_actions[].criterion": "criterion, prerequisites (task IDs)",
   "required_actions[].prerequisites": "criterion, prerequisites (task IDs)",
   "required_actions[].completion":
-    "completion (manual with label, or device-version with deviceId and minVersion)",
+    "completion (manual with label, device-version with deviceId and minVersion, or terminal)",
   "required_actions[].completion<manual>.label": "manual with label",
   "required_actions[].completion<device-version>.deviceId":
     "device-version with deviceId and minVersion",
