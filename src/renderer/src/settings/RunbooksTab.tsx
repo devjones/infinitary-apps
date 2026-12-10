@@ -15,7 +15,12 @@ import { useShellStore } from "../app/store";
 import { Button } from "../design/core/Button";
 import { Switch } from "../design/core/Switch";
 import { isView } from "../devices/viewWords";
-import { PolicyLockedLine, PolicyLockedValue, PolicySourcesLine, useManagedPolicy } from "./policyLock";
+import {
+  PolicyLockedLine,
+  PolicyLockedValue,
+  PolicySourcesLine,
+  useManagedPolicy,
+} from "./policyLock";
 import {
   ROW_GAP,
   SECTION_GAP,
@@ -31,7 +36,6 @@ export function RunbooksTab() {
   const thisMac = useShellStore((s) => s.thisMac);
   const policy = useManagedPolicy();
   const remote = isView(thisMac);
-  const policy = useManagedPolicy();
   const folderKeys = useCommandKeys("runbooks.open-folder");
   const [opening, setOpening] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);

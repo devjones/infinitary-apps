@@ -661,7 +661,7 @@ describe("the update channel's choice and the runbooks' locks", () => {
     // the list is what tells them apart.
     const placed = list.map((source, at) => ({ ...source, location: `/policy/${at}` }));
     const policy = policyOf(placed);
-    const at = (sources: readonly PolicySource[]) =>
+    const at = (sources: readonly { location: string }[]) =>
       sources.map((source) => Number(source.location.slice("/policy/".length)));
     const lockBy: Record<string, number[]> = {};
     for (const id of IDS)

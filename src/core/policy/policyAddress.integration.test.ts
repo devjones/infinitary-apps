@@ -97,6 +97,8 @@ const ALL_ON = {
   // An unreadable address leaves only the ask approval mode and adds no review rule.
   allowedApprovalModes: [],
   autoReview: { environment: [], allow: [], soft_deny: [], hard_deny: [] },
+  updateChannel: "stable",
+  runbooks: {},
 };
 
 /** The one address source of a policy. */
