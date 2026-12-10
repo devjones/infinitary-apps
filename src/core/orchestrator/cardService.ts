@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { appDeclineOf, withAppDecline } from "@shared/cardDecline";
 import {
+  ANSWER_DONE_ACTION_ID,
   ANSWER_DONE_LABEL,
   cardCornerOf,
   NOTE_DONE_ACTION_ID,
@@ -493,7 +494,7 @@ export class CardService {
     if (!card) return false;
     if (this.cards.has(card.id)) this.readNote(card, ANSWER_DONE_LABEL, submission, false);
     this.host.captainResponded?.(card, "close");
-    return this.resolutions.record(card, "answer-done", "captain");
+    return this.resolutions.record(card, ANSWER_DONE_ACTION_ID, "captain");
   }
 
   /** The shown task-less question a decision row waits on, for the record's Decline (INF-3108). */

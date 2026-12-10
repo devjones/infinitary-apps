@@ -1177,6 +1177,10 @@ export class TaskCapture {
     return this.writer.events.latestAtOtherRef(id, "card_resolved", exceptCardId);
   }
 
+  cardResolvedAs(id: string, cardId: string, action: string): boolean {
+    return this.writer.events.cardResolvedAs(id, cardId, action);
+  }
+
   cardRaisedAt(id: string, cardId: string): number | undefined {
     return this.writer.events.latestAtForRef(id, "card_raised", cardId);
   }
