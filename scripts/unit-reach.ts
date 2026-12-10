@@ -119,6 +119,18 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
     owns: (path) => path.startsWith("scripts/"),
     readers: ["tests/release-workflows-alpha-cut.test.ts"],
   },
+  // Failed-turn events reach these tests through the Pi session entry point,
+  // a hub over TWO_HOP_IMPORTER_CAP.
+  {
+    owns: (path) => path === "src/core/pi/failedTurns.ts",
+    readers: [
+      "src/core/pi/codingSession.realSession.test.ts",
+      "src/core/pi/codingSession.roomCut.test.ts",
+      "src/core/pi/firstmateSession.realSession.test.ts",
+      "src/core/pi/requestObserver.test.ts",
+      "src/core/pi/roomCutHold.test.ts",
+    ],
+  },
   // The Claude session contract runs the co-released client through
   // tests/e2e/mockClaudeClient.ts, which loads the provider catalog: a hub
   // over TWO_HOP_IMPORTER_CAP (28 test importers).

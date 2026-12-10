@@ -32,7 +32,7 @@ A busy multi-tool turn of short requests is allowed.
    Reset at every request and tool boundary.
    `FIRSTMATE_TURN_TIMEOUT_MS` (20 minutes) is a last-resort backstop only.
    Both are kept by the one watcher on the host's clock, for either backend (below).
-3. `stripFailedThinking` drops `type: "thinking"` from assistant messages with `stopReason` error/aborted, on resume and on failed `turn_end`.
+3. `stripFailedThinking` (`src/core/pi/failedTurns.ts`) drops `type: "thinking"` from assistant messages with `stopReason` error/aborted, on resume and on failed `turn_end`.
    A turn the host cut reuses this path via `rewriteTimedOutTurn`.
 4. Feed/card name the provider and full error (`Grok grok-4.6: Response incomplete: max_time_limit`).
    Auth classification still runs on the raw error.
