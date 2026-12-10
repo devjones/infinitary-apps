@@ -13,7 +13,7 @@ source:
   "#notes-and-decisions":
     "bf6b3aee1900440d"
   "#answering-a-decision":
-    "1a7c11089dffd9a4"
+    "bcfa5ef78ceec0be"
   "#the-reply-field-and-the-thread":
     "f631f5ce0887530a"
   "#pointing-at-part-of-a-card":
@@ -114,6 +114,7 @@ Appuyez sur un bouton pour choisir.
 Certaines cartes posent plusieurs questions dans leur corps, à côté de la partie que concerne chaque question.
 Choisissez une réponse pour chacune, puis appuyez sur un bouton pour les envoyer toutes ensemble.
 Cliquer dans la carte n’envoie jamais rien à lui seul.
+Pour envoyer vos réponses sans choisir, appuyez sur ⌘Enter (Ctrl+Enter sous Linux et Windows) dans une question : elles partent en réponse, avec ce que contient le champ de réponse, et la carte reste.
 
 - Rien n’est choisi à votre place.
   L’option que recommande son auteur porte l’étiquette **Recommandé**.

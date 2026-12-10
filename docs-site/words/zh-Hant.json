@@ -5,7 +5,7 @@
   "sidebar.home": "Infinitary 是什麼",
   "keyboard.title": "鍵盤",
   "keyboard.description": "Infinitary 裡每個能用鍵盤執行的指令，以及它在每種配置下於 Mac 和 Linux 或 Windows 上的按鍵。",
-  "keyboard.intro": "Infinitary 裡的一切都能用鍵盤操作。\nTab 鍵在控制項之間移動，方向鍵在清單裡移動。",
+  "keyboard.intro": "Infinitary 裡的一切都能用鍵盤操作。\nTab 鍵在控制項之間移動，方向鍵在清單裡移動。\n在卡片的問題裡，<kbd>⌘Enter</kbd>（Linux 和 Windows 上為 <kbd>Ctrl+Enter</kbd>）會把你的答案和回覆欄裡的文字作為回覆送出，不做選擇。",
   "keyboard.search.heading": "指令搜尋",
   "keyboard.search": "在 Mac 上按 <kbd>⌘K</kbd>，或在 Linux 和 Windows 上按 <kbd>Ctrl+K</kbd>，開啟指令搜尋。\n輸入幾個字，用方向鍵選擇指令，然後按 Enter。\n這一頁的每個指令都在那裡，旁邊附上它的按鍵，沒有按鍵的指令也在。\n輸入文字也能按標題、專案、任務編號或作者尋找開啟的卡片。\n選擇**前往卡片**即可列出開啟的卡片，不必篩選。",
   "keyboard.presets.heading": "配置",

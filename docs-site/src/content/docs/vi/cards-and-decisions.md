@@ -13,7 +13,7 @@ source:
   "#notes-and-decisions":
     "bf6b3aee1900440d"
   "#answering-a-decision":
-    "1a7c11089dffd9a4"
+    "bcfa5ef78ceec0be"
   "#the-reply-field-and-the-thread":
     "f631f5ce0887530a"
   "#pointing-at-part-of-a-card":
@@ -114,6 +114,7 @@ Nhấn một nút để chọn.
 Một số thẻ hỏi nhiều hơn một câu hỏi trong phần thân, đặt cạnh phần mà mỗi câu hỏi nói tới.
 Chọn một câu trả lời cho từng câu, rồi nhấn một nút để gửi tất cả cùng lúc.
 Nhấp vào bên trong thẻ không bao giờ tự gửi đi điều gì.
+Để gửi câu trả lời mà không chọn, nhấn ⌘Enter (Ctrl+Enter trên Linux và Windows) trong một câu hỏi: chúng được gửi như một phản hồi, kèm những gì đã gõ trong ô phản hồi, và thẻ vẫn ở lại.
 
 - Không có gì được chọn sẵn cho bạn.
   Lựa chọn mà người viết đề xuất mang nhãn **Đề xuất**.

@@ -291,6 +291,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
           })),
         ),
       offer: (press, frame) => invoke("inf:keyboard:offer", press, frame),
+      send: (press, frame, asked) => invoke("inf:keyboard:send", press, frame, asked),
       letterCommandRan: () => invoke("inf:keyboard:letter-ran"),
       record: (recording) => invoke("inf:keyboard:record", recording),
       onRecorded: (listener) => subscribe("inf:keyboard:recorded", listener),

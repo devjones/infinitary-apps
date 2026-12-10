@@ -869,6 +869,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/main/keyboard.ts": {
     WITNESSES_MAX: physical("the oldest key's witness drops; its late offer runs nothing, as typed text"),
+    SENDS_MAX: physical(
+      "the oldest send key's witness drops; its late offer sends nothing, and the next press sends",
+    ),
   },
   "src/shared/attachments.ts": {
     ATTACHMENT_MAX_BYTES: physical("a notice says it is too big; nothing attaches, not even its path"),

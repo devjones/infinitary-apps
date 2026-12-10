@@ -1014,12 +1014,13 @@ INF-924 made that box and the reply row one field, on the captain's Approve and 
   In a card too short for both, the field gives way before the body: the middle keeps one `--space-4` of room so the body stays in sight (a frame out of sight never draws), and the field's row shrinks and scrolls (`ResponseCard`).
 - **Chat.**
   A quiet ghost button with a speech bubble, Chat in the app's language (the catalog's `cardChat`), sits at the right edge of the button row after the default, or alone on a card with no buttons.
-  It shows ⏎ as its key, because Enter in the field does the same; it takes no number key, so ⌘1 stays on the default.
+  It shows ⏎ as its key, because Enter in the field does the same, and ⌘⏎ (Ctrl+Enter on Linux and Windows) while focus rests on one of the body's questions; it takes no number key, so ⌘1 stays on the default.
   It lights once the field holds something to send; with nothing typed it puts the caret in the field.
   It never closes the card.
   With the thread open beside the card, the field sits at the thread's foot and the buttons under it, Chat still last after the default, the two sharing the last line when the buttons wrap; where no buttons come under the field, Chat sits alone at the right edge of a row under it (`docs/card-threads.md`).
 - **The two sends.**
-  Enter or Chat sends the field's words, files and pictures to the author as a reply (`docs/card-threads.md`); a reply carries the body's picks among its settings, never the words as an answer beside them.
+  Enter or Chat sends the field's words, files and pictures to the author as a reply (`docs/card-threads.md`); a reply carries the body's picks among its settings, never the words as an answer beside them. ⌘Enter, or Ctrl+Enter, on a named question of the body is Chat's send from inside the body: it sends the same reply, and with the field empty it sends the answers alone, with no words, once the person picked one, a Recommended option included; it never chooses and never closes the card (`docs/keyboard.md`, "Moving between a card's questions").
+  A body's script that keeps that key for itself (`preventDefault`) keeps it, and an unnamed control sends nothing.
   Any other button carries the trimmed words as one more answer, `{ name: "anything_else", values: [], changed: true, written }` (`withAnythingElse`), on the path every answer takes: the author's wake, the card row, the task's `card_resolved` event, the first mate's resolutions line and a basis brief.
   On a merge or discard the app runs the click and the first mate reads the words on the card's resolutions line, because the crewmate's task closes.
   A note's own Done or Got it carries them the same way on `inf:cards:note-done`'s third argument, sent only when the field holds something; the core presses the note first and then sends the words as the captain's reply under it, to its author, or to the first mate when Done closed its task (`CardActions.replyWithNotePress`), because a reply waiting under the note would keep Done from closing the task.

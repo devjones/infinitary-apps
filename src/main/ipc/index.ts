@@ -39,7 +39,13 @@ import { copyInWindow, showBrowserMenu } from "../browserMenu";
 import type { CardOverlayHost } from "../cardOverlayWindow";
 import type { FileViews } from "../frames/fileViews";
 import type { FrameMountRegistry } from "../frames/frameMounts";
-import { focusedFrameName, offerWindowKey, pressMoveKey, recordWindowKeys } from "../keyboard";
+import {
+  focusedFrameName,
+  offerWindowKey,
+  pressMoveKey,
+  recordWindowKeys,
+  sendQuestionKey,
+} from "../keyboard";
 import type { KeyReminderStore } from "../keyReminders";
 import { noticedCard, takeNotifiedCard } from "../notifiedCard";
 import { presenceWatch } from "../presence";
@@ -283,6 +289,9 @@ export function registerIpc(options: IpcOptions): void {
     offerWindowKey(event.sender, press, frame);
     return { ok: true as const };
   });
+  handleInvoke("inf:keyboard:send", rendererSource, (event, press, frame, asked) => ({
+    sent: sendQuestionKey(event.sender, press, frame, asked),
+  }));
   handleInvoke("inf:keyboard:letter-ran", rendererSource, () => {
     keyReminders.letterCommandRan();
     return { ok: true as const };

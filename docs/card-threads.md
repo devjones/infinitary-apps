@@ -557,8 +557,9 @@ A reply is saved as its author reads it - the captain's words, then "Current set
 `CardStore.messages` reads the two apart through `cardThreadRows.ts`: where the saved text holds exactly the app's own rendering of the recorded answers, `CardMessage.text` is the captain's words and `CardMessage.answers` the settings, and anything else is shown whole with no `answers`.
 The author's wake, the first mate's own turn about its card and a basis brief's thread still read words and settings together; the first mate's thread-activity line quotes the captain's words.
 Changing how `cardAnswerLines` words an answer leaves replies saved before the change shown whole.
-Words written under a question's Something else row ride a reply like any pick: `written in: "…"` in the author's settings lines, and in curly quotes after the picks in the thread's settings rows (FI3-1002); a written answer is never sent as a reply on its own.
-Control changes alone start no turn and send nothing to the author; they stay a draft, which the first mate's computer keeps and every window shows, across a restart until the card closes ("Unsent picks follow you" in `docs/card-authoring.md`).
+Words written under a question's Something else row ride a reply like any pick: `written in: "…"` in the author's settings lines, and in curly quotes after the picks in the thread's settings rows (FI3-1002).
+Answers the captain picked, a Recommended option included, go as a reply on their own, with no words, only from the send key on one of the body's questions (⌘Enter or Ctrl+Enter, `docs/keyboard.md` "Moving between a card's questions"); Chat and Enter in the card's field still need words, a note, a file or a picture.
+Otherwise control changes alone start no turn and send nothing to the author; they stay a draft, which the first mate's computer keeps and every window shows, across a restart until the card closes ("Unsent picks follow you" in `docs/card-authoring.md`).
 What a reply's words or settings authorize is the handoff's (`HANDOFF`, `docs/card-authoring.md` "The handoff").
 
 ## Links on a revision

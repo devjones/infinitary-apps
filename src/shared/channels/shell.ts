@@ -281,6 +281,15 @@ export const shellChannels = {
     request: z.tuple([offeredKeySchema, z.uuid().optional()]),
     response: okSchema,
   },
+  // A card body's send key, offered back whether its question asked to send
+  // (docs/keyboard.md, "Moving between a card's questions"): it sends only for
+  // the native press the main process saw in that same focused frame, once.
+  "inf:keyboard:send": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([offeredKeySchema, z.uuid(), z.boolean()]),
+    response: z.object({ sent: z.boolean() }),
+  },
   // The trusted window accepted a command dispatched from a single-letter shortcut.
   "inf:keyboard:letter-ran": {
     effect: "change",

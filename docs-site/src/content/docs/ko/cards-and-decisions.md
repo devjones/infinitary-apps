@@ -13,7 +13,7 @@ source:
   "#notes-and-decisions":
     "bf6b3aee1900440d"
   "#answering-a-decision":
-    "1a7c11089dffd9a4"
+    "bcfa5ef78ceec0be"
   "#the-reply-field-and-the-thread":
     "f631f5ce0887530a"
   "#pointing-at-part-of-a-card":
@@ -114,6 +114,7 @@ Esc는 이전에 있던 열로 돌아가요. 두 열일 때 대화에서 Esc를 
 어떤 카드는 본문에서 질문을 여러 개, 각 질문이 다루는 부분 옆에서 물어요.
 질문마다 답을 고른 다음, 버튼을 눌러 한꺼번에 보내세요.
 카드 안을 클릭하는 것만으로는 아무것도 보내지 않아요.
+선택하지 않고 답을 보내려면 질문에서 ⌘Enter(Linux와 Windows에서는 Ctrl+Enter)를 누르세요. 답장 칸에 쓴 내용과 함께 답장으로 가고, 카드는 그대로 남아요.
 
 - 미리 골라 둔 것은 없어요.
   작성자가 추천하는 선택지에는 **추천** 태그가 붙어요.

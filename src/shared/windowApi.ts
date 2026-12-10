@@ -488,6 +488,12 @@ export type FirstmateApi = {
     setPanels: (panels: PanelCommand[]) => Promise<KeymapSnapshot>;
     /** Offers an unused key from the native focused document, never a command. */
     offer: (press: import("./keyboard").KeyPress, frame?: string) => Promise<{ ok: true }>;
+    /** Offers back a card body's send key, and hears whether it sends (`asked` and the person's own press). */
+    send: (
+      press: import("./keyboard").KeyPress,
+      frame: string,
+      asked: boolean,
+    ) => Promise<{ sent: boolean }>;
     letterCommandRan: () => Promise<{ ok: true }>;
     /** Records keys in Keyboard settings: the window's keys pass to it until it stops. */
     record: (recording: boolean) => Promise<{ ok: true }>;

@@ -13,7 +13,7 @@ source:
   "#notes-and-decisions":
     "bf6b3aee1900440d"
   "#answering-a-decision":
-    "1a7c11089dffd9a4"
+    "bcfa5ef78ceec0be"
   "#the-reply-field-and-the-thread":
     "f631f5ce0887530a"
   "#pointing-at-part-of-a-card":
@@ -114,6 +114,7 @@ Esc 會回到你來自的那一欄；只有兩欄時，在對話中按 Esc 會�
 有些卡片會在內文裡問不只一個問題，每個問題都放在它所針對的部分旁邊。
 每個問題都選好答案，再按一個按鈕把它們一起送出。
 在卡片裡點選，本身絕不會送出任何東西。
+要不做選擇就送出答案，在問題裡按 ⌘Enter（Linux 和 Windows 上為 Ctrl+Enter）：答案會連同回覆欄裡寫的內容作為回覆送出，卡片會留著。
 
 - 不會有選項替你預先選好。
   作者建議的選項會帶著 **建議** 標籤。

@@ -5,7 +5,7 @@
   "sidebar.home": "Qué es Infinitary",
   "keyboard.title": "Teclado",
   "keyboard.description": "Cada comando que puedes ejecutar desde el teclado en Infinitary, y sus teclas en cada preajuste en una Mac y en Linux o Windows.",
-  "keyboard.intro": "Todo en Infinitary funciona desde el teclado.\nTab se mueve entre los controles, y las flechas se mueven dentro de una lista.",
+  "keyboard.intro": "Todo en Infinitary funciona desde el teclado.\nTab se mueve entre los controles, y las flechas se mueven dentro de una lista.\nEn una pregunta de una tarjeta, <kbd>⌘Enter</kbd> (<kbd>Ctrl+Enter</kbd> en Linux y Windows) envía tus respuestas y las palabras del campo de respuesta como respuesta, sin elegir.",
   "keyboard.search.heading": "Búsqueda de comandos",
   "keyboard.search": "Presiona <kbd>⌘K</kbd> en una Mac, o <kbd>Ctrl+K</kbd> en Linux y Windows, para abrir la búsqueda de comandos.\nEscribe unas palabras, elige un comando con las flechas y presiona Enter.\nCada comando de esta página está ahí, con su tecla al lado, incluidos los que no tienen tecla.\nAl escribir también encontrarás tarjetas abiertas por título, proyecto, clave de tarea o autor.\nElige **Ir a una tarjeta** para ver las tarjetas abiertas sin filtro.",
   "keyboard.presets.heading": "Preajustes",

@@ -244,8 +244,9 @@ export class CardActions {
     const typed = rawText.trim();
     const hasImages = Boolean(images?.length);
     if (notes) cardNotesSchema.parse(notes);
-    if (!typed && !hasImages && !files?.length && !attachedFiles?.length && !notes?.length)
-      throw new Error("A reply needs some words.");
+    const bare = !typed && !hasImages && !files?.length && !attachedFiles?.length;
+    // Answers alone are a reply: the send key from a card's question sends them.
+    if (bare && !notes?.length && !answers?.length) throw new Error("A reply needs some words.");
     if (typed.length > CARD_REPLY_MAX_CHARS) {
       throw new Error(`A reply is at most ${CARD_REPLY_MAX_CHARS} characters.`);
     }

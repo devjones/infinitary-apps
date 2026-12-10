@@ -13,7 +13,7 @@ source:
   "#notes-and-decisions":
     "bf6b3aee1900440d"
   "#answering-a-decision":
-    "1a7c11089dffd9a4"
+    "bcfa5ef78ceec0be"
   "#the-reply-field-and-the-thread":
     "f631f5ce0887530a"
   "#pointing-at-part-of-a-card":
@@ -114,6 +114,7 @@ Esc 会回到你来自的那一列；只有两列时，在对话中按 Esc 会�
 有些卡片在正文中提出不止一个问题，每个问题都放在它所涉及的部分旁边。
 为每个问题选一个答案，然后点击一个按钮，把它们一起发送。
 在卡片内部点击本身从不会发送任何内容。
+要不做选择就发送答案，在问题里按 ⌘Enter（Linux 和 Windows 上为 Ctrl+Enter）：答案会连同回复栏里写的内容作为回复发出，卡片保持不动。
 
 - 不会替你预先选择任何选项。
   作者推荐的选项带有 **推荐** 标签。
