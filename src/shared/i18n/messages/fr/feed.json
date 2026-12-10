@@ -83,6 +83,7 @@
   "feedComputerWorkOn": "{name} peut de nouveau prendre du travail.{where}",
   "feedContainerFinished": "Terminée : tout ce qu’elle contient est fini",
   "feedContainerStopped": "Arrêtée : rien de ce qu’elle contient n’a abouti",
+  "feedCrewActionsAskFirst": "« Actions de l’équipage » est réglé sur « Demander d’abord » : cet équipier ne peut ni exécuter de commandes ni modifier de fichiers tant que « Actions de l’équipage » n’est pas réglé sur « Accès complet » ou « Revue automatique »",
   "feedDeliveryBatched": "demande de tirage groupée",
   "feedDeliveryInPlace": "construit sur place",
   "feedDeliveryLocal": "fusion locale",

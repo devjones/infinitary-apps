@@ -266,6 +266,16 @@ export function placementUseOnWait(project: string): PlacementWait {
   return { kind: "model", words: englishOf(fact), said: fact };
 }
 /**
+ * A task no model may take while the crew's approval mode is not Full
+ * access (docs/managed-policy.md, "Approval modes"): only Claude takes a
+ * crewmate then, and no Claude model where it runs can take it. It waits as
+ * a spent allowance does, saved as a fact beside its English.
+ */
+export function placementCrewActionsWait(): PlacementWait {
+  const fact = saidPart("placeCrewActionsWait");
+  return { kind: "model", words: englishOf(fact), said: fact };
+}
+/**
  * A task that branches from another whose crewmate closed while its work
  * is still on the computer that ran it: it waits for that work to come
  * home and be saved (docs/task-record.md, "A typed result and where a

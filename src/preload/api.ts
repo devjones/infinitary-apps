@@ -610,6 +610,8 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         readableRequest("inf:settings:personal-resources:set", () =>
           invoke("inf:settings:personal-resources:set", enabled),
         ),
+      getCrewActions: () => invoke("inf:settings:crew-actions:get"),
+      setCrewActions: (pick) => invoke("inf:settings:crew-actions:set", pick),
       getSummaryPoint: () => invoke("inf:settings:summary-point:get"),
       setSummaryPoint: (point) => invoke("inf:settings:summary-point:set", point),
       getWebSearch: () => invoke("inf:settings:web-search:get"),

@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { ManagedPolicy } from "@shared/managedPolicy";
+import { type ManagedPolicy, NO_POLICY } from "@shared/managedPolicy";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { type CollectorTls, collectorTlsFixture } from "../../../tests/helpers/collectorTlsFixture";
 import {
@@ -94,6 +94,9 @@ const ALL_ON = {
   disableClaudePluginSkills: true,
   disableRepositorySkills: true,
   disableBuiltInBrowserEngine: true,
+  // An unreadable address leaves only the ask approval mode and adds no review rule.
+  allowedApprovalModes: [],
+  autoReview: { environment: [], allow: [], soft_deny: [], hard_deny: [] },
 };
 
 /** The one address source of a policy. */
@@ -307,15 +310,5 @@ describe("a policy address", () => {
 });
 
 function allOff() {
-  return {
-    disableBrowser: false,
-    disableRemoteAccess: false,
-    restrictLoopbackMcp: false,
-    disableDiagnostics: false,
-    disableUsageConnection: false,
-    disablePersonalResources: false,
-    disableClaudePluginSkills: false,
-    disableRepositorySkills: false,
-    disableBuiltInBrowserEngine: false,
-  };
+  return { ...NO_POLICY };
 }

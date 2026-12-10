@@ -872,12 +872,13 @@ export class CrewToolHooks {
         task.lastTurnContextOverflow = event.contextOverflow;
         task.lastTurnRefused = event.refused;
         task.lastTurnBypassWithheld = event.bypassWithheld;
+        task.lastTurnAskFirst = event.askFirst;
         task.lastTurnCut = event.cut;
         task.lastTurnUnexpected = event.unexpected;
         // A crewmate's turn on any computer says the policy stopped it, so
         // the notice goes up for a computer that runs work too, whose
         // client's own report never reaches the home, naming that computer.
-        if (event.bypassWithheld) {
+        if (event.bypassWithheld && !event.askFirst) {
           const machine = this.core.facts.machineOf(task.id);
           this.core.cards.hostCards.addClaudeBypassCard(
             machine === LOCAL_MACHINE_ID

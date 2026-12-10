@@ -1908,6 +1908,7 @@
     <string name="feedComputerWorkOn">%1$s 可以重新接工作了。%2$s</string>
     <string name="feedContainerFinished">完成：底下的項目都已結束</string>
     <string name="feedContainerStopped">已停止：底下沒有任何項目繼續進行</string>
+    <string name="feedCrewActionsAskFirst">「船員操作」為「先問過你」，所以在「船員操作」改為「完整存取」或「自動審查」之前，這位船員無法執行指令或編輯檔案</string>
     <string name="feedDeliveryBatched">批次 pull request</string>
     <string name="feedDeliveryInPlace">就地建置</string>
     <string name="feedDeliveryLocal">本機合併</string>
@@ -3773,6 +3774,7 @@
     <string name="phoneWorkspaceShow">顯示</string>
     <string name="phoneWorkspaceTabs">分頁</string>
     <string name="placeAs">以 %1$s 身分</string>
+    <string name="placeCrewActionsWait">等待中：「船員操作」不是「完整存取」時，只有 Claude 能執行船員，而沒有 Claude 模型能接手這項任務。在 設定 → 智慧等級 中登入 Claude，或在組織允許時，於 設定 → 一般 中把「船員操作」設為「完整存取」。</string>
     <string name="placeHere">在這裡</string>
     <string name="placeOn">在 %1$s 上</string>
     <string name="placeOnOther">在另一台電腦上</string>
@@ -4746,6 +4748,12 @@
     <string name="settingsCostLimitDescriptionUnread">任務和它底下的工作會在安全的時間點停下，先問過你再繼續花費。</string>
     <string name="settingsCostLimitSwitchLabel">任務花更多錢前先問過你</string>
     <string name="settingsCostLimitTitle">任務花費超過此金額前先問過你</string>
+    <string name="settingsCrewActions">船員操作</string>
+    <string name="settingsCrewActionsAsk">先問過你</string>
+    <string name="settingsCrewActionsAuto">自動審查</string>
+    <string name="settingsCrewActionsDescription">你的船員在沒有你同意時能做多少。「完整存取」會執行每個指令和每次編輯。「自動審查」會讓 Claude 的審查者依你組織的規則逐一檢查。「先問過你」會在任何指令或編輯之前停下。除了「完整存取」，只有 Claude 執行船員。</string>
+    <string name="settingsCrewActionsFull">完整存取</string>
+    <string name="settingsCrewActionsRunsAs">你的船員以「%1$s」執行，這是你的組織允許的最接近模式。</string>
     <string name="settingsDecisionUseCardReaderChoice">船員會看到哪些檢查沒有通過，並決定是否改寫卡片；卡片從不會被扣住。你隨時可以關閉它。</string>
     <string name="settingsDecisionUseCardReaderCost">每張卡片兩個簡短問題。由你自己的模型回答時，每次需要幾秒鐘和少量方案額度。</string>
     <string name="settingsDecisionUseCardReaderName">卡片讀者檢查</string>
@@ -5475,6 +5483,8 @@
     <string name="settingsLevelsAlwaysUseLabel">優先嘗試 %1$s</string>
     <string name="settingsLevelsAlwaysUseNote">如果沒有為任務指定模型，Infinitary 會先嘗試釘選的模型，再按等級選擇。</string>
     <string name="settingsLevelsBoardHint">把模型拖到另一個等級即可移動。放下時按住 %1$s，就能在兩個等級都使用。也可以選擇它來挑選等級。</string>
+    <string name="settingsLevelsCrewActionsHint">「船員操作」為「%1$s」，所以只有 Claude 模型接手船員的工作。虛線框的模型仍在原位，但不會被使用。</string>
+    <string name="settingsLevelsCrewActionsLeftOut">「船員操作」為「%1$s」時不用於船員的工作：除了「完整存取」，只有 Claude 執行船員。</string>
     <string name="settingsLevelsDefaultReasoning">預設推理 · %1$s</string>
     <string name="settingsLevelsDropAlready">已處理%1$s</string>
     <string name="settingsLevelsDropAlso">也用於%1$s</string>
@@ -5611,6 +5621,9 @@
     <string name="settingsPolicyAddressSignature">它的回應沒有用這台電腦的原則固定的金鑰簽署。</string>
     <string name="settingsPolicyAddressUnreadable">無法讀取</string>
     <string name="settingsPolicyAllowed">你的組織允許。</string>
+    <string name="settingsPolicyAutoReview">「自動審查」規則</string>
+    <string name="settingsPolicyAutoReviewOverLimit">規則多於船員能承載的數量，所以不允許「自動審查」。</string>
+    <string name="settingsPolicyAutoReviewRules">Claude 審查者的規則：環境 %2$s 條，允許 %1$s 條，軟性拒絕 %4$s 條，硬性拒絕 %3$s 條。</string>
     <string name="settingsPolicyBrowser">任務瀏覽器</string>
     <string name="settingsPolicyBrowserEngine">內建瀏覽器引擎</string>
     <string name="settingsPolicyBrowserEngineOff">已關閉。船員的瀏覽器只在已安裝的 Chrome 或 Edge 中開啟，每個瀏覽器使用一個新的設定檔。</string>
@@ -5651,7 +5664,7 @@
     <string name="settingsPolicyUnknownValues">此版本不認識的清單值</string>
     <string name="settingsPolicyUnknownValuesDescription">%1$s。此版本的 Infinitary 不會因它們允許或封鎖任何內容。</string>
     <string name="settingsPolicyUnreadable">無法讀取的原則</string>
-    <string name="settingsPolicyUnreadableDescription">Infinitary 無法讀取它，所以在能讀取之前，上面的其他每項設定都保持關閉，這台電腦上的 MCP 伺服器保持受限。</string>
+    <string name="settingsPolicyUnreadableDescription">Infinitary 無法讀取它，所以在能讀取之前，上面的其他每項設定都保持關閉，這台電腦上的 MCP 伺服器保持受限，船員只在「先問過你」下工作。</string>
     <string name="settingsPolicyUsageConnection">用量回報</string>
     <string name="settingsPolicyUsageConnectionOff">已關閉。船員的用量不會傳到在設定中新增的任何回報連線。</string>
     <string name="settingsPrivateSitesEmpty">還沒有列出任何網站。船員需要某個網站時，你的大副會先問你。</string>

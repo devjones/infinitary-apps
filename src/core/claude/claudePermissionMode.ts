@@ -1,4 +1,5 @@
 import type { CanUseTool, Settings } from "@anthropic-ai/claude-agent-sdk";
+import type { ApprovalMode } from "@shared/approvalMode";
 import type { ClaudeCrewMode } from "@shared/claudeCrewMode";
 
 /**
@@ -62,12 +63,19 @@ export function claudeModePolicy(effective: Settings | undefined): ClaudeModePol
  * session that calls only the app's tools stays in ask-first mode with the
  * app's allow rule, unless the policy ignores that rule: then auto mode, so
  * the client's reviewer can let the app's tools run.
+ *
+ * A crewmate also stays within the crew's approval mode (`crew`,
+ * docs/managed-policy.md, "Approval modes"): Full access takes the above,
+ * Automatic review never asks for bypass, and Ask first asks for ask-first
+ * mode, where its turn stops until a later version asks the captain itself.
  */
 export function claudeRequestedMode(
   policy: ClaudeModePolicy,
   role: ClaudeModeRole,
+  crew: ApprovalMode = "full",
 ): ClaudeRequestedMode {
-  if (!policy.bypassOff) return "bypassPermissions";
+  if (role === "crew" && crew === "ask") return "default";
+  if (!policy.bypassOff && !(role === "crew" && crew === "auto")) return "bypassPermissions";
   if (policy.autoOff) return "default";
   if (role === "crew") return "auto";
   return policy.managedRulesOnly ? "auto" : "default";
@@ -99,6 +107,17 @@ export function claudeModeWorks(
 export const CLAUDE_AUTO_ASK_REFUSED_TEXT =
   // i18n-exempt: served to the crewmate, never shown.
   "A Claude Code policy on this computer runs this session in Claude Code's auto mode, and the client held this action for a person's yes, which no one can give here. It did not run. If the task needs it, ask the captain on a consent card, naming the exact action and why. This session's client holds the same action again even after their yes, so never work around the policy: do what their answer allows without that action, or report that it is blocked";
+
+/**
+ * Why a crewmate's turn stops while Crew actions is Ask first
+ * (docs/managed-policy.md, "Approval modes"): its client runs in ask-first
+ * mode, where each command and edit waits for a yes this version does not
+ * ask the captain for yet. Served to the first mate, which words it for the
+ * captain.
+ */
+export const CREW_ACTIONS_ASK_FIRST_TEXT =
+  // i18n-exempt: served to the first mate, which words it for the captain.
+  "Crew actions is Ask first for this crewmate, set by the captain in Settings or limited to it by the organization's policy, so each of its commands and edits would wait for a yes this version of Infinitary does not ask for yet. Its turn stopped. It can go on once Crew actions is Full access or Automatic review, where the organization's policy allows either";
 
 /**
  * The same refusal for a session of the app's own tools, which has no card

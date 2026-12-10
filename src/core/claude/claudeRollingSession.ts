@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type Query, query as sdkQuery } from "@anthropic-ai/claude-agent-sdk";
+import { type ApprovalMode, FULL_ACCESS } from "@shared/approvalMode";
 import { PROGRESS_TOOL_NAMES } from "@shared/events";
 import type { Reasoning } from "@shared/reasoning";
 import type { ServedInstructions, ServedState } from "../orchestrator/seat";
@@ -44,6 +45,7 @@ import {
   type ClaudeModePolicy,
   type ClaudeModeRole,
   type ClaudeRequestedMode,
+  CREW_ACTIONS_ASK_FIRST_TEXT,
   claudeModeWorks,
   claudeRequestedMode,
   OPEN_CLAUDE_MODE_POLICY,
@@ -108,8 +110,12 @@ type Connection = {
 /** One prompt's caller, owned by its starting or running turn. */
 type Completion = { resolve: () => void; reject: (error: Error) => void };
 type Steer = { text: string; images?: SessionImage[]; order?: string };
-/** `withheld`: the cut is the client's own mode refusing a crewmate's work (`notePermissionMode`). */
-type Interrupt = { at: number; cut?: string; withheld?: true };
+/**
+ * `withheld`: the cut is the client's mode refusing a crewmate's work
+ * (`notePermissionMode`), because a Claude Code policy left it there or
+ * because the crew's own approval mode is Ask first.
+ */
+type Interrupt = { at: number; cut?: string; withheld?: "policy" | "ask-first" };
 type Starting = {
   kind: "starting";
   completion: Completion;
@@ -169,7 +175,12 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
    * started, which its init message confirms (`notePermissionMode`).
    */
   private permission:
-    | { requested: ClaudeRequestedMode; role: ClaudeModeRole; policy: ClaudeModePolicy }
+    | {
+        requested: ClaudeRequestedMode;
+        role: ClaudeModeRole;
+        policy: ClaudeModePolicy;
+        crew: ApprovalMode;
+      }
     | undefined;
   private wantedEffort: ThinkingLevel | "off";
   private turn: Turn = { kind: "idle", pushed: [] };
@@ -504,7 +515,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     return this.turn.kind === "running" && this.turn.interrupt !== undefined;
   }
 
-  private async interrupt(failure?: string, withheld?: true): Promise<void> {
+  private async interrupt(failure?: string, withheld?: "policy" | "ask-first"): Promise<void> {
     const turn = this.turn;
     if (turn.kind === "idle") return;
     const previous = turn.kind === "starting" ? turn.stopAsked : turn.interrupt;
@@ -733,8 +744,9 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       const folder = recorded ? this.shellFolder() : undefined;
       const policy = await readClaudeWorkSettings(this.deps.resolveWorkSettings);
       const role: ClaudeModeRole = this.spec.builtins === "coding" ? "crew" : "app-tools";
-      const requested = claudeRequestedMode(policy, role);
-      this.permission = { requested, role, policy };
+      const approval = this.spec.approval?.() ?? FULL_ACCESS;
+      const requested = claudeRequestedMode(policy, role, approval.mode);
+      this.permission = { requested, role, policy, crew: approval.mode };
       const access = await this.deps.accessSettings?.().catch(() => undefined);
       // A company's reporting keys in the launch environment are a setup the
       // receiver passes records on to (`claudeReporting.ts`), not a reason
@@ -768,6 +780,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
         exit,
         ...(access ? { access } : {}),
         mode: requested,
+        ...(approval.autoReview ? { autoReview: approval.autoReview } : {}),
         attachment: {
           ...(this.asked ? { model: this.asked } : {}),
           ...(this.instructions?.text ? { served: this.instructions.text } : {}),
@@ -1066,19 +1079,28 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       requested: "bypassPermissions" as const,
       role: this.spec.builtins === "coding" ? ("crew" as const) : ("app-tools" as const),
       policy: OPEN_CLAUDE_MODE_POLICY,
+      crew: "full" as const,
     };
     // i18n-exempt: a line of the session's log, never shown.
     this.note(
       `the client runs in permission mode ${mode}; it was asked for ${permission.requested}`,
     );
     if (mode === "auto") return;
+    if (permission.role === "crew" && permission.crew === "ask") {
+      // The crew's own Ask first, not the client's policy: no Claude Code
+      // notice goes up, and the turn stops with the setting's reason.
+      if (this.spec.builtins !== "coding" || this.spec.fenced) return;
+      this.reopen = true;
+      void this.interrupt(CREW_ACTIONS_ASK_FIRST_TEXT, "ask-first");
+      return;
+    }
     const works = claudeModeWorks(mode, permission.requested, permission.role, permission.policy);
     // The seat reports the policy only when a crewmate on its account would stop under it.
     const crewStops = claudeRequestedMode(permission.policy, "crew") !== "auto";
     if (!works || crewStops) this.deps.onBypassWithheld?.(this.config.accountId);
     if (this.spec.builtins !== "coding" || this.spec.fenced) return;
     this.reopen = true;
-    void this.interrupt(CLAUDE_BYPASS_WITHHELD_TEXT, true);
+    void this.interrupt(CLAUDE_BYPASS_WITHHELD_TEXT, "policy");
   }
 
   protected resultFailed(result: ClaudeNormalizeResult, failure: ClaudeTurnFailure): void {
@@ -1108,7 +1130,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
         type: "turn_failed",
         taskId: this.taskId,
         error: turn.interrupt.cut,
-        ...(turn.interrupt.withheld ? { bypassWithheld: true } : {}),
+        ...withheldFields(turn.interrupt.withheld),
       });
     }
     this.closeTurn(result, undefined);
@@ -1190,7 +1212,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
           type: "turn_failed",
           taskId: this.taskId,
           error: cut,
-          ...(asked?.withheld ? { bypassWithheld: true } : {}),
+          ...withheldFields(asked?.withheld),
         });
       this.emit({ type: "turn_end", taskId: this.taskId });
       this.emit({ type: "turn_closed" });
@@ -1334,4 +1356,19 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     if (!line) return;
     noteTo(this.deps)(line);
   }
+}
+
+/**
+ * A stopped turn's typed reason: `bypassWithheld` for either, which a home
+ * before `askFirst` reads as the client's policy, and `askFirst` when it was
+ * the crew's own Ask first.
+ */
+function withheldFields(withheld: "policy" | "ask-first" | undefined): {
+  bypassWithheld?: true;
+  askFirst?: true;
+} {
+  if (!withheld) return {};
+  return withheld === "ask-first"
+    ? { bypassWithheld: true, askFirst: true }
+    : { bypassWithheld: true };
 }

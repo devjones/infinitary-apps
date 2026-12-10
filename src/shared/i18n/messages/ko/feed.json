@@ -79,6 +79,7 @@
   "feedComputerWorkOn": "{name} 컴퓨터가 다시 작업을 맡을 수 있어요.{where}",
   "feedContainerFinished": "완료: 하위 작업이 모두 끝났어요",
   "feedContainerStopped": "중지: 하위 작업이 하나도 진행되지 않았어요",
+  "feedCrewActionsAskFirst": "‘선원들의 동작’이 ‘먼저 묻기’라서, ‘선원들의 동작’을 ‘전체 권한’이나 ‘자동 검토’로 바꿀 때까지 이 선원은 명령을 실행하거나 파일을 편집할 수 없어요",
   "feedDeliveryBatched": "일괄 끌어오기 요청",
   "feedDeliveryInPlace": "그 자리에서 만듦",
   "feedDeliveryLocal": "로컬에서 병합",

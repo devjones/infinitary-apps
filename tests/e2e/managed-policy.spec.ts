@@ -2,6 +2,7 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import * as m from "../../src/shared/i18n/messages.generated";
+import { NO_POLICY } from "../../src/shared/managedPolicy";
 import { scratchDir } from "../helpers/scratchDirs";
 import { personalResourcesHome } from "./homeFixtures";
 import { launchApp } from "./launch";
@@ -47,15 +48,7 @@ test("Administrator policy: read-only rows on a managed computer, the strictest 
       expect(await page.evaluate(() => window.infinitary.policy.get())).toEqual({
         sources: [],
         effective: {
-          disableBrowser: false,
-          disableRemoteAccess: false,
-          restrictLoopbackMcp: false,
-          disableDiagnostics: false,
-          disableUsageConnection: false,
-          disablePersonalResources: false,
-          disableClaudePluginSkills: false,
-          disableRepositorySkills: false,
-          disableBuiltInBrowserEngine: false,
+          ...NO_POLICY,
         },
       });
     });
@@ -136,15 +129,8 @@ test("Administrator policy: read-only rows on a managed computer, the strictest 
       );
       await expect(settingRow(page, "policy-disableRemoteAccess")).toHaveCount(0);
       expect((await page.evaluate(() => window.infinitary.policy.get())).effective).toEqual({
+        ...NO_POLICY,
         disableBrowser: true,
-        disableRemoteAccess: false,
-        restrictLoopbackMcp: false,
-        disableDiagnostics: false,
-        disableUsageConnection: false,
-        disablePersonalResources: false,
-        disableClaudePluginSkills: false,
-        disableRepositorySkills: false,
-        disableBuiltInBrowserEngine: false,
       });
       rmSync(dropIn, { recursive: true });
       await expect(unknown).toHaveCount(0);

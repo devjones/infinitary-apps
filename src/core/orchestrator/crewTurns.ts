@@ -45,7 +45,7 @@ import { closingWords } from "./readerData";
 import { implausibleReport } from "./reportPlausibility";
 import { sortReport } from "./reportSort";
 import { ReportSorting, relayRecovery } from "./reportSorting";
-import { boundLeftOut, endTurnLeftOut, releaseLeftOut } from "./useOnHold";
+import { approvalLeftOut, boundLeftOut, endTurnLeftOut, releaseLeftOut } from "./useOnHold";
 import {
   batchWakeKind,
   keptReportNote,
@@ -217,9 +217,10 @@ export class CrewTurns {
     images: TurnImage[] | undefined,
     options: { announce?: boolean; rows?: readonly InboxRow[]; lead?: string },
   ): Promise<void> {
-    // Use on (docs/subscriptions-tab.md) now leaves the project out of this account: no turn; its
-    // rows go back unspent and the lane's reopen binds an allowed account or waits (`openResumed`).
-    if (boundLeftOut(this.core, task.id, task.accountId)) {
+    // Use on (docs/subscriptions-tab.md) now leaves the project out of this account, or the crew's
+    // approval mode its backend (`approvalLeftOut`): no turn; its rows go back unspent and the
+    // lane's reopen binds an allowed account or model, or waits (`openResumed`).
+    if (boundLeftOut(this.core, task.id, task.accountId) || approvalLeftOut(this.core, task)) {
       this.core.options.inbox.reparkUndelivered(inboxIds);
       return releaseLeftOut(this.core, task);
     }
@@ -756,16 +757,18 @@ export class CrewTurns {
     // time, else a request refused as malformed, read from its words.
     const modelRefused = providerError !== undefined ? task.lastTurnRefused : undefined;
     const bypassWithheld = providerError !== undefined ? task.lastTurnBypassWithheld : undefined;
+    const askFirst = bypassWithheld ? task.lastTurnAskFirst : undefined;
     const refusal =
       providerError === undefined
         ? undefined
-        : turnRefusalWords(providerError, { refused: modelRefused, bypassWithheld });
+        : turnRefusalWords(providerError, { refused: modelRefused, bypassWithheld, askFirst });
     task.lastTurnError = undefined;
     task.lastTurnCutOff = undefined;
     task.lastTurnContextOverflow = undefined;
     task.lastTurnTooLong = undefined;
     task.lastTurnRefused = undefined;
     task.lastTurnBypassWithheld = undefined;
+    task.lastTurnAskFirst = undefined;
     const recoverContext = overflowed && !task.contextRecovered;
     if (!providerError && !paused && !cut) task.contextRecovered = undefined;
     if (overflowed && !recoverContext) task.contextSpent = true;
@@ -981,7 +984,7 @@ export class CrewTurns {
       // A model's refusal is a typed fact whatever backend reported it, so
       // the feed line names the refusal the stuck count read.
       if (modelRefused) typed = { ...typed, refused: modelRefused };
-      if (bypassWithheld) typed = { ...typed, bypassWithheld };
+      if (bypassWithheld) typed = { ...typed, bypassWithheld, ...(askFirst ? { askFirst } : {}) };
       this.core.options.tasks.turns.recordTurnFailure(task.id, turnError, typed, retry);
     } else if (report) {
       reportEventId = this.core.options.tasks.turns.recordReport(task.id, {

@@ -86,6 +86,8 @@ import { startHomePlugins } from "./plugins/homePlugins";
 import { createMediatedFetch } from "./plugins/mediatedFetch";
 import { PluginRecords } from "./plugins/pluginRecords";
 import { policyOnComputer, SaidPolicies } from "./policy/computerPolicies";
+
+import { crewApprovals } from "./policy/crewApprovals";
 import { createManagedPolicy } from "./policy/managedPolicy";
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "./policy/policyAddress";
 import { ShellPreferencesService } from "./preferences/shellPreferences";
@@ -521,7 +523,14 @@ export async function createServices(
   let savedResets: SavedResets | undefined;
   // A computer that runs work said its sign-ins: its accounts' credits lines and offers.
   let onDeviceCredits: (deviceId: string) => void = () => {};
+  // The crew's approval mode on each computer (docs/managed-policy.md, "Approval modes").
+  const crewApproval = crewApprovals({
+    homePolicy: () => policy.current(),
+    saidPolicy: (deviceId) => saidPolicies.of(deviceId),
+    pick: () => settings.getCrewApprovalMode(),
+  });
   const homeRouting = startHomeRouting({
+    crewMode: (machineId) => crewApproval(machineId).mode,
     onSpentAt: (piProviders, deviceId) => onSpentAt(piProviders, deviceId),
     onCreditsAt: (piProviders, deviceId) => onCreditsAt(piProviders, deviceId),
     standIns,
@@ -964,6 +973,7 @@ export async function createServices(
     homePersonal,
     readBrowsers: () => browserData,
     browserDisabled,
+    crewApproval,
     taskCommands,
     feedback: feedbackHost,
     leftBehind,

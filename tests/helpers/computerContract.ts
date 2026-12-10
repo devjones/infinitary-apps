@@ -8,6 +8,7 @@ import { type AccountBackend, statusFromHealth } from "../../src/core/accounts/a
 import type { Computer } from "../../src/core/computers/computers";
 import { createAccountStore } from "../../src/core/models/accountStore";
 import type { AccountVault } from "../../src/core/pi/accountVault";
+import { NO_POLICY } from "../../src/shared/managedPolicy";
 import { scratchDir } from "./scratchDirs";
 
 /**
@@ -192,15 +193,7 @@ export function computerContract(
       expect(opened.computer.policy()).toEqual({
         sources: [],
         effective: {
-          disableBrowser: false,
-          disableRemoteAccess: false,
-          restrictLoopbackMcp: false,
-          disableDiagnostics: false,
-          disableUsageConnection: false,
-          disablePersonalResources: false,
-          disableClaudePluginSkills: false,
-          disableRepositorySkills: false,
-          disableBuiltInBrowserEngine: false,
+          ...NO_POLICY,
         },
       });
       const file = join(opened.policyFolder, "managed-policy.json");
@@ -218,29 +211,14 @@ export function computerContract(
           },
         ],
         effective: {
+          ...NO_POLICY,
           disableBrowser: true,
-          disableRemoteAccess: false,
-          restrictLoopbackMcp: false,
-          disableDiagnostics: false,
-          disableUsageConnection: false,
-          disablePersonalResources: false,
-          disableClaudePluginSkills: false,
-          disableRepositorySkills: false,
-          disableBuiltInBrowserEngine: false,
         },
       });
       writeFileSync(file, JSON.stringify({ disableBrowser: false }));
       await opened.policyRead();
       expect(opened.computer.policy()?.effective).toEqual({
-        disableBrowser: false,
-        disableRemoteAccess: false,
-        restrictLoopbackMcp: false,
-        disableDiagnostics: false,
-        disableUsageConnection: false,
-        disablePersonalResources: false,
-        disableClaudePluginSkills: false,
-        disableRepositorySkills: false,
-        disableBuiltInBrowserEngine: false,
+        ...NO_POLICY,
       });
     });
 

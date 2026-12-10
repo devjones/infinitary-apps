@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { join } from "node:path";
+import type { CrewApproval } from "@shared/approvalMode";
 import { CONNECTION_MAX_FRAME_BYTES } from "@shared/connection";
 import { HERE } from "@shared/deviceNames";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
@@ -59,6 +60,11 @@ export type PlacedSessionLink = {
   order<C extends WorkOrderChannel>(channel: C, args: unknown): Promise<WorkOrderResponse<C>>;
   /** The home's summary rule as it is now, which each prompt carries (`summary-point.md`). */
   compaction?(): SessionCompaction | undefined;
+  /**
+   * The crew's approval as it is now, which each prompt carries to a
+   * computer that lists `crew-approval.md`; undefined for one that does not.
+   */
+  approval?(): CrewApproval | undefined;
   inReach(): boolean;
   /** The computer lists the idle form of the detach order (`idle-let-go.md`). */
   takesIdleLetGo(): boolean;
@@ -105,6 +111,7 @@ export function promptOrderArgs(
   text: string,
   images: readonly SessionImage[] | undefined,
   compaction: SessionCompaction | undefined,
+  approval?: CrewApproval | undefined,
 ) {
   return [
     {
@@ -113,6 +120,7 @@ export function promptOrderArgs(
       text,
       ...(images?.length ? { images } : {}),
       ...(compaction ? { compaction } : {}),
+      ...(approval ? { approval } : {}),
     },
   ];
 }
@@ -280,7 +288,14 @@ export class PlacedSession implements ModelSession {
   }
 
   private promptArgs(orderId: string, text: string, images?: SessionImage[]) {
-    return promptOrderArgs(orderId, this.link.task, text, images, this.link.compaction?.());
+    return promptOrderArgs(
+      orderId,
+      this.link.task,
+      text,
+      images,
+      this.link.compaction?.(),
+      this.link.approval?.(),
+    );
   }
 
   async steer(text: string, images?: SessionImage[], order?: string): Promise<void> {

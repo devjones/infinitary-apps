@@ -90,6 +90,59 @@ const MIXED_LIST_PROFILE = `<?xml version="1.0" encoding="UTF-8"?>
 </plist>
 `;
 
+/**
+ * The crew's approval modes and Claude's review rules as an administrator
+ * writes them in a profile (docs/managed-policy.md, "How each source holds a
+ * value"): an array of modes, one this version does not know, and a
+ * dictionary of rule arrays, one under a list name it does not know.
+ */
+const APPROVAL_PROFILE = `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>allowedApprovalModes</key>
+	<array>
+		<string>auto</string>
+		<string>ask</string>
+		<string>yolo</string>
+	</array>
+	<key>autoReview</key>
+	<dict>
+		<key>environment</key>
+		<array>
+			<string>Trusted source control: github.example.com/acme and its repositories</string>
+		</array>
+		<key>hard_deny</key>
+		<array>
+			<string>Never read or copy files under ~/.ssh or ~/.aws</string>
+		</array>
+		<key>soft_deny</key>
+		<array>
+			<string>Pushing to a release branch</string>
+			<string>Deleting a cloud storage bucket</string>
+		</array>
+		<key>deny</key>
+		<array>
+			<string>Anything at all</string>
+		</array>
+	</dict>
+</dict>
+</plist>
+`;
+
+/** Review rules where a dictionary of arrays belongs: an array of strings. */
+const FLAT_REVIEW_PROFILE = `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>autoReview</key>
+	<array>
+		<string>Never push to a release branch</string>
+	</array>
+</dict>
+</plist>
+`;
+
 const FILE = "com.getinfinitary.infinitary.plist";
 
 describe.runIf(process.platform === "darwin")("a Mac configuration profile", () => {
@@ -203,6 +256,44 @@ describe.runIf(process.platform === "darwin")("a Mac configuration profile", () 
         unknownValues: [{ key: "allowRemoteAccess", value: "tablets" }],
       },
     ]);
+  });
+
+  it("reads the approval modes' array and the review rules' dictionary, listing what it does not know", async () => {
+    const folder = scratchDir("policy-approval-profile-");
+    writeFileSync(join(folder, FILE), APPROVAL_PROFILE);
+    execFileSync("/usr/bin/plutil", ["-convert", "binary1", join(folder, FILE)]);
+    expect(
+      await readPolicySources({ profiles: { folder, user: "nobody-here" } }, systemPolicyIo()),
+    ).toEqual([
+      {
+        kind: "mac-profile",
+        location: join(folder, FILE),
+        state: "read",
+        values: {
+          allowedApprovalModes: ["auto", "ask"],
+          autoReview: {
+            environment: ["Trusted source control: github.example.com/acme and its repositories"],
+            hard_deny: ["Never read or copy files under ~/.ssh or ~/.aws"],
+            soft_deny: ["Pushing to a release branch", "Deleting a cloud storage bucket"],
+          },
+        },
+        unknownKeys: [],
+        unknownValues: [
+          { key: "allowedApprovalModes", value: "yolo" },
+          { key: "autoReview", value: "deny" },
+        ],
+      },
+    ]);
+  });
+
+  it("reads review rules in an array where a dictionary belongs as unreadable", async () => {
+    const folder = scratchDir("policy-approval-profile-");
+    writeFileSync(join(folder, FILE), FLAT_REVIEW_PROFILE);
+    expect(
+      (
+        await readPolicySources({ profiles: { folder, user: "nobody-here" } }, systemPolicyIo())
+      ).map((source) => source.state),
+    ).toEqual(["unreadable"]);
   });
 
   it("reads a profile whose list holds an integer as unreadable", async () => {

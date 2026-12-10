@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { rm } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { UseOnLeftOut } from "@shared/accountUseOn";
+import { type CrewApproval, FULL_ACCESS } from "@shared/approvalMode";
 import { hearsClientJobEnds } from "@shared/contractFeatures";
 import { crewSpeedSchema } from "@shared/crewSpeed";
 import { HOME } from "@shared/deviceNames";
@@ -166,6 +167,8 @@ type Held = {
    * message (`summary-point.md`); unset keeps the app's own rule.
    */
   compaction?: SessionCompaction | undefined;
+  /** The crew's approval mode and review rules the home sent with the open (`crew-approval.md`). */
+  approval?: CrewApproval | undefined;
   backend: SessionBackend | null;
   /** The version of the home's personal set the open conversation read, when it read one. */
   personal?: PersonalVersion | undefined;
@@ -545,6 +548,9 @@ export class SessionHost {
       case "inf:session:prompt": {
         const [prompt] = request as WorkOrderRequest<"inf:session:prompt">;
         if (prompt.compaction) held.compaction = prompt.compaction;
+        // Every prompt carries the approval as it is now; none means Full
+        // access with no review rules, as from a home before the change.
+        held.approval = prompt.approval;
         const leftOut = await heldAccountLeavesOut(this.options.accounts, held);
         answer = this.prompt(held, prompt.orderId, prompt.text, prompt.images, leftOut);
         break;
@@ -724,6 +730,7 @@ export class SessionHost {
     if (this.stopped) throw new Error("This computer is stopping.");
     held.speed = spec.speed === true;
     held.compaction = spec.compaction;
+    held.approval = spec.approval;
     if (held.opening) await held.opening;
     held.project = spec.binding.project;
     const excluded = await heldAccountLeavesOut(this.options.accounts, held);
@@ -915,6 +922,7 @@ export class SessionHost {
         },
         bounds: { request: { retries: spec.retries ?? CREWMATE_RETRIES } },
         compaction: () => held.compaction ?? SESSION_COMPACTION,
+        approval: () => held.approval ?? FULL_ACCESS,
       };
       let session: ModelSession;
       try {

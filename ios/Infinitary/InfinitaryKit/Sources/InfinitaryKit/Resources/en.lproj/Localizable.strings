@@ -1705,6 +1705,7 @@
 "feedComputerWorkOn" = "%1$@ can take work again.%2$@";
 "feedContainerFinished" = "Done: everything under it is finished";
 "feedContainerStopped" = "Stopped: nothing under it went ahead";
+"feedCrewActionsAskFirst" = "Crew actions is Ask first, so this crewmate cannot run commands or edit files until Crew actions is Full access or Automatic review";
 "feedDeliveryBatched" = "batched pull request";
 "feedDeliveryInPlace" = "built in place";
 "feedDeliveryLocal" = "merged locally";
@@ -3375,6 +3376,7 @@
 "phoneWorkspaceShow" = "Show";
 "phoneWorkspaceTabs" = "Tabs";
 "placeAs" = "as %1$@";
+"placeCrewActionsWait" = "Waiting: only Claude can run a crewmate while Crew actions is not Full access, and no Claude model can take this task. Sign in to Claude in Settings → Intelligence, or choose Full access for Crew actions in Settings → General if your organization allows it.";
 "placeHere" = "here";
 "placeOn" = "on %1$@";
 "placeOnOther" = "on the other computer";
@@ -4210,6 +4212,12 @@
 "settingsCostLimitDescriptionUnread" = "A task and the work under it stop at a safe point and ask you before they spend more.";
 "settingsCostLimitSwitchLabel" = "Ask before a task spends more";
 "settingsCostLimitTitle" = "Ask before a task spends more than";
+"settingsCrewActions" = "Crew actions";
+"settingsCrewActionsAsk" = "Ask first";
+"settingsCrewActionsAuto" = "Automatic review";
+"settingsCrewActionsDescription" = "How much your crew does without your yes. Full access runs every command and edit. Automatic review has Claude's reviewer check each one against your organization's rules. Ask first stops before any command or edit. Outside Full access only Claude runs crewmates.";
+"settingsCrewActionsFull" = "Full access";
+"settingsCrewActionsRunsAs" = "Your crew runs under %1$@, the nearest mode your organization allows.";
 "settingsDecisionUseCardReaderChoice" = "The crewmate sees which readings did not pass and decides whether to rewrite the card; a card is never held back. Turn this off at any time.";
 "settingsDecisionUseCardReaderCost" = "Two short questions per card. With your own models answering, that takes a few seconds and a little of your plan's allowance each time.";
 "settingsDecisionUseCardReaderName" = "Reader check on cards";
@@ -4894,6 +4902,8 @@
 "settingsLevelsAlwaysUseLabel" = "Try %1$@ first";
 "settingsLevelsAlwaysUseNote" = "When you don’t name a model for the task, Infinitary tries pinned models before choosing by level.";
 "settingsLevelsBoardHint" = "Drag a model to another level to move it. Hold %1$@ as you drop to use it at both. Or choose it to pick its levels.";
+"settingsLevelsCrewActionsHint" = "Crew actions is %1$@, so only Claude models take crew work. The dashed models stay placed but are not used.";
+"settingsLevelsCrewActionsLeftOut" = "Not used for crew work while Crew actions is %1$@: only Claude runs crewmates outside Full access.";
 "settingsLevelsDefaultReasoning" = "Default reasoning · %1$@";
 "settingsLevelsDropAlready" = "Already takes %1$@";
 "settingsLevelsDropAlso" = "Also use for %1$@";
@@ -5027,6 +5037,9 @@
 "settingsPolicyAddressSignature" = "Its answer is not signed by a key this computer's policy pins.";
 "settingsPolicyAddressUnreadable" = "Unreadable";
 "settingsPolicyAllowed" = "Allowed by your organization.";
+"settingsPolicyAutoReview" = "Automatic review rules";
+"settingsPolicyAutoReviewOverLimit" = "More rules than the crew can carry, so Automatic review is not allowed.";
+"settingsPolicyAutoReviewRules" = "Rules for Claude's reviewer: %2$@ environment, %1$@ allow, %4$@ soft deny and %3$@ hard deny.";
 "settingsPolicyBrowser" = "Task browsers";
 "settingsPolicyBrowserEngine" = "Built-in browser engine";
 "settingsPolicyBrowserEngineOff" = "Off. The crew's browser opens only in an installed Chrome or Edge, in a fresh profile for each browser.";
@@ -5067,7 +5080,7 @@
 "settingsPolicyUnknownValues" = "List values this version does not know";
 "settingsPolicyUnknownValuesDescription" = "%1$@. This version of Infinitary allows and blocks nothing for them.";
 "settingsPolicyUnreadable" = "Policy that could not be read";
-"settingsPolicyUnreadableDescription" = "Infinitary could not read it, so every other setting above stays off, and MCP servers on this computer stay limited, until it can.";
+"settingsPolicyUnreadableDescription" = "Infinitary could not read it, so every other setting above stays off, MCP servers on this computer stay limited, and the crew works only under Ask first, until it can.";
 "settingsPolicyUsageConnection" = "Usage reporting";
 "settingsPolicyUsageConnectionOff" = "Off. Your crew’s usage goes to no reporting connection added in Settings.";
 "settingsPrivateSitesEmpty" = "None listed. When a crewmate needs one, your first mate asks you first.";

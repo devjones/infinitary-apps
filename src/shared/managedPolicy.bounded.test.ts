@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { LIST_RULES } from "../../tests/fixtures/policyListRules";
 import {
+  APPROVAL_MODES,
+  type ApprovalMode,
+  allowedApprovalModes,
+  crewApprovalMode,
+} from "./approvalMode";
+import {
   type EffectiveOf,
   type EffectivePolicy,
   type ManagedPolicyKey,
@@ -176,17 +182,7 @@ describe("the strictest value of every source wins, for every kind of key", () =
     };
     const policy = policyOf([...Array(POLICY_SOURCES_MAX).fill(quiet), last]);
     expect(policy.sources).toHaveLength(POLICY_SOURCES_MAX);
-    expect(policy.effective).toEqual({
-      disableBrowser: false,
-      disableRemoteAccess: true,
-      restrictLoopbackMcp: false,
-      disableDiagnostics: false,
-      disableUsageConnection: false,
-      disablePersonalResources: false,
-      disableClaudePluginSkills: false,
-      disableRepositorySkills: false,
-      disableBuiltInBrowserEngine: false,
-    });
+    expect(policy.effective).toEqual({ ...NO_POLICY, disableRemoteAccess: true });
   });
 });
 
@@ -222,10 +218,8 @@ describe("a task reads the strictest of its home's and its computer's policy", (
 
   it("with the shipped keys, as the task's policy reads them", () => {
     const off: EffectivePolicy = {
+      ...NO_POLICY,
       disableBrowser: true,
-      disableRemoteAccess: false,
-      restrictLoopbackMcp: false,
-      disableDiagnostics: false,
       disableUsageConnection: true,
       disablePersonalResources: false,
       disableClaudePluginSkills: false,
@@ -233,17 +227,13 @@ describe("a task reads the strictest of its home's and its computer's policy", (
       disableBuiltInBrowserEngine: true,
     };
     const remote: EffectivePolicy = {
-      disableBrowser: false,
+      ...NO_POLICY,
       disableRemoteAccess: true,
       restrictLoopbackMcp: true,
       disableDiagnostics: true,
-      disableUsageConnection: false,
-      disablePersonalResources: false,
-      disableClaudePluginSkills: false,
-      disableRepositorySkills: false,
-      disableBuiltInBrowserEngine: false,
     };
     expect(strictestPolicy([off, remote])).toEqual({
+      ...NO_POLICY,
       disableBrowser: true,
       disableRemoteAccess: true,
       restrictLoopbackMcp: true,
@@ -254,17 +244,7 @@ describe("a task reads the strictest of its home's and its computer's policy", (
       disableRepositorySkills: false,
       disableBuiltInBrowserEngine: true,
     });
-    expect(strictestPolicy([null, null])).toEqual({
-      disableBrowser: false,
-      disableRemoteAccess: false,
-      restrictLoopbackMcp: false,
-      disableDiagnostics: false,
-      disableUsageConnection: false,
-      disablePersonalResources: false,
-      disableClaudePluginSkills: false,
-      disableRepositorySkills: false,
-      disableBuiltInBrowserEngine: false,
-    });
+    expect(strictestPolicy([null, null])).toEqual(NO_POLICY);
   });
 });
 
@@ -442,6 +422,133 @@ describe("the built-in browser engine switch", () => {
         };
         expect(strictestPolicy([home, computer])).toEqual(want);
         expect(strictestPolicy([computer, home])).toEqual(want);
+      }
+  });
+});
+
+/**
+ * The approved approval-modes-policy part of INF-10461's plan: "allowed
+ * modes are the intersection of every source; an empty intersection or an
+ * unreadable source allows only ask, following the fail-closed answer on
+ * INF-10427; review lists are the union of every source", and "the crew's
+ * mode is the person's pick within what Infinitary's policy allows". A
+ * bounded check on the shipped keys: every list of up to three sources, each
+ * unreadable or naming `allowedApprovalModes` as any subset of the three
+ * modes or not at all, with or without review rules, in every order, and
+ * every pick. The expected answer is worked out from those sentences.
+ *
+ * It reaches the merge and the pick: whatever the sources and the pick, the
+ * mode chosen is one every source allows, or Ask first alone. That the
+ * session then asks its client for that mode, and lets go when it changes, is
+ * checked in claudeBypassPolicy.integration.test.ts,
+ * useOnHold.approval.test.ts and crewSessions.approvalChange.test.ts, not
+ * here.
+ */
+describe("the crew's approval modes and review rules", () => {
+  const base = {
+    kind: "file",
+    location: "/policy",
+    unknownKeys: [],
+    unknownValues: [],
+  } satisfies Partial<PolicySource>;
+  const SUBSETS: (ApprovalMode[] | undefined)[] = [undefined];
+  for (let bits = 0; bits < 2 ** APPROVAL_MODES.length; bits++)
+    SUBSETS.push(APPROVAL_MODES.filter((_, at) => (bits & (1 << at)) !== 0));
+  const REVIEWS: ManagedPolicyValues["autoReview"][] = [
+    undefined,
+    { environment: ["Source control: github.com/example-org and its repositories"] },
+    { soft_deny: ["Never push to a repository outside example-org"], hard_deny: [] },
+  ];
+  const sources: PolicySource[] = [{ ...base, state: "unreadable", values: {} }];
+  for (const modes of SUBSETS)
+    for (const review of REVIEWS) {
+      const values: ManagedPolicyValues = {};
+      if (modes) values.allowedApprovalModes = modes;
+      if (review) values.autoReview = review;
+      sources.push({ ...base, state: "read", values });
+    }
+
+  /** The plan's sentences: the intersection of every source, or only ask. */
+  function wantModes(list: readonly PolicySource[]): ApprovalMode[] {
+    if (list.some((source) => source.state === "unreadable")) return ["ask"];
+    const named = list.flatMap((source) =>
+      source.values.allowedApprovalModes ? [source.values.allowedApprovalModes] : [],
+    );
+    const every = APPROVAL_MODES.filter((mode) => named.every((modes) => modes.includes(mode)));
+    return every.length > 0 ? every : ["ask"];
+  }
+
+  function* every(size: number): Generator<PolicySource[]> {
+    yield [];
+    let lists: PolicySource[][] = [[]];
+    for (let length = 1; length <= size; length++) {
+      lists = lists.flatMap((list) => sources.map((source) => [...list, source]));
+      yield* lists;
+    }
+  }
+
+  function wrongAnswers(merge: (list: readonly PolicySource[]) => EffectivePolicy): string[] {
+    const wrong: string[] = [];
+    for (const list of every(3)) {
+      const effective = merge(list);
+      const allowed = allowedApprovalModes(effective);
+      const read = list.filter((source) => source.state === "read");
+      const fault =
+        // Within every source that names the modes, and only ask once one is
+        // unreadable or they share none: ask is the one mode allowed beyond a
+        // source's list, and only alone.
+        JSON.stringify(allowed) !== JSON.stringify(wantModes(list)) ||
+        read.some((source) =>
+          allowed.some(
+            (mode) =>
+              !(source.values.allowedApprovalModes ?? [mode]).includes(mode) &&
+              !(mode === "ask" && allowed.length === 1),
+          ),
+        ) ||
+        // Every source's review rules reach the merge.
+        read.some((source) =>
+          Object.entries(source.values.autoReview ?? {}).some(([name, rules]) =>
+            rules.some(
+              (rule) =>
+                !effective.autoReview[name as keyof typeof effective.autoReview].includes(rule),
+            ),
+          ),
+        ) ||
+        // Whatever the person picks, the crew runs a mode the policy allows.
+        APPROVAL_MODES.some((pick) => !allowed.includes(crewApprovalMode(pick, allowed)));
+      if (fault && wrong.length < 5) wrong.push(JSON.stringify(list.map((s) => s.values)));
+    }
+    return wrong;
+  }
+
+  it("for every list of up to three sources, in every order, and every pick", () => {
+    expect(sources).toHaveLength(28);
+    expect(wrongAnswers((list) => strictestOf(list))).toEqual([]);
+  });
+
+  it("the check finds a merge where the last source naming the modes wins", () => {
+    const lastWins = (list: readonly PolicySource[]): EffectivePolicy => {
+      const effective = strictestOf(list);
+      const last = list.findLast((source) => source.values.allowedApprovalModes !== undefined);
+      return { ...effective, allowedApprovalModes: last?.values.allowedApprovalModes ?? null };
+    };
+    expect(wrongAnswers(lastWins)).not.toEqual([]);
+  });
+
+  it("a task's modes are within both its home's and its computer's", () => {
+    const policies: (EffectivePolicy | null)[] = [null];
+    for (const modes of SUBSETS)
+      policies.push({ ...NO_POLICY, allowedApprovalModes: modes ?? null });
+    for (const home of policies)
+      for (const computer of policies) {
+        const both = APPROVAL_MODES.filter((mode) =>
+          [home, computer].every(
+            (side) => !side?.allowedApprovalModes || side.allowedApprovalModes.includes(mode),
+          ),
+        );
+        const want = both.length > 0 ? both : ["ask"];
+        expect(allowedApprovalModes(strictestPolicy([home, computer]))).toEqual(want);
+        expect(allowedApprovalModes(strictestPolicy([computer, home]))).toEqual(want);
       }
   });
 });

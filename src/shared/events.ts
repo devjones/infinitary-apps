@@ -199,6 +199,12 @@ export const turnFailedSchema = z.object({
    */
   bypassWithheld: z.literal(true).optional(),
   /**
+   * With `bypassWithheld`: it was the crew's own Crew actions, Ask first, not
+   * a Claude Code policy, that left the client in ask-first mode
+   * (docs/managed-policy.md, "Approval modes"). Absent on an older side.
+   */
+  askFirst: z.literal(true).optional(),
+  /**
    * The computer that ran the turn stopped or crashed before it ended, as
    * the home's own quit cuts one: no provider failed it, so its messages go
    * again with their attempt given back (`InboxStore.releaseCut`). Set by

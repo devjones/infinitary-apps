@@ -1,6 +1,9 @@
 import { COMPLETION_CARD_HEADINGS } from "@shared/cardHeadings";
 import { describe, expect, it } from "vitest";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { type CrewmateSpec, crewmateSessionSpec } from "../orchestrator/crewSession";
 import { renderAnswerShapeSection } from "../orchestrator/intentBrief";
+import { appPathsFor } from "../paths";
 import {
   CLAUDE_TOOL_DESCRIPTION_CAP,
   CREWMATE_EMIT_CARD_DESCRIPTION,
@@ -16,6 +19,7 @@ import {
   CAPTAIN_PLACE_RULE,
   CREWMATE_TEST_DEFAULT,
   type CrewmateProcedureFacts,
+  crewApprovalNote,
   crewmateBackendNote,
   RIGOR_SAFETY,
 } from "./piResources";
@@ -755,6 +759,37 @@ describe("validation resource consent on every tier", () => {
           expect(prompt).toContain("report needs_firstmate asking the first mate to coordinate");
         }
       }
+    }
+  });
+});
+
+// The approval-modes-policy part of the approved enterprise controls plan
+// (docs/managed-policy.md, "Approval modes"): a crewmate's instructions name
+// the crew's approval mode outside Full access, so a reviewer's block or an
+// Ask first stop reads as the setting's answer, not a fault.
+describe("the crew's approval mode in a crewmate's instructions", () => {
+  const paths = appPathsFor(scratchDir("approval-instructions-"));
+  const binding = { backend: "claude" as const, accountId: "test-account" };
+  const served = (input: Partial<CrewmateSpec>) =>
+    crewmateSessionSpec(
+      paths,
+      { taskId: "approval-task", machineId: "local", cwd: paths.userData, ...input },
+      binding,
+    ).instructions.base;
+
+  it.each(["auto", "ask"] as const)("names %s", (mode) => {
+    const instructions = served({ approvalMode: mode });
+    expect(instructions).toContain(crewApprovalNote(mode));
+    const other = mode === "auto" ? "ask" : "auto";
+    expect(instructions).not.toContain(crewApprovalNote(other));
+  });
+
+  it("adds nothing at Full access, nor to an unsafe data reader, which only reads", () => {
+    const plain = served({});
+    expect(served({ approvalMode: "full" })).toBe(plain);
+    for (const mode of ["auto", "ask"] as const) {
+      expect(plain).not.toContain(crewApprovalNote(mode));
+      expect(served({ approvalMode: mode, fenced: true })).not.toContain(crewApprovalNote(mode));
     }
   });
 });

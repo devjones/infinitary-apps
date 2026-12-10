@@ -3,6 +3,7 @@ import {
   type Options,
   SYSTEM_PROMPT_DYNAMIC_BOUNDARY,
 } from "@anthropic-ai/claude-agent-sdk";
+import type { AutoReviewRules } from "@shared/approvalMode";
 import { hostPlatform } from "../platform";
 import { compactionNow, SESSION_COMPACTION } from "../session/compaction";
 import type { SessionCompaction, SessionSpec } from "../session/session";
@@ -204,6 +205,13 @@ type ClaudeSessionOptionsInput = {
    */
   mode?: ClaudeRequestedMode;
   /**
+   * The administrator's review rules for the client's own auto-mode
+   * reviewer (docs/managed-policy.md, "Approval modes"), passed as the flag
+   * settings' `autoMode`, the shape the client reads them in; only a
+   * session asking for auto mode carries them.
+   */
+  autoReview?: AutoReviewRules;
+  /**
    * A rolling session's client attachment: the model it asks for (never
    * one the client swapped in), the captain's text served right now, and
    * whether it resumes the recorded session or starts one under the
@@ -233,6 +241,16 @@ type ClaudeSessionOptionsInput = {
  * auto mode instead (`claudeRequestedMode`).
  */
 export const CLAUDE_TOOL_SERVER_RULE = `mcp__${CLAUDE_SEAT_TOOL_SERVER}`;
+
+/**
+ * The review rules as the client's `autoMode` setting: each list the policy
+ * set, and none it left empty, so the client's own defaults stay for those.
+ */
+function autoModeSettings(rules: AutoReviewRules): { autoMode: Partial<AutoReviewRules> } {
+  return {
+    autoMode: Object.fromEntries(Object.entries(rules).filter(([, list]) => list.length > 0)),
+  };
+}
 
 /**
  * The mode a session asks for, and what goes with it: bypass needs the
@@ -443,6 +461,7 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
         ...claudeCompactionSettings(compactionNow(spec.compaction) ?? SESSION_COMPACTION),
         ...(coding ? CLAUDE_CODING_SETTINGS : {}),
         ...(hooksOff ? { disableAllHooks: true } : {}),
+        ...(input.mode === "auto" && input.autoReview ? autoModeSettings(input.autoReview) : {}),
       },
       // The app's tools are its own and typed, and a coding session works
       // alone in its own worktree - the isolation Pi's has (docs/architecture.md

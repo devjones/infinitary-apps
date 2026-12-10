@@ -1,5 +1,6 @@
 {
   "placeAs": "dưới tên người dùng {user}",
+  "placeCrewActionsWait": "Đang chờ: chỉ Claude mới chạy được thủy thủ khi “Thao tác của thủy thủ đoàn” không phải là “Toàn quyền”, và không mô hình Claude nào nhận được tác vụ này. Hãy đăng nhập Claude trong Cài đặt → Trí tuệ, hoặc chọn “Toàn quyền” cho “Thao tác của thủy thủ đoàn” trong Cài đặt → Chung nếu tổ chức của bạn cho phép.",
   "placeHere": "tại đây",
   "placeOn": "trên {computer}",
   "placeOnOther": "trên máy tính kia",

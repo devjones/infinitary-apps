@@ -16,6 +16,8 @@ A model on either of those runtimes answers to two policies, Infinitary's and it
 | How a rule merges | The strictest value of every source wins, and an unreadable source counts as turning everything off | The managed tier ranks above every other settings tier | Requirements constrain what configuration may choose |
 | What the crew may touch | Each crewmate works alone in its own git worktree, a social boundary rather than a filesystem jail (`docs/architecture.md` §4); a fenced session reads only inside its working copy | Permission rules (`permissions.allow`, `ask`, `deny`) and the sandbox (`sandbox`) | `sandbox_mode` and its writable roots |
 | When a person is asked | A consent card for anything sensitive or costly, and the captain's click for every merge (`docs/required-actions.md`, `docs/delivery-rigor.md`) | Permission modes (`defaultMode`, auto mode, ask-first mode) and `ask` rules | `approval_policy` |
+| Which approval modes the crew may run in | `allowedApprovalModes` in the administrator policy, within which the person picks Crew actions (`docs/managed-policy.md`, "Approval modes") | `permissions.disableBypassPermissionsMode` and `disableAutoMode` | `approval_policy` in `requirements.toml` |
+| The rules an automatic reviewer decides by | `autoReview` in the administrator policy, passed to Claude's reviewer as `autoMode` | `autoMode` (`environment`, `allow`, `soft_deny`, `hard_deny`) | No equivalent |
 | Which outside tools are reached | Integrations, each action allowed always, for a task, once, or asked each time (`docs/integrations.md`) | `allowedMcpServers` and `deniedMcpServers` | `mcp_servers` |
 | The task browser and connections from other devices | `disableBrowser` and `disableRemoteAccess` in the administrator policy | No equivalent | No equivalent |
 | Which model runs | Routing over the accounts the person connected (`docs/routing-rules.md`) | `model` and `availableModels` | `model` |
@@ -42,7 +44,9 @@ Before each client starts, the session reads the managed tier with the client li
 | `permissions.disableAutoMode: "disable"`, or `disableAutoMode: "disable"` at the top level | Auto mode |
 | `allowManagedPermissionRulesOnly: true` | Every permission rule not in the managed tier, the app's own `mcp__infinitary` allow rule among them |
 
-The session then asks for the mode its role takes under the policy (`claudeRequestedMode`): bypass when allowed, otherwise auto mode for a crewmate, and ask-first mode for the first mate and the question unless the policy accepts only its own rules:
+The session then asks for the mode its role takes under the policy (`claudeRequestedMode`): bypass when allowed, otherwise auto mode for a crewmate, and ask-first mode for the first mate and the question unless the policy accepts only its own rules.
+A crewmate also stays within the crew's approval mode (`docs/managed-policy.md`, "Approval modes"): under Automatic review it never asks for bypass, and under Ask first it asks for `default`, where its turn stops with its own note instead of Claude Code's.
+The table is the crewmate's under Full access:
 
 | Policy | A crewmate asks for | The first mate and the question ask for |
 | --- | --- | --- |
