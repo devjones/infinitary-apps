@@ -1122,6 +1122,9 @@ describe.skipIf(!chrome)("one browser's own Chrome under the managed key", () =>
     const page = await made.open({ ...open, kept: true, installedOnly: true });
     expect(page.engine?.kind).toBe("chrome");
     page.close();
+  });
+});
+
 // The audit stream (docs/audit-stream.md) through Chrome: the real task
 // browsers on this engine send each top-level page, a redirect's hop, a
 // page the browser refuses and a download with its file's hash to a real
