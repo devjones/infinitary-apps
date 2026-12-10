@@ -12,25 +12,18 @@ import {
   getCurrentTools,
   isContextOverflow,
 } from "@earendil-works/pi-ai";
-import { clampMaxTokensToContext } from "@earendil-works/pi-ai/api/simple-options";
-import { normalizeContext } from "@earendil-works/pi-ai/utils/transcript";
 import {
   type AgentSession,
-  convertToLlm,
   createAgentSession,
   DEFAULT_COMPACTION_SETTINGS,
   type EditToolInput,
   estimateTokens,
   type FindToolInput,
-  findCutPoint,
   type GrepToolInput,
   type LsToolInput,
   type ReadToolInput,
-  type SessionEntry,
   SessionManager,
   SettingsManager,
-  serializeConversation,
-  sessionEntryToContextMessages,
   type ToolDefinition,
   type WriteToolInput,
 } from "@earendil-works/pi-coding-agent";
@@ -89,6 +82,7 @@ import {
 } from "./piEvents";
 import { createCrewmateResourceLoader } from "./piResourceLoader";
 import { observeRequests, retentionLifetimeMs, sentRetention } from "./requestObserver";
+import { summaryCrowded } from "./summaryRoom";
 import { piToolsOf } from "./toolSpec";
 import type { ModelRuntime } from "./types";
 import { answerUnansweredCalls } from "./unansweredCalls";
@@ -539,8 +533,6 @@ class PiRollingSession implements ModelSession {
       local: boolean;
       perTurn: boolean;
       compaction: SessionSpec["compaction"];
-      /** Measure each prompt against the model's context window before it is sent (`fitsWindow`). */
-      measured?: true;
       /** Drop a failed turn's thinking from the live state (the runaway hardening). */
       stripFailed: boolean;
       stamp: ContractStamp | undefined;
@@ -716,10 +708,9 @@ class PiRollingSession implements ModelSession {
             );
         }
       }
-      const fits =
-        !this.options.measured || this.options.local
-          ? true
-          : await this.fitsWindow(text, parts, summaryReserve);
+      // Every Pi conversation is measured whole before sending (`fitsWindow`); a local
+      // model keeps its own measure above.
+      const fits = this.options.local ? true : await this.fitsWindow(text, parts, summaryReserve);
       if (this.disposed) throw new Error(ENDED_SESSION_TEXT);
       if (this.failure !== undefined) throw new Error(this.failure);
       // A safe stop came while the prompt was prepared: Pi never takes it,
@@ -1443,64 +1434,6 @@ function budgetCustomCompaction(
 }
 
 /**
- * Whether Pi's next summary would be left fewer than `reserve` tokens to be
- * written in (issue #984). Pi's compactor summarizes the turns its last
- * summary kept and everything since, less the newest turns it keeps
- * (`findCutPoint`), in one request, or two when the cut splits a turn. Each
- * request is built here as Pi builds it - the turns as `serializeConversation`
- * writes them, after the summary it updates - and measured by the clamp Pi's
- * adapters apply to every request's output. That clamp counts a request at 3.5
- * characters a token, above what the conversation counts as (Pi's 4, or the
- * provider's usage), so near a full window the summary stops fitting before
- * the conversation does, and a summary Pi starts there is cut. Pi's fixed
- * summary instructions, a few hundred tokens Pi does not export, are left out
- * of the count.
- */
-async function summaryCrowded(session: AgentSession, reserve: number): Promise<boolean> {
-  const model = session.model;
-  if (!model || model.contextWindow <= 0) return false;
-  const branch = session.sessionManager.getBranch();
-  const last = branch.findLastIndex((entry) => entry.type === "compaction");
-  // Pi refuses to summarize again right after a summary ("Already compacted").
-  if (last >= 0 && last === branch.length - 1) return false;
-  let entries: SessionEntry[] = branch;
-  let previous = "";
-  if (last >= 0) {
-    const summary = branch[last] as Extract<SessionEntry, { type: "compaction" }>;
-    const kept = branch.findIndex((entry) => entry.id === summary.firstKeptEntryId);
-    entries = [
-      ...branch.slice(kept >= 0 && kept < last ? kept : last + 1, last),
-      ...branch.slice(last + 1),
-    ];
-    previous = `<previous-summary>\n${summary.summary}\n</previous-summary>\n\n`;
-  }
-  const cut = findCutPoint(
-    entries,
-    0,
-    entries.length,
-    session.settingsManager.getCompactionKeepRecentTokens(model),
-  );
-  const historyEnd = cut.isSplitTurn ? cut.turnStartIndex : cut.firstKeptEntryIndex;
-  const requests = [
-    { entries: entries.slice(0, historyEnd), previous },
-    ...(cut.isSplitTurn
-      ? [{ entries: entries.slice(cut.turnStartIndex, cut.firstKeptEntryIndex), previous: "" }]
-      : []),
-  ];
-  return requests.some(({ entries: part, previous: before }) => {
-    const messages = part.flatMap((entry) =>
-      entry.type === "compaction" ? [] : sessionEntryToContextMessages(entry),
-    );
-    if (messages.length === 0) return false;
-    const text = `<conversation>\n${serializeConversation(convertToLlm(messages))}\n</conversation>\n\n${before}`;
-    const context = normalizeContext({
-      messages: [{ role: "user", content: [{ type: "text", text }], timestamp: 0 }],
-    });
-    return clampMaxTokensToContext(model, context, reserve) < reserve;
-  });
-}
-
-/**
  * The context an app-owned rule keeps a session under, when it states one.
  * Past a price step every input token costs more, so a session asked to stay
  * below one treats it as Pi treats the window: it summarizes once the context
@@ -1612,9 +1545,6 @@ async function openRolling(
     local,
     perTurn: spec.thinking.perTurn === true,
     compaction: spec.compaction,
-    // The first mate's conversation is never sent past its model's window, as a crewmate's is
-    // not: a local model keeps its own measure (`localInputFits`).
-    measured: true,
     stripFailed: spec.bounds?.watched !== undefined,
     stamp: record.stamp,
     instructions,
@@ -1756,9 +1686,6 @@ async function openCoding(
     local: false,
     perTurn: spec.thinking.perTurn === true,
     compaction: spec.compaction,
-    // A crewmate's conversation (the coding session's only owner) is never
-    // sent past its model's window.
-    measured: true,
     stripFailed: spec.bounds?.watched !== undefined,
     stamp: record.stamp,
     instructions: { current: undefined },
