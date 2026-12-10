@@ -90,12 +90,12 @@ function chatServer(first: Finish, second: Finish, cancel?: AbortController) {
   const runtime = {
     streamSimple: (served, sent, options) =>
       served.provider === model.provider
-        ? streamCompletions(model, sent, {
+        ? streamCompletions(model, normalizeContext(sent), {
             ...options,
             apiKey: "scratch",
             fetch: async (_url, request) => reply(String(request?.body)),
           })
-        : custom(served, sent, options),
+        : custom(served, normalizeContext(sent), options),
   } satisfies Pick<ModelRuntime, "streamSimple">;
   return { limits, runtime: runtime as ModelRuntime };
 }
@@ -128,15 +128,12 @@ it("keeps summary retries within the chosen request policy", async () => {
             const caseName = `${provider} ${summary ? "summary" : "turn"}, ${available}: ${first}, ${second}`;
             expect(limits, caseName).toEqual(retried ? [firstLimit, 8_192] : [firstLimit]);
             expect(result.stopReason, caseName).toBe(reasons[expected]);
-            expect(
-              observed.requests.map((row) => [row.summary, row.message?.stopReason]),
-              caseName,
-            ).toEqual(
-              (retried ? [first, second] : [first]).map((finish) => [
-                options ? true : undefined,
-                reasons[finish],
-              ]),
-            );
+            expect(observed.requests, caseName).toHaveLength(retried ? 2 : 1);
+            for (const [index, finish] of (retried ? [first, second] : [first]).entries()) {
+              const request = observed.requests[index];
+              expect(request?.summary, caseName).toBe(options ? true : undefined);
+              expect(request?.message, caseName).toMatchObject({ stopReason: reasons[finish] });
+            }
             if (retried && expected === "stop") {
               const text = [];
               for await (const event of source) {
@@ -167,5 +164,5 @@ it("does not start the fallback after the caller cancels the capped summary", as
     },
   );
   expect(limits).toEqual([3_072]);
-  expect(observed.requests.map((row) => row.message?.stopReason)).toEqual(["length"]);
+  expect(observed.requests).toMatchObject([{ message: { stopReason: "length" } }]);
 });
