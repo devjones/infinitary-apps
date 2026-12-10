@@ -3,9 +3,7 @@ import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { CutOff } from "@shared/authFailure";
 import type { ModelCheckOutcome } from "@shared/modelCheck";
 import type { QuotaSnapshotView } from "@shared/quota";
-import type { IntegrationsService } from "../integrations/service";
 import type { ServedModels } from "../models/servedModels";
-import type { AppPaths } from "../paths";
 import type { AccountVault } from "../pi/accountVault";
 import type { PushedQuotaStore } from "../quota/pushedQuota";
 import type { QuotaService } from "../quota/quotaService";
@@ -51,7 +49,6 @@ export class AntigravityHome {
       }
     | undefined;
   private noteCutOff: ((accountId: string, cutOff: CutOff) => void) | undefined;
-  private kept: Pick<IntegrationsService, "kept"> | undefined;
   private vault:
     | Pick<
         AccountVault,
@@ -152,18 +149,12 @@ export class AntigravityHome {
   }
 
   /**
-   * The crewmates' and the first mate's session factory, the seat in its own
-   * folder (`seatHome`): a changed offer re-reads that account's list, and
-   * each turn's start and end pace the allowance's working reads.
+   * The crewmates' session factory: a changed offer re-reads that account's
+   * list, and each turn's start and end pace the allowance's working reads.
    */
-  sessions(
-    clientVersion: string,
-    served: Pick<ServedModels, "refresh">,
-    paths?: Pick<AppPaths, "firstmateAntigravityDir">,
-  ): SessionFactory {
+  sessions(clientVersion: string, served: Pick<ServedModels, "refresh">): SessionFactory {
     return createAntigravitySessionFactory({
       clientVersion,
-      ...(paths ? { seatHome: paths.firstmateAntigravityDir } : {}),
       accountFolder: (accountId) => this.folderOf(accountId),
       ...(this.standIns.launch ? { launch: this.standIns.launch } : {}),
       ...(this.standIns.home ? { home: this.standIns.home } : {}),
@@ -173,16 +164,7 @@ export class AntigravityHome {
       },
       onTurn: (running) => this.allowance?.onTurn(running),
       onCutOff: (accountId, cutOff) => this.noteCutOff?.(accountId, cutOff),
-      seatWithheld: () => this.kept?.kept().map((kind) => kind.label) ?? [],
     });
-  }
-
-  /**
-   * The integrations whose kinds kept for a while the first mate's seat
-   * never receives (`withoutKeptWords`), each by its fence label.
-   */
-  withholdFromSeat(integrations: Pick<IntegrationsService, "kept">): void {
-    this.kept = integrations;
   }
 
   /**

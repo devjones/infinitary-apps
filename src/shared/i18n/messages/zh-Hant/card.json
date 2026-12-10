@@ -253,6 +253,10 @@
   "cardFilesSavedAll": "已儲存到「下載」中的檔案夾 {folder}",
   "cardFilesShowAll": "全部顯示",
   "cardFilesShowFewer": "顯示較少",
+  "cardFirstmateCrewOnlyBody": "{provider} 現在只執行船員，因此 Infinitary 把你的大副換到了你另一個訂閱方案上的 {model}。它會接著你最近的對話繼續。",
+  "cardFirstmateCrewOnlyChoose": "要為大副選擇其他模型，請打開 設定 → 智慧等級。",
+  "cardFirstmateCrewOnlyOpen": "打開設定",
+  "cardFirstmateCrewOnlyTitle": "你的大副已換到 {model}",
   "cardHeadMoreProjects": "+{count}",
   "cardHeadMoreProjectsLabel": {
     "plural": "count",

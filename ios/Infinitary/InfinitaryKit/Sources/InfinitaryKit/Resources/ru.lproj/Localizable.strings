@@ -4,6 +4,7 @@
 "accountsAntigravityInstallFirst" = "сначала установите Antigravity CLI";
 "accountsAntigravityInstallLink" = "Установить Antigravity CLI";
 "accountsAntigravityLinkFaq" = "FAQ Google";
+"accountsAntigravityLinkReply" = "Ответ Google в задаче 2065";
 "accountsAntigravityLinkTerms" = "Условия Google";
 "accountsAntigravityLoginChecking" = "Проверяем, выполнен ли уже вход в Antigravity на этом компьютере…";
 "accountsAntigravityLoginCode" = "Вставьте код, который страница покажет после входа.";
@@ -20,14 +21,13 @@
 "accountsAntigravityModelUnconfirmed" = "Antigravity не подтвердил модель Gemini, поэтому Infinitary не отправил ему работу.";
 "accountsAntigravityNoGemini" = "Antigravity не предлагает ни одной модели Gemini с этим входом.";
 "accountsAntigravityNoModel" = "Antigravity не предложил ни одной модели на выбор.";
-"accountsAntigravityNoOneShot" = "Antigravity запускает членов экипажа и старпома, но не разовые вопросы приложения.";
+"accountsAntigravityNoOneShot" = "Antigravity запускает только членов экипажа, но не старпома и не разовые вопросы приложения.";
 "accountsAntigravityNoReader" = "Antigravity не может запустить члена экипажа, который читает внешние данные, потому что его инструменты нельзя ограничить только чтением.";
 "accountsAntigravityNoTools" = "Antigravity на %1$@ не может обратиться к инструментам Infinitary. Обновите Antigravity, затем снова запустите задачу.";
 "accountsAntigravityNotGemini" = "Infinitary запускает Antigravity только на моделях Gemini, а модель %1$@ к ним не относится.";
 "accountsAntigravityNotNow" = "Не сейчас";
 "accountsAntigravityOrchestrator" = "Модель %1$@ работает только внутри Antigravity, поэтому Infinitary не может её запустить.";
 "accountsAntigravityRepositorySkillsOff" = "Ваша организация отключила навыки проекта, а Antigravity сам загружает навыки проекта, поэтому на %1$@ он не запускает членов экипажа. Модели Claude и модели других провайдеров по-прежнему работают.";
-"accountsAntigravitySeatNotIsolated" = "Antigravity на %1$@ предложил вашему старпому инструменты, которых Infinitary ему не давал, поэтому Infinitary остановил ход. Обновите Antigravity и попробуйте снова.";
 "accountsAntigravitySignInGo" = "Войти через Google";
 "accountsAntigravitySignedOut" = "В Antigravity на %1$@ не выполнен вход. Войдите в Antigravity, затем снова запустите задачу.";
 "accountsAntigravitySpent" = "Google прервал ход, потому что лимит вашего тарифа для Antigravity исчерпан.";
@@ -39,6 +39,7 @@
 "accountsAntigravityTurnLimit" = "Antigravity остановил ход, достигнув собственного ограничения (%1$@).";
 "accountsAntigravityTurnLimitUnknown" = "причина не указана";
 "accountsAntigravityWarningAllowed" = "Условия Google разрешают другим приложениям запускать Antigravity без изменений, например как субагента, — именно так его использует Infinitary.";
+"accountsAntigravityWarningCrewOnly" = "На Antigravity работают только члены экипажа, каждый получает задачу целиком, как разрешает ответ Google в его трекере задач. Старпом работает на другой подписке.";
 "accountsAntigravityWarningFaq" = "В FAQ Google сказано то же, что и в его условиях.";
 "accountsAntigravityWarningRuns" = "Члены экипажа работают на моделях Gemini из вашего тарифа — через Antigravity на %1$@ и ваш собственный вход в Google.";
 "accountsAntigravityWarningSignIn" = "Вход выполняет собственная программа Google, и Infinitary никогда не видит ваш пароль или токены.";
@@ -747,6 +748,10 @@
 "cardFilesSavedAll" = "сохранены в «Загрузках», в папке %1$@";
 "cardFilesShowAll" = "Показать все";
 "cardFilesShowFewer" = "Показать меньше";
+"cardFirstmateCrewOnlyBody" = "%2$@ теперь запускает только экипаж, поэтому Infinitary перевёл старпома на %1$@ в другой вашей подписке. Он продолжит с вашего недавнего разговора.";
+"cardFirstmateCrewOnlyChoose" = "Чтобы выбрать для старпома другую модель, откройте Настройки → Интеллект.";
+"cardFirstmateCrewOnlyOpen" = "Открыть настройки";
+"cardFirstmateCrewOnlyTitle" = "Старпом перешёл на %1$@";
 "cardHeadMoreProjects" = "+%1$@";
 "cardHeadProject" = "Проект %1$@";
 "cardHeadingAfter" = "После";

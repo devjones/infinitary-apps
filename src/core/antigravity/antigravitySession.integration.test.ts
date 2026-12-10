@@ -183,6 +183,11 @@ describe("an Antigravity crewmate", () => {
         headers: [{ name: "Authorization", value: "(present)" }],
       },
     ]);
+    // Intent: the approved plan lets the app name its server eager only when the
+    // program hides its tools behind call_mcp_tool, which the 1.5.27 program did.
+    expect((created?.params as { _meta?: unknown } | undefined)?._meta).toEqual({
+      antigravity: { eagerMcpServers: ["infinitary"] },
+    });
 
     await session.prompt("Run the tests and note the result.");
     expect(session.isStreaming()).toBe(false);
@@ -237,6 +242,8 @@ describe("an Antigravity crewmate", () => {
     await session.prompt("Carry on.");
     const [first, second] = run.prompts();
     expect(first?.[0]).toContain("You are a crewmate on the print shop project.");
+    // The block reads as the task's instructions, naming no identity of the app's own.
+    expect(first?.[0]).toMatch(/^The task's instructions follow\. /);
     expect(first?.[1]).toBe("Run the tests and note the result.");
     expect(second).toEqual(["Carry on."]);
 
@@ -733,9 +740,9 @@ describe("an Antigravity crewmate", () => {
   });
 
   it("keeps a steer for the next turn, never sending it into the running one", async () => {
-    // A steer into a running turn was checked on the first mate's seat alone.
+    // The program was never shown to take a steer into a running turn.
     const run = setUp({
-      turns: [[{ say: "Working, " }, { wait: "steer" }, { say: "done." }, { usage: {} }]],
+      turns: [[{ say: "Working, " }, { wait: "cancel" }]],
     });
     const session = await run.start();
     expect(session.controlProfile.steer).toBe("followup-queue");
@@ -812,11 +819,17 @@ describe("an Antigravity crewmate", () => {
     expect(run.launches).toEqual([]);
   });
 
-  it("refuses the one-shot roles, and a session of another backend", async () => {
+  it("refuses the one-shot roles, the first mate's seat, and a session of another backend", async () => {
     const run = setUp({ turns: [] });
     await expect(run.factory.open({ ...run.spec, shape: { turns: "one" } })).rejects.toThrow(
       ANTIGRAVITY_WORDS.noOneShot,
     );
+    // The ask: Antigravity runs crewmates only; a spec with only the app's
+    // tools is the first mate's, refused before the program starts.
+    await expect(run.factory.open({ ...run.spec, builtins: "none" })).rejects.toThrow(
+      ANTIGRAVITY_WORDS.noOneShot,
+    );
+    expect(run.launches).toEqual([]);
     await expect(
       run.factory.open({ ...run.spec, binding: { backend: "claude", accountId: "a" } }),
     ).rejects.toThrow("cannot open a claude session");

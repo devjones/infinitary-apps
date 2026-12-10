@@ -694,10 +694,19 @@ describe("buildCrewmateSystemPrompt (contract v2.0: policy only, one note per ba
   it("carries no backend's mechanics in the core; each placement appends its own note", () => {
     const core = buildCrewmateSystemPrompt();
     expect(core).not.toContain("3 seconds");
-    for (const backend of ["pi", "claude", "antigravity"] as const) {
+    for (const backend of ["pi", "claude"] as const) {
       const note = crewmateBackendNote(backend);
       expect(buildCrewmateSystemPrompt(backend)).toBe(`${core}\n\n${note}`);
     }
+    // Antigravity differs only in its opening line, which hands over a task
+    // instead of naming an identity (its own test below owns that line).
+    const agy = buildCrewmateSystemPrompt("antigravity");
+    const coreOpening = core.split("\n", 1)[0] ?? "";
+    const agyOpening = agy.split("\n", 1)[0] ?? "";
+    expect(agyOpening).not.toBe(coreOpening);
+    expect(agy).toBe(
+      `${agyOpening}${core.slice(coreOpening.length)}\n\n${crewmateBackendNote("antigravity")}`,
+    );
     // Pi: event-driven bash. Claude: the preset's "output to the user" does not
     // apply, and its bash blocks.
     expect(crewmateBackendNote("pi")).toContain(
@@ -803,6 +812,29 @@ describe("the crew's approval mode in a crewmate's instructions", () => {
     for (const mode of ["auto", "ask"] as const) {
       expect(plain).not.toContain(crewApprovalNote(mode));
       expect(served({ approvalMode: mode, fenced: true })).not.toContain(crewApprovalNote(mode));
+    }
+  });
+});
+
+// The ask: Antigravity crewmates run on the program as Google ships it, the
+// app's words arriving as the first user message beside its own system
+// prompt, reading as a delegated task and no longer opening by naming a new
+// identity.
+describe("an Antigravity crewmate's opening", () => {
+  it("reads as a task handed over by the first mate, naming no identity", () => {
+    const prompt = buildCrewmateSystemPrompt("antigravity");
+    const opening = prompt.slice(0, prompt.indexOf("\n"));
+    expect(opening).toBe(
+      "Here is a task to carry out in the background for the first mate, the calm desktop first officer of Infinitary's captain, the person you work for. You report to the first mate through the app's tools.",
+    );
+    expect(prompt).not.toMatch(/\bYou are\b/);
+  });
+
+  it("keeps the identity line on the backends whose system prompt is the app's", () => {
+    for (const backend of [undefined, "pi", "claude"] as const) {
+      expect(buildCrewmateSystemPrompt(backend)).toMatch(
+        /^You are a crewmate: a background worker aboard Infinitary/,
+      );
     }
   });
 });

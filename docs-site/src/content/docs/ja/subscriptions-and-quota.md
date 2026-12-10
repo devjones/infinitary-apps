@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "9a7984d01b26bcd3"
+    "f87bb8fc09cdf743"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -111,12 +111,10 @@ Anthropic の規約はサインインの共有を認めておらず、プラン�
 
 ## Antigravity を通じた Google AI プラン {#your-google-ai-plan-through-antigravity}
 
-Infinitary は Antigravity を一時的にオフにしています。近日中に戻ります。
-それまでは、**アカウントを追加** と最初の画面にある **Antigravity** のチップは **近日対応予定** と表示されて灰色になり、Google AI プランでは何も動きません。
-Antigravity を接続していた場合は、ほかのサブスクリプションを接続するよう求めるカードが表示され、その **設定を開く** ボタンで設定の **インテリジェンス** が開きます。
-一等航海士と乗組員はほかのサブスクリプションに移ります。Antigravity で動いていたタスクは途中から再開できないため、一等航海士がそのタスクに新しい乗組員を立てます。
-Antigravity のサインインは保存されたままなので、Antigravity が戻ったときは以前のとおりに動きます。
-このセクションの残りは、Antigravity がオンのときの動き方を説明しています。
+Antigravity が動かすのは乗組員だけで、一等航海士は動かしません。
+Infinitary は Antigravity CLI を Google が配布するとおりに動かし、乗組員それぞれにタスク全体を渡します。これは Google の規約と [Antigravity CLI の課題トラッカーでの Google の返答](https://github.com/google-antigravity/antigravity-cli/issues/2065) が認める使い方です。
+そのチップは **乗組員のみ** のサブスクリプションと並び、一等航海士は別のサブスクリプションで動きます。
+一等航海士が Antigravity のモデルを使っていた場合、Infinitary は次に起動したときにほかのサブスクリプションの中から自動で選んだモデルに移し、カードで新しいモデルを伝えます。ほかのサブスクリプションが接続されていなければ、最初の画面で接続を求めます。
 
 コンピューターに Google の Antigravity CLI（`agy`）がインストールされていると、**アカウントを追加** に **Antigravity** も表示され、乗組員が Google AI プランの Gemini モデルで作業できます。
 Infinitary が実行するのは Antigravity CLI で、Google は Antigravity アプリや IDE とは別にインストールします。
@@ -127,9 +125,7 @@ Antigravity アプリや IDE はあるのに Antigravity CLI がない Mac で�
 両方のコンピュータを更新し、そのコンピュータのアカウント追加欄で **Antigravity** を選びます。
 ホームのコンピュータで Google のリンクを開き、設定にコードを貼り付けると、作業用コンピュータ上の専用フォルダにそのアカウントがサインインされます。
 作業用コンピューターの Google アカウントを切り替えるには、そのアカウントのメニューで **別の Google アカウントでサインイン** を選びます。そのアカウントの専用フォルダにサインインし、そのコンピューターのターミナルの Antigravity はそのまま残ります。
-一等航海士もこれで動かせます。**一等航海士のモデル** で Gemini モデルを選んでください。
-Antigravity で動いている間、一等航海士は Gmail、カレンダー、その他の Google の内容を自分では読みません。Antigravity は会話の独自のコピーを保持しており、**Google の内容を削除** がそこまで届かないためです。乗組員は引き続き読めます。
-サインインの前に、Infinitary は Google の規約の内容を表示します。規約では、ほかのアプリが Antigravity を改変せずに動かすことが認められています。Google がある使い方を規約違反と判断した場合、Antigravity へのアクセスが停止されることがあり、異議を申し立てることができます。
+サインインの前に、Infinitary は Google の規約の内容を表示します。規約では、ほかのアプリが Antigravity を改変せずに動かすことが認められています。Antigravity で動くのは乗組員だけです。Google がある使い方を規約違反と判断した場合、Antigravity へのアクセスが停止されることがあり、異議を申し立てることができます。
 Antigravity 独自の Google サインインが各アカウントを Infinitary 内の専用フォルダにサインインさせるため、ターミナルの Antigravity サインインとは分離され、Infinitary がパスワードやトークンを見ることはありません。
 複数の Antigravity アカウントを接続できます（いずれもご自身の Google AI プランである必要があります）。各行にはプランの種別とご自身で付けた名前のみが表示され、Google アドレスは表示されません。
 各コンピューターでアクティブになる Antigravity アカウントは常に 1 つだけで、Infinitary が自動でアカウントを切り替えることはありません。
@@ -139,7 +135,7 @@ Antigravity 独自の Google サインインが各アカウントを Infinitary 
 Infinitary は起動時、数時間ごと、そして設定の **インテリジェンス** を開いたときに、アクティブなプランで使える Gemini モデルをメッセージを送らずに Antigravity に尋ねます。そのため、Google がアクティブなプランに追加したモデルは自動で表示されます。ほかの Antigravity の行は、メニューから **新しいモデルを確認** を選んだときに確認します。
 Antigravity の Orchestrator モデルは Antigravity 内でのみ動作するため、対象外です。
 既存の行で別の Google アカウントを使うには、アカウントメニューで **別の Google アカウントでサインイン** を選びます。その行の専用フォルダにサインインし、ターミナルの Antigravity はそのまま残ります。
-アクティブなアカウントの利用枠は、乗組員や一等航海士がそれで作業しているあいだ 5 分ごとに確認されます。ほかの Antigravity アカウントは、**インテリジェンス** を開くか **更新** を押したとき、およびアクティブなアカウントの利用枠が尽きたときに一度だけ確認され、切り替えカードに余裕のあるアカウントを示せるようにします。
+アクティブなアカウントの利用枠は、乗組員がそれで作業しているあいだ 5 分ごとに確認されます。ほかの Antigravity アカウントは、**インテリジェンス** を開くか **更新** を押したとき、およびアクティブなアカウントの利用枠が尽きたときに一度だけ確認され、切り替えカードに余裕のあるアカウントを示せるようにします。
 
 ## プランの利用枠を確認する {#read-your-plans-allowance}
 

@@ -20,10 +20,10 @@ export {
 } from "./antigravitySession";
 
 /**
- * The Antigravity backend's `SessionFactory` (INF-3776): crewmates and the
- * first mate's seat, on this computer's own installed program, on the
- * sign-in the program holds. The one-shot roles are refused, so they stay on
- * the backends that serve them.
+ * The Antigravity backend's `SessionFactory` (INF-3776): crewmates only, on
+ * this computer's own installed program, on the sign-in the program holds.
+ * The first mate and the one-shot roles are refused, so they stay on the
+ * backends that serve them.
  */
 export function createAntigravitySessionFactory(deps: AntigravitySessionDeps): SessionFactory {
   return {

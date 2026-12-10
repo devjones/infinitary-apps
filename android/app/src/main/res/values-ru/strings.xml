@@ -6,6 +6,7 @@
     <string name="accountsAntigravityInstallFirst">сначала установите Antigravity CLI</string>
     <string name="accountsAntigravityInstallLink">Установить Antigravity CLI</string>
     <string name="accountsAntigravityLinkFaq">FAQ Google</string>
+    <string name="accountsAntigravityLinkReply">Ответ Google в задаче 2065</string>
     <string name="accountsAntigravityLinkTerms">Условия Google</string>
     <string name="accountsAntigravityLoginChecking">Проверяем, выполнен ли уже вход в Antigravity на этом компьютере…</string>
     <string name="accountsAntigravityLoginCode">Вставьте код, который страница покажет после входа.</string>
@@ -22,14 +23,13 @@
     <string name="accountsAntigravityModelUnconfirmed">Antigravity не подтвердил модель Gemini, поэтому Infinitary не отправил ему работу.</string>
     <string name="accountsAntigravityNoGemini">Antigravity не предлагает ни одной модели Gemini с этим входом.</string>
     <string name="accountsAntigravityNoModel">Antigravity не предложил ни одной модели на выбор.</string>
-    <string name="accountsAntigravityNoOneShot">Antigravity запускает членов экипажа и старпома, но не разовые вопросы приложения.</string>
+    <string name="accountsAntigravityNoOneShot">Antigravity запускает только членов экипажа, но не старпома и не разовые вопросы приложения.</string>
     <string name="accountsAntigravityNoReader">Antigravity не может запустить члена экипажа, который читает внешние данные, потому что его инструменты нельзя ограничить только чтением.</string>
     <string name="accountsAntigravityNoTools">Antigravity на %1$s не может обратиться к инструментам Infinitary. Обновите Antigravity, затем снова запустите задачу.</string>
     <string name="accountsAntigravityNotGemini">Infinitary запускает Antigravity только на моделях Gemini, а модель %1$s к ним не относится.</string>
     <string name="accountsAntigravityNotNow">Не сейчас</string>
     <string name="accountsAntigravityOrchestrator">Модель %1$s работает только внутри Antigravity, поэтому Infinitary не может её запустить.</string>
     <string name="accountsAntigravityRepositorySkillsOff">Ваша организация отключила навыки проекта, а Antigravity сам загружает навыки проекта, поэтому на %1$s он не запускает членов экипажа. Модели Claude и модели других провайдеров по-прежнему работают.</string>
-    <string name="accountsAntigravitySeatNotIsolated">Antigravity на %1$s предложил вашему старпому инструменты, которых Infinitary ему не давал, поэтому Infinitary остановил ход. Обновите Antigravity и попробуйте снова.</string>
     <string name="accountsAntigravitySignInGo">Войти через Google</string>
     <string name="accountsAntigravitySignedOut">В Antigravity на %1$s не выполнен вход. Войдите в Antigravity, затем снова запустите задачу.</string>
     <string name="accountsAntigravitySpent">Google прервал ход, потому что лимит вашего тарифа для Antigravity исчерпан.</string>
@@ -41,6 +41,7 @@
     <string name="accountsAntigravityTurnLimit">Antigravity остановил ход, достигнув собственного ограничения (%1$s).</string>
     <string name="accountsAntigravityTurnLimitUnknown">причина не указана</string>
     <string name="accountsAntigravityWarningAllowed">Условия Google разрешают другим приложениям запускать Antigravity без изменений, например как субагента, — именно так его использует Infinitary.</string>
+    <string name="accountsAntigravityWarningCrewOnly">На Antigravity работают только члены экипажа, каждый получает задачу целиком, как разрешает ответ Google в его трекере задач. Старпом работает на другой подписке.</string>
     <string name="accountsAntigravityWarningFaq">В FAQ Google сказано то же, что и в его условиях.</string>
     <string name="accountsAntigravityWarningRuns">Члены экипажа работают на моделях Gemini из вашего тарифа — через Antigravity на %1$s и ваш собственный вход в Google.</string>
     <string name="accountsAntigravityWarningSignIn">Вход выполняет собственная программа Google, и Infinitary никогда не видит ваш пароль или токены.</string>
@@ -1001,6 +1002,10 @@
     <string name="cardFilesSavedAll">сохранены в «Загрузках», в папке %1$s</string>
     <string name="cardFilesShowAll">Показать все</string>
     <string name="cardFilesShowFewer">Показать меньше</string>
+    <string name="cardFirstmateCrewOnlyBody">%2$s теперь запускает только экипаж, поэтому Infinitary перевёл старпома на %1$s в другой вашей подписке. Он продолжит с вашего недавнего разговора.</string>
+    <string name="cardFirstmateCrewOnlyChoose">Чтобы выбрать для старпома другую модель, откройте Настройки → Интеллект.</string>
+    <string name="cardFirstmateCrewOnlyOpen">Открыть настройки</string>
+    <string name="cardFirstmateCrewOnlyTitle">Старпом перешёл на %1$s</string>
     <string name="cardHeadMoreProjects">+%1$s</string>
     <plurals name="cardHeadMoreProjectsLabel">
         <item quantity="one">ещё %1$s проект</item>

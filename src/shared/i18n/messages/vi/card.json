@@ -253,6 +253,10 @@
   "cardFilesSavedAll": "đã lưu trong thư mục Downloads tại thư mục {folder}",
   "cardFilesShowAll": "Hiện tất cả",
   "cardFilesShowFewer": "Thu gọn",
+  "cardFirstmateCrewOnlyBody": "{provider} giờ chỉ chạy thủy thủ đoàn, nên Infinitary đã chuyển thuyền phó của bạn sang {model} trên một gói đăng ký khác của bạn. Thuyền phó tiếp tục từ cuộc trò chuyện gần đây của bạn.",
+  "cardFirstmateCrewOnlyChoose": "Để chọn mô hình khác cho thuyền phó, hãy mở Cài đặt → Trí tuệ.",
+  "cardFirstmateCrewOnlyOpen": "Mở Cài đặt",
+  "cardFirstmateCrewOnlyTitle": "Thuyền phó của bạn đã chuyển sang {model}",
   "cardHeadMoreProjects": "+{count}",
   "cardHeadMoreProjectsLabel": {
     "plural": "count",

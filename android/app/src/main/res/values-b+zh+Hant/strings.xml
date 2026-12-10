@@ -6,6 +6,7 @@
     <string name="accountsAntigravityInstallFirst">請先安裝 Antigravity CLI</string>
     <string name="accountsAntigravityInstallLink">安裝 Antigravity CLI</string>
     <string name="accountsAntigravityLinkFaq">Google 常見問題</string>
+    <string name="accountsAntigravityLinkReply">Google 對問題 2065 的回覆</string>
     <string name="accountsAntigravityLinkTerms">Google 條款</string>
     <string name="accountsAntigravityLoginChecking">正在檢查這台電腦上的 Antigravity 是否已登入...</string>
     <string name="accountsAntigravityLoginCode">登入後，貼上頁面顯示的代碼。</string>
@@ -22,14 +23,13 @@
     <string name="accountsAntigravityModelUnconfirmed">Antigravity 沒有確認 Gemini 模型，所以 Infinitary 沒有傳送任何工作給它。</string>
     <string name="accountsAntigravityNoGemini">此登入下 Antigravity 不提供任何 Gemini 模型。</string>
     <string name="accountsAntigravityNoModel">Antigravity 沒有提供可選的模型。</string>
-    <string name="accountsAntigravityNoOneShot">Antigravity 執行船員和大副，不執行 App 的單次提問。</string>
+    <string name="accountsAntigravityNoOneShot">Antigravity 只執行船員，不執行大副，也不執行 App 的單次提問。</string>
     <string name="accountsAntigravityNoReader">Antigravity 無法執行讀取外部資料的船員，因為它的工具無法限制為唯讀。</string>
     <string name="accountsAntigravityNoTools">%1$s 上的 Antigravity 無法存取 Infinitary 的工具。請更新 Antigravity，然後重新開始任務。</string>
     <string name="accountsAntigravityNotGemini">Infinitary 只用 Gemini 模型執行 Antigravity，而 %1$s 不是 Gemini 模型。</string>
     <string name="accountsAntigravityNotNow">暫不</string>
     <string name="accountsAntigravityOrchestrator">%1$s 只能在 Antigravity 內使用，因此 Infinitary 無法執行它。</string>
     <string name="accountsAntigravityRepositorySkillsOff">你的組織關閉了專案技能，而 Antigravity 會自行載入專案的技能，所以它不會在 %1$s 上啟動船員。Claude 模型和其他供應商的模型仍會執行。</string>
-    <string name="accountsAntigravitySeatNotIsolated">%1$s 上的 Antigravity 向你的大副提供了 Infinitary 沒有給它的工具，所以 Infinitary 停止了這一輪。請更新 Antigravity，然後再試一次。</string>
     <string name="accountsAntigravitySignInGo">使用 Google 登入</string>
     <string name="accountsAntigravitySignedOut">%1$s 上尚未登入 Antigravity。請登入 Antigravity，然後重新開始任務。</string>
     <string name="accountsAntigravitySpent">你的方案中 Antigravity 的額度已用完，Google 結束了這一輪。</string>
@@ -41,6 +41,7 @@
     <string name="accountsAntigravityTurnLimit">Antigravity 在自身限制處停止了這一輪（%1$s）。</string>
     <string name="accountsAntigravityTurnLimitUnknown">未提供原因</string>
     <string name="accountsAntigravityWarningAllowed">Google 的條款允許其他 App 原樣執行 Antigravity，例如作為子代理，Infinitary 就是這樣使用它。</string>
+    <string name="accountsAntigravityWarningCrewOnly">Antigravity 上只執行船員，每位船員接手一整項任務，這是 Google 在其問題追蹤器中的回覆所允許的。你的大副在另一個訂閱方案上執行。</string>
     <string name="accountsAntigravityWarningFaq">Google 的常見問題與其條款說法一致。</string>
     <string name="accountsAntigravityWarningRuns">船員會透過 %1$s 上的 Antigravity 和你自己的 Google 登入，使用你方案中的 Gemini 模型。</string>
     <string name="accountsAntigravityWarningSignIn">由 Google 自己的程式為你登入，Infinitary 永遠看不到你的密碼或權杖。</string>
@@ -875,6 +876,10 @@
     <string name="cardFilesSavedAll">已儲存到「下載」中的檔案夾 %1$s</string>
     <string name="cardFilesShowAll">全部顯示</string>
     <string name="cardFilesShowFewer">顯示較少</string>
+    <string name="cardFirstmateCrewOnlyBody">%2$s 現在只執行船員，因此 Infinitary 把你的大副換到了你另一個訂閱方案上的 %1$s。它會接著你最近的對話繼續。</string>
+    <string name="cardFirstmateCrewOnlyChoose">要為大副選擇其他模型，請打開 設定 → 智慧等級。</string>
+    <string name="cardFirstmateCrewOnlyOpen">打開設定</string>
+    <string name="cardFirstmateCrewOnlyTitle">你的大副已換到 %1$s</string>
     <string name="cardHeadMoreProjects">+%1$s</string>
     <plurals name="cardHeadMoreProjectsLabel">
         <item quantity="other">另外 %1$s 個專案</item>

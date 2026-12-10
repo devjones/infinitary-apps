@@ -407,8 +407,8 @@ export class AntigravityAuthBackend implements AccountBackend {
 
   /**
    * For a folder account, sends ACP `logout` on its folder (best-effort),
-   * empties the token inode across any Windows hard links in task or seat
-   * folders, and removes the account folder. For a legacy terminal account,
+   * empties the token inode across any Windows hard links in task folders or
+   * kept first mate folders, and removes the account folder. For a legacy terminal account,
    * unbinds only so the person's Terminal Keychain sign-in stays untouched.
    */
   async logout(account: AccountRef): Promise<LogoutOutcome> {
@@ -418,7 +418,7 @@ export class AntigravityAuthBackend implements AccountBackend {
     const program = this.program(env);
     const tokenPath = antigravityTokenFile(geminiDir);
     // Hold one more hard link across ACP logout so truncating it empties any
-    // Windows hard links left in seat or task folders even if logout fails or
+    // Windows hard links left in task or old first mate folders even if logout fails or
     // unlinks the account's own token path.
     const wipePath = join(account.dir, ".antigravity-token-wipe");
     let linkedForWipe = false;
