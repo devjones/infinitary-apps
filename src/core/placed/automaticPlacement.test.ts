@@ -28,6 +28,7 @@ import type { RoutePreview, Router } from "../routing/router";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { AutomaticPlacement } from "./automaticPlacement";
+import { type ComputerChoiceComputer, computerAskKey } from "./computerChoice";
 import { ComputerResourceFeed } from "./computerResourceFeed";
 import { ComputerResources } from "./computerResources";
 import { memoryUsedBytes } from "./memoryUsed";
@@ -1341,6 +1342,178 @@ describe("Automatic asks the decision model which computer starts a new task", (
         computerId: null,
       });
       expect(asks).toBe(0);
+    } finally {
+      w.dispose();
+    }
+  });
+
+  // INF-10678: the answer depends on the task's priority and the directions
+  // that apply, so a change to either asks again; an unchanged pass does not.
+  it("asks again when the task's priority or the applying directions change, and not on an unchanged pass", async () => {
+    let asks = 0;
+    let directions = ["Code changes run on the Mac mini."];
+    const w = pickWorld({
+      allowed: () => true,
+      askKey: (record) => computerAskKey(record.priority, directions),
+      pick: async () => {
+        asks += 1;
+        return { computerId: macMini.id, mode: "wait" };
+      },
+    });
+    try {
+      for (const id of ["one", "two", "three"]) await w.start(w.task(id, `Preparing ${id}`));
+      asks = 0;
+      const task = w.task("waits", "Fix the ledger footer");
+      expect(await w.start(task)).toMatchObject({ wait: { kind: "room" } });
+      expect(await w.start(task)).toMatchObject({ wait: { kind: "room" } });
+      expect(asks).toBe(1);
+      w.tasks.updateFields(task.id, { priority: 0 }, "firstmate");
+      await w.start(w.tasks.get(task.id) ?? task);
+      expect(asks).toBe(2);
+      directions = [...directions, "Keep the Mac mini for urgent work."];
+      await w.start(w.tasks.get(task.id) ?? task);
+      expect(asks).toBe(3);
+      await w.start(w.tasks.get(task.id) ?? task);
+      expect(asks).toBe(3);
+    } finally {
+      w.dispose();
+    }
+  });
+
+  // The captain's answer on INF-10859's review: keep the model's answers and
+  // re-check room on every pass, so a waiting task follows a computer that
+  // frees up without asking the model again.
+  it("reads a kept answer again against each computer's room on every pass, without asking again", async () => {
+    let asks = 0;
+    let freed = false;
+    const reread: ComputerChoiceComputer[][] = [];
+    const w = pickWorld({
+      allowed: () => true,
+      pick: async () => {
+        asks += 1;
+        return {
+          computerId: macMini.id,
+          mode: "wait",
+          reread: (computers) => {
+            reread.push([...computers]);
+            return freed
+              ? { computerId: null, mode: "start" }
+              : { computerId: macMini.id, mode: "wait" };
+          },
+        };
+      },
+    });
+    try {
+      for (const id of ["one", "two", "three"]) await w.start(w.task(id, `Preparing ${id}`));
+      asks = 0;
+      reread.length = 0;
+      const task = w.task("waits", "Fix the ledger footer");
+      expect(await w.start(task)).toMatchObject({ wait: { kind: "room" } });
+      freed = true;
+      expect(await w.start(task)).toMatchObject({ computerId: null });
+      expect(asks).toBe(1);
+      expect(reread).toHaveLength(2);
+      expect(reread[1]?.map((computer) => [computer.computerId, computer.status])).toEqual([
+        [null, "room"],
+        [macMini.id, "busy"],
+      ]);
+    } finally {
+      w.dispose();
+    }
+  });
+
+  // The captain's words: "otherwise still deterministic selection".
+  it("drops a kept answer once the switch is off, and today's rules choose", async () => {
+    let allowed = true;
+    let asks = 0;
+    const w = pickWorld({
+      allowed: () => allowed,
+      pick: async () => {
+        asks += 1;
+        return { computerId: macMini.id, mode: "wait" };
+      },
+    });
+    try {
+      for (const id of ["one", "two", "three"]) await w.start(w.task(id, `Preparing ${id}`));
+      const task = w.task("waits", "Fix the ledger footer");
+      expect(await w.start(task)).toMatchObject({ wait: { kind: "room" } });
+      allowed = false;
+      expect(await w.start(task)).toMatchObject({ computerId: null });
+      expect(asks).toBe(4);
+    } finally {
+      w.dispose();
+    }
+  });
+
+  // INF-10678's rule, checked over every case up to its bound: with the use
+  // off, a new task is placed exactly where it is placed when the decision
+  // model was never asked, whatever it answered before. Every kept answer
+  // (start or wait on either computer, or unsure) with zero to three tasks
+  // already started on the Mac mini.
+  it("with the use off, places a task as if the model had never been asked, for every kept answer", async () => {
+    const answers = [
+      undefined,
+      { computerId: null, mode: "start" as const },
+      { computerId: null, mode: "wait" as const },
+      { computerId: macMini.id, mode: "start" as const },
+      { computerId: macMini.id, mode: "wait" as const },
+    ];
+    const place = async (filled: number, answer: (typeof answers)[number] | "never") => {
+      let phase: "fill" | "ask" | "off" = "fill";
+      const w = pickWorld({
+        allowed: () => phase !== "off",
+        pick: async () =>
+          phase === "fill"
+            ? { computerId: macMini.id, mode: "start" }
+            : answer === "never"
+              ? undefined
+              : answer,
+      });
+      try {
+        for (let at = 0; at < filled; at += 1)
+          await w.start(w.task(`fill${at}`, `Preparing ${at}`));
+        const task = w.task("new", "Fix the ledger footer");
+        if (answer !== "never") {
+          phase = "ask";
+          await w.start(task);
+          // A start already placed it: nothing is left for the switch to change.
+          if (w.tasks.get(task.id)?.placement) return "placed-while-on";
+        }
+        phase = "off";
+        const result = await w.start(w.tasks.get(task.id) ?? task);
+        return result && "computerId" in result
+          ? `start ${result.computerId}`
+          : JSON.stringify(result);
+      } finally {
+        w.dispose();
+      }
+    };
+    let cases = 0;
+    for (let filled = 0; filled <= 3; filled += 1) {
+      const never = await place(filled, "never");
+      for (const answer of answers) {
+        const off = await place(filled, answer);
+        if (off === "placed-while-on") continue;
+        cases += 1;
+        expect(off, JSON.stringify({ filled, answer })).toBe(never);
+      }
+    }
+    expect(cases).toBeGreaterThan(0);
+  });
+
+  it("tells each computer whether it serves the best model", async () => {
+    const asked: ComputerChoiceComputer[][] = [];
+    const w = pickWorld({
+      allowed: () => true,
+      pick: async (_record, _repo, _shape, computers) => {
+        asked.push(computers);
+        return undefined;
+      },
+    });
+    try {
+      await w.start(w.task("new", "Fix the ledger totals"));
+      // Both serve the same model here, so each serves the best one.
+      expect(asked[0]?.map((computer) => computer.bestModel)).toEqual([true, true]);
     } finally {
       w.dispose();
     }

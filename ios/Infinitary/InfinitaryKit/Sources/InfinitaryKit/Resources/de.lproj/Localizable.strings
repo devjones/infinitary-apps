@@ -4231,7 +4231,7 @@
 "settingsDecisionUseCardReaderReads" = "Wenn ein Crewmitglied dir eine Karte zeigt, erfährt es, ob die Sätze der Karte kurz sind und ihr Anfang sagt, was sie für dich bedeutet, damit es sie umschreiben kann, bevor du fragen musst. Gelesen werden Titel und offener Text der Karte.";
 "settingsDecisionUseCardReaderShared" = "Titel und offener Text jeder Karte, die dir ein Crewmitglied zeigt, gehen an das Modell, das Entscheidungen beantwortet.";
 "settingsDecisionUseComputerName" = "Einen Computer für neue Arbeit wählen";
-"settingsDecisionUseComputerReads" = "Wenn mehr als ein Computer eine neue Aufgabe ausführen kann, startet sie dort, wohin deine dauerhaften Vorgaben zeigen. Gelesen werden Titel und Ziel der Aufgabe, deine dauerhaften Vorgaben sowie freie Kapazität und Modelle jedes Computers.";
+"settingsDecisionUseComputerReads" = "Wenn mehr als ein Computer eine neue Aufgabe ausführen kann, startet sie dort, wohin deine dauerhaften Vorgaben zeigen, oder wartet auf einen Computer, den sie erlauben. Gelesen werden Titel, Ziel und Priorität der Aufgabe, deine dauerhaften Vorgaben sowie freie Kapazität und Modelle jedes Computers.";
 "settingsDecisionUseEventScreenChoice" = "Geprüft werden nur Automatisierungen mit einer Nur-wenn-Bedingung. Schalte das jederzeit aus, dann erreicht jedes Ereignis wieder deinen ersten Offizier.";
 "settingsDecisionUseEventScreenCost" = "Eine kurze Frage pro Ereignis. Ist die Antwort unklar oder kommt keine, erreicht das Ereignis deinen ersten Offizier wie bisher.";
 "settingsDecisionUseEventScreenName" = "Automatisierungsereignisse prüfen";

@@ -349,7 +349,7 @@
   "settingsDecisionUseCardReaderReads": "乗組員がカードを見せるとき、カードの文が短いか、冒頭であなたにとっての意味を伝えているかを確かめるので、あなたが頼む前に書き直せます。カードのタイトルと表示されている本文を読み取ります。",
   "settingsDecisionUseCardReaderShared": "乗組員が見せる各カードのタイトルと表示されている本文が、判断に答えるモデルに送られます。",
   "settingsDecisionUseComputerName": "新しい作業のコンピューターを選ぶ",
-  "settingsDecisionUseComputerReads": "新しいタスクを実行できるコンピューターが複数あるとき、方針が示す場所で開始します。タスクのタイトルとゴール、あなたの方針、各コンピューターの余裕とモデルを読み取ります。",
+  "settingsDecisionUseComputerReads": "新しいタスクを実行できるコンピューターが複数あるとき、方針が示す場所で開始するか、方針が許すコンピューターを待ちます。タスクのタイトル、ゴール、優先度、あなたの方針、各コンピューターの余裕とモデルを読み取ります。",
   "settingsDecisionUseEventScreenChoice": "条件が設定された自動化だけが審査されます。いつでもオフにでき、そうするとすべてのイベントが再び一等航海士に届きます。",
   "settingsDecisionUseEventScreenCost": "イベントごとに短い質問を1つ行います。答えがはっきりしないとき、または答えが来ないときは、これまでどおりイベントが一等航海士に届きます。",
   "settingsDecisionUseEventScreenName": "自動化のイベントを審査する",

@@ -4231,7 +4231,7 @@
 "settingsDecisionUseCardReaderReads" = "船員給你看卡片時，它會了解卡片的句子是否簡短、開頭是否說明了這對你意味著什麼，這樣船員可以在你開口之前改寫。它會讀取卡片的標題和展開的文字。";
 "settingsDecisionUseCardReaderShared" = "船員給你看的每張卡片的標題和展開的文字，會傳送給回答判斷的模型。";
 "settingsDecisionUseComputerName" = "為新工作選擇電腦";
-"settingsDecisionUseComputerReads" = "當不只一台電腦能執行新任務時，它會在你的長期指引所指的地方開始。它會讀取任務的標題和目標、你的長期指引，以及每台電腦的剩餘容量和模型。";
+"settingsDecisionUseComputerReads" = "當不只一台電腦能執行新任務時，它會在你的長期指引所指的地方開始，或等待指引允許的電腦。它會讀取任務的標題、目標和優先順序、你的長期指引，以及每台電腦的剩餘容量和模型。";
 "settingsDecisionUseEventScreenChoice" = "只有設定了「僅當」條件的自動化會被篩查。你隨時可以關閉它，所有事件就會再次送到你的大副。";
 "settingsDecisionUseEventScreenCost" = "每個事件一個簡短問題。答案不明確或沒有答案時，事件會像以前一樣送到你的大副。";
 "settingsDecisionUseEventScreenName" = "篩查自動化事件";

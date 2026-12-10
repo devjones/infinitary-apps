@@ -113752,33 +113752,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsDecisionUseComputerReads() {
     switch (currentLanguage()) {
       case "ar":
-        return `حين يستطيع أكثر من حاسوب تشغيل مهمة جديدة، تبدأ حيث تشير توجيهاتك الدائمة. ويقرأ لذلك عنوان المهمة وهدفها وتوجيهاتك الدائمة والسعة المتاحة والنماذج على كل حاسوب.`;
+        return `حين يستطيع أكثر من حاسوب تشغيل مهمة جديدة، تبدأ حيث تشير توجيهاتك الدائمة، أو تنتظر حاسوبًا تسمح به. ويقرأ لذلك عنوان المهمة وهدفها وأولويتها وتوجيهاتك الدائمة، والسعة المتاحة والنماذج على كل حاسوب.`;
       case "de":
-        return `Wenn mehr als ein Computer eine neue Aufgabe ausführen kann, startet sie dort, wohin deine dauerhaften Vorgaben zeigen. Gelesen werden Titel und Ziel der Aufgabe, deine dauerhaften Vorgaben sowie freie Kapazität und Modelle jedes Computers.`;
+        return `Wenn mehr als ein Computer eine neue Aufgabe ausführen kann, startet sie dort, wohin deine dauerhaften Vorgaben zeigen, oder wartet auf einen Computer, den sie erlauben. Gelesen werden Titel, Ziel und Priorität der Aufgabe, deine dauerhaften Vorgaben sowie freie Kapazität und Modelle jedes Computers.`;
       case "es":
-        return `Cuando más de una computadora puede ejecutar una tarea nueva, empieza donde indican tus directrices permanentes. Para ello, lee el título y el objetivo de la tarea, tus directrices permanentes y la capacidad libre y los modelos de cada computadora.`;
+        return `Cuando más de una computadora puede ejecutar una tarea nueva, empieza donde indican tus directrices permanentes o espera a una computadora que permitan. Para ello, lee el título, el objetivo y la prioridad de la tarea, tus directrices permanentes y la capacidad libre y los modelos de cada computadora.`;
       case "fr":
-        return `Quand plusieurs ordinateurs peuvent exécuter une nouvelle tâche, elle démarre là où vos consignes permanentes l’indiquent. Pour cela, il lit le titre et l’objectif de la tâche, vos consignes permanentes, ainsi que la place libre et les modèles de chaque ordinateur.`;
+        return `Quand plusieurs ordinateurs peuvent exécuter une nouvelle tâche, elle démarre là où vos consignes permanentes l’indiquent, ou attend un ordinateur qu’elles autorisent. Pour cela, il lit le titre, l’objectif et la priorité de la tâche, vos consignes permanentes, ainsi que la place libre et les modèles de chaque ordinateur.`;
       case "ja":
-        return `新しいタスクを実行できるコンピューターが複数あるとき、方針が示す場所で開始します。タスクのタイトルとゴール、あなたの方針、各コンピューターの余裕とモデルを読み取ります。`;
+        return `新しいタスクを実行できるコンピューターが複数あるとき、方針が示す場所で開始するか、方針が許すコンピューターを待ちます。タスクのタイトル、ゴール、優先度、あなたの方針、各コンピューターの余裕とモデルを読み取ります。`;
       case "ko":
-        return `새 작업을 실행할 수 있는 컴퓨터가 여럿이면, 지침이 가리키는 곳에서 시작해요. 작업의 제목과 목표, 지침, 각 컴퓨터의 여유와 모델을 읽어요.`;
+        return `새 작업을 실행할 수 있는 컴퓨터가 여럿이면, 지침이 가리키는 곳에서 시작하거나 지침이 허용하는 컴퓨터를 기다려요. 작업의 제목, 목표, 우선순위, 지침, 각 컴퓨터의 여유와 모델을 읽어요.`;
       case "pt-BR":
-        return `Quando mais de um computador pode rodar uma tarefa nova, ela começa onde suas diretrizes permanentes indicam. Para isso, lê o título e o objetivo da tarefa, suas diretrizes permanentes e a folga e os modelos de cada computador.`;
+        return `Quando mais de um computador pode rodar uma tarefa nova, ela começa onde suas diretrizes permanentes indicam ou espera por um computador que elas permitem. Para isso, lê o título, o objetivo e a prioridade da tarefa, suas diretrizes permanentes e a folga e os modelos de cada computador.`;
       case "ru":
-        return `Когда новую задачу может выполнить больше одного компьютера, она запускается там, куда ведут ваши постоянные указания. Читает название и цель задачи, ваши постоянные указания, а также свободные ресурсы и модели каждого компьютера.`;
+        return `Когда новую задачу может выполнить больше одного компьютера, она запускается там, куда ведут ваши постоянные указания, или ждёт компьютер, который они разрешают. Читает название, цель и приоритет задачи, ваши постоянные указания, а также свободные ресурсы и модели каждого компьютера.`;
       case "vi":
-        return `Khi nhiều máy tính cùng có thể chạy một tác vụ mới, tác vụ sẽ bắt đầu ở máy phù hợp với các chỉ dẫn của bạn. Nó đọc tiêu đề và mục tiêu của tác vụ, các chỉ dẫn của bạn, cùng sức chứa và mô hình trên từng máy tính.`;
+        return `Khi nhiều máy tính cùng có thể chạy một tác vụ mới, tác vụ sẽ bắt đầu ở máy phù hợp với các chỉ dẫn của bạn, hoặc chờ một máy mà chỉ dẫn cho phép. Nó đọc tiêu đề, mục tiêu và độ ưu tiên của tác vụ, các chỉ dẫn của bạn, cùng sức chứa và mô hình của từng máy tính.`;
       case "zh-Hans":
-        return `当不止一台电脑能运行新任务时，它会在你的长期指引所指的地方开始。它会读取任务的标题和目标、你的长期指引，以及每台电脑的空余容量和模型。`;
+        return `当不止一台电脑能运行新任务时，它会在你的长期指引所指的地方开始，或等待指引允许的电脑。它会读取任务的标题、目标和优先级、你的长期指引，以及每台电脑的空余容量和模型。`;
       case "zh-Hant":
-        return `當不只一台電腦能執行新任務時，它會在你的長期指引所指的地方開始。它會讀取任務的標題和目標、你的長期指引，以及每台電腦的剩餘容量和模型。`;
+        return `當不只一台電腦能執行新任務時，它會在你的長期指引所指的地方開始，或等待指引允許的電腦。它會讀取任務的標題、目標和優先順序、你的長期指引，以及每台電腦的剩餘容量和模型。`;
       case "en-XA":
-        return `[Ŵĥéñ ɱöŕé ţĥáñ öñé çöɱþûţéŕ çáñ ŕûñ á ñéŵ ţášķ, îţ šţáŕţš ŵĥéŕé ýöûŕ šţáñðîñĝ ðîŕéçţîöñš þöîñţ. Îţ ŕéáðš ţĥé ţášķ'š ţîţļé áñð ĝöáļ, ýöûŕ šţáñðîñĝ ðîŕéçţîöñš áñð éáçĥ çöɱþûţéŕ'š ŕööɱ áñð ɱöðéļš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ŵĥéñ ɱöŕé ţĥáñ öñé çöɱþûţéŕ çáñ ŕûñ á ñéŵ ţášķ, îţ šţáŕţš ŵĥéŕé ýöûŕ šţáñðîñĝ ðîŕéçţîöñš þöîñţ, öŕ ŵáîţš ƒöŕ á çöɱþûţéŕ ţĥéý áļļöŵ. Îţ ŕéáðš ţĥé ţášķ'š ţîţļé, ĝöáļ áñð þŕîöŕîţý, ýöûŕ šţáñðîñĝ ðîŕéçţîöñš, áñð éáçĥ çöɱþûţéŕ'š ŕööɱ áñð ɱöðéļš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮When more than one computer can run a new task, it starts where your standing directions point. It reads the task's title and goal, your standing directions and each computer's room and models.‬`;
+        return `‮When more than one computer can run a new task, it starts where your standing directions point, or waits for a computer they allow. It reads the task's title, goal and priority, your standing directions, and each computer's room and models.‬`;
     }
-    return `When more than one computer can run a new task, it starts where your standing directions point. It reads the task's title and goal, your standing directions and each computer's room and models.`;
+    return `When more than one computer can run a new task, it starts where your standing directions point, or waits for a computer they allow. It reads the task's title, goal and priority, your standing directions, and each computer's room and models.`;
   }
   function settingsDecisionUseEventScreenChoice() {
     switch (currentLanguage()) {

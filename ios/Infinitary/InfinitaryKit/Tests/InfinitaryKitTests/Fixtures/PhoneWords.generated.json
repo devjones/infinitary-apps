@@ -3455,7 +3455,7 @@
   {"said":{"m":"settingsDecisionUseCardReaderReads"},"words":"When a crewmate shows you a card, it learns whether the card's sentences are short and its opening says what it means for you, so it can rewrite one before you have to ask. It reads the card's title and open text."},
   {"said":{"m":"settingsDecisionUseCardReaderShared"},"words":"The title and open text of each card a crewmate shows you go to the model answering decisions."},
   {"said":{"m":"settingsDecisionUseComputerName"},"words":"Choose a computer for new work"},
-  {"said":{"m":"settingsDecisionUseComputerReads"},"words":"When more than one computer can run a new task, it starts where your standing directions point. It reads the task's title and goal, your standing directions and each computer's room and models."},
+  {"said":{"m":"settingsDecisionUseComputerReads"},"words":"When more than one computer can run a new task, it starts where your standing directions point, or waits for a computer they allow. It reads the task's title, goal and priority, your standing directions, and each computer's room and models."},
   {"said":{"m":"settingsDecisionUseEventScreenChoice"},"words":"Only an automation with an Only if condition is screened. Turn this off at any time and every event reaches your first mate again."},
   {"said":{"m":"settingsDecisionUseEventScreenCost"},"words":"One short question per event. When the answer is unclear, or no answer comes, the event reaches your first mate as before."},
   {"said":{"m":"settingsDecisionUseEventScreenName"},"words":"Screen automation events"},

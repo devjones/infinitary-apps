@@ -112,11 +112,13 @@ export class AutomaticPlacement {
   private readonly reads = new Map<string, Read>();
   private readonly runningSince = new Map<string, number>();
   /**
-   * The decision model's answer for each task waiting to start, with the
-   * computers in reach when it was asked: asked again only when one comes
-   * into or leaves reach. Undefined is unsure or no answer.
+   * The decision model's answer for each task waiting to start, with what it
+   * was asked about: the computers in reach, the task's priority and the
+   * directions that apply (`computerAskKey`). Asked again only when one of
+   * those changes. Undefined is unsure or no answer. A signals answer is
+   * read again against each computer's room on every pass (`reread`).
    */
-  private readonly picks = new Map<string, { reach: string; pick: ComputerPick | undefined }>();
+  private readonly picks = new Map<string, { asked: string; pick: ComputerPick | undefined }>();
   private readonly stop: (() => void)[];
 
   constructor(
@@ -168,6 +170,8 @@ export class AutomaticPlacement {
        */
       chooser?: {
         allowed(): boolean;
+        /** What the answer depends on besides reach (`computerAskKey`); absent, reach alone. */
+        askKey?(record: TaskRecord, repo: RepoView): string;
         pick(
           record: TaskRecord,
           repo: RepoView,
@@ -359,14 +363,18 @@ export class AutomaticPlacement {
         return undefined;
     }
     if (!this.stillCurrent(record, repo)) return undefined;
-    const reach = computers
+    const allowed = this.options.chooser?.allowed() ?? false;
+    // What an answer is asked about: the computers in reach and, while the
+    // use is on, the ask key. A kept answer counts only while this matches.
+    const asked = computers
       .filter(
         (computer) =>
           computer.computerId === null || this.options.work.inReach(computer.computerId),
       )
       .map((computer) => computer.computerId ?? "")
       .sort()
-      .join("\n");
+      .join("\n")
+      .concat(`\n#${allowed ? (this.options.chooser?.askKey?.(record, repo) ?? "") : ""}`);
     const saved = this.picks.get(record.id);
     let ask: ComputerChoiceComputer[] | undefined;
     const result = await this.options.router.inOrder(async () => {
@@ -420,10 +428,15 @@ export class AutomaticPlacement {
           runtimeDefault: computer.computerId === null,
         };
       });
-      const pick = saved?.reach === reach ? saved.pick : undefined;
-      // Ask once per task, and again only when reach changed, while two or
-      // more computers can run it. A committed task is never asked about.
-      if (!existing && saved?.reach !== reach && this.options.chooser?.allowed()) {
+      // With the use off, no kept answer counts: today's rules choose alone.
+      const kept = saved?.asked === asked && allowed ? saved.pick : undefined;
+      const pick = kept?.reread
+        ? kept.reread(this.choices(record, requirements, computers, candidates))
+        : kept;
+      // Ask once per task, and again only when what it was asked about
+      // changed, while two or more computers can run it. A committed task is
+      // never asked about.
+      if (!existing && saved?.asked !== asked && allowed) {
         const choices = this.choices(record, requirements, computers, candidates);
         if (choices.length >= 2) {
           ask = choices;
@@ -649,7 +662,7 @@ export class AutomaticPlacement {
     if (ask && this.options.chooser) {
       // Asked outside the routing order, so a slow answer holds no other start.
       const answer = await this.options.chooser.pick(record, repo, shape, ask);
-      this.picks.set(record.id, { reach, pick: answer });
+      this.picks.set(record.id, { asked, pick: answer });
       // The readings are read again: a pick is checked against fresh facts.
       return this.choose(record, repo, prompt, shape, options);
     }
@@ -704,6 +717,7 @@ export class AutomaticPlacement {
             status: busy ? "busy" : "room",
             ...(!busy && row.score !== null ? { roomFor: Math.floor(row.score) } : {}),
             ...(choice ? { model: `${choice.provider}/${choice.id}` } : {}),
+            bestModel: !row.rejections.includes("model-preferred-elsewhere"),
           },
         ];
       }

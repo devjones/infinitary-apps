@@ -4231,7 +4231,7 @@
 "settingsDecisionUseCardReaderReads" = "Cuando un tripulante te muestra una tarjeta, averigua si sus frases son cortas y si su comienzo dice lo que significa para ti, para que pueda reescribirla antes de que tengas que pedirlo. Para ello, lee el título y el texto abierto de la tarjeta.";
 "settingsDecisionUseCardReaderShared" = "El título y el texto abierto de cada tarjeta que te muestra un tripulante van al modelo que responde las decisiones.";
 "settingsDecisionUseComputerName" = "Elegir una computadora para el trabajo nuevo";
-"settingsDecisionUseComputerReads" = "Cuando más de una computadora puede ejecutar una tarea nueva, empieza donde indican tus directrices permanentes. Para ello, lee el título y el objetivo de la tarea, tus directrices permanentes y la capacidad libre y los modelos de cada computadora.";
+"settingsDecisionUseComputerReads" = "Cuando más de una computadora puede ejecutar una tarea nueva, empieza donde indican tus directrices permanentes o espera a una computadora que permitan. Para ello, lee el título, el objetivo y la prioridad de la tarea, tus directrices permanentes y la capacidad libre y los modelos de cada computadora.";
 "settingsDecisionUseEventScreenChoice" = "Solo se filtran las automatizaciones con una condición Solo si. Desactívalo cuando quieras y todos los eventos volverán a llegar a tu primer oficial.";
 "settingsDecisionUseEventScreenCost" = "Una pregunta breve por evento. Cuando la respuesta no es clara, o no llega, el evento llega a tu primer oficial como antes.";
 "settingsDecisionUseEventScreenName" = "Filtrar eventos de automatizaciones";

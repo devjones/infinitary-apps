@@ -5657,7 +5657,7 @@
     <string name="settingsDecisionUseCardReaderReads">حين يعرض عليك فرد من الطاقم بطاقة، يعرف هل جملها قصيرة وهل تقول بدايتها ما تعنيه لك، فيعيد كتابتها قبل أن تضطر إلى الطلب. ويقرأ لذلك عنوان البطاقة ونصها الظاهر.</string>
     <string name="settingsDecisionUseCardReaderShared">يذهب عنوان كل بطاقة يعرضها عليك فرد من الطاقم ونصها الظاهر إلى النموذج الذي يجيب عن القرارات.</string>
     <string name="settingsDecisionUseComputerName">اختيار حاسوب للعمل الجديد</string>
-    <string name="settingsDecisionUseComputerReads">حين يستطيع أكثر من حاسوب تشغيل مهمة جديدة، تبدأ حيث تشير توجيهاتك الدائمة. ويقرأ لذلك عنوان المهمة وهدفها وتوجيهاتك الدائمة والسعة المتاحة والنماذج على كل حاسوب.</string>
+    <string name="settingsDecisionUseComputerReads">حين يستطيع أكثر من حاسوب تشغيل مهمة جديدة، تبدأ حيث تشير توجيهاتك الدائمة، أو تنتظر حاسوبًا تسمح به. ويقرأ لذلك عنوان المهمة وهدفها وأولويتها وتوجيهاتك الدائمة، والسعة المتاحة والنماذج على كل حاسوب.</string>
     <string name="settingsDecisionUseEventScreenChoice">لا تُفحص إلا الأتمتة التي لها شرط «فقط إذا». أوقف هذا متى شئت فيصل كل حدث إلى نائب القبطان من جديد.</string>
     <string name="settingsDecisionUseEventScreenCost">سؤال قصير واحد لكل حدث. وحين يكون الجواب غير واضح، أو لا يصل جواب، يصل الحدث إلى نائب القبطان كما كان.</string>
     <string name="settingsDecisionUseEventScreenName">فحص أحداث الأتمتة</string>
