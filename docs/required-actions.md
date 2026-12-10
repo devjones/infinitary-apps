@@ -70,12 +70,13 @@ Work that waits only on a step reads as waiting on the captain, as work they sto
 
 A step is an outside action that waits on work, so it takes the waits a task already has, never a kind of its own (INF-11057, finding 2).
 Its links hold its card as before; besides them it can wait for a tag and for an outside event, and a timed hold is refused, naming those two.
+Whether its card may show is the ready query's own rule (`TaskGraph.waitsClear`, `docs/task-graph.md`, "The ready query"), so every wait that holds a start holds the card: any gate other than the step's own card's, a task it waits on that is not done, and a tag wait no matching tag holds yet.
 
 The tag wait is a side-effect task's (`docs/task-graph.md`, "A side-effect task"): while its card waits, shown, put off or waiting on work, the first mate sets `update_task` `side_effect` with `moment` tag and an optional `moment_tag` on it, as on unstarted work.
 Setting it ends a Not now, so the card comes back once the wait clears.
-The tag watcher reads it with every other tag-moment task (`TagWaits.look`), and the card goes up once every task it waits on closed and one matching tag holds their merged work (`stepWaits`, `src/core/tasks/stepWaits.ts`).
+The tag watcher reads it with every other tag-moment task (`TagWaits.look`), and the card goes up once every task it waits on closed and one matching tag holds their merged work (`stepWaits`, `src/core/tasks/stepWaits.ts`), as the same rule starts tag-moment work.
 The card then opens with the tag it found, and the step keeps that tag when its card goes up (`keptStepTag`), with the expression and merges it answered for, so a restart before the watcher's next look keeps the card up.
-A wait that was dropped, or waits that all closed with nothing merged, can never be in a tag, so the card comes back at once with a line naming each such wait, and the captain decides; a step with no tag wait keeps the rule above, where a dropped prerequisite never clears.
+A wait that was dropped, or waits that all closed with nothing merged, can never be in a tag (`TaskGraph.untaggedWaits`), so the card comes back at once with a line naming each such wait, and the captain decides, where such work's start waits for the first mate; a step with no tag wait keeps the rule above, where a dropped prerequisite never clears.
 
 The event wait is a plan part's (`docs/task-graph.md`, "A part that waits for an outside event"): a plan card's step declares `waits_for` as a part does, and `start_plan` checks it can be watched, files the step and then watches for it (`HoldRules.watchPlanned`); on a step already filed, `update_task` `hold` with `on_event` and no `until` does the same, and the plan card's strip draws the event among the step's waits (`planPartsStrip`), and on a plan of steps alone, which has no strip, its steps list names it in the same words (`planCardBody`).
 The step's gate waits with no time and the event's words while its card is held, and the event's rule lifts it back to the step's own captain gate (`gateAfterEventWait`), as `hold` null does; the sweep then shows the card once its links clear too.

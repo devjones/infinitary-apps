@@ -6,35 +6,25 @@ export type StepWaits = { ready: boolean; tag?: string; unmerged?: TaskRecord[] 
 
 /**
  * How a step's waits stand (docs/required-actions.md, "A step's waits"); a
- * closed task or one with no step is never ready. A step waiting for an
- * outside event holds the same gate a plan part's start does, until that
- * event's rule lifts it (`HoldRules.ran`). Without a tag wait it is ready once
- * every task it waits on closed done. With one it waits until every one of
- * them closed, then is ready once a matching tag holds their merged work,
- * naming that tag, or at once when one was dropped or none merged, naming
- * those, since no tag will ever hold their work. A tag the watcher found
- * stays the step's once its card went up (`keptStepTag`), as long as the
- * waits and expression it answered for stand, so a restart before the next
- * look keeps the card up.
+ * closed task or one with no step is never ready. Whether its card may show
+ * is the ready query's own rule (`TaskGraph.waitsClear`), so every wait that
+ * holds a start holds the card: an outside event's gate, every task it waits
+ * on closed done, and with a tag wait a matching tag holding their merged
+ * work, which the card then names. The step's own choice is that waits no
+ * tag will ever hold, a dropped one or ones that all closed with nothing
+ * merged, show the card at once, naming them, for the captain to decide.
+ * The tag the step kept when its card went up (`keptStepTag`) still counts
+ * while it answers for the same expression and merges, so a restart before
+ * the watcher's next look keeps the card up.
  */
 export function stepWaits(graph: TaskGraph, row: TaskRecord | undefined): StepWaits {
-  if (row?.status !== "open" || !row.delivery?.captainAction) return { ready: false };
-  if (row.gate?.kind === "at-time") return { ready: false };
-  const waits = graph.blockers(row.id);
-  if (!TaskGraph.startsAtTag(row)) return { ready: waits.every((wait) => wait.status === "done") };
-  if (waits.some((wait) => wait.status !== "done" && wait.status !== "dropped"))
-    return { ready: false };
-  const dropped = waits.filter((wait) => wait.status === "dropped");
-  const merged = graph.mergedWaits(row);
-  if (dropped.length || merged.length === 0)
-    return { ready: true, unmerged: dropped.length ? dropped : waits };
-  const kept = row.delivery.captainAction.tag;
-  const tag =
-    graph.heldTag(row) ??
-    (kept?.inputs === TaskGraph.tagInputs(row.shape?.side_effect_tag, merged)
-      ? kept.name
-      : undefined);
-  return tag ? { ready: true, tag } : { ready: false };
+  const action = row?.status === "open" ? row.delivery?.captainAction : undefined;
+  if (!row || !action) return { ready: false };
+  if (!graph.waitsClear(row, { kept: action.tag, untaggedClears: true })) return { ready: false };
+  const unmerged = graph.untaggedWaits(row);
+  if (unmerged) return { ready: true, unmerged };
+  const tag = TaskGraph.startsAtTag(row) ? graph.heldTag(row, action.tag) : undefined;
+  return tag ? { ready: true, tag } : { ready: true };
 }
 
 /** The tag a step's card shows, with the expression and merges it answered for, to keep. */
