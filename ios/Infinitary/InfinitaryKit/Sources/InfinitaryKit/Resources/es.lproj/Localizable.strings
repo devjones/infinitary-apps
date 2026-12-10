@@ -3958,9 +3958,9 @@
 "settingsAppearanceSideBySide" = "Mostrar las vistas lado a lado en ventanas anchas";
 "settingsAppearanceSideBySideDescription" = "En una ventana ancha, la lista, la tarjeta y la conversación se muestran como columnas.";
 "settingsAppearanceSize" = "Tamaño";
-"settingsAppearanceSizeDescription" = "Agranda el texto y todo lo que lo rodea.";
-"settingsAppearanceSizeDescriptionKey" = "Agranda el texto y todo lo que lo rodea. %1$@ cambia el mismo tamaño.";
-"settingsAppearanceSizeDescriptionKeys" = "Agranda el texto y todo lo que lo rodea. %1$@ y %2$@ cambian el mismo tamaño.";
+"settingsAppearanceSizeDescription" = "Agranda o reduce el texto y todo lo que lo rodea.";
+"settingsAppearanceSizeDescriptionKey" = "Agranda o reduce el texto y todo lo que lo rodea. %1$@ cambia el mismo tamaño.";
+"settingsAppearanceSizeDescriptionKeys" = "Agranda o reduce el texto y todo lo que lo rodea. %1$@ y %2$@ cambian el mismo tamaño.";
 "settingsAppearanceTheme" = "Tema";
 "settingsAppearanceThemeDark" = "Oscuro";
 "settingsAppearanceThemeDescription" = "Oscuro, Claro o un tema con el nombre que le dio su autor. Todos los colores de la ventana lo siguen.";

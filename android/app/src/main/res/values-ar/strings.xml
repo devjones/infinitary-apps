@@ -5360,9 +5360,9 @@
     <string name="settingsAppearanceSideBySide">عرض طرق العرض جنبًا إلى جنب في النوافذ العريضة</string>
     <string name="settingsAppearanceSideBySideDescription">في نافذة عريضة، تظهر القائمة والبطاقة والمحادثة كأعمدة.</string>
     <string name="settingsAppearanceSize">الحجم</string>
-    <string name="settingsAppearanceSizeDescription">تكبير النص وكل ما حوله.</string>
-    <string name="settingsAppearanceSizeDescriptionKey">تكبير النص وكل ما حوله. %1$s يغيّر الحجم نفسه.</string>
-    <string name="settingsAppearanceSizeDescriptionKeys">تكبير النص وكل ما حوله. %1$s و%2$s يغيّران الحجم نفسه.</string>
+    <string name="settingsAppearanceSizeDescription">تكبير النص وكل ما حوله أو تصغيرهما.</string>
+    <string name="settingsAppearanceSizeDescriptionKey">تكبير النص وكل ما حوله أو تصغيرهما. %1$s يغيّر الحجم نفسه.</string>
+    <string name="settingsAppearanceSizeDescriptionKeys">تكبير النص وكل ما حوله أو تصغيرهما. %1$s و%2$s يغيّران الحجم نفسه.</string>
     <string name="settingsAppearanceTheme">السمة</string>
     <string name="settingsAppearanceThemeDark">داكنة</string>
     <string name="settingsAppearanceThemeDescription">داكنة أو فاتحة أو سمة باسم صانعيها. تتبعها كل ألوان النافذة.</string>

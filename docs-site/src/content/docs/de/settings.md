@@ -7,7 +7,7 @@ source:
   "#general":
     "dc60d6e31ea377f5"
   "#appearance":
-    "026a5639e1a08b73"
+    "edcfa9907ae23156"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -87,7 +87,7 @@ Wenn **Deine Panels** ausgeschaltet ist, steht die Liste unter dem Schalter in *
 
 ## Erscheinungsbild {#appearance}
 
-- **Größe** macht Text und alles um ihn herum größer, bei 100, 110, 125 oder 150 %.
+- **Größe** macht Text und alles um ihn herum größer oder kleiner, bei 80, 90, 100, 110, 125 oder 150 %.
 - **Standardgröße der Karten** legt fest, wie Karten sich öffnen: **Normal**, **Breit**, **Voll** oder **Maximiert**.
   Du kannst jede Karte trotzdem in der Größe ändern.
 - **Karten maximiert lassen** hält jede Karte maximiert, nachdem du eine maximiert hast, bis du eine wiederherstellst.

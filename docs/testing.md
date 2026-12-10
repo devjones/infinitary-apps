@@ -1850,7 +1850,7 @@ This project's recipe uses `regionShot` in `tests/e2e/pictures.ts`:
 4. Photograph each region with `regionShot(region, path)` (the card, the panel, the row), not the whole window, so the picture is cropped to the smallest region that shows the change; take both themes (`setThemeViaSettings`, `tests/e2e/theme.ts`) when color changes.
    It waits for the region's and its ancestors' finite reveal motion with `atRest`, brings the region into view, and checks its measured bounds against the window and every clipping ancestor before capturing.
    That wait includes an opened section's own reveal (`details::details-content` in `design/reveals.css`), which Chromium lists among no animations and `atRest` reads from the content's style, so a region inside a section just opened is never brought into view while the reveal still slides it down.
-   It photographs the region at any Size, 100% to 150%, at the window's own resolution, the way `heroShot` does ("A hero picture" below), with the caret hidden.
+   It photographs the region at any Size, 80% to 150%, at the window's own resolution, the way `heroShot` does ("A hero picture" below), with the caret hidden.
    A refused crop requires resizing the window or choosing a smaller region; disabling screenshot animations alone does not establish reveal readiness or recover clipped content.
    `tests/e2e/region-shot.spec.ts` checks this boundary by decoding synthetic corner markers after a reveal and at every Size, not by comparing a visual golden.
    It also checks that the wait lets go of a region inside a section just opened only where the section's reveal leaves it.
@@ -1926,7 +1926,7 @@ await heroShot(app, page, { region: card, anchors: [panelTitle], name: "<entry i
 ```
 
 It unions the region and its anchors, pads the clip out to landscape inside the window, photographs that one clip in both themes, encodes WebP in the app's own Chromium, and writes `release-notes/pictures/<entry id>-dark.webp` and `-light.webp`; `ready` brings a view back that a theme switch let go of, such as a pointer resting on a row.
-It photographs the clip at any Size, 100% to 150%, at the window's own resolution.
+It photographs the clip at any Size, 80% to 150%, at the window's own resolution.
 Playwright's own screenshot hands Chromium the clip in page pixels, which Chromium reads as the window's unzoomed pixels, after trimming it at the page's width, so at a larger Size it lands up and to the left of the region and is cut short.
 With no clip it hands Chromium the page's size the same way, so a whole-window picture keeps only the window's top-left.
 A clip handed to Chromium also briefly crops its drawing surface, which a recording running alongside can catch.

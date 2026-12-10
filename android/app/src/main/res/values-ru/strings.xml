@@ -5010,9 +5010,9 @@
     <string name="settingsAppearanceSideBySide">Показывать виды рядом в широких окнах</string>
     <string name="settingsAppearanceSideBySideDescription">В широком окне список, карточка и разговор показываются колонками.</string>
     <string name="settingsAppearanceSize">Размер</string>
-    <string name="settingsAppearanceSizeDescription">Увеличивает текст и всё вокруг него.</string>
-    <string name="settingsAppearanceSizeDescriptionKey">Увеличивает текст и всё вокруг него. Сочетание %1$s меняет этот же размер.</string>
-    <string name="settingsAppearanceSizeDescriptionKeys">Увеличивает текст и всё вокруг него. Сочетания %1$s и %2$s меняют этот же размер.</string>
+    <string name="settingsAppearanceSizeDescription">Увеличивает или уменьшает текст и всё вокруг него.</string>
+    <string name="settingsAppearanceSizeDescriptionKey">Увеличивает или уменьшает текст и всё вокруг него. Сочетание %1$s меняет этот же размер.</string>
+    <string name="settingsAppearanceSizeDescriptionKeys">Увеличивает или уменьшает текст и всё вокруг него. Сочетания %1$s и %2$s меняют этот же размер.</string>
     <string name="settingsAppearanceTheme">Тема</string>
     <string name="settingsAppearanceThemeDark">Тёмная</string>
     <string name="settingsAppearanceThemeDescription">Тёмная, светлая или тема, которой автор дал своё название. Ей следуют все цвета в окне.</string>

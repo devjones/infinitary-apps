@@ -4660,9 +4660,9 @@
     <string name="settingsAppearanceSideBySide">Show views side by side on wide windows</string>
     <string name="settingsAppearanceSideBySideDescription">On a wide window, the list, the card and the conversation show as columns.</string>
     <string name="settingsAppearanceSize">Size</string>
-    <string name="settingsAppearanceSizeDescription">Make text and everything around it larger.</string>
-    <string name="settingsAppearanceSizeDescriptionKey">Make text and everything around it larger. %1$s changes the same size.</string>
-    <string name="settingsAppearanceSizeDescriptionKeys">Make text and everything around it larger. %1$s and %2$s change the same size.</string>
+    <string name="settingsAppearanceSizeDescription">Make text and everything around it larger or smaller.</string>
+    <string name="settingsAppearanceSizeDescriptionKey">Make text and everything around it larger or smaller. %1$s changes the same size.</string>
+    <string name="settingsAppearanceSizeDescriptionKeys">Make text and everything around it larger or smaller. %1$s and %2$s change the same size.</string>
     <string name="settingsAppearanceTheme">Theme</string>
     <string name="settingsAppearanceThemeDark">Dark</string>
     <string name="settingsAppearanceThemeDescription">Dark, Light, or a theme its maker named. Every color in the window follows.</string>

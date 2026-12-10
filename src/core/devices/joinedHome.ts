@@ -16,8 +16,10 @@ import { type OwnList, ownListSchema } from "@shared/ownList";
 import {
   type Appearance,
   appearanceSchema,
+  joinSize,
   type Layout,
   layoutSchema,
+  splitSize,
   themeSchema,
 } from "@shared/preferences";
 import { z } from "zod";
@@ -88,6 +90,13 @@ const colorThemeFileSchema = z.strictObject({
  * older version reads `appearance.json` strictly.
  */
 const WASH_MOVED_FILE = "wash-default-forty.json";
+/**
+ * The look's size when it is below 100, beside the look for the same reason:
+ * `appearance.json` keeps 100 meanwhile, and a size an older version chose
+ * since wins (`joinSize`; docs/saved-data-compatibility.md, "Sizes below 100%").
+ */
+const SMALLER_SIZE_FILE = "smaller-size.json";
+const smallerSizeFileSchema = z.strictObject({ version: z.literal(1), size: z.number() });
 /** The person's own color themes, beside the look for the same reason (docs/themes.md, "Your own themes"). */
 const OWN_THEMES_FILE = "own-color-themes.json";
 const ownThemesFileSchema = z.strictObject({
@@ -420,6 +429,7 @@ export class JoinedHome {
       rmSync(join(this.dir, LOOK_FILE), { force: true });
       rmSync(join(this.dir, WASH_MOVED_FILE), { force: true });
       rmSync(join(this.dir, COLOR_THEME_FILE), { force: true });
+      rmSync(join(this.dir, SMALLER_SIZE_FILE), { force: true });
     }
     this.noteLeft(note, unfinished, deviceId);
   }
@@ -539,8 +549,10 @@ export class JoinedHome {
       const saved = this.washMoved(read);
       const colorTheme = this.colorTheme(saved.theme);
       const ownColorThemes = this.ownThemes();
+      const size = joinSize(saved.size, this.smallerSize());
       const appearance = {
         ...saved,
+        ...(size === undefined ? {} : { size }),
         ...(colorTheme === null ? {} : { colorTheme }),
         ...(ownColorThemes.length === 0 ? {} : { ownColorThemes }),
       };
@@ -551,7 +563,11 @@ export class JoinedHome {
   }
 
   setLook(look: OwnLook): void {
-    const { colorTheme, ownColorThemes, ...appearance } = look.appearance;
+    const { colorTheme, ownColorThemes, size: chosenSize, ...rest } = look.appearance;
+    const size = splitSize(chosenSize);
+    const appearance = { ...rest, ...(size.look === undefined ? {} : { size: size.look }) };
+    if (size.below === undefined) rmSync(join(this.dir, SMALLER_SIZE_FILE), { force: true });
+    else this.write(SMALLER_SIZE_FILE, { version: 1, size: size.below });
     // The marker goes first for a 0% look, and its failure fails the save:
     // a 0% saved unmarked would read as an older version's and move to 40%.
     // An older 0% still on disk moves before the marker does, so a save that
@@ -613,6 +629,17 @@ export class JoinedHome {
     try {
       this.write(WASH_MOVED_FILE, { version: 1 });
     } catch {}
+  }
+
+  /** The saved size below 100; a file that cannot be read is none. */
+  private smallerSize(): number | undefined {
+    const path = join(this.dir, SMALLER_SIZE_FILE);
+    if (!existsSync(path)) return undefined;
+    try {
+      return smallerSizeFileSchema.parse(JSON.parse(readFileSync(path, "utf8"))).size;
+    } catch {
+      return undefined;
+    }
   }
 
   /** The saved own color themes; a file that cannot be read is none. */

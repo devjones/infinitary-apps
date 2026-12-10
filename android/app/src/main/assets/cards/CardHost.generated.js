@@ -104640,98 +104640,98 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsAppearanceSizeDescription() {
     switch (currentLanguage()) {
       case "ar":
-        return `تكبير النص وكل ما حوله.`;
+        return `تكبير النص وكل ما حوله أو تصغيرهما.`;
       case "de":
-        return `Text und alles drumherum größer machen.`;
+        return `Text und alles drumherum größer oder kleiner machen.`;
       case "es":
-        return `Agranda el texto y todo lo que lo rodea.`;
+        return `Agranda o reduce el texto y todo lo que lo rodea.`;
       case "fr":
-        return `Agrandir le texte et tout ce qui l’entoure.`;
+        return `Agrandir ou réduire le texte et tout ce qui l’entoure.`;
       case "ja":
-        return `テキストとその周りのすべてを大きくします。`;
+        return `テキストとその周りのすべてを大きくしたり小さくしたりします。`;
       case "ko":
-        return `글자와 그 주변의 모든 것을 크게 해요.`;
+        return `글자와 그 주변의 모든 것을 크게 하거나 작게 해요.`;
       case "pt-BR":
-        return `Aumente o texto e tudo ao redor dele.`;
+        return `Aumente ou diminua o texto e tudo ao redor dele.`;
       case "ru":
-        return `Увеличивает текст и всё вокруг него.`;
+        return `Увеличивает или уменьшает текст и всё вокруг него.`;
       case "vi":
-        return `Làm chữ và mọi thành phần xung quanh lớn hơn.`;
+        return `Làm chữ và mọi thành phần xung quanh lớn hơn hoặc nhỏ hơn.`;
       case "zh-Hans":
-        return `放大文字及其周围的一切。`;
+        return `放大或缩小文字及其周围的一切。`;
       case "zh-Hant":
-        return `放大文字和它周圍的一切。`;
+        return `放大或縮小文字和它周圍的一切。`;
       case "en-XA":
-        return `[Ṁáķé ţéẋţ áñð éṽéŕýţĥîñĝ áŕöûñð îţ ļáŕĝéŕ. ~~~~~~~~~~~~~~]`;
+        return `[Ṁáķé ţéẋţ áñð éṽéŕýţĥîñĝ áŕöûñð îţ ļáŕĝéŕ öŕ šɱáļļéŕ. ~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Make text and everything around it larger.‬`;
+        return `‮Make text and everything around it larger or smaller.‬`;
     }
-    return `Make text and everything around it larger.`;
+    return `Make text and everything around it larger or smaller.`;
   }
   function settingsAppearanceSizeDescriptionKey(input2) {
     const key = input2.key;
     switch (currentLanguage()) {
       case "ar":
-        return `تكبير النص وكل ما حوله. ${key} يغيّر الحجم نفسه.`;
+        return `تكبير النص وكل ما حوله أو تصغيرهما. ${key} يغيّر الحجم نفسه.`;
       case "de":
-        return `Text und alles drumherum größer machen. ${key} ändert dieselbe Größe.`;
+        return `Text und alles drumherum größer oder kleiner machen. ${key} ändert dieselbe Größe.`;
       case "es":
-        return `Agranda el texto y todo lo que lo rodea. ${key} cambia el mismo tamaño.`;
+        return `Agranda o reduce el texto y todo lo que lo rodea. ${key} cambia el mismo tamaño.`;
       case "fr":
-        return `Agrandir le texte et tout ce qui l’entoure. ${key} modifie la même taille.`;
+        return `Agrandir ou réduire le texte et tout ce qui l’entoure. ${key} modifie la même taille.`;
       case "ja":
-        return `テキストとその周りのすべてを大きくします。${key} でも同じサイズを変更できます。`;
+        return `テキストとその周りのすべてを大きくしたり小さくしたりします。${key} でも同じサイズを変更できます。`;
       case "ko":
-        return `글자와 그 주변의 모든 것을 크게 해요. ${key} 키로도 같은 크기를 바꿀 수 있어요.`;
+        return `글자와 그 주변의 모든 것을 크게 하거나 작게 해요. ${key} 키로도 같은 크기를 바꿀 수 있어요.`;
       case "pt-BR":
-        return `Aumente o texto e tudo ao redor dele. ${key} muda o mesmo tamanho.`;
+        return `Aumente ou diminua o texto e tudo ao redor dele. ${key} muda o mesmo tamanho.`;
       case "ru":
-        return `Увеличивает текст и всё вокруг него. Сочетание ${key} меняет этот же размер.`;
+        return `Увеличивает или уменьшает текст и всё вокруг него. Сочетание ${key} меняет этот же размер.`;
       case "vi":
-        return `Làm chữ và mọi thành phần xung quanh lớn hơn. ${key} cũng chỉnh cùng kích thước này.`;
+        return `Làm chữ và mọi thành phần xung quanh lớn hơn hoặc nhỏ hơn. ${key} cũng chỉnh cùng kích thước này.`;
       case "zh-Hans":
-        return `放大文字及其周围的一切。${key} 调整的是同一个大小。`;
+        return `放大或缩小文字及其周围的一切。${key} 调整的是同一个大小。`;
       case "zh-Hant":
-        return `放大文字和它周圍的一切。${key} 調整的是同一個大小。`;
+        return `放大或縮小文字和它周圍的一切。${key} 調整的是同一個大小。`;
       case "en-XA":
-        return `[Ṁáķé ţéẋţ áñð éṽéŕýţĥîñĝ áŕöûñð îţ ļáŕĝéŕ. ${key} çĥáñĝéš ţĥé šáɱé šîžé. ~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ṁáķé ţéẋţ áñð éṽéŕýţĥîñĝ áŕöûñð îţ ļáŕĝéŕ öŕ šɱáļļéŕ. ${key} çĥáñĝéš ţĥé šáɱé šîžé. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Make text and everything around it larger. ‬${key}‮ changes the same size.‬`;
+        return `‮Make text and everything around it larger or smaller. ‬${key}‮ changes the same size.‬`;
     }
-    return `Make text and everything around it larger. ${key} changes the same size.`;
+    return `Make text and everything around it larger or smaller. ${key} changes the same size.`;
   }
   function settingsAppearanceSizeDescriptionKeys(input2) {
     const larger = input2.larger;
     const smaller = input2.smaller;
     switch (currentLanguage()) {
       case "ar":
-        return `تكبير النص وكل ما حوله. ${larger} و${smaller} يغيّران الحجم نفسه.`;
+        return `تكبير النص وكل ما حوله أو تصغيرهما. ${larger} و${smaller} يغيّران الحجم نفسه.`;
       case "de":
-        return `Text und alles drumherum größer machen. ${larger} und ${smaller} ändern dieselbe Größe.`;
+        return `Text und alles drumherum größer oder kleiner machen. ${larger} und ${smaller} ändern dieselbe Größe.`;
       case "es":
-        return `Agranda el texto y todo lo que lo rodea. ${larger} y ${smaller} cambian el mismo tamaño.`;
+        return `Agranda o reduce el texto y todo lo que lo rodea. ${larger} y ${smaller} cambian el mismo tamaño.`;
       case "fr":
-        return `Agrandir le texte et tout ce qui l’entoure. ${larger} et ${smaller} modifient la même taille.`;
+        return `Agrandir ou réduire le texte et tout ce qui l’entoure. ${larger} et ${smaller} modifient la même taille.`;
       case "ja":
-        return `テキストとその周りのすべてを大きくします。${larger} と ${smaller} でも同じサイズを変更できます。`;
+        return `テキストとその周りのすべてを大きくしたり小さくしたりします。${larger} と ${smaller} でも同じサイズを変更できます。`;
       case "ko":
-        return `글자와 그 주변의 모든 것을 크게 해요. ${larger}, ${smaller} 키로도 같은 크기를 바꿀 수 있어요.`;
+        return `글자와 그 주변의 모든 것을 크게 하거나 작게 해요. ${larger}, ${smaller} 키로도 같은 크기를 바꿀 수 있어요.`;
       case "pt-BR":
-        return `Aumente o texto e tudo ao redor dele. ${larger} e ${smaller} mudam o mesmo tamanho.`;
+        return `Aumente ou diminua o texto e tudo ao redor dele. ${larger} e ${smaller} mudam o mesmo tamanho.`;
       case "ru":
-        return `Увеличивает текст и всё вокруг него. Сочетания ${larger} и ${smaller} меняют этот же размер.`;
+        return `Увеличивает или уменьшает текст и всё вокруг него. Сочетания ${larger} и ${smaller} меняют этот же размер.`;
       case "vi":
-        return `Làm chữ và mọi thành phần xung quanh lớn hơn. ${larger} và ${smaller} cũng chỉnh cùng kích thước này.`;
+        return `Làm chữ và mọi thành phần xung quanh lớn hơn hoặc nhỏ hơn. ${larger} và ${smaller} cũng chỉnh cùng kích thước này.`;
       case "zh-Hans":
-        return `放大文字及其周围的一切。${larger} 和 ${smaller} 调整的是同一个大小。`;
+        return `放大或缩小文字及其周围的一切。${larger} 和 ${smaller} 调整的是同一个大小。`;
       case "zh-Hant":
-        return `放大文字和它周圍的一切。${larger} 和 ${smaller} 調整的是同一個大小。`;
+        return `放大或縮小文字和它周圍的一切。${larger} 和 ${smaller} 調整的是同一個大小。`;
       case "en-XA":
-        return `[Ṁáķé ţéẋţ áñð éṽéŕýţĥîñĝ áŕöûñð îţ ļáŕĝéŕ. ${larger} áñð ${smaller} çĥáñĝé ţĥé šáɱé šîžé. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ṁáķé ţéẋţ áñð éṽéŕýţĥîñĝ áŕöûñð îţ ļáŕĝéŕ öŕ šɱáļļéŕ. ${larger} áñð ${smaller} çĥáñĝé ţĥé šáɱé šîžé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Make text and everything around it larger. ‬${larger}‮ and ‬${smaller}‮ change the same size.‬`;
+        return `‮Make text and everything around it larger or smaller. ‬${larger}‮ and ‬${smaller}‮ change the same size.‬`;
     }
-    return `Make text and everything around it larger. ${larger} and ${smaller} change the same size.`;
+    return `Make text and everything around it larger or smaller. ${larger} and ${smaller} change the same size.`;
   }
   function settingsAppearanceTheme() {
     switch (currentLanguage()) {

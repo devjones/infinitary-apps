@@ -7,7 +7,7 @@ source:
   "#general":
     "dc60d6e31ea377f5"
   "#appearance":
-    "026a5639e1a08b73"
+    "edcfa9907ae23156"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -87,7 +87,7 @@ Quand **Vos panneaux** est désactivé, la liste apparaît sous l’interrupteur
 
 ## Apparence {#appearance}
 
-- **Taille** agrandit le texte et tout ce qui l’entoure, à 100, 110, 125 ou 150 %.
+- **Taille** agrandit ou réduit le texte et tout ce qui l’entoure, à 80, 90, 100, 110, 125 ou 150 %.
 - **Taille des cartes par défaut** choisit comment les cartes s’ouvrent : **Habituelle**, **Large**, **Pleine** ou **Agrandie**.
   Vous pouvez toujours redimensionner chaque carte.
 - **Garder les cartes agrandies** garde chaque carte agrandie après que vous en avez agrandi une, jusqu’à ce que vous en restauriez une.

@@ -3958,9 +3958,9 @@
 "settingsAppearanceSideBySide" = "広いウィンドウでビューを並べて表示";
 "settingsAppearanceSideBySideDescription" = "広いウィンドウでは、リスト、カード、会話が列として並びます。";
 "settingsAppearanceSize" = "サイズ";
-"settingsAppearanceSizeDescription" = "テキストとその周りのすべてを大きくします。";
-"settingsAppearanceSizeDescriptionKey" = "テキストとその周りのすべてを大きくします。%1$@ でも同じサイズを変更できます。";
-"settingsAppearanceSizeDescriptionKeys" = "テキストとその周りのすべてを大きくします。%1$@ と %2$@ でも同じサイズを変更できます。";
+"settingsAppearanceSizeDescription" = "テキストとその周りのすべてを大きくしたり小さくしたりします。";
+"settingsAppearanceSizeDescriptionKey" = "テキストとその周りのすべてを大きくしたり小さくしたりします。%1$@ でも同じサイズを変更できます。";
+"settingsAppearanceSizeDescriptionKeys" = "テキストとその周りのすべてを大きくしたり小さくしたりします。%1$@ と %2$@ でも同じサイズを変更できます。";
 "settingsAppearanceTheme" = "テーマ";
 "settingsAppearanceThemeDark" = "ダーク";
 "settingsAppearanceThemeDescription" = "ダーク、ライト、または作者が名付けたテーマ。ウィンドウのすべての色が切り替わります。";

@@ -459,6 +459,14 @@ The appearance it hands a view carries `cardView` only for a view whose hello li
 Showing the views side by side on wide windows (`docs/renderer.md`, "Side-by-side views") is the `side-by-side-views` settings row, written only while it is off, so a profile with nothing chosen needs no migration and an older build ignores the row and shows one view.
 The appearance it hands a view carries `sideBySideViews` only for a view whose hello lists the `side-by-side-views` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
 
+## Sizes below 100%
+
+Size's 80% and 90% (`docs/renderer.md`, "Whole-window size") live in the `smaller-size` settings row, written only while the size is below 100%, while the `appearance` row keeps 100%.
+An older build reads the `appearance` row strictly and knows no size below 100%, so meeting one there would reset its whole look; it reads 100% instead, and a profile with nothing below 100% needs no migration.
+The row counts only while the `appearance` row still holds the 100% this build left there, so a size an older build chose since wins (`joinSize`, `src/shared/preferences.ts`).
+A computer that controls another keeps its own look's size below 100% the same way, in `smaller-size.json` beside `appearance.json` (`docs/view.md`).
+The appearance it hands a view says 100% in place of a size below 100% unless the view's hello lists the `smaller-sizes` change (`unreadLook`), since an older view's strict look refuses a size it does not know.
+
 ## Self-reported merge-card risk
 
 Risk assessments keep only the crewmate's seven declared levels and reasons.

@@ -3958,9 +3958,9 @@
 "settingsAppearanceSideBySide" = "Show views side by side on wide windows";
 "settingsAppearanceSideBySideDescription" = "On a wide window, the list, the card and the conversation show as columns.";
 "settingsAppearanceSize" = "Size";
-"settingsAppearanceSizeDescription" = "Make text and everything around it larger.";
-"settingsAppearanceSizeDescriptionKey" = "Make text and everything around it larger. %1$@ changes the same size.";
-"settingsAppearanceSizeDescriptionKeys" = "Make text and everything around it larger. %1$@ and %2$@ change the same size.";
+"settingsAppearanceSizeDescription" = "Make text and everything around it larger or smaller.";
+"settingsAppearanceSizeDescriptionKey" = "Make text and everything around it larger or smaller. %1$@ changes the same size.";
+"settingsAppearanceSizeDescriptionKeys" = "Make text and everything around it larger or smaller. %1$@ and %2$@ change the same size.";
 "settingsAppearanceTheme" = "Theme";
 "settingsAppearanceThemeDark" = "Dark";
 "settingsAppearanceThemeDescription" = "Dark, Light, or a theme its maker named. Every color in the window follows.";

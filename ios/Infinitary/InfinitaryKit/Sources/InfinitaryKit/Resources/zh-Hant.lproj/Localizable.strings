@@ -3958,9 +3958,9 @@
 "settingsAppearanceSideBySide" = "在寬視窗中並排顯示檢視";
 "settingsAppearanceSideBySideDescription" = "在寬視窗中，清單、卡片和對話會以欄的形式並排顯示。";
 "settingsAppearanceSize" = "大小";
-"settingsAppearanceSizeDescription" = "放大文字和它周圍的一切。";
-"settingsAppearanceSizeDescriptionKey" = "放大文字和它周圍的一切。%1$@ 調整的是同一個大小。";
-"settingsAppearanceSizeDescriptionKeys" = "放大文字和它周圍的一切。%1$@ 和 %2$@ 調整的是同一個大小。";
+"settingsAppearanceSizeDescription" = "放大或縮小文字和它周圍的一切。";
+"settingsAppearanceSizeDescriptionKey" = "放大或縮小文字和它周圍的一切。%1$@ 調整的是同一個大小。";
+"settingsAppearanceSizeDescriptionKeys" = "放大或縮小文字和它周圍的一切。%1$@ 和 %2$@ 調整的是同一個大小。";
 "settingsAppearanceTheme" = "主題";
 "settingsAppearanceThemeDark" = "深色";
 "settingsAppearanceThemeDescription" = "深色、淺色，或由作者命名的主題。視窗中的所有顏色都會隨之改變。";

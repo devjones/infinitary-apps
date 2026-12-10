@@ -4835,9 +4835,9 @@
     <string name="settingsAppearanceSideBySide">Afficher les vues côte à côte dans les fenêtres larges</string>
     <string name="settingsAppearanceSideBySideDescription">Dans une fenêtre large, la liste, la carte et la conversation s’affichent en colonnes.</string>
     <string name="settingsAppearanceSize">Taille</string>
-    <string name="settingsAppearanceSizeDescription">Agrandir le texte et tout ce qui l’entoure.</string>
-    <string name="settingsAppearanceSizeDescriptionKey">Agrandir le texte et tout ce qui l’entoure. %1$s modifie la même taille.</string>
-    <string name="settingsAppearanceSizeDescriptionKeys">Agrandir le texte et tout ce qui l’entoure. %1$s et %2$s modifient la même taille.</string>
+    <string name="settingsAppearanceSizeDescription">Agrandir ou réduire le texte et tout ce qui l’entoure.</string>
+    <string name="settingsAppearanceSizeDescriptionKey">Agrandir ou réduire le texte et tout ce qui l’entoure. %1$s modifie la même taille.</string>
+    <string name="settingsAppearanceSizeDescriptionKeys">Agrandir ou réduire le texte et tout ce qui l’entoure. %1$s et %2$s modifient la même taille.</string>
     <string name="settingsAppearanceTheme">Thème</string>
     <string name="settingsAppearanceThemeDark">Sombre</string>
     <string name="settingsAppearanceThemeDescription">Sombre, Clair ou un thème sous le nom donné par ses auteurs. Toutes les couleurs de la fenêtre suivent.</string>

@@ -60,6 +60,13 @@ async function capture(launched: LaunchedApp, name: string) {
   await writeFile(test.info().outputPath(name), Buffer.from(png, "base64"));
 }
 
+/**
+ * The sizes whose page can be too small for the main message beside the
+ * side panels: a size below 100 only makes the page wider and taller than at
+ * 100, so it gives the message more room than 100 already proves.
+ */
+const ROOM_SIZES = UI_SIZES.filter((size) => size >= 100);
+
 // It only reads, so `readInMain` may ask again when a busy main process loses
 // its answer to a garbage collection.
 const zoomFactor = (app: ElectronApplication) =>
@@ -492,7 +499,7 @@ async function expectHeadersClearOfInput(page: Page, { cardUp }: { cardUp: boole
   }
 }
 
-for (const size of UI_SIZES) {
+for (const size of ROOM_SIZES) {
   test(`Size ${size}% keeps the collapsed panel headers clear of the main message`, async () => {
     const launched = await launchApp({
       scenarios: [everyCardKind, cardWidths],
@@ -592,7 +599,7 @@ async function expectMainMessageUsable(page: Page) {
   }
 }
 
-for (const size of UI_SIZES) {
+for (const size of ROOM_SIZES) {
   test(`Size ${size}% keeps the main message usable between two expanded side panels`, async () => {
     const launched = await launchApp({
       scenarios: [everyCardKind, cardWidths],
@@ -679,7 +686,7 @@ async function expectLonePanelClear(page: Page, dock: Dock) {
     .toEqual([]);
 }
 
-for (const size of UI_SIZES) {
+for (const size of ROOM_SIZES) {
   test(`Size ${size}% keeps a lone expanded side panel clear of the main message`, async () => {
     // A feed long enough to fill Activity's list, as a used app's is, so a
     // panel that gets shorter has lines to lose.

@@ -4485,9 +4485,9 @@
     <string name="settingsAppearanceSideBySide">Hiển thị các chế độ xem cạnh nhau trên cửa sổ rộng</string>
     <string name="settingsAppearanceSideBySideDescription">Trên cửa sổ rộng, danh sách, thẻ và cuộc trò chuyện hiển thị thành các cột.</string>
     <string name="settingsAppearanceSize">Kích thước</string>
-    <string name="settingsAppearanceSizeDescription">Làm chữ và mọi thành phần xung quanh lớn hơn.</string>
-    <string name="settingsAppearanceSizeDescriptionKey">Làm chữ và mọi thành phần xung quanh lớn hơn. %1$s cũng chỉnh cùng kích thước này.</string>
-    <string name="settingsAppearanceSizeDescriptionKeys">Làm chữ và mọi thành phần xung quanh lớn hơn. %1$s và %2$s cũng chỉnh cùng kích thước này.</string>
+    <string name="settingsAppearanceSizeDescription">Làm chữ và mọi thành phần xung quanh lớn hơn hoặc nhỏ hơn.</string>
+    <string name="settingsAppearanceSizeDescriptionKey">Làm chữ và mọi thành phần xung quanh lớn hơn hoặc nhỏ hơn. %1$s cũng chỉnh cùng kích thước này.</string>
+    <string name="settingsAppearanceSizeDescriptionKeys">Làm chữ và mọi thành phần xung quanh lớn hơn hoặc nhỏ hơn. %1$s và %2$s cũng chỉnh cùng kích thước này.</string>
     <string name="settingsAppearanceTheme">Chủ đề</string>
     <string name="settingsAppearanceThemeDark">Tối</string>
     <string name="settingsAppearanceThemeDescription">Tối, Sáng hoặc chủ đề do tác giả đặt tên. Mọi màu sắc trong cửa sổ đều theo đó.</string>

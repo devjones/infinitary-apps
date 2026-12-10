@@ -4835,9 +4835,9 @@
     <string name="settingsAppearanceSideBySide">Mostrar as visualizações lado a lado em janelas largas</string>
     <string name="settingsAppearanceSideBySideDescription">Em uma janela larga, a lista, o cartão e a conversa aparecem como colunas.</string>
     <string name="settingsAppearanceSize">Tamanho</string>
-    <string name="settingsAppearanceSizeDescription">Aumente o texto e tudo ao redor dele.</string>
-    <string name="settingsAppearanceSizeDescriptionKey">Aumente o texto e tudo ao redor dele. %1$s muda o mesmo tamanho.</string>
-    <string name="settingsAppearanceSizeDescriptionKeys">Aumente o texto e tudo ao redor dele. %1$s e %2$s mudam o mesmo tamanho.</string>
+    <string name="settingsAppearanceSizeDescription">Aumente ou diminua o texto e tudo ao redor dele.</string>
+    <string name="settingsAppearanceSizeDescriptionKey">Aumente ou diminua o texto e tudo ao redor dele. %1$s muda o mesmo tamanho.</string>
+    <string name="settingsAppearanceSizeDescriptionKeys">Aumente ou diminua o texto e tudo ao redor dele. %1$s e %2$s mudam o mesmo tamanho.</string>
     <string name="settingsAppearanceTheme">Tema</string>
     <string name="settingsAppearanceThemeDark">Escuro</string>
     <string name="settingsAppearanceThemeDescription">Escuro, Claro ou um tema com o nome dado por quem o criou. Todas as cores da janela acompanham.</string>
