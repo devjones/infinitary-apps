@@ -635,6 +635,11 @@ data class PhoneBoard(
      * left out that Tasks lists under Done, by project, so Done counts them before they are read.
      */
     val closedLeftOut: ClosedLeftOut? = null,
+    /**
+     * When the Mac read the board, in milliseconds (the board's and each delta's `at`); absent from an older Mac.
+     * Done work closed before the board's seven days lists in no done group (the Mac's `closedPastWeek`).
+     */
+    val at: Double? = null,
 ) {
     data class ClosedLeftOut(val done: Map<String, List<String>>)
     data class Link(val fromId: String, val toId: String, val type: String) {
@@ -722,7 +727,7 @@ data class PhoneBoard(
         val unlinked = delta.links.removed.map { it.key }.toSet()
         val linked = delta.links.added.map { it.key }.toSet()
         val edges = links.orEmpty().filter { it.key !in unlinked && it.key !in linked } + delta.links.added
-        return PhoneBoard(delta.seq, rows.sortedWith(order), delta.projects, edges.sortedBy { it.key }, leaving(removed + upserted))
+        return PhoneBoard(delta.seq, rows.sortedWith(order), delta.projects, edges.sortedBy { it.key }, leaving(removed + upserted), delta.at ?: at)
     }
 
     /**
@@ -736,6 +741,7 @@ data class PhoneBoard(
         val edges = LinkedHashMap<String, Link>().apply { links.orEmpty().forEach { put(it.key, it) } }
         var at = seq
         var projects = this.projects
+        var readAt = this.at
         val gone = mutableSetOf<String>()
         for (delta in run) {
             if (delta.seq <= at) continue
@@ -744,9 +750,9 @@ data class PhoneBoard(
             for (task in delta.upserts) { rows[task.id] = task; gone += task.id }
             for (link in delta.links.removed) edges.remove(link.key)
             for (link in delta.links.added) edges[link.key] = link
-            at = delta.seq; projects = delta.projects
+            at = delta.seq; projects = delta.projects; readAt = delta.at ?: readAt
         }
-        return PhoneBoard(at, rows.values.sortedWith(order), projects, edges.values.sortedBy { it.key }, leaving(gone))
+        return PhoneBoard(at, rows.values.sortedWith(order), projects, edges.values.sortedBy { it.key }, leaving(gone), readAt)
     }
 
     /**
@@ -794,9 +800,13 @@ data class PhoneBoard(
                 member = liveParent(member)
             }
         }
+        // Work closed before the board's seven days lists in no done group, such as a plan the board holds as the
+        // parent of open parts (the Mac's `closedPastWeek`; the captain's answer on INF-11309's review).
+        val weekStart = at?.let { it - 7 * 24 * 60 * 60 * 1000.0 }
         val groups = LinkedHashMap<String, PhoneTaskGroup>()
         for (task in tasks) {
             val group = task.group ?: continue
+            if (group == PhoneTaskGroup.landed && weekStart != null && (task.closedAt ?: 0.0) < weekStart) continue
             groups[task.id] = if (task.id in working && group != PhoneTaskGroup.waiting) PhoneTaskGroup.working else group
         }
         groups
@@ -814,6 +824,7 @@ data class PhoneBoard(
                 f.int("seq"), f.list("tasks") { PhoneTask.read(it, home) }, f.list("projects", Project::read),
                 f.listOr("links", Link::read),
                 f.objOr("closedLeftOut") { ClosedLeftOut(PhoneFields.of(it).map("done") { ids -> (ids as? JsonArray ?: PhoneFields.refuse()).map(PhoneFields::readString) }) },
+                f.doubleOr("at"),
             )
         }
 
@@ -862,6 +873,8 @@ data class PhoneBoardDelta(
     val removed: List<String>,
     val projects: List<PhoneBoard.Project>,
     val links: Links,
+    /** When the Mac read the board this delta brings it to; absent from an older Mac. */
+    val at: Double? = null,
 ) {
     data class Links(val added: List<PhoneBoard.Link>, val removed: List<PhoneBoard.Link>)
 
@@ -872,6 +885,7 @@ data class PhoneBoardDelta(
                 f.int("baseSeq"), f.int("seq"), f.list("upserts") { PhoneTask.read(it, home) }, f.list("removed", PhoneFields::readString),
                 f.list("projects", PhoneBoard.Project::read),
                 f.obj("links") { val l = PhoneFields.of(it); Links(l.list("added", PhoneBoard.Link::read), l.list("removed", PhoneBoard.Link::read)) },
+                f.doubleOr("at"),
             )
         }
     }

@@ -330,8 +330,12 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
             }
             // A check a person must start says so, and so does one its project allows to fail;
             // every other check says its state.
+            // The batch check waiting in line is counted apart, ahead of the change's own checks,
+            // so its marker never reads as a check running (`checkSnapshotSummary`, INF-11418).
+            val waiting = reading.items.any { it.name == BATCH_CHECK && it.state == "pending" }
             val counts = LinkedHashMap<String, Int>()
             for (check in reading.items) {
+                if (waiting && check.name == BATCH_CHECK) continue
                 val word = when {
                     check.manual == true -> PhoneMessages.phoneChecksWaitingToStart()
                     check.failureAllowed == true -> PhoneMessages.phoneChecksAllowedToFail()
@@ -339,12 +343,14 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
                 }
                 counts[word] = (counts[word] ?: 0) + 1
             }
-            val words = counts.entries.joinToString(" · ") { (word, count) ->
-                if (reading.items.size == 1) word else PhoneMessages.phoneChecksCounted(count = count, word = word)
-            } + if (incomplete) " · $unknownWords" else ""
+            val words = ((if (waiting) listOf(PhoneMessages.taskChecksWaitingForBatch()) else emptyList()) +
+                counts.entries.map { (word, count) ->
+                    if (reading.items.size == 1) word else PhoneMessages.phoneChecksCounted(count = count, word = word)
+                }).joinToString(" · ") + if (incomplete) " · $unknownWords" else ""
             if (reading.items.any { it.state in redStates }) return CheckSummary("red", words, "failed", reading.problem)
             if (incomplete || reading.items.any { it.state == "pending" }) {
-                return CheckSummary("pending", words, if (reading.problem != null) "warn" else "running", reading.problem)
+                val dot = if (reading.problem != null) "warn" else if (!incomplete && waitsOnlyForBatch(reading)) "idle" else "running"
+                return CheckSummary("pending", words, dot, reading.problem)
             }
             // A check a person must start holds; a finished neutral one does not (`checkSnapshotSummary`).
             if (reading.items.any { it.manual == true }) return CheckSummary("pending", words, "warn", null)
@@ -365,9 +371,19 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
             // Only skipped checks never read passed, even once declared (INF-3915).
             if (noCheckRan(reading) && reading.complete != false) return PhoneMessages.phoneChecksSkipped()
             if (summary.overall == "green") return PhoneMessages.phoneChecksPassed()
+            if (reading.complete != false && waitsOnlyForBatch(reading)) return PhoneMessages.taskChecksWaitingForBatch()
             if (reading.items.any { it.state == "pending" }) return PhoneMessages.phoneChecksRunning()
             if (reading.complete == false) return PhoneMessages.phoneTaskFactsChecksIncomplete()
             return PhoneMessages.phoneChecksWaitingToStart()
+        }
+
+        /** The app's own batch check, which says where the change stands in its batch (`BATCH_CHECK`). */
+        internal const val BATCH_CHECK = "infinitary/queue"
+
+        /** The batch check is the reading's only check still running: the change waits for its batch (`waitsOnlyForBatch`). */
+        internal fun waitsOnlyForBatch(reading: PhoneTask.Delivery.CheckSnapshot): Boolean {
+            val pending = reading.items.filter { it.state == "pending" }
+            return pending.isNotEmpty() && pending.all { it.name == BATCH_CHECK }
         }
 
         /** No check that ran: none at all, or only skipped ones (`noCheckRan`, INF-3915). */
@@ -398,7 +414,8 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
             if (checks != null && delivery.headSha != null && checks.headSha != delivery.headSha) return null
             if (checks?.problem != null) return null
             val startedAt = delivery.ciStartedAt ?: return null
-            val ci = checks?.let { checkSummary(it).overall } ?: delivery.ci
+            // The span times the change's own checks, never the batch check's wait (`checksSpanOf`).
+            val ci = checks?.let { checkSummary(it.copy(items = it.items.filter { item -> item.name != BATCH_CHECK })).overall } ?: delivery.ci
             if (ci == "pending") return Span(startedAt, null, "for")
             val finishedAt = delivery.ciFinishedAt ?: return null
             if (ci == "green") return Span(startedAt, finishedAt, "in")
