@@ -17,6 +17,7 @@
   "taskBrowserStoppedIdle": "arrêté après 30 min sans usage",
   "taskBrowserStoppedQuit": "arrêté quand Infinitary a quitté",
   "taskBrowserStoppedTaskClosed": "arrêté à la clôture de la tâche",
+  "taskChecksWaitingForBatch": "en attente de son lot",
   "taskFilesListen": "Écouter",
   "taskFilesNone": "Aucune carte de cette tâche ne contient encore de fichier, d'image, d'enregistrement ou d'extrait sonore.",
   "taskFilesOpenPicture": "Ouvrir l'image : {alt}",

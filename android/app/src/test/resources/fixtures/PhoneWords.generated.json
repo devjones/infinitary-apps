@@ -5714,6 +5714,7 @@
   {"said":{"m":"taskBrowserStoppedIdle"},"words":"stopped after 30 minutes unused"},
   {"said":{"m":"taskBrowserStoppedQuit"},"words":"stopped when Infinitary quit"},
   {"said":{"m":"taskBrowserStoppedTaskClosed"},"words":"stopped when the task closed"},
+  {"said":{"m":"taskChecksWaitingForBatch"},"words":"waiting for its batch"},
   {"said":{"m":"taskFilesListen"},"words":"Listen"},
   {"said":{"m":"taskFilesNone"},"words":"No card of this task holds a file, picture, recording or sound clip yet."},
   {"said":{"m":"taskFilesOpenPicture","a":{"alt":"‹alt›"}},"words":"Open picture: ‹alt›"},

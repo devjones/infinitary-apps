@@ -17,6 +17,7 @@
   "taskBrowserStoppedIdle": "đã dừng sau 30 phút không dùng",
   "taskBrowserStoppedQuit": "đã dừng khi Infinitary thoát",
   "taskBrowserStoppedTaskClosed": "đã dừng khi tác vụ đóng",
+  "taskChecksWaitingForBatch": "đang chờ lô gộp",
   "taskFilesListen": "Nghe",
   "taskFilesNone": "Chưa có thẻ nào của tác vụ này chứa tệp, ảnh, bản ghi hay đoạn âm thanh.",
   "taskFilesOpenPicture": "Mở ảnh: {alt}",
