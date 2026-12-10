@@ -1461,6 +1461,25 @@ describe("the journeys the change requests (ci.yml, journeys.yml)", () => {
     expect(call?.with?.platforms).toBe("${{ needs.code-checks.outputs.journeys-platforms }}");
     // The covering run's status is read on the push the call runs under.
     const covers = journeys.jobs["choose-journeys"]?.steps?.find((step) => step.id === "covers");
+    // INF-11579: the chooser reads the list from the base the code checks
+    // listed it from, a practice version here, as on a branch built on one.
+    const practice = "548b360b43fb7e9e633f70622fd63251e6e9aa3c";
+    const checksBase = workflowValue(
+      (
+        loadYamlFile(".github/workflows/ci.yml") as {
+          jobs: Record<string, { outputs?: Record<string, string> }>;
+        }
+      ).jobs["code-checks"]?.outputs?.["journeys-base"] ?? "",
+      { steps: { journeys: { outputs: { base: practice } } } },
+    );
+    const passed = workflowValue(String(call?.with?.change_base ?? ""), {
+      needs: { "code-checks": { outputs: { "journeys-base": checksBase } } },
+    });
+    expect(workflowValue(covers?.env?.BASE ?? "", { inputs: { change_base: passed } })).toBe(
+      practice,
+    );
+    // A request by hand names no base, so its chooser reads the list from main.
+    expect(workflowValue(covers?.env?.BASE ?? "", { inputs: {} })).toBe("origin/main");
     const reads = (event_name: string, ref: string) =>
       workflowValue(covers?.if ?? "", { github: { event_name, ref } });
     expect(reads("push", "refs/heads/inf/x")).toBe(true);
@@ -1559,7 +1578,7 @@ describe("the journeys the change requests (ci.yml, journeys.yml)", () => {
     expect(marks("true", "success", "success", true)).toBe(false);
     const covers = journeys.jobs["choose-journeys"]?.steps?.find((step) => step.id === "covers");
     expect(covers?.run).toBe(
-      'node scripts/journey-status.ts covers --files "$NAMED" --platforms "$PLATFORMS"',
+      'node scripts/journey-status.ts covers --files "$NAMED" --platforms "$PLATFORMS" --base "$BASE"',
     );
   });
 });
