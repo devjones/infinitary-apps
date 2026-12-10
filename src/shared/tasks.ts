@@ -746,6 +746,24 @@ export type TaskBoardRead = z.infer<typeof taskBoardReadSchema>;
 /** Closed rows stay on the board this long after closing. */
 export const BOARD_RECENT_MS = 7 * 24 * 60 * 60 * 1000;
 
+/**
+ * Whether a closed task closed before the board's seven days, `at` being
+ * when the board was read. The board still holds such a task as the parent
+ * of open or recently closed work, for a put-aside card, or as a pin; it lists
+ * in no Done or Dropped lane and no "done · 7d" group or count (the captain's
+ * answer on INF-11309's review: "Take closed plans out of Done after seven
+ * days unless pinned"), while a put-aside card keeps it in Waiting on you.
+ */
+export function closedPastWeek(
+  task: { status: string; closedAt: number | null },
+  at: number,
+): boolean {
+  return (
+    (task.status === "done" || task.status === "dropped") &&
+    (task.closedAt ?? 0) < at - BOARD_RECENT_MS
+  );
+}
+
 export const taskEventViewSchema = z.object({
   id: z.number(),
   at: z.number(),

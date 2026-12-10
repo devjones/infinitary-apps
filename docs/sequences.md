@@ -187,7 +187,7 @@ The authorization rule has one home, `HANDOFF` in `src/core/prompts/cardContract
 A by-key `tasks` read exposes the persisted closing `resolution` (card, action, time and submitted answers), including the dispatched `offer` when captured; lists omit it.
 Basis briefs retain full report and thread history alongside these facts.
 Legacy resolutions without capture retain their stored card.
-For an approved multi-piece plan, the first mate reuses existing successors and files the other pieces Queued (`when-ready`), under the approved answer's parent with that answer as basis.
+For an approved multi-piece plan, the first mate reuses existing successors and files the other pieces Queued (`when-ready`), under the approved answer's parent, or under the answer itself when it has none and there are two or more pieces, except a piece in another project, which keeps no parent, as `start_plan` files declared parts (`docs/task-graph.md`, "An approved plan's chain"), with that answer as basis.
 The answer's kind need not be `plan`; the existing basis check and briefing path remain the owners of grounding.
 It files prerequisites first and declares every blocker atomically in `blocked_by`; list order is not a dependency.
 A queued update of a reused successor adds any declared prerequisite that is not linked yet and does not require the declaration to echo the current links.

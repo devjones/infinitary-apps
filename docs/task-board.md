@@ -47,7 +47,10 @@ Each ordinary task appears once, under its own shared group (`nowGroupOf`, `src/
 - Backlog, Queued, Working and Done · 7d; Backlog also counts crew filings the captain has not opened (`· N new`) and tasks that could not start (`· N could not start`).
 - Dropped · 7d: work dropped in the board's seven days, read-only.
 
-Pinned work closed before the seven days is on the board only for the Tasks panel's Pinned (`pinnedPastWeek`, `src/shared/taskPin.ts`): it is in no lane, list or count here, and it brings no old closed parent with it.
+Work closed before the seven days is still on the board as the parent of open or recently closed work, such as a plan whose parts are still open, for a put-aside card, or for the Tasks panel's Pinned.
+It is never in Done · 7d or Dropped · 7d here, nor in the Tasks panel's done · 7d group (`closedPastWeek`, `src/shared/tasks.ts`); a put-aside card still lists it under Waiting on you, and its parts' tiles still read part of its key.
+The iPhone and iPad task list (`PhoneBoard.groups`, from the board's `at`) and the command line's lanes (`laneOf` in `src/core/axi/captainCommands.ts`) read the same rule.
+Pinned work closed before the seven days is in no lane, list or count here, and it brings no old closed parent with it (`pinnedPastWeek`, `src/shared/taskPin.ts`).
 Find still reaches it: done work of this kind lists under Earlier matches like any older done work (`boardEarlierOf`).
 
 Answered questions, decisions and operations stay off the board, as they stay off the panel.
