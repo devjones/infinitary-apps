@@ -386,6 +386,15 @@ describe("local direct unit reach", () => {
     expect(directUnitReach([owner, ...broke], broke, root)).toEqual([]);
   });
 
+  // The card actions split keeps the automatic decisions that the crew harness drives in reach.
+  it("selects the automatic decision tests for changes to their owner", () => {
+    const readers = ["src/core/orchestrator/cardActions.automatic.test.ts"];
+    expect(
+      directUnitReach(["src/core/orchestrator/cardDecisionActions.ts"], readers, root),
+    ).toEqual(readers);
+    expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
+  });
+
   // docs/testing.md, "What a task branch requests": the owners the task service keeps behind its
   // own methods select the tests that drive them, which reach them only through that hub.
   it("keeps the task service's readers selected for the owners behind its methods", () => {
