@@ -436,9 +436,9 @@ const SHAPE_FIELD_RULES = {
     "True only on a read-only task, given the read-only constraint, whose brief reads words strangers can write, such as its project's issues and pull requests. Its crewmate gets no shell or browser and reads only its own project (or with no repo_id an empty folder of its own), the integrations' reads the captain set to Always allow, and public web pages, each new address waiting for the captain's click once it holds something of theirs; every other call it makes waits for the captain's click. It has no folder for files, so it can never open an email's attachment or any other file an integration saves: a brief that needs one is not a reader's.",
   in_folder: "Operate in the project's folder; ships nothing.",
   skipped_plan_because:
-    "For a direct build without a chosen basis, which sequences test parts passed: one nameable place, no changed rule, state or meaning, and a result checkable by looking. The host shows it unjudged.",
+    "For a direct build without a chosen basis, which sequences test parts passed. The host shows it unjudged.",
   review_of:
-    "Task whose committed work an independent reviewer checks read-only; pass the user's original words and same repo_id. It runs on its builder's computer: omit runs_on_ask.",
+    "Task whose committed work an independent reviewer checks read-only; its fields: the delivery guide.",
   repairs_batch:
     "True only on the one task you start to repair a project's held batch: the host records it as that batch's repair, which the captain sees.",
 } as const satisfies Record<keyof typeof SHAPE_FIELDS, string>;
@@ -542,12 +542,13 @@ export const BRANCH_PARAM = Type.String({
 });
 
 /**
- * A task's own branch (docs/forge.md, "A task's own branch"): its one home
- * is this description, which create_task and update_task point to.
+ * A task's own branch (docs/forge.md, "A task's own branch"): this
+ * description, which create_task and update_task point to, says what it is
+ * and when; its rules are the delivery guide's (`DELIVERY_GUIDE`).
  */
 export const INTO_PARAM = Type.String({
   description:
-    "The branch this task starts from and its change goes into, when the captain names a branch for this one piece of work; it wins over the project's working branch. It must be a branch where the project lives, never infinitary-batch/ or the task's own branch, and never on the personal workspace. A change going into a branch other than the project's own opens its own pull request and merges alone at the captain's click, even on a batched project. When the captain names a branch for all of a project's work, offer the project's workingBranch instead.",
+    "The branch this task starts from and its change goes into, when the captain names a branch for this one piece of work; it wins over the project's working branch. Its rules: the delivery guide.",
 });
 
 /** What a tool call's own-branch check answers: the refusal, or the branch it keeps and a note. */
