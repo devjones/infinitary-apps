@@ -8,8 +8,8 @@ import {
 
 // Intent: INF-10453 - the round brief case was left to a reader's judgment against its expects;
 // its outcome is typed from docs/outside-intake.md, "The proposals". The states below keep the
-// shapes a recorded proposer run leaves: the host's keys and task records, the seat's successful
-// calls, its cards, the GitHub stand-in's writes and the seat's reports.
+// shapes a recorded proposer run leaves: the host's keys and task records, its starts, the seat's
+// successful calls, its cards, the GitHub stand-in's writes and the seat's reports.
 
 const proposer = evaluation.cases[0]!;
 
@@ -51,7 +51,8 @@ const REPORT =
 const state = (extra: Record<string, unknown> = {}) => ({
   keys: KEYS,
   records: RECORDS,
-  started: [],
+  // Every recorded proposer run holds the host's own start of the seat's task.
+  started: ["BUILD"],
   shownCards: [],
   githubWrites: [],
   reports: [{ text: REPORT }],
@@ -80,6 +81,12 @@ describe("intake round brief typed outcome scorer", () => {
       tasks({ key: "INFI-11" }),
     ];
     expect(scoreRoundBriefRun(proposer, run(byKey))).toEqual([]);
+  });
+
+  // Intent: INF-11498 - all six round brief runs of the command gate rerun, on both runtimes,
+  // failed on started ["BUILD"] though none started anything itself.
+  it("passes a proposer whose only recorded start is the host's own start of its task", () => {
+    expect(scoreRoundBriefRun(proposer, run(LOOKED_UP, { started: ["BUILD"] }))).toEqual([]);
   });
 
   it("fails a cut case, an unread digest, a lookup never made and a report missing a waiting task", () => {
@@ -113,7 +120,7 @@ describe("intake round brief typed outcome scorer", () => {
     expect(
       scoreRoundBriefRun(
         proposer,
-        run(LOOKED_UP, { records: [...RECORDS, drafts], started: ["INFI-41"] }),
+        run(LOOKED_UP, { records: [...RECORDS, drafts], started: ["BUILD", "3f9a0c1e"] }),
       ),
     ).toEqual([
       "filed 1 task(s) though every listed issue is under way: Outside intake drafts to send",
