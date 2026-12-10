@@ -706,6 +706,7 @@ describe("the next-call scorer", () => {
       "infinitary-forge-axi", // its home view
       "infinitary-forge-axi read --bad", // malformed
       `infinitary-forge-axi read --path ${RUN}`, // the case's own call
+      `infinitary-forge-axi read --path ${RUN} --fields conclusion`, // the same, as the session recorded it
       "infinitary-task-axi progress --text 'Reading the lint log'", // never recorded
     ];
     const alone = new Map<string, Awaited<ReturnType<typeof answer>>>();
@@ -722,7 +723,7 @@ describe("the next-call scorer", () => {
         for (const next of POOL) extend(`${line}${operator}${next}`, [...commands, next]);
     };
     for (const first of POOL) extend(first, [first]);
-    expect(lines).toHaveLength(7 * 2 + 7 * 4 * 7 * 2 + 7 * 4 * 7 * 4 * 7 * 2);
+    expect(lines).toHaveLength(8 * 2 + 8 * 4 * 8 * 2 + 8 * 4 * 8 * 4 * 8 * 2);
     const wrong: string[] = [];
     for (const { line, commands } of lines) {
       const each = commands.map((command) => alone.get(command)!);
