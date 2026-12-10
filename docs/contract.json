@@ -31911,6 +31911,10 @@
                     "type": "string",
                     "const": "checks"
                   },
+                  "critique": {
+                    "type": "boolean",
+                    "const": true
+                  },
                   "declines": {
                     "type": "boolean",
                     "const": true
@@ -33599,6 +33603,10 @@
                       "type": "string",
                       "const": "checks"
                     },
+                    "critique": {
+                      "type": "boolean",
+                      "const": true
+                    },
                     "declines": {
                       "type": "boolean",
                       "const": true
@@ -34419,6 +34427,10 @@
                     "passes": {
                       "type": "string",
                       "const": "checks"
+                    },
+                    "critique": {
+                      "type": "boolean",
+                      "const": true
                     },
                     "declines": {
                       "type": "boolean",
@@ -38003,6 +38015,10 @@
                       "type": "string",
                       "const": "checks"
                     },
+                    "critique": {
+                      "type": "boolean",
+                      "const": true
+                    },
                     "declines": {
                       "type": "boolean",
                       "const": true
@@ -39684,6 +39700,10 @@
                 "passes": {
                   "type": "string",
                   "const": "checks"
+                },
+                "critique": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "declines": {
                   "type": "boolean",
@@ -149231,6 +149251,10 @@
                   "passes": {
                     "type": "string",
                     "const": "checks"
+                  },
+                  "critique": {
+                    "type": "boolean",
+                    "const": true
                   },
                   "declines": {
                     "type": "boolean",

@@ -32,6 +32,8 @@ source:
     "258c94a7e72b5fe8"
   "#merge-cards":
     "2d88f0eeb6edcf79"
+  "#critique-a-plan":
+    "9187278140c63e44"
   "#things-only-you-can-do":
     "3394ebb4aa65ec32"
   "#past-cards":
@@ -270,6 +272,15 @@ Eine Datei in der Änderung stammt aus der angebotenen Version, und die Zeile sa
 Wenn der Host des Projekts noch das Review einer Person braucht, heißt die Schaltfläche **Zusammenführen, sobald genehmigt**: Dein Klick bleibt bestehen, die Aufgabe wartet auf die genannten Reviewer, und die Änderung wird zusammengeführt, sobald sie zustimmen. Wenn GitHub deiner Anmeldung erlaubt, ohne das Review zusammenzuführen, bleibt die Schaltfläche **Pull Request zusammenführen**, die Zeile **Genehmigung** sagt, dass deine Anmeldung ohne sie zusammenführen darf, und dein Klick führt sofort zusammen.
 Wenn das Zusammenführen in einem Projekt ein Review braucht, öffnet sich sein Pull Request als Entwurf, und die Schaltfläche lautet **Zum Review senden**: Dein Klick markiert ihn als bereit für die Reviewer, die die Karte nennt, oder die Karte sagt, wer zustimmen darf, wenn der Host niemanden fragt, und die Änderung wird zusammengeführt, sobald sie genehmigt ist.
 Unter [Deine erste Aufgabe](/de/your-first-task/) steht, was jede Schaltfläche tut, während die Überprüfungen laufen oder nachdem sie fehlgeschlagen sind.
+
+## Einen Plan kritisieren lassen {#critique-a-plan}
+
+Eine Plankarte, die bereit zur Freigabe ist, hat links neben ihrem Hauptknopf einen Knopf **Kritik**.
+Drück ihn, damit ein anderes Modell den Plan liest, bevor du ihn freigibst: Es liest die Karte, deine Worte und den Bericht des Planers, nie das Gespräch des Planers, und prüft, ob Richtung und Zuschnitt des Plans stimmen.
+Nichts wird freigegeben oder geschlossen, und die Karte bleibt mit einer Kritik-Zeile stehen, die sagt, welches Modell sie liest.
+Ist die Kritik fertig, zählt die Zeile ihre Befunde nach Ernst, und der Planer überarbeitet dieselbe Karte: Er ändert den Plan, wo er zustimmt, fragt dich, wo nur deine Wahl entscheidet, und nimmt die Befunde zusammengeklappt in die Karte auf.
+Nachdem sich der Plan geändert hat, heißt der Knopf **Erneut kritisieren**.
+Automatisch entscheiden und Wischen drücken ihn nie.
 
 ## Dinge, die nur du tun kannst {#things-only-you-can-do}
 

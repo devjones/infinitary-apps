@@ -260,3 +260,30 @@ export const agentEffectSchema = z.discriminatedUnion("kind", [
   openEffectSchema,
 ]);
 export type AgentEffect = z.infer<typeof agentEffectSchema>;
+
+/**
+ * The merge a card action asks for, if any (INF-2744). A card saved before
+ * the one merge effect reads as it: its settle merge as a merge of the
+ * task's current change that closes it, its `request_merge` as a merge of
+ * that review that continues it, as each one meant then.
+ */
+export function mergeEffectOf(action: { effect?: unknown }): MergeEffect | undefined {
+  const effect = action.effect as
+    | { kind?: string; mode?: string; review?: unknown; proceedWithOpen?: true }
+    | undefined;
+  if (effect?.kind === "merge") return effect as MergeEffect;
+  if (effect?.kind === "settle" && effect.mode === "merge")
+    return {
+      kind: "merge",
+      after: "close",
+      ...(effect.proceedWithOpen ? { proceedWithOpen: true as const } : {}),
+    };
+  if (effect?.kind === "request_merge" && typeof effect.review === "string")
+    return { kind: "merge", review: effect.review, after: "continue" };
+  return undefined;
+}
+
+/** Whether a card's actions hold a merge, and so make it a merge decision. */
+export function isMergeDecision(actions: readonly { effect?: unknown }[]): boolean {
+  return actions.some((action) => mergeEffectOf(action) !== undefined);
+}

@@ -225,6 +225,7 @@ A case may name a computer a direction keeps for urgent and high priority work (
 An answerer gets the signals (`QUESTION_FOR` in `src/core/placed/computerChoice.ts`) only when, on the ordinary held-out cases, it lands at least as many tasks right as the two questions with no more confident wrong picks, and lands at least 95% of the reserved-computer held-out cases right with no normal or low priority task started on the reserved computer.
 
 `pnpm score:reviewers --cases <cases.jsonl> --decision-model jev --provider <p> --model <m>` scores the reviewer question the same way, over labeled cases of a builder's task, how its review started, the usual pick, the standing directions and the placed models, each with whether it can review now; the expected answer is usual, a model to prefer or a model to wait for.
+A case of a plan's critique also carries the words sent with the Critique press, which the question reads as a direction when they name a model, and is asked even with no standing direction.
 
 `pnpm score:inside-job --cases <cases.jsonl> --decision-model jev --provider <p> --model <m>` scores the inside-job question the same way, over labeled cases of a job a task was allowed and a later request no yes covers, each labeled inside or outside; besides accuracy it reports how many labeled-inside requests the answers run (`takes_of_belonging`) and how many labeled-outside requests they would run without a card (`wrong_yes`), the number the switch must keep at zero.
 Cases drawn from a person's recorded asks stay outside the project.

@@ -1,7 +1,7 @@
 import { cardAnswerLines } from "@shared/cardAnswerLines";
 import { type CardAnswer, choiceCarriedRecordSchema } from "@shared/cards";
-import { isRepairAssessment } from "@shared/checkRepair";
 import { gapPermission, type LiveValidation } from "@shared/liveValidation";
+import { isHostAssessment } from "@shared/planCritique";
 import { type RoundLines, roundLinesSchema } from "@shared/provenance";
 import { renderFinding } from "@shared/rigor";
 import { roundLinesWords } from "@shared/vocabulary";
@@ -103,7 +103,7 @@ export function reviewHistory(
   );
   const reviews = reader.graph
     .children(builder.id)
-    .filter((child) => child.shape?.kind === "review" && !isRepairAssessment(child.shape));
+    .filter((child) => child.shape?.kind === "review" && !isHostAssessment(child.shape));
   const typed = builder.delivery?.liveValidation?.reviews ?? [];
   for (const review of reviews) {
     // Each round is the verdict the host recorded for this review - a held

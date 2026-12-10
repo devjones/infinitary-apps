@@ -1,9 +1,9 @@
-import { isRepairAssessment } from "@shared/checkRepair";
 import {
   validationAssignment,
   validationRevision,
   validationStateRevision,
 } from "@shared/liveValidation";
+import { isHostAssessment } from "@shared/planCritique";
 import { renderKeptAppToolMentions } from "../axi/appToolWords";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
@@ -42,7 +42,7 @@ export class ReviewReads {
         (record) =>
           !TaskService.isClosed(record) &&
           record.shape?.kind === "review" &&
-          !isRepairAssessment(record.shape),
+          !isHostAssessment(record.shape),
       );
   }
 
@@ -75,7 +75,7 @@ export class ReviewReads {
 
   /** The builder a review task reads: its parent, the one stored join. */
   reviewBuilderOf(record: PlacementRecord | undefined): TaskRecord | undefined {
-    if (record?.shape?.kind !== "review" || isRepairAssessment(record.shape) || !record.parentId)
+    if (record?.shape?.kind !== "review" || isHostAssessment(record.shape) || !record.parentId)
       return undefined;
     return this.host.options.tasks.get(record.parentId);
   }

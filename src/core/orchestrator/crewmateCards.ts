@@ -89,6 +89,7 @@ import {
   keptApprovalLine,
 } from "./mergeAuthorization";
 import { type MergeCardWalk, mergeCardAnswer } from "./mergeCardSteps";
+import { keepPlanShown, withPlanCritique } from "./planCritiques";
 import { planCardBody } from "./planPartsStrip";
 import { checkPlanDeclaration, keepPlanSteps, type PlanEventCheck } from "./planStarts";
 import { allowsStrip, skipRulesStrip, writeAskStrip } from "./requestStrips";
@@ -128,7 +129,7 @@ function mergesOwn(actions: readonly { effect?: unknown }[] | undefined): boolea
 
 function settles(actions: readonly { effect?: unknown }[] | undefined): boolean {
   return (actions ?? []).some((action) => {
-    const typed = action as Parameters<typeof mergeEffectOf>[0];
+    const typed = action as Parameters<typeof settleEffectOf>[0];
     return mergeEffectOf(typed) !== undefined || settleEffectOf(typed) !== undefined;
   });
 }
@@ -992,12 +993,13 @@ export class CrewmateCards {
       // words, never inside it.
       const id = this.host.cards.emitCrewmateCard(
         task.id,
-        risk ? { ...card, risk } : card,
+        withPlanCritique(this.options.tasks, task.id, input, risk ? { ...card, risk } : card),
         task.title,
         task.session?.modelLabel() ?? task.session?.modelRef()?.id ?? "Unknown model",
         this.host.cardPlace(task.id),
         this.takesAsksAgain(task.id),
       );
+      keepPlanShown(this.options.tasks, task.id, id, input);
       // INF-3170 piece 2: the card's marked yes, bound to the offer it was
       // shown on; a revision without one offers none.
       const allowsOffer = input.allows ? this.host.cards.get(id)?.offerId : undefined;

@@ -2636,6 +2636,26 @@
       ]
     },
     {
+      "name": "a plan's critique",
+      "in": "orchestrator",
+      "about": "A second model's read of a ready plan card, started by the captain's Critique press",
+      "states": ["running", "done", "not run"],
+      "moves": [
+        {
+          "from": "running",
+          "to": "done",
+          "why": "its verdict arrives and goes to the planner once",
+          "by": "orchestrator"
+        },
+        {
+          "from": "running",
+          "to": "not run",
+          "why": "no model takes it, its start fails, or it closes without a verdict",
+          "by": "orchestrator"
+        }
+      ]
+    },
+    {
       "name": "a secret use",
       "in": "secrets",
       "about": "One approved use of a secret, from asking to its outcome",

@@ -8,6 +8,7 @@ import { forgePlace } from "@shared/forge";
 import { holdNames, overrideSpan, standingOverride } from "@shared/holds";
 import { inLanguage } from "@shared/i18n/current";
 import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
+import { isHostAssessment, isPlanCritique } from "@shared/planCritique";
 import type { RoundLines } from "@shared/provenance";
 import { formatDurationShort } from "@shared/quotaSignals";
 import {
@@ -629,6 +630,8 @@ export class CrewFacts {
     const shape = record.shape;
     if (shape?.kind === "review" && record.parentId) {
       const builder = this.core.options.tasks.get(record.parentId);
+      // i18n-exempt: served to the first mate in the crew facts, like the lines beside it
+      if (isPlanCritique(shape)) return `critiques ${builder?.key || record.parentId}'s plan card`;
       return isRepairAssessment(shape)
         ? `assesses ${builder?.key || record.parentId}'s repair`
         : `reviews ${builder?.key || record.parentId}${sizeAt(record.delivery?.headSha, record.delivery?.reviewLines)}`;
@@ -683,7 +686,7 @@ export class CrewFacts {
   private lastReviewedHead(builderId: string): string | undefined {
     return this.core.options.tasks.graph
       .children(builderId)
-      .filter((child) => child.shape?.kind === "review" && !isRepairAssessment(child.shape))
+      .filter((child) => child.shape?.kind === "review" && !isHostAssessment(child.shape))
       .sort((a, b) => a.createdAt - b.createdAt)
       .at(-1)?.delivery?.headSha;
   }

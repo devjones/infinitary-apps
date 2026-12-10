@@ -32,6 +32,8 @@ source:
     "258c94a7e72b5fe8"
   "#merge-cards":
     "2d88f0eeb6edcf79"
+  "#critique-a-plan":
+    "9187278140c63e44"
   "#things-only-you-can-do":
     "3394ebb4aa65ec32"
   "#past-cards":
@@ -270,6 +272,15 @@ Un fichier de la modification vient de la version proposée, et la ligne indique
 Quand l’hébergeur du projet attend encore la revue d’une personne, le bouton indique **Fusionner une fois approuvée** : votre clic est conservé, la tâche attend les relecteurs qu’il nomme, et la modification est fusionnée dès qu’ils l’approuvent. Si GitHub laisse votre connexion fusionner sans la revue, le bouton reste **Fusionner la demande de tirage**, la ligne **Approbation** indique que votre connexion peut fusionner sans elle, et votre clic fusionne aussitôt.
 Quand les fusions d’un projet demandent une revue, sa demande de tirage s’ouvre en brouillon, et le bouton indique **Envoyer en revue** : votre clic la marque comme prête pour les personnes que la carte nomme, ou la carte indique qui peut l’approuver quand l’hébergeur ne sollicite personne, et la modification est fusionnée une fois approuvée.
 Voir [Votre première tâche](/fr/your-first-task/) pour ce que fait chaque bouton pendant que les vérifications tournent ou après leur échec.
+
+## Faire critiquer un plan {#critique-a-plan}
+
+Une carte de plan prête à approuver a un bouton **Critiquer** à gauche de son bouton principal.
+Appuie dessus pour qu’un autre modèle lise le plan avant que tu l’approuves : il lit la carte, tes mots et le rapport du planificateur, jamais la conversation du planificateur, et regarde si la direction et la forme du plan sont justes.
+Rien n’est approuvé ni fermé, et la carte reste affichée avec une ligne Critique qui dit quel modèle la lit.
+Quand la critique est faite, la ligne compte ses remarques selon leur gravité, et le planificateur révise la même carte : il change le plan là où il est d’accord, te demande là où seul ton choix tranche, et replie les remarques dans la carte.
+Une fois le plan changé, le bouton devient **Critiquer à nouveau**.
+Décider automatiquement et le balayage ne l’appuient jamais.
 
 ## Ce que vous seul pouvez faire {#things-only-you-can-do}
 

@@ -5,6 +5,7 @@ import {
 } from "@shared/cardHeadings";
 import type { Card, ChoiceCarriedRecord } from "@shared/cards";
 import { plainProblem, type TypedFailure } from "@shared/plainProblem";
+import { isPlanCritique } from "@shared/planCritique";
 import { opensPullRequest } from "@shared/repos";
 import type { TaskDeliveryMode } from "@shared/tasks";
 import { retireClosedCopy } from "../computers/copyClose";
@@ -19,6 +20,7 @@ import { escapeCardText } from "./cardText";
 import type { PrOutcome } from "./changeMerge";
 import type { KeptApproval } from "./keptApproval";
 import { endedAuthorization, standingAuthorization } from "./mergeAuthorization";
+import { refreshPlanCard } from "./planCritiques";
 import type { SettleServiceHost } from "./settleHost";
 import type { SettleLocks } from "./settleLocks";
 import {
@@ -474,6 +476,10 @@ export class TaskClosing {
       // change's receipt (INF-2533, INF-2678).
       this.host.cards.releaseNotes(taskId);
     });
+    // A plan critique that closed without its verdict says so on the plan card (#426).
+    const planner = record && isPlanCritique(record.shape) ? record.parentId : undefined;
+    if (planner)
+      step("close-critique", () => refreshPlanCard(this.host.tasks, this.host.cards, planner));
     step("close-asks", () => this.host.asksMoved?.());
     step("close-broadcast", () => {
       this.host.cards.scheduleBroadcast();

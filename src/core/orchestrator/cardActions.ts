@@ -81,6 +81,7 @@ import { SUPERVISOR_STEER } from "./crewRuntime";
 import type { WriteAskSent } from "./githubGateway";
 import { standingAuthorization } from "./mergeAuthorization";
 import { MergeCardActions } from "./mergeCardActions";
+import { PlanCritiques } from "./planCritiques";
 import type { ProjectFilter } from "./projectFilter";
 import { reviewedTaskOf } from "./reviewCard";
 import { reviewHistory } from "./reviewHistory";
@@ -557,9 +558,10 @@ export class CardActions {
     const chrome = source === "chrome" ? chromeValue(value) : undefined;
     const answers = chrome?.answers;
     const decisionTaskId = card.taskId ?? associated?.id;
-    if (source === "frame" && (chosen.effect || chosen.care)) {
+    if (source === "frame" && (chosen.effect || chosen.care || chosen.critique)) {
       throw new Error("This action is available only from the card controls.");
     }
+    if (chosen.critique) return new PlanCritiques(this.core).press(card, anythingElseOf(answers));
     // An approval card's rows are read off these answers once the card
     // resolves, so a row that reads as no choice the card offers refuses the
     // click here, before any row is taken or any write runs.

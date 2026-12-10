@@ -438,7 +438,7 @@ const SHAPE_FIELD_RULES = {
   skipped_plan_because:
     "For a direct build without a chosen basis, which sequences test parts passed. The host shows it unjudged.",
   review_of:
-    "Task whose committed work an independent reviewer checks read-only; its fields: the delivery guide.",
+    "Task whose committed work an independent reviewer checks read-only; its fields: the delivery guide. On a planning task it critiques the ready plan card instead.",
   repairs_batch:
     "True only on the one task you start to repair a project's held batch: the host records it as that batch's repair, which the captain sees.",
 } as const satisfies Record<keyof typeof SHAPE_FIELDS, string>;

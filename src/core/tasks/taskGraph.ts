@@ -1,6 +1,6 @@
 import type { OpenEffect } from "@shared/cards";
-import { isRepairAssessment } from "@shared/checkRepair";
 import { fixedHoldWords, overridePasses } from "@shared/holds";
+import { isHostAssessment } from "@shared/planCritique";
 import { assignedToFirstmate } from "@shared/routingPolicy";
 import { taskStatusSchema } from "@shared/tasks";
 import type { TaskEventActor } from "../storage/taskEventStore";
@@ -350,7 +350,7 @@ export class TaskGraph {
       .filter(
         (child) =>
           child.shape?.kind === "review" &&
-          !isRepairAssessment(child.shape) &&
+          !isHostAssessment(child.shape) &&
           child.createdAt <= reviewedAt,
       )
       .at(-1);

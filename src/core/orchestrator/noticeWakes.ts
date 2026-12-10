@@ -25,6 +25,7 @@ import {
   standingOverrideWords,
 } from "@shared/holds";
 import type { PanelFailingRead } from "@shared/personal/manifest";
+import type { PlanCritiqueFinding } from "@shared/planCritique";
 import { formatDurationShort } from "@shared/quotaSignals";
 import type { FseventsdReading } from "@shared/resources";
 import type { EffectiveTaskPolicies } from "@shared/taskPolicies";
@@ -38,6 +39,7 @@ import type { LeftBehindFacts, LineBlockedRun } from "../placed/leftBehindNotice
 import type { LineWaitFacts } from "../placed/lineWait";
 import type { PressureLeftover, PressureTaskShare } from "../placed/resourcePressure";
 import { type SentBackFacts, sentBackLine } from "./deliveryWakes";
+import { critiqueFindingsWords } from "./planCritiqueWords";
 import { readerSavedAnswer } from "./readerData";
 import type { SeatPauseClass } from "./seat";
 import type { SeatDigestTurn } from "./seatDigest";
@@ -324,6 +326,22 @@ export type NoticeFacts =
       task: { id: string; key: string; title: string };
       review?: { key: string; head: string; offered?: string; uncommitted?: true };
       undone?: string;
+    }
+  | {
+      /**
+       * A plan critique's findings, told to its planner once (#426,
+       * docs/delivery-rigor.md "Critiquing a plan"): the critic's typed
+       * verdict, the model it ran on, the words the captain sent with the
+       * press, and whether it read an earlier version than the card shows.
+       */
+      kind: "plan-critique-findings";
+      task: { id: string; key: string; title: string };
+      cardId: string;
+      earlier: boolean;
+      verdict: "clear" | "findings";
+      findings: PlanCritiqueFinding[];
+      model?: string;
+      words?: string;
     }
   | {
       /**
@@ -880,6 +898,7 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
     review
       ? `The captain pressed Review carefully on your merge card, and the app started review ${review.key} of your committed version ${review.head.slice(0, 7)}${review.offered ? `, newer than ${review.offered.slice(0, 7)} on that card` : ""}${review.uncommitted ? "; edits you have not committed are not in it" : ""}. Do not ask the first mate to start a review of this version: its findings and verdict reach you as any review's do.`
       : `The captain pressed Review carefully on your merge card, and the app could not start its review: ${undone?.trim() || "no reason was given."} The first mate heard this with the reason and starts the review or tells the captain what stops it, so do not ask it again.`,
+  "plan-critique-findings": (facts) => critiqueFindingsWords(facts),
   "task-override-changed": ({ override, withdrawn, directionChanged }) => {
     const direction = override.direction;
     if (withdrawn)

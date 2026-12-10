@@ -234,6 +234,15 @@ When the project's host still needs a person's review, the button reads **Merge 
 When a project's merges need a review, its pull request opens as a draft, and the button reads **Send for review**: your click marks it ready for the reviewers the card names, or says who may approve where the host asks no one, and the change merges once approved.
 See [Your first task](/your-first-task/) for what each button does while the checks run or after they fail.
 
+## Critique a plan
+
+A plan card that is ready to approve has a **Critique** button left of its main button.
+Press it to have another model read the plan before you approve it: it reads the card, your words and the planner's report, never the planner's conversation, and looks at whether the plan's direction and shape are right.
+Nothing is approved or closed, and the card stays up with a Critique line that says which model is reading it.
+When the critique is done, the line counts its findings by how serious they are, and the planner revises the same card: it changes the plan where it agrees, asks you where only your choice settles it, and folds the findings into the card.
+After the plan changes, the button reads **Critique again**.
+Decide automatically and swiping never press it.
+
 ## Things only you can do
 
 Sometimes a change needs something after it merges that only you can do, such as updating an app on another computer.

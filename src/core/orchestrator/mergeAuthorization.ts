@@ -1,7 +1,6 @@
 import type { BatchRecord } from "@shared/batches";
 import type { ChangeRecord } from "@shared/change";
 import {
-  isRepairAssessment,
   MERGE_GUIDANCE_IMPACTS,
   type MergeGuidanceDeclaration,
   type MergeRepairDeclaration,
@@ -13,6 +12,7 @@ import { hasChangeRequests } from "@shared/forge";
 import { changeHostOf, changeRequestHost, changeRequestHostAt } from "@shared/forgeKinds";
 import { englishOf, type Said, said, saidLine, saidPart } from "@shared/i18n/said";
 import type { MergeReview } from "@shared/mergeReview";
+import { isHostAssessment } from "@shared/planCritique";
 import { type KeptPullReview, reviewHolds, reviewWho } from "@shared/pullReview";
 import { opensPullRequest, ownsBatches, type RepoDelivery } from "@shared/repos";
 import { type AppToolWordsMode, appTool } from "../axi/appToolWords";
@@ -418,7 +418,7 @@ export function currentVersions(
   const reviews = children.filter(
     (child) =>
       child.shape?.kind === "review" &&
-      !isRepairAssessment(child.shape) &&
+      !isHostAssessment(child.shape) &&
       child.status !== "done" &&
       child.status !== "dropped",
   );

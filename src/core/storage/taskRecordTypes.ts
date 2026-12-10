@@ -401,6 +401,37 @@ export type MergeAuthorization = {
 export type QueueApprovalRemoval = Pick<MergeAuthorization, "target" | "review"> & { head: string };
 
 /** Delivery facts, as they become known (check_pr_ci, land, merge-pr, review). */
+/**
+ * A plan card's critique (#426, docs/delivery-rigor.md "Critiquing a plan").
+ * `shown` is the plan card up now and its version, a digest of what the
+ * planner wrote on it; `run` is the newest critique and the version it read.
+ */
+export type PlanCritique = {
+  shown?: { cardId: string; version: string };
+  run?: PlanCritiqueRun;
+};
+
+export type PlanCritiqueRun = {
+  cardId: string;
+  version: string;
+  state: "running" | "done" | "not-run";
+  /** The critique task, a review child of the planner; absent when none started. */
+  reviewId?: string;
+  /** The model the critique runs on, by its label. */
+  model?: string;
+  /** Findings by seriousness, once its verdict is in. */
+  counts?: { serious: number; worthRaising: number };
+  /** Why it did not run: no model could take it, it stopped before reporting, the critic could not read the plan, or the start failed. */
+  notRun?: "no-model" | "stopped" | "blocked" | "failed";
+  /** The words for why it did not run: the critic's own when blocked, else the app's English for the record. */
+  why?: string;
+  /** The words the captain sent with the press. */
+  words?: string;
+  at: number;
+  /** When the findings went to the planner, so they go once. */
+  toldAt?: number;
+};
+
 export type TaskDelivery = {
   /** A prepared task's publication target, independent of later project route choices. */
   publicationOrigin?: string;
@@ -482,6 +513,13 @@ export type TaskDelivery = {
   reviewRoundPairs?: string[];
   requiredActionOffer?: RequiredActionOffer;
   captainAction?: CaptainAction;
+  /**
+   * A plan card's critique (#426, docs/delivery-rigor.md "Critiquing a
+   * plan"): the version of the plan card shown now and the newest critique
+   * the captain's Critique press started. Saved with the change evidence, so
+   * no migration adds it.
+   */
+  planCritique?: PlanCritique;
   /** This row is a first-mate step a merge filed; saved with the change evidence, so no migration adds it. */
   firstmateStep?: import("@shared/afterMerge").FirstmateStepRow;
   /** Policies frozen with the closed outcome, never a routing/dispatch stamp. */

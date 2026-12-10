@@ -366,6 +366,60 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         "The captain pressed Review carefully on your merge card, and the app could not start its review: INF-2696 has no commits on its branch to review yet. The first mate heard this with the reason and starts the review or tells the captain what stops it, so do not ask it again.",
     },
   ],
+  "plan-critique-findings": [
+    {
+      name: "findings go to the planner once, with the captain's press words (#426)",
+      wake: {
+        facts: {
+          kind: "plan-critique-findings",
+          task: { id: TASK.id, key: "INF-426", title: TASK.title },
+          cardId: "card-9c09d82d",
+          earlier: false,
+          verdict: "findings",
+          findings: [
+            {
+              id: "F1",
+              seriousness: "serious",
+              where: "part phone-sync",
+              sentence: "The plan syncs the phone before the desktop keeps the record.",
+              instead: "Keep the record on the desktop first and let the phone read it.",
+              way: "change-plan",
+              evidence: "docs/ios.md says the phone adds no feature the desktop lacks.",
+            },
+            {
+              id: "F2",
+              seriousness: "worth-raising",
+              where: "section Why",
+              sentence:
+                "The plan picks a weekly digest without asking how often the captain wants it.",
+              instead: "Ask the captain whether daily or weekly fits.",
+              way: "ask-captain",
+              evidence: "The captain's words name no frequency.",
+            },
+          ],
+          model: "Opus 5.5",
+          words: "Check the phone part",
+        },
+      },
+      words:
+        "The captain pressed Critique on your plan card card-9c09d82d, and an independent critic on Opus 5.5 read it, without your session. Their words with the press, verbatim: \"Check the phone part\". Its findings:\n- F1 (serious, you can settle it from the code and the captain's words) at part phone-sync: The plan syncs the phone before the desktop keeps the record. Instead: Keep the record on the desktop first and let the phone read it. Evidence: docs/ios.md says the phone adds no feature the desktop lacks.\n- F2 (worth-raising, only the captain's choice settles it) at section Why: The plan picks a weekly digest without asking how often the captain wants it. Instead: Ask the captain whether daily or weekly fits. Evidence: The captain's words name no frequency.\n\nWeigh each one yourself against the code and the captain's words; you hear these findings once and no second critique reads your answer. Where you agree, change the plan. Where it is a real tradeoff only the captain can settle, ask it on the card as a question with both views, yours and the critic's. Where you disagree, say why in one sentence. Then revise the same card, under the same id, and add one folded section, <details><summary>Critique findings</summary>, holding each finding in a line with what you did about it. Report once the card is revised.",
+    },
+    {
+      name: "a clear critique of an earlier version (#426)",
+      wake: {
+        facts: {
+          kind: "plan-critique-findings",
+          task: { id: TASK.id, key: "INF-426", title: TASK.title },
+          cardId: "card-9c09d82d",
+          earlier: true,
+          verdict: "clear",
+          findings: [],
+        },
+      },
+      words:
+        "The captain pressed Critique on your plan card card-9c09d82d, and an independent critic read it, without your session. It read an earlier version than the card shows now; weigh each finding against the current plan. It found the plan's direction and shape sound and raised nothing. The card already says so; leave it as it is unless you see something yourself.",
+    },
+  ],
   "task-override-changed": [
     {
       name: "standing",
