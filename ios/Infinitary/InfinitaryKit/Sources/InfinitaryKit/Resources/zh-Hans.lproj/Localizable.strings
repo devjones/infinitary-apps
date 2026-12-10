@@ -5092,6 +5092,9 @@
 "settingsPhoneStoppedThere" = "%2$@ 请在 %1$@ 上的“设置” → “自动化”中重新选择它的集成。";
 "settingsPhoneTodayPartial" = "今天尚未结束";
 "settingsPhoneUsageThere" = "最近的任务和各模型的明细在 %1$@ 上的“设置” → “用量”中。";
+"settingsPlaceMissing" = "这台电脑没有“%1$@”设置。";
+"settingsPlacePath" = "设置 › %1$@ › %2$@";
+"settingsPlaceSection" = "设置 › %1$@";
 "settingsPolicyAddress" = "策略地址";
 "settingsPolicyAddressAnswered" = "上次应答 %1$@。";
 "settingsPolicyAddressApplied" = "已应用";

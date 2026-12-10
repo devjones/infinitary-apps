@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "7c080db9059e33bf"
+    "25ba177dea5d0157"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -25,6 +25,9 @@ As seções ficam listadas à esquerda.
 As setas para cima e para baixo passam de uma para outra, e Escape ou **Voltar** sai dos Ajustes.
 
 Você também pode pedir ao seu imediato para mudar um ajuste por você, como “mude para o tema claro” ou “ative a música ambiente”.
+
+Quando um cartão pede que você mude um ajuste, o botão dele diz onde esse ajuste fica, como **Ajustes › Integrações › Comando do Infinitary**, quando você para o ponteiro sobre ele ou chega a ele com Tab.
+Ao pressioná-lo, a seção abre com o ajuste à vista e o controle pronto, e mudá-lo continua sendo escolha sua.
 
 <img class="picture-dark" src="/pictures/settings-dark.webp" alt="Ajustes abertos em Geral: as seções à esquerda, de Geral a Dispositivos com Observar abaixo, e as linhas Abrir ao fazer login, Mostrar no Dock, avisos, Ditado, Seus painéis, Manter os arquivos de trabalho de uma tarefa fechada, Excluir dados das tarefas e Redefinir o Infinitary." width="1100" height="764" />
 <img class="picture-light" src="/pictures/settings-light.webp" alt="Ajustes abertos em Geral: as seções à esquerda, de Geral a Dispositivos com Observar abaixo, e as linhas Abrir ao fazer login, Mostrar no Dock, avisos, Ditado, Seus painéis, Manter os arquivos de trabalho de uma tarefa fechada, Excluir dados das tarefas e Redefinir o Infinitary." width="1100" height="764" />

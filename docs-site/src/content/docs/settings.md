@@ -9,6 +9,9 @@ The up and down arrows move between them, and Escape or **Back** leaves Settings
 
 You can also ask your first mate to change a setting for you, such as "switch to the light theme" or "turn on ambient music".
 
+When a card asks you to change a setting, its button names where that setting lives, such as **Settings › Integrations › Infinitary command**, when you rest on it or reach it with Tab.
+Pressing it opens that section with the setting in view and its control ready, and changing it stays your own choice.
+
 <img class="picture-dark" src="/pictures/settings-dark.webp" alt="Settings open on General: the sections down the left, from General to Devices with Observe below them, and the Start at login, Show in dock, notification, Dictation, Your panels, Keep a closed task's working files, Purge task data and Reset Infinitary rows." width="1100" height="764" />
 <img class="picture-light" src="/pictures/settings-light.webp" alt="Settings open on General: the sections down the left, from General to Devices with Observe below them, and the Start at login, Show in dock, notification, Dictation, Your panels, Keep a closed task's working files, Purge task data and Reset Infinitary rows." width="1100" height="764" />
 

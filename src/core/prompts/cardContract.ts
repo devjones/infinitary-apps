@@ -497,7 +497,7 @@ function actionsEffects(mode?: AppToolWordsMode): string {
 }
 const ACTIONS_EFFECTS = actionsEffects("tools");
 const ACTIONS_OPEN_TARGETS =
-  " or kind open with target settings|subscriptions|projects and sign_in naming the host whose sign-in the projects section starts, exactly as a not-signed-in refusal's way names it";
+  " or kind open with target settings|subscriptions|projects and sign_in naming the host whose sign-in the projects section starts, exactly as a not-signed-in refusal's way names it; section and item with target settings open one Settings row with its control ringed, such as integrations and inbox for the Infinitary command switch";
 /** A crewmate's reader for an account's allowance reader sheet (docs/quota.md, "Offering a reader"). */
 const ACTIONS_OPEN_READER = `${ACTIONS_OPEN_TARGETS}; reader_account (an account id) and reader_command with target subscriptions open that account's allowance reader sheet filled in, which only the captain's Save sets.`;
 /**

@@ -1418,6 +1418,8 @@ function InboxSection({
     <div
       ref={box}
       className="fm-forges-box fm-integrations-inbox"
+      // Its place in the shared list (src/shared/settingsPlaces.ts), which a card lands on.
+      data-setting="inbox"
       data-inbox-section={on ? "on" : "off"}
     >
       <div className="fm-integrations-inbox-head">

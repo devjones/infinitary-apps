@@ -5092,6 +5092,9 @@
 "settingsPhoneStoppedThere" = "%2$@ Hãy chọn lại tích hợp của nó trong Cài đặt → Tự động hóa trên %1$@.";
 "settingsPhoneTodayPartial" = "Dữ liệu hôm nay chưa đầy đủ";
 "settingsPhoneUsageThere" = "Các tác vụ gần đây và chi tiết từng mô hình nằm trong Cài đặt → Sử dụng trên %1$@.";
+"settingsPlaceMissing" = "Máy tính này không có cài đặt “%1$@”.";
+"settingsPlacePath" = "Cài đặt › %1$@ › %2$@";
+"settingsPlaceSection" = "Cài đặt › %1$@";
 "settingsPolicyAddress" = "Địa chỉ chính sách";
 "settingsPolicyAddressAnswered" = "Trả lời lần cuối %1$@.";
 "settingsPolicyAddressApplied" = "Đã áp dụng";

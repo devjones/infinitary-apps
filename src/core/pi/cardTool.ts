@@ -28,6 +28,7 @@ import {
   type RiskDeclaration,
   riskDeclarationSchema,
 } from "@shared/risk";
+import { settingsPlaceRefusal } from "@shared/settingsPlaces";
 import { isPublishedView, SQL_VIEWS } from "@shared/sql";
 import { TASK_BROWSER_REQUEST_MAX } from "@shared/taskBrowser";
 import { TASK_TITLE_MAX } from "@shared/taskTitle";
@@ -136,6 +137,8 @@ export type EffectParam =
       folder?: boolean;
       reader_account?: string;
       reader_command?: string;
+      section?: string;
+      item?: string;
     };
 
 /**
@@ -178,6 +181,28 @@ function readerFill(effect: Extract<EffectParam, { kind: "open" }>): {
   return { item: readerSheetItem(account), readerCommand: parsed.data };
 }
 
+/**
+ * The Settings row a button opens (docs/card-authoring.md, "Actions and
+ * effects"): a section and one row there, from the shared list of places,
+ * so the model hears which names pass rather than a button that opens
+ * Settings somewhere else.
+ */
+function settingsPlace(effect: Extract<EffectParam, { kind: "open" }>): {
+  section?: string;
+  item?: string;
+} {
+  const section = effect.section?.trim();
+  const item = effect.item?.trim();
+  if (!section && !item) return {};
+  if (!section || effect.target !== "settings")
+    throw new Error(
+      "section and item go with target settings: section names the Settings section, and item one row there.",
+    );
+  const refusal = settingsPlaceRefusal(section, item);
+  if (refusal) throw new Error(refusal);
+  return { section, ...(item ? { item } : {}) };
+}
+
 export function agentEffect(effect: EffectParam): AgentEffect {
   if (effect.kind === "open") {
     if (effect.folder && effect.target !== "projects")
@@ -188,6 +213,7 @@ export function agentEffect(effect: EffectParam): AgentEffect {
       ...(effect.sign_in ? { signIn: signInOf(effect.sign_in) } : {}),
       ...(effect.folder ? { folder: true as const } : {}),
       ...readerFill(effect),
+      ...settingsPlace(effect),
     };
   }
   if (effect.kind === "merge") {
@@ -469,10 +495,15 @@ const requestWriteEffectParam = Type.Object({
   ask: Type.String(),
 });
 
+const settingsPlaceParams = {
+  section: Type.Optional(Type.String()),
+  item: Type.Optional(Type.String()),
+};
 const openEffectParam = Type.Object({
   kind: Type.Literal("open"),
   target: stringEnum(["settings", "subscriptions", "projects"]),
   sign_in: Type.Optional(Type.String()),
+  ...settingsPlaceParams,
 });
 
 /**
@@ -509,6 +540,7 @@ const browserOpenEffectParam = Type.Object({
   kind: Type.Literal("open"),
   target: stringEnum(["settings", "subscriptions", "projects", "browser"]),
   sign_in: Type.Optional(Type.String()),
+  ...settingsPlaceParams,
   ...readerFillParams,
 });
 

@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "7c080db9059e33bf"
+    "25ba177dea5d0157"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -25,6 +25,9 @@ description: 설정의 각 항목에 무엇이 있는지 알려 주고, 일반�
 위아래 화살표로 항목 사이를 이동하고, Escape나 **뒤로**로 설정을 나가요.
 
 "라이트 테마로 바꿔 줘"나 "앰비언트 음악 켜 줘"처럼 일등항해사에게 설정을 바꿔 달라고 부탁할 수도 있어요.
+
+카드가 설정을 바꿔 달라고 할 때, 그 버튼에 포인터를 올리거나 Tab으로 이동하면 **설정 › 연동 › Infinitary 명령**처럼 그 설정이 있는 곳을 알려 줍니다.
+누르면 그 항목이 열리고 설정이 보이며 바로 조작할 수 있습니다. 바꿀지는 여전히 직접 정합니다.
 
 <img class="picture-dark" src="/pictures/settings-dark.webp" alt="일반이 열린 설정: 왼쪽에 일반부터 기기까지의 항목과 그 아래 관찰, 그리고 로그인 시 시작, Dock에 표시, 알림, 받아쓰기, 내 패널, 끝난 작업의 작업 파일 보관, 작업 데이터 완전 삭제, Infinitary 재설정 줄." width="1100" height="764" />
 <img class="picture-light" src="/pictures/settings-light.webp" alt="일반이 열린 설정: 왼쪽에 일반부터 기기까지의 항목과 그 아래 관찰, 그리고 로그인 시 시작, Dock에 표시, 알림, 받아쓰기, 내 패널, 끝난 작업의 작업 파일 보관, 작업 데이터 완전 삭제, Infinitary 재설정 줄." width="1100" height="764" />

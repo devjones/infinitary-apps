@@ -5691,6 +5691,9 @@
     <string name="settingsPhoneStoppedThere">%2$s 请在 %1$s 上的“设置” → “自动化”中重新选择它的集成。</string>
     <string name="settingsPhoneTodayPartial">今天尚未结束</string>
     <string name="settingsPhoneUsageThere">最近的任务和各模型的明细在 %1$s 上的“设置” → “用量”中。</string>
+    <string name="settingsPlaceMissing">这台电脑没有“%1$s”设置。</string>
+    <string name="settingsPlacePath">设置 › %1$s › %2$s</string>
+    <string name="settingsPlaceSection">设置 › %1$s</string>
     <string name="settingsPolicyAddress">策略地址</string>
     <string name="settingsPolicyAddressAnswered">上次应答 %1$s。</string>
     <string name="settingsPolicyAddressApplied">已应用</string>

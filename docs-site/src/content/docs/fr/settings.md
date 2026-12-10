@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "7c080db9059e33bf"
+    "25ba177dea5d0157"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -25,6 +25,9 @@ Les sections sont listées sur la gauche.
 Les flèches haut et bas passent de l’une à l’autre, et Escape ou **Retour** quitte les Réglages.
 
 Vous pouvez aussi demander à votre second de changer un réglage pour vous, par exemple « passe au thème clair » ou « active la musique d’ambiance ».
+
+Quand une carte vous demande de changer un réglage, son bouton indique où se trouve ce réglage, par exemple **Réglages › Intégrations › Commande Infinitary**, quand vous le survolez ou l’atteignez avec Tab.
+Un appui ouvre cette section avec le réglage en vue et sa commande prête ; le changer reste votre choix.
 
 <img class="picture-dark" src="/pictures/settings-dark.webp" alt="Les Réglages ouverts sur Général : les sections sur la gauche, de Général à Appareils avec Observer en dessous, et les lignes Ouvrir à la connexion, Afficher dans le Dock, notification, Dictée, Vos panneaux, Garder les fichiers de travail d’une tâche close, Effacer les données des tâches et Réinitialiser Infinitary." width="1100" height="764" />
 <img class="picture-light" src="/pictures/settings-light.webp" alt="Les Réglages ouverts sur Général : les sections sur la gauche, de Général à Appareils avec Observer en dessous, et les lignes Ouvrir à la connexion, Afficher dans le Dock, notification, Dictée, Vos panneaux, Garder les fichiers de travail d’une tâche close, Effacer les données des tâches et Réinitialiser Infinitary." width="1100" height="764" />

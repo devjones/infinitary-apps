@@ -5691,6 +5691,9 @@
     <string name="settingsPhoneStoppedThere">%2$s連携は、%1$s の「設定 → 自動化」で選び直してください。</string>
     <string name="settingsPhoneTodayPartial">今日はまだ途中です</string>
     <string name="settingsPhoneUsageThere">最近のタスクと各モデルの詳細は、%1$s の「設定 → 使用量」にあります。</string>
+    <string name="settingsPlaceMissing">このコンピューターには「%1$s」の設定はありません。</string>
+    <string name="settingsPlacePath">設定 › %1$s › %2$s</string>
+    <string name="settingsPlaceSection">設定 › %1$s</string>
     <string name="settingsPolicyAddress">ポリシーのアドレス</string>
     <string name="settingsPolicyAddressAnswered">最後の応答 %1$s。</string>
     <string name="settingsPolicyAddressApplied">適用中</string>

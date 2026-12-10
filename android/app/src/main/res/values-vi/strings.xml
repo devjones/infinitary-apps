@@ -5691,6 +5691,9 @@
     <string name="settingsPhoneStoppedThere">%2$s Hãy chọn lại tích hợp của nó trong Cài đặt → Tự động hóa trên %1$s.</string>
     <string name="settingsPhoneTodayPartial">Dữ liệu hôm nay chưa đầy đủ</string>
     <string name="settingsPhoneUsageThere">Các tác vụ gần đây và chi tiết từng mô hình nằm trong Cài đặt → Sử dụng trên %1$s.</string>
+    <string name="settingsPlaceMissing">Máy tính này không có cài đặt “%1$s”.</string>
+    <string name="settingsPlacePath">Cài đặt › %1$s › %2$s</string>
+    <string name="settingsPlaceSection">Cài đặt › %1$s</string>
     <string name="settingsPolicyAddress">Địa chỉ chính sách</string>
     <string name="settingsPolicyAddressAnswered">Trả lời lần cuối %1$s.</string>
     <string name="settingsPolicyAddressApplied">Đã áp dụng</string>

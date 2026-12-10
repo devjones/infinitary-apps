@@ -6686,6 +6686,9 @@
     <string name="settingsPhoneStoppedThere">%2$s اختر تكاملها مجددًا في الإعدادات ← الأتمتة على %1$s.</string>
     <string name="settingsPhoneTodayPartial">اليوم غير مكتمل</string>
     <string name="settingsPhoneUsageThere">المهام الأخيرة وتفاصيل كل نموذج موجودة في الإعدادات ← الاستخدام على %1$s.</string>
+    <string name="settingsPlaceMissing">لا يوجد في هذا الحاسوب إعداد «%1$s».</string>
+    <string name="settingsPlacePath">الإعدادات ‹ %1$s ‹ %2$s</string>
+    <string name="settingsPlaceSection">الإعدادات ‹ %1$s</string>
     <string name="settingsPolicyAddress">عنوان السياسة</string>
     <string name="settingsPolicyAddressAnswered">آخر رد %1$s.</string>
     <string name="settingsPolicyAddressApplied">مطبّقة</string>

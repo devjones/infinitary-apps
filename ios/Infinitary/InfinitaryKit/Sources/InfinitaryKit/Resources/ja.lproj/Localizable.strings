@@ -5092,6 +5092,9 @@
 "settingsPhoneStoppedThere" = "%2$@連携は、%1$@ の「設定 → 自動化」で選び直してください。";
 "settingsPhoneTodayPartial" = "今日はまだ途中です";
 "settingsPhoneUsageThere" = "最近のタスクと各モデルの詳細は、%1$@ の「設定 → 使用量」にあります。";
+"settingsPlaceMissing" = "このコンピューターには「%1$@」の設定はありません。";
+"settingsPlacePath" = "設定 › %1$@ › %2$@";
+"settingsPlaceSection" = "設定 › %1$@";
 "settingsPolicyAddress" = "ポリシーのアドレス";
 "settingsPolicyAddressAnswered" = "最後の応答 %1$@。";
 "settingsPolicyAddressApplied" = "適用中";

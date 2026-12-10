@@ -131,6 +131,12 @@ type ShellCore = {
    */
   settingsItem: { section: string; item: string } | null;
   /**
+   * The row Settings lands on (`src/shared/settingsPlaces.ts`): scrolled into
+   * view, its control ringed and the row marked. Set beside `settingsItem`, so
+   * a section that reads its own item keeps it; consumed once by the screen.
+   */
+  settingsLanding: { section: string; item: string } | null;
+  /**
    * A card asking for a model account's sign-in: Settings -> Intelligence
    * lands on that account's row, or its provider's Add account chip, in the
    * group of the computer it names, and starts the sign-in there
@@ -249,6 +255,7 @@ type ShellCore = {
   setCommandSearchOpen: (open: boolean, cardsOnly?: boolean) => void;
   clearSettingsSection: () => void;
   clearSettingsItem: () => void;
+  clearSettingsLanding: () => void;
   clearAccountArrival: () => void;
   clearPendingUseSavedReset: () => void;
   clearPendingUseSavedResets: () => void;
@@ -378,6 +385,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
   bootCardId: null,
   settingsSection: null,
   settingsItem: null,
+  settingsLanding: null,
   accountArrival: null,
   pendingUseSavedReset: null,
   pendingUseSavedResets: null,
@@ -658,6 +666,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
     }),
   clearSettingsSection: () => set({ settingsSection: null }),
   clearSettingsItem: () => set({ settingsItem: null }),
+  clearSettingsLanding: () => set({ settingsLanding: null }),
   clearAccountArrival: () => set({ accountArrival: null }),
   clearPendingUseSavedReset: () => set({ pendingUseSavedReset: null }),
   clearPendingUseSavedResets: () => set({ pendingUseSavedResets: null }),

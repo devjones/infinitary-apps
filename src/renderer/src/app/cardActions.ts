@@ -53,6 +53,7 @@ import {
 import { isCardOverlayPage } from "../overlay/overlayPage";
 import { openReaderSheet } from "../settings/AllowanceReaderSheet";
 import { arrivalOf } from "../settings/accountArrival";
+import { landingOf } from "../settings/settingsLanding";
 import { askWrapped } from "../settings/wrappedAsk";
 import { readCardsAgain } from "./cardsReadAgain";
 import { picturesRefusal, takePictures, takesAnyFiles, takesPictureSets } from "./composer";
@@ -615,6 +616,8 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
                   },
                 }
               : {}),
+            // A row the shared list names is landed on: in view, ringed and marked.
+            ...landingOf(effect.section ?? openedSection(effect), effect.item),
           });
         }
       } catch (caught) {

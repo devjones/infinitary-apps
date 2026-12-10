@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "7c080db9059e33bf"
+    "25ba177dea5d0157"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -25,6 +25,9 @@ Die Bereiche stehen links untereinander.
 Die Pfeiltasten nach oben und unten wechseln zwischen ihnen, und Escape oder **Zurück** verlässt die Einstellungen.
 
 Du kannst deinen ersten Offizier auch bitten, eine Einstellung für dich zu ändern, etwa „Wechsle zum hellen Design“ oder „Schalte Ambient-Musik ein“.
+
+Wenn eine Karte dich bittet, eine Einstellung zu ändern, nennt ihre Schaltfläche, wo diese Einstellung liegt, etwa **Einstellungen › Integrationen › Infinitary-Befehl**, sobald du darauf zeigst oder sie mit Tab erreichst.
+Ein Klick öffnet diesen Bereich mit der Einstellung im Blick und ihrem Bedienelement bereit; ändern tust du sie weiterhin selbst.
 
 <img class="picture-dark" src="/pictures/settings-dark.webp" alt="Die Einstellungen sind auf „Allgemein“ geöffnet: links die Bereiche von „Allgemein“ bis „Geräte“, darunter „Beobachten“, daneben die Zeilen „Bei Anmeldung starten“, „Im Dock anzeigen“, Benachrichtigung, „Diktat“, „Deine Panels“, „Arbeitsdateien abgeschlossener Aufgaben behalten“, „Aufgabendaten endgültig löschen“ und „Infinitary zurücksetzen“." width="1100" height="764" />
 <img class="picture-light" src="/pictures/settings-light.webp" alt="Die Einstellungen sind auf „Allgemein“ geöffnet: links die Bereiche von „Allgemein“ bis „Geräte“, darunter „Beobachten“, daneben die Zeilen „Bei Anmeldung starten“, „Im Dock anzeigen“, Benachrichtigung, „Diktat“, „Deine Panels“, „Arbeitsdateien abgeschlossener Aufgaben behalten“, „Aufgabendaten endgültig löschen“ und „Infinitary zurücksetzen“." width="1100" height="764" />

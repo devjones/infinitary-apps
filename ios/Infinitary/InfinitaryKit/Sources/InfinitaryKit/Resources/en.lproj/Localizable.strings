@@ -5092,6 +5092,9 @@
 "settingsPhoneStoppedThere" = "%2$@ Pick its integration again in Settings → Automation on %1$@.";
 "settingsPhoneTodayPartial" = "Today is partial";
 "settingsPhoneUsageThere" = "Recent tasks and each model's detail are in Settings → Usage on %1$@.";
+"settingsPlaceMissing" = "This computer has no “%1$@” setting.";
+"settingsPlacePath" = "Settings › %1$@ › %2$@";
+"settingsPlaceSection" = "Settings › %1$@";
 "settingsPolicyAddress" = "Policy address";
 "settingsPolicyAddressAnswered" = "Last answered %1$@.";
 "settingsPolicyAddressApplied" = "Applied";

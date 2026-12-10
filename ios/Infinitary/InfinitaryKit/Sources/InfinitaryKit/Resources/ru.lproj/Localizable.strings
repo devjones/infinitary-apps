@@ -5092,6 +5092,9 @@
 "settingsPhoneStoppedThere" = "%2$@ Снова выберите интеграцию этой автоматизации в разделе «Настройки → Автоматизация» на компьютере %1$@.";
 "settingsPhoneTodayPartial" = "Данные за сегодня неполные";
 "settingsPhoneUsageThere" = "Недавние задачи и подробности по каждой модели — в разделе «Настройки → Использование» на компьютере %1$@.";
+"settingsPlaceMissing" = "На этом компьютере нет настройки «%1$@».";
+"settingsPlacePath" = "Настройки › %1$@ › %2$@";
+"settingsPlaceSection" = "Настройки › %1$@";
 "settingsPolicyAddress" = "Адрес политики";
 "settingsPolicyAddressAnswered" = "Последний ответ %1$@.";
 "settingsPolicyAddressApplied" = "Применена";

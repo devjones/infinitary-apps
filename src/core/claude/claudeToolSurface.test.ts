@@ -586,6 +586,10 @@ const EMIT_CARD_NESTED_CARRIERS: Record<string, string> = {
     "sign_in naming the host whose sign-in the projects section starts, exactly as a not-signed-in refusal's way names it",
   "actions[].effect<open>.folder":
     "folder true with target projects makes a Choose folder button, adding the folder the captain picks as a project",
+  "actions[].effect<open>.section":
+    "section and item with target settings open one Settings row with its control ringed",
+  "actions[].effect<open>.item":
+    "section and item with target settings open one Settings row with its control ringed",
 };
 
 describe("what the Claude client serves the Firstmate equals the source (contract v4.13)", () => {

@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "7c080db9059e33bf"
+    "25ba177dea5d0157"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -25,6 +25,9 @@ description: 設定的每個部分裡有什麼；這裡說明「一般」和「�
 上下方向鍵可以在它們之間移動，按 Escape 或 **返回** 就會離開設定。
 
 你也可以請大副幫你更改設定，例如「切換到淺色主題」或「開啟環境音樂」。
+
+當卡片請你變更某項設定時，指標停在它的按鈕上或用 Tab 移到按鈕上，按鈕會說出這項設定所在的位置，例如 **設定 › 整合 › Infinitary 指令**。
+按下按鈕會開啟那個部分，顯示這項設定並讓它的控制項就緒，改不改仍由你決定。
 
 <img class="picture-dark" src="/pictures/settings-dark.webp" alt="打開在「一般」的設定：左側從「一般」到「裝置」的部分，下方是「觀察」，以及登入時啟動、在 Dock 中顯示、通知、聽寫、你的面板、保留已關閉任務的工作檔案、清除任務資料和重設 Infinitary 這幾列。" width="1100" height="764" />
 <img class="picture-light" src="/pictures/settings-light.webp" alt="打開在「一般」的設定：左側從「一般」到「裝置」的部分，下方是「觀察」，以及登入時啟動、在 Dock 中顯示、通知、聽寫、你的面板、保留已關閉任務的工作檔案、清除任務資料和重設 Infinitary 這幾列。" width="1100" height="764" />

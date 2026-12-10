@@ -6288,6 +6288,9 @@
     <string name="settingsPhoneStoppedThere">%2$s Снова выберите интеграцию этой автоматизации в разделе «Настройки → Автоматизация» на компьютере %1$s.</string>
     <string name="settingsPhoneTodayPartial">Данные за сегодня неполные</string>
     <string name="settingsPhoneUsageThere">Недавние задачи и подробности по каждой модели — в разделе «Настройки → Использование» на компьютере %1$s.</string>
+    <string name="settingsPlaceMissing">На этом компьютере нет настройки «%1$s».</string>
+    <string name="settingsPlacePath">Настройки › %1$s › %2$s</string>
+    <string name="settingsPlaceSection">Настройки › %1$s</string>
     <string name="settingsPolicyAddress">Адрес политики</string>
     <string name="settingsPolicyAddressAnswered">Последний ответ %1$s.</string>
     <string name="settingsPolicyAddressApplied">Применена</string>

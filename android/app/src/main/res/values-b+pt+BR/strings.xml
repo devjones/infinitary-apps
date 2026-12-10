@@ -6089,6 +6089,9 @@
     <string name="settingsPhoneStoppedThere">%2$s Escolha a integração dela de novo em Ajustes → Automação em %1$s.</string>
     <string name="settingsPhoneTodayPartial">Hoje está incompleto</string>
     <string name="settingsPhoneUsageThere">As tarefas recentes e os detalhes de cada modelo estão em Ajustes → Uso em %1$s.</string>
+    <string name="settingsPlaceMissing">Este computador não tem o ajuste “%1$s”.</string>
+    <string name="settingsPlacePath">Ajustes › %1$s › %2$s</string>
+    <string name="settingsPlaceSection">Ajustes › %1$s</string>
     <string name="settingsPolicyAddress">Endereço da política</string>
     <string name="settingsPolicyAddressAnswered">Última resposta %1$s.</string>
     <string name="settingsPolicyAddressApplied">Aplicada</string>

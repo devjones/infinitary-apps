@@ -5092,6 +5092,9 @@
 "settingsPhoneStoppedThere" = "%2$@ Wähl ihre Integration unter Einstellungen → Automatisierung auf %1$@ erneut aus.";
 "settingsPhoneTodayPartial" = "Heute ist unvollständig";
 "settingsPhoneUsageThere" = "Letzte Aufgaben und die Details zu jedem Modell stehen unter Einstellungen → Nutzung auf %1$@.";
+"settingsPlaceMissing" = "Auf diesem Computer gibt es die Einstellung „%1$@“ nicht.";
+"settingsPlacePath" = "Einstellungen › %1$@ › %2$@";
+"settingsPlaceSection" = "Einstellungen › %1$@";
 "settingsPolicyAddress" = "Richtlinienadresse";
 "settingsPolicyAddressAnswered" = "Zuletzt geantwortet %1$@.";
 "settingsPolicyAddressApplied" = "Angewendet";

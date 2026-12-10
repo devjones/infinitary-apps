@@ -5691,6 +5691,9 @@
     <string name="settingsPhoneStoppedThere">%2$s %1$s의 설정 → 자동화에서 연동을 다시 고르세요.</string>
     <string name="settingsPhoneTodayPartial">오늘은 아직 진행 중</string>
     <string name="settingsPhoneUsageThere">최근 작업과 모델별 세부 정보는 %1$s의 설정 → 사용량에 있어요.</string>
+    <string name="settingsPlaceMissing">이 컴퓨터에는 ‘%1$s’ 설정이 없습니다.</string>
+    <string name="settingsPlacePath">설정 › %1$s › %2$s</string>
+    <string name="settingsPlaceSection">설정 › %1$s</string>
     <string name="settingsPolicyAddress">정책 주소</string>
     <string name="settingsPolicyAddressAnswered">마지막 응답 %1$s.</string>
     <string name="settingsPolicyAddressApplied">적용됨</string>

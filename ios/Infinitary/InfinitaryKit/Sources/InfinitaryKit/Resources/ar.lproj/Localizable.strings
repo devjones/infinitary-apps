@@ -5092,6 +5092,9 @@
 "settingsPhoneStoppedThere" = "%2$@ اختر تكاملها مجددًا في الإعدادات ← الأتمتة على %1$@.";
 "settingsPhoneTodayPartial" = "اليوم غير مكتمل";
 "settingsPhoneUsageThere" = "المهام الأخيرة وتفاصيل كل نموذج موجودة في الإعدادات ← الاستخدام على %1$@.";
+"settingsPlaceMissing" = "لا يوجد في هذا الحاسوب إعداد «%1$@».";
+"settingsPlacePath" = "الإعدادات ‹ %1$@ ‹ %2$@";
+"settingsPlaceSection" = "الإعدادات ‹ %1$@";
 "settingsPolicyAddress" = "عنوان السياسة";
 "settingsPolicyAddressAnswered" = "آخر رد %1$@.";
 "settingsPolicyAddressApplied" = "مطبّقة";

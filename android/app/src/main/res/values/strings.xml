@@ -5890,6 +5890,9 @@
     <string name="settingsPhoneStoppedThere">%2$s Pick its integration again in Settings → Automation on %1$s.</string>
     <string name="settingsPhoneTodayPartial">Today is partial</string>
     <string name="settingsPhoneUsageThere">Recent tasks and each model\'s detail are in Settings → Usage on %1$s.</string>
+    <string name="settingsPlaceMissing">This computer has no “%1$s” setting.</string>
+    <string name="settingsPlacePath">Settings › %1$s › %2$s</string>
+    <string name="settingsPlaceSection">Settings › %1$s</string>
     <string name="settingsPolicyAddress">Policy address</string>
     <string name="settingsPolicyAddressAnswered">Last answered %1$s.</string>
     <string name="settingsPolicyAddressApplied">Applied</string>

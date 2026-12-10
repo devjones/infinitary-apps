@@ -142570,6 +142570,103 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Recent tasks and each model's detail are in Settings → Usage on ${home}.`;
   }
+  function settingsPlaceMissing(input2) {
+    const setting = input2.setting;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوجد في هذا الحاسوب إعداد «${setting}».`;
+      case "de":
+        return `Auf diesem Computer gibt es die Einstellung „${setting}“ nicht.`;
+      case "es":
+        return `Esta computadora no tiene el ajuste «${setting}».`;
+      case "fr":
+        return `Cet ordinateur n’a pas le réglage « ${setting} ».`;
+      case "ja":
+        return `このコンピューターには「${setting}」の設定はありません。`;
+      case "ko":
+        return `이 컴퓨터에는 ‘${setting}’ 설정이 없습니다.`;
+      case "pt-BR":
+        return `Este computador não tem o ajuste “${setting}”.`;
+      case "ru":
+        return `На этом компьютере нет настройки «${setting}».`;
+      case "vi":
+        return `Máy tính này không có cài đặt “${setting}”.`;
+      case "zh-Hans":
+        return `这台电脑没有“${setting}”设置。`;
+      case "zh-Hant":
+        return `這台電腦沒有「${setting}」設定。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ĥáš ñö “${setting}” šéţţîñĝ. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer has no “‬${setting}‮” setting.‬`;
+    }
+    return `This computer has no “${setting}” setting.`;
+  }
+  function settingsPlacePath(input2) {
+    const section = input2.section;
+    const setting = input2.setting;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإعدادات ‹ ${section} ‹ ${setting}`;
+      case "de":
+        return `Einstellungen › ${section} › ${setting}`;
+      case "es":
+        return `Configuración › ${section} › ${setting}`;
+      case "fr":
+        return `Réglages › ${section} › ${setting}`;
+      case "ja":
+        return `設定 › ${section} › ${setting}`;
+      case "ko":
+        return `설정 › ${section} › ${setting}`;
+      case "pt-BR":
+        return `Ajustes › ${section} › ${setting}`;
+      case "ru":
+        return `Настройки › ${section} › ${setting}`;
+      case "vi":
+        return `Cài đặt › ${section} › ${setting}`;
+      case "zh-Hans":
+        return `设置 › ${section} › ${setting}`;
+      case "zh-Hant":
+        return `設定 › ${section} › ${setting}`;
+      case "en-XA":
+        return `[Šéţţîñĝš › ${section} › ${setting} ~~~~~]`;
+      case "ar-XB":
+        return `‮Settings › ‬${section}‮ › ‬${setting}`;
+    }
+    return `Settings › ${section} › ${setting}`;
+  }
+  function settingsPlaceSection(input2) {
+    const section = input2.section;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإعدادات ‹ ${section}`;
+      case "de":
+        return `Einstellungen › ${section}`;
+      case "es":
+        return `Configuración › ${section}`;
+      case "fr":
+        return `Réglages › ${section}`;
+      case "ja":
+        return `設定 › ${section}`;
+      case "ko":
+        return `설정 › ${section}`;
+      case "pt-BR":
+        return `Ajustes › ${section}`;
+      case "ru":
+        return `Настройки › ${section}`;
+      case "vi":
+        return `Cài đặt › ${section}`;
+      case "zh-Hans":
+        return `设置 › ${section}`;
+      case "zh-Hant":
+        return `設定 › ${section}`;
+      case "en-XA":
+        return `[Šéţţîñĝš › ${section} ~~~~]`;
+      case "ar-XB":
+        return `‮Settings › ‬${section}`;
+    }
+    return `Settings › ${section}`;
+  }
   function settingsPolicyAddress() {
     switch (currentLanguage()) {
       case "ar":
@@ -202856,6 +202953,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPhoneStoppedThere,
     settingsPhoneTodayPartial,
     settingsPhoneUsageThere,
+    settingsPlaceMissing,
+    settingsPlacePath,
+    settingsPlaceSection,
     settingsPolicyAddress,
     settingsPolicyAddressAnswered,
     settingsPolicyAddressApplied,
@@ -208552,6 +208652,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPhoneStoppedThere": ["home", "reason"],
     "settingsPhoneTodayPartial": [],
     "settingsPhoneUsageThere": ["home"],
+    "settingsPlaceMissing": ["setting"],
+    "settingsPlacePath": ["section", "setting"],
+    "settingsPlaceSection": ["section"],
     "settingsPolicyAddress": [],
     "settingsPolicyAddressAnswered": ["when"],
     "settingsPolicyAddressApplied": [],
@@ -218987,7 +219090,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       value: strictObject({ task: string().trim().min(1).max(64) })
     },
     "show-settings": {
-      line: `Open Settings in the captain's window on a section when they ask to see it: section is one of ${Object.keys(SETTINGS_SECTION_NAMES).join(", ")} (subscriptions is Intelligence; observe only on a build that has it). A window that does not offer that section opens nothing. item opens one thing there: a project's or repository's id in projects, a computer's id in devices, a page in secrets (decisions, phone, history, copy), an automation's id, or kept:<id> for a kept job, in automation, or reader:<account id> in subscriptions for that account's allowance reader sheet. It changes nothing; every control there stays the captain's.`
+      line: `Open Settings in the captain's window on a section when they ask to see it: section is one of ${Object.keys(SETTINGS_SECTION_NAMES).join(", ")} (subscriptions is Intelligence; observe only on a build that has it). A window that does not offer that section opens nothing. item opens one thing there: a project's or repository's id in projects, a computer's id in devices, a page in secrets (decisions, phone, history, copy), an automation's id, or kept:<id> for a kept job, in automation, or reader:<account id> in subscriptions for that account's allowance reader sheet, or a row an open effect's item names, such as inbox in integrations, with its control ringed. It changes nothing; every control there stays the captain's.`
     }
   });
   const CARD_DATA_HOST = "data";
