@@ -169,12 +169,14 @@ else {
       const rows = [];
       for (const [id, answer] of Object.entries(answers)) {
         const c = cases.find((k) => k.id === id)!;
+        const fork = await forkOf(c);
         rows.push({
           id,
           arm: answer.arm,
           tool: answer.tool,
           firstUse: answer.firstUse,
-          score: next.scoreNextCall(await forkOf(c), answer.observed, answer.ended),
+          helpInView: next.helpInView(fork),
+          score: next.scoreNextCall(fork, answer.observed, answer.ended),
         });
       }
       const verdict = next.nextCallVerdict(rows, reviews);
