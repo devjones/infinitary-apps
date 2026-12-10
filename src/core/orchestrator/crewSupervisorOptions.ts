@@ -187,7 +187,6 @@ export type FirstmateHooks = {
   cardPlaced?: () => void;
 };
 
-/** The account-selection surface the supervisor consumes (AccountSelector). */
 /** What `AccountAttachment.signInHold` names: the account, its provider and the cut-off holding it. */
 export type SignInHold = {
   account: string;
@@ -196,6 +195,7 @@ export type SignInHold = {
   resetsAt?: number;
 };
 
+/** The account-selection surface the supervisor consumes (AccountSelector). */
 export type AccountAttachment = {
   /**
    * `crew` names the routed model, so its accounts rank in that model's

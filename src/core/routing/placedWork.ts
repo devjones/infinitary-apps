@@ -106,7 +106,6 @@ export class PlacedWorkScores {
   /** The work snapshot owns these reads, never a later routing evaluation. */
   private readonly evaluations = new WeakMap<PlacedWorkData, Evaluation>();
   private readonly observations = new Map<string, QuotaSnapshotView>();
-  private readonly seen = new Map<string, QuotaSnapshotView>();
   constructor(
     private readonly db: AppDatabase,
     private readonly settings: Pick<SettingsStore, "getAllowancePrices" | "setAllowancePrices">,
@@ -129,8 +128,6 @@ export class PlacedWorkScores {
    * kept apart, so the work running there charges its own accounts.
    */
   observe(source: string, snapshot: QuotaSnapshotView): void {
-    if (this.seen.get(source) === snapshot) return;
-    this.seen.set(source, snapshot);
     if (this.background) {
       this.observations.set(source, snapshot);
       void this.prepare([]).catch((error) =>

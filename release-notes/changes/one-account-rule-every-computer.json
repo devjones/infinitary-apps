@@ -3,13 +3,14 @@
     {
       "id": "one-account-rule-every-computer",
       "kind": "fix",
-      "title": "Accounts on your other computers are chosen as carefully as this one's",
-      "body": "On a computer that runs work, Firstmate now counts the tasks already running on each account before choosing one, keeps taking turns between equal accounts after a restart, and reads a session's refusal or extra usage right away, as it does on this computer. When a model is unavailable there because its sign-in stopped working, the task's note now says why, and a task waits for a lost sign-in on this computer instead of failing to start.",
-      "area": "subscriptions",
-      "noPicture": "The change is in which account a task picks and the words of its notes; no screen changes.",
+      "area": "devices",
+      "title": "Work on your other computers picks a Claude account the way this Mac does",
+      "body": "A task that runs on another computer now picks among that computer's own subscriptions by the same rule this Mac uses: your preferred account while it has room, then the one with the most allowance left, taking turns among equal ones and skipping any that is used up. It also waits there as tasks here do, until its model or that computer's allowance has room again. Before, a task there could get an account whose allowance was already spent and fail to start while another account there had room.",
+      "noPicture": "This changes which account a task on another computer uses, not how any view looks.",
       "provenance": {
         "origin": "change"
       }
     }
-  ]
+  ],
+  "exclusions": []
 }

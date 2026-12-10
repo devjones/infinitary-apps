@@ -47,10 +47,10 @@ export function formatResetText(resetsAtMs: number, now: number): string | undef
   return `resets ${days[reset.getDay()]}`;
 }
 
-/** What an Amazon Bedrock row says about its bill; the month's spend follows as every pay-per-use row's (`accountSpendSchema`). */
 /** A reading older than this is last-known rather than current, on every computer. */
 export const READING_STALE_AFTER_MS = 30 * 60 * 1000;
 
+/** What an Amazon Bedrock row says about its bill; the month's spend follows as every pay-per-use row's (`accountSpendSchema`). */
 export const BEDROCK_BILLED = "Billed by use on your AWS account.";
 
 /**

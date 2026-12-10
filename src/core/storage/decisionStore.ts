@@ -6,6 +6,7 @@ import { z } from "zod";
 import type { WakeFacts } from "../orchestrator/wakes";
 import type { ChargeFact } from "../routing/placedWork";
 import type { AppDatabase } from "./db";
+import { indexedBy } from "./indexReadiness";
 import { prepared } from "./statements";
 
 /**
@@ -456,7 +457,7 @@ export class DecisionStore {
     // i18n-exempt: a statement, never shown
     const row = this.db
       .prepare(
-        `SELECT at FROM decisions INDEXED BY decisions_account_pick
+        `SELECT at FROM decisions ${indexedBy(this.db, "decisions_account_pick")}
          WHERE kind = 'account' AND account_id = ? ORDER BY at DESC LIMIT 1`,
       )
       .get(account) as { at: number } | undefined;

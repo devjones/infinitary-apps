@@ -237,20 +237,11 @@ export class AccountSelectors {
     const placedWork = this.options.placedWork;
     return new AccountSelector({
       pool,
-      quota:
-        deviceId === null || !placedWork
-          ? quota
-          : {
-              // The work running there charges this computer's own reading,
-              // kept apart from every other computer's.
-              latest: () => {
-                const said = facts()?.quota;
-                if (said) placedWork.observe(deviceId, said);
-                return quota.latest();
-              },
-            },
+      quota,
       ...(accountModels ? { accountModels } : {}),
       ...(placedWork ? { placedWork } : {}),
+      // The work running there charges this computer's own reading, which the
+      // home observes as each computer says its sign-ins.
       ...(placedWork && deviceId !== null ? { placedSource: deviceId } : {}),
       // The first mate never runs on a computer that runs work.
       flagshipAccountId:

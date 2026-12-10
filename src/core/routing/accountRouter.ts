@@ -168,9 +168,9 @@ export class AccountSelector {
    * The account `selectForSpawn` would pick, with its writes kept apart: a
    * move that may still be abandoned after the pick - a stop, a quit or
    * another move meanwhile - writes the decision row (`record`) in the
-   * move's own transaction, and marks the account selected (`selected`, a
-   * file write no transaction rolls back) only once that transaction
-   * committed, so an abandoned move leaves neither.
+   * move's own transaction, and marks the account selected (`selected`,
+   * the turn-taking mark no transaction rolls back) only once that
+   * transaction committed, so an abandoned move leaves neither.
    */
   async pickForSpawn(
     taskId: string,

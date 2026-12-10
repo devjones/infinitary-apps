@@ -869,16 +869,20 @@ export class CrewSessions {
     const machine = this.core.facts.machineOf(record.id);
     // A custom connection lives on the computer the task runs on: one that
     // computer no longer lists is gone there, as one removed here is here.
-    // There, only a binding it names can be gone: a move clears it before
-    // the task resumes on the account the move chose.
+    // There, only a binding it names can be gone, and only once that
+    // computer said what it holds since this Mac started: a move clears the
+    // binding before the task resumes on the account the move chose, and a
+    // computer that said nothing yet has removed nothing known here.
     const here = machine === LOCAL_MACHINE_ID;
-    const customThere = here ? undefined : this.accountThere(machine, record.id);
+    const customThere = here || !custom ? undefined : this.accountThere(machine, record.id);
     const accounts = this.core.options.accounts;
+    const goneThere =
+      customThere !== undefined &&
+      (await this.core.options.machines?.signInsOf(machine).catch(() => null)) != null &&
+      !accounts?.labelOf(customThere, machine);
     if (
       custom &&
-      (here
-        ? !record.accountId || !accounts?.labelOf(record.accountId, null)
-        : customThere !== undefined && !accounts?.labelOf(customThere, machine))
+      (here ? !record.accountId || !accounts?.labelOf(record.accountId, null) : goneThere)
     )
       throw new Error(
         "This task’s custom connection was disconnected. It cannot resume on another server automatically.",
@@ -973,8 +977,10 @@ export class CrewSessions {
     if (superseded())
       throw new Error("This task's crewmate was let go while its conversation opened.");
     // Use on: a reopen it left with no allowed account waits as a start would (`bindHere` there).
+    // An account a computer that runs work binds is named by its own id there, which names
+    // none of this Mac's, so its Use on is read where that computer binds it.
     const leftOut =
-      attachment.leftOut || accountLeftOut(this.core, record.id, attachment.accountId);
+      attachment.leftOut || (local && accountLeftOut(this.core, record.id, attachment.accountId));
     if (!target && leftOut) {
       const wait = boundLeftOutWait(this.core, record);
       sayLeftOutOnce(this.core, record);

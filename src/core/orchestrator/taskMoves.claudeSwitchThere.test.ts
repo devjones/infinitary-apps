@@ -23,7 +23,7 @@ fakeCrewTimersEachTest();
 // by itself when the account actually runs out (INF-8296's approved plan,
 // "First mate and crew", built on computers that run work at the
 // captain's answer on the review of INF-8491).
-async function idleOnTheMinisSpentAccount(proUseOn?: string[]) {
+async function idleOnTheMinisSpentAccount(proUseOn?: string[], resumeOn?: string) {
   const fable = { provider: CLAUDE_PROVIDER_ID, id: "claude-fable-5-1" };
   const crewmate = fakeCrewmate({ model: fable });
   const h = setup(crewmate, { routeResult: { choice: fable, bucket: "premium", rule: "R0" } });
@@ -92,7 +92,7 @@ async function idleOnTheMinisSpentAccount(proUseOn?: string[]) {
     {
       ...(h.router ? { router: h.router as unknown as import("../routing/router").Router } : {}),
       machines,
-      ...(proUseOn ? { accounts: limitedAccounts(proUseOn) } : {}),
+      ...(proUseOn ? { accounts: limitedAccounts(proUseOn, resumeOn) } : {}),
     },
   );
   return { h, fresh, taskId, opened, fable };
@@ -100,7 +100,7 @@ async function idleOnTheMinisSpentAccount(proUseOn?: string[]) {
 
 // The real Use on reader over the computer's own accounts as it said them,
 // with the task in the project "skill-packs".
-function limitedAccounts(proUseOn: string[]) {
+function limitedAccounts(proUseOn: string[], resumeOn?: string) {
   const limits = accountLimits({
     home: () => [],
     there: () => [
@@ -110,7 +110,8 @@ function limitedAccounts(proUseOn: string[]) {
   });
   return {
     selectForSpawn: () => undefined,
-    reselectForResume: () => ({ changed: false }),
+    reselectForResume: () =>
+      resumeOn ? { accountId: resumeOn, changed: true } : { changed: false },
     labelOf: () => undefined,
     allowsTask: (accountId: string) => limits.allows(accountId, "skill-packs"),
   };
@@ -186,6 +187,21 @@ describe("the move by itself of work on a spent Claude account on a computer tha
       "host",
       m.crewmateClaudeRanOutMoved({ from: "max@example.com", account: "pro@example.com" }),
     ]);
+    await fresh.disposeAll();
+  });
+});
+
+// INF-11370's review: an account a computer that runs work binds is named
+// there by its own id, which names none of this Mac's, so a resume there is
+// held only where that computer binds it (`accountLeftOut`, `bindHere`).
+describe("a resume on a computer that runs work, read by the real Use on reader", () => {
+  it("opens on that computer's account whose Use on allows the task's project", async () => {
+    const { fresh, taskId, opened } = await idleOnTheMinisSpentAccount(["skill-packs"], "pro");
+    await fresh.sessions.resumeTask(taskId);
+    expect(opened.at(-1)).toMatchObject({
+      machine: "mac-mini",
+      binding: { backend: "claude", accountId: "pro" },
+    });
     await fresh.disposeAll();
   });
 });
