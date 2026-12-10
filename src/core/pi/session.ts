@@ -771,8 +771,10 @@ class PiRollingSession implements ModelSession {
 
   /**
    * Whether the conversation and this prompt fit the model's context window
-   * less `reserve`, the session's compaction reserve (Pi's 16,384, or a
-   * custom connection's own, `budgetCustomCompaction`)
+   * less the smaller of Pi's 16,384 and `reserve`, the session's compaction
+   * reserve: a custom connection's small window reserves less
+   * (`budgetCustomCompaction`), and a reserve a connection file states above
+   * Pi's own leaves the room as it is
    * (docs/inbox.md, "The honest retry"), shortened first by Pi's own
    * compactor when they do not. A conversation that alone already passes the
    * window is never compacted: the summary request would carry all of it,
@@ -791,7 +793,7 @@ class PiRollingSession implements ModelSession {
   ): Promise<true | { error: string; contextOverflow?: true }> {
     const window = this.session.model?.contextWindow ?? 0;
     if (window <= 0) return true;
-    const room = window - reserve;
+    const room = window - Math.min(reserve, DEFAULT_COMPACTION_SETTINGS.reserveTokens);
     const measure = async () => {
       const input = await this.nextInput(text, parts);
       const total = inputTokens(input);
