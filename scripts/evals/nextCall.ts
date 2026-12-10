@@ -377,6 +377,45 @@ export async function withHelpReads(fork: NextCallFork): Promise<NextCallFork> {
   return { ...fork, entries };
 }
 
+/** The client's row where it compacted the session, naming the messages it kept past the summary. */
+type CompactBoundary = Entry & {
+  subtype?: string;
+  compactMetadata?: { preservedMessages?: { uuids?: string[] } };
+};
+
+/**
+ * Whether the history a commands fork resumes on still shows the model a help read of the target's
+ * command. The client resumes a compacted session from its last compaction boundary, with the
+ * summary and the few messages that compaction kept, so a help read before the boundary is out of
+ * the model's view even though the history holds it (`nextCallVerdict`).
+ */
+export function helpInView(fork: Pick<NextCallFork, "arm" | "entries" | "target">): boolean {
+  if (fork.arm !== "commands") return false;
+  const command = appCommandForTool(fork.target.tool)?.command;
+  const boundary = fork.entries.findLastIndex(
+    (entry) => entry.type === "system" && (entry as CompactBoundary).subtype === "compact_boundary",
+  );
+  const kept = new Set(
+    boundary < 0
+      ? []
+      : ((fork.entries[boundary] as CompactBoundary).compactMetadata?.preservedMessages?.uuids ?? []),
+  );
+  return fork.entries.some(
+    (entry, index) =>
+      (index > boundary || (entry.uuid !== undefined && kept.has(entry.uuid))) &&
+      entry.type === "assistant" &&
+      !entry.isSidechain &&
+      contentOf(entry).some(
+        (block) =>
+          block.type === "tool_use" &&
+          block.name === CLAUDE_SHELL &&
+          readCalls("commands", { name: block.name, input: block.input }).some(
+            (reading) => reading.kind === "help" && reading.command === command,
+          ),
+      ),
+  );
+}
+
 /** One help read of `command` and its answer `text`, as rows the client writes, before `before`. */
 function helpRead(before: Linked, command: string, text: string, parent: string | null | undefined): [Linked, Linked] {
   if (/\nCommand exited with code \d+\s*$/.test(text)) throw new Error(`The bridge refused ${command} --help`);
@@ -839,14 +878,24 @@ export function scoreNextCall(
 /** A reader's account of one miss: whether the command form caused it, and the cause in a few words. */
 export type MissReview = { commandForm: boolean; cause: string };
 
-export type NextCallRow = { id: string; arm: ToolArm; tool: string; firstUse: boolean; score: NextCallScore };
+export type NextCallRow = {
+  id: string;
+  arm: ToolArm;
+  tool: string;
+  firstUse: boolean;
+  /** Whether the fork's history still shows the model its command's help (`helpInView`). */
+  helpInView: boolean;
+  score: NextCallScore;
+};
 
 /**
  * The layer's pass rule, fixed before any live run (INF-9584's approved plan, layer 2): commands
  * match within 10 points of tools; no miss the command form caused shares its cause with another;
  * no case makes more than one malformed call after a help read; and no case spends more requests on
- * help than one at its command's first use and none after. A failed fork, or a commands miss with no
- * review, leaves the layer unread rather than passed.
+ * help than one at its command's first use and none after. A help read counts as a re-read only
+ * while the earlier help is in view (the captain's later ruling, INF-11548): past first use, a case
+ * whose command's help a compaction hid may read it once, as at first use. A failed fork, or a
+ * commands miss with no review, leaves the layer unread rather than passed.
  */
 export function nextCallVerdict(
   rows: readonly NextCallRow[],
@@ -879,9 +928,15 @@ export function nextCallVerdict(
   for (const row of commands) {
     if (row.score.malformedAfterHelp > 1)
       reasons.push(`${row.id} made ${row.score.malformedAfterHelp} malformed calls after a help read`);
-    if (row.score.formRequests > (row.firstUse ? 1 : 0))
+    if (row.score.formRequests > (row.firstUse || !row.helpInView ? 1 : 0))
       reasons.push(
-        `${row.id} spent ${row.score.formRequests} requests on help${row.firstUse ? " at its command's first use" : " after its command's first use"}`,
+        `${row.id} spent ${row.score.formRequests} requests on help${
+          row.firstUse
+            ? " at its command's first use"
+            : row.helpInView
+              ? " with its command's help in view"
+              : " after a compaction hid its command's help"
+        }`,
       );
   }
   return { verdict: reasons.length ? "fail" : unread ? "unread" : "pass", reasons, rates };
