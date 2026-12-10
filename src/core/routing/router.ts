@@ -1,5 +1,6 @@
+import type { ApprovalMode } from "@shared/approvalMode";
 import { findNamedOffering, offeringKey, type Slot, slotSchema } from "@shared/modelSlots";
-import { providerFencesReaders } from "@shared/providers";
+import { backendForProvider, providerFencesReaders } from "@shared/providers";
 import {
   type CatalogModelView,
   type IntelligenceBucket,
@@ -10,6 +11,7 @@ import {
 import { CREW_NEAR_FLOOR_PERCENT } from "@shared/quotaSignals";
 import type { RuleId, WorkShape } from "@shared/routingPolicy";
 import type { QuotaService } from "../quota/quotaService";
+import { LOCAL_MACHINE_ID } from "../session/session";
 import type { DecisionStore, RoutingCandidateFact, SelectionFacts } from "../storage/decisionStore";
 import type { SettingsStore } from "../storage/settingsStore";
 import {
@@ -63,6 +65,12 @@ export type RouteResult = {
    * model no account serves leaves it unset.
    */
   useOnOnly?: true;
+  /**
+   * Set when the crew's approval mode alone (`Router` option `crewMode`)
+   * keeps from the task every model it could take where it runs, or the one
+   * it names: only Claude takes a crewmate outside Full access.
+   */
+  approvalOnly?: ApprovalMode;
   /** The policy row that asked for this tier (S2), for the record. */
   rule: RuleId;
   /** Why a review's preferred model did not take the turn (`RoutingDecision.preferPassed`). */
@@ -254,6 +262,13 @@ export class Router {
        * past its spent allowance (`RoutePreview.creditsAt`).
        */
       onCreditsAt?: (piProviders: string[], deviceId?: string) => void;
+      /**
+       * The crew's approval mode on a computer, by id (docs/managed-policy.md,
+       * "Approval modes"): under any mode but Full access only Claude's
+       * client, which asks for the mode itself, takes a crewmate, so every
+       * other model is left out of routing there.
+       */
+      crewMode?: (machineId: string) => ApprovalMode;
     },
   ) {}
 
@@ -388,12 +403,15 @@ export class Router {
         ? (model: { provider: string; id: string }) => asked(model) && forTask(model)
         : (asked ?? forTask);
     const reader = shape.unsafe_data_reader === true;
+    const approval = this.crewModeOn(options.pool?.deviceId);
+    const approves = (model: { provider: string }) => this.approvesModel(model, approval);
     const kept = <T extends { provider: string; id: string }>(models: T[]): T[] =>
       models.filter(
         (model) =>
           (!without || model.provider !== without) &&
           (!only || only(model)) &&
-          (!reader || providerFencesReaders(servedProviderOf(model.provider))),
+          (!reader || providerFencesReaders(servedProviderOf(model.provider))) &&
+          approves(model),
       );
     const rawCatalog = options.pool
       ? options.pool.catalog
@@ -427,6 +445,7 @@ export class Router {
         ? pooled.filter(
             (model) =>
               !forTask(model) &&
+              approves(model) &&
               (!asked || asked(model)) &&
               (!reader || providerFencesReaders(servedProviderOf(model.provider))),
           )
@@ -442,6 +461,20 @@ export class Router {
     const useOnOnly = modelId
       ? !askPin && findNamedOffering(modelId, leftOut) !== undefined
       : available.length === 0 && leftOut.length > 0;
+    // What the crew's approval mode alone keeps from this task.
+    const unapproved = pooled.filter(
+      (model) =>
+        !approves(model) &&
+        (!only || only(model)) &&
+        (!reader || providerFencesReaders(servedProviderOf(model.provider))),
+    );
+    const approvalOnly =
+      !useOnOnly &&
+      (modelId
+        ? !askPin && findNamedOffering(modelId, unapproved) !== undefined
+        : available.length === 0 && unapproved.length > 0)
+        ? approval
+        : undefined;
     // R0's tier is whichever slot the named model sits in; a model in no
     // slot (off, but still pinnable) leaves the engine's medium default.
     const bucket = tier.bucket ?? (askPin ? this.slotOf(askPin) : undefined);
@@ -490,6 +523,7 @@ export class Router {
       askPin,
       without,
       useOnOnly,
+      approvalOnly,
       preferMissing: Boolean(shape.review_model && !prefer),
       pooled,
     };
@@ -507,6 +541,7 @@ export class Router {
       askPin,
       without,
       useOnOnly,
+      approvalOnly,
       preferMissing,
       pooled,
     } = this.inputFor(prompt, shape, options);
@@ -551,6 +586,10 @@ export class Router {
         : tier.reason,
       ...(options.pool ? [`routed among ${options.pool.note}`] : []),
       ...(without ? [`left out ${without}, the provider the task moved off`] : []),
+      ...(approvalOnly
+        ? // i18n-exempt: a routing reason for the record and the first mate, in English like the rest
+          [`left out every model but Claude's: the crew's approval mode is ${approvalOnly}`]
+        : []),
     );
     const spentAt = spentAtLevel(decision, options.pool);
     const spent = decision.choice
@@ -577,6 +616,7 @@ export class Router {
       ...(decision.choice ? { choice: decision.choice } : {}),
       ...(decision.preferPassed ? { preferPassed: decision.preferPassed } : {}),
       ...(useOnOnly ? { useOnOnly: true as const } : {}),
+      ...(approvalOnly ? { approvalOnly } : {}),
       ...(spent ? { spent } : {}),
     };
     // A named model first, then saved pins in their order, then the existing
@@ -684,6 +724,16 @@ export class Router {
     };
   }
 
+  /** The crew's approval mode on a computer, or on this one when it names none. */
+  private crewModeOn(machineId: string | undefined): ApprovalMode {
+    return this.options.crewMode?.(machineId ?? LOCAL_MACHINE_ID) ?? "full";
+  }
+
+  /** Whether a crewmate on this model's backend may run under the mode: any at Full access, else Claude's alone. */
+  private approvesModel(model: { provider: string }, mode: ApprovalMode): boolean {
+    return mode === "full" || backendForProvider(servedProviderOf(model.provider)) === "claude";
+  }
+
   /**
    * Whether routing would still place `ref` at all (docs/routing.md, "A
    * model that left every level"): a Settings pin names it, a level in
@@ -697,7 +747,14 @@ export class Router {
    * defaults leaving the model out while an account has not said what it
    * serves - so whether the defaults hold it is not known until it is.
    */
-  holdsAtALevel(ref: PiModelRef, available?: readonly PiModelRef[]): boolean | undefined {
+  holdsAtALevel(
+    ref: PiModelRef,
+    available?: readonly PiModelRef[],
+    machineId?: string,
+  ): boolean | undefined {
+    // A model the crew's approval mode there leaves out is held by nothing,
+    // a pin included, so its task routes again among those that take it.
+    if (!this.approvesModel(ref, this.crewModeOn(machineId))) return false;
     const key = servedModelKey(ref);
     if (this.options.settings.getRoutingSettings().pins.some((pin) => servedModelKey(pin) === key))
       return true;
@@ -725,6 +782,7 @@ export class Router {
     const available = this.options.availableModels();
     return JSON.stringify([
       this.options.settings.getRoutingSettings(),
+      this.crewModeOn(undefined),
       this.options.poolRead?.() ?? null,
       this.options.slots?.state() ?? null,
       (this.options.quota.latestModels()?.models ?? []).map(

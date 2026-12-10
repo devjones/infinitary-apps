@@ -1,5 +1,7 @@
+import { allowedApprovalModes, autoReviewOverLimit } from "@shared/approvalMode";
 import { formatDateTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
+import type { EffectivePolicy } from "@shared/managedPolicy";
 import {
   allSources,
   type ManagedPolicy,
@@ -15,6 +17,7 @@ import {
 import type { UsageReporting } from "@shared/usage";
 import { type ReactNode, useEffect, useState } from "react";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
+import { approvalModeWords } from "./crewActionsWords";
 import { policySourceWords, useManagedPolicy } from "./policyLock";
 import { ROW_GAP, SECTION_GAP, SETTINGS_QUIET_TEXT, SectionLabel, SettingRow } from "./settingRows";
 
@@ -48,11 +51,15 @@ function Detail({ children, mono = false }: { children: ReactNode; mono?: boolea
 /**
  * A key's words in its rows: a switch also says what it turns off, and
  * `limits` marks a switch that narrows its part rather than turning it off,
- * so its row says Limited.
+ * so its row says Limited. A list may say what it comes to itself
+ * (`describe`, given the whole effective policy), and a key of named lists
+ * always does.
  */
 export type PolicyKeyWords<R extends PolicyKeyRule> = R extends { kind: "switch" }
   ? { title: () => string; off: () => string; limits?: boolean }
-  : { title: () => string };
+  : R extends { kind: "lists" }
+    ? { title: () => string; describe: (effective: Record<string, unknown>) => string }
+    : { title: () => string; describe?: (effective: Record<string, unknown>) => string };
 
 const KEY_WORDS: {
   [K in ManagedPolicyKey]: PolicyKeyWords<(typeof POLICY_KEY_RULES)[K]>;
@@ -82,6 +89,29 @@ const KEY_WORDS: {
     title: m.settingsPolicyBrowserEngine,
     off: m.settingsPolicyBrowserEngineOff,
   },
+  allowedApprovalModes: {
+    title: m.settingsCrewActions,
+    // What the crew may run under, an unreadable source and review rules past their caps counted.
+    describe: (effective) =>
+      m.settingsPolicyListAllowedOnly({
+        items: allowedApprovalModes(effective as EffectivePolicy)
+          .map(approvalModeWords)
+          .join(", "),
+      }),
+  },
+  autoReview: {
+    title: m.settingsPolicyAutoReview,
+    describe: (effective) => {
+      const rules = (effective as EffectivePolicy).autoReview;
+      if (autoReviewOverLimit(rules)) return m.settingsPolicyAutoReviewOverLimit();
+      return m.settingsPolicyAutoReviewRules({
+        environment: String(rules.environment.length),
+        allow: String(rules.allow.length),
+        softDeny: String(rules.soft_deny.length),
+        hardDeny: String(rules.hard_deny.length),
+      });
+    },
+  },
 };
 
 /** What a list comes to, in words: what it allows only, that it allows nothing, or what it blocks. */
@@ -110,7 +140,7 @@ export function PolicyKeyRows<T extends PolicyRules>({
   rules: T;
   words: { [K in keyof T]: PolicyKeyWords<T[K]> };
 }) {
-  const effective = policy.effective as Record<string, boolean | string[] | null>;
+  const effective = policy.effective as Record<string, unknown>;
   return Object.entries(rules).map(([key, rule]) => {
     const value = effective[key];
     const named = allSources(policy).some(
@@ -122,6 +152,7 @@ export function PolicyKeyRows<T extends PolicyRules>({
       title: () => string;
       off?: () => string;
       limits?: boolean;
+      describe?: (effective: Record<string, unknown>) => string;
     };
     const on = rule.kind === "switch" && value === true;
     const behind =
@@ -140,7 +171,11 @@ export function PolicyKeyRows<T extends PolicyRules>({
             ? on
               ? keyWords.off?.()
               : m.settingsPolicyAllowed()
-            : listWords(rule.kind, Array.isArray(value) ? value : [])
+            : keyWords.describe
+              ? keyWords.describe(effective)
+              : rule.kind === "lists"
+                ? null
+                : listWords(rule.kind, Array.isArray(value) ? value : [])
         }
         detail={
           <Detail>

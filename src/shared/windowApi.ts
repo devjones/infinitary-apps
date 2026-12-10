@@ -1,5 +1,6 @@
 import type { AccountView } from "./accounts";
 import type { AllowanceReaderCheck } from "./allowanceReader";
+import type { ApprovalMode, CrewActionsView } from "./approvalMode";
 import type { ChosenFile, DroppedPath, SentPictureOwner, SentPictureRead } from "./attachments";
 import type {
   AutomationList,
@@ -1034,6 +1035,9 @@ export type FirstmateApi = {
     getUsageConnection: () => Promise<UsageConnectionView>;
     saveUsageConnection: (input: UsageConnectionSave) => Promise<UsageConnectionSaved>;
     removeUsageConnection: () => Promise<UsageConnectionView>;
+    /** The person's Crew actions pick and what the policy allows (docs/managed-policy.md). */
+    getCrewActions: () => Promise<CrewActionsView>;
+    setCrewActions: (pick: ApprovalMode) => Promise<CrewActionsView>;
     /** Where long conversations summarize (Settings → Intelligence; INF-6693). */
     getSummaryPoint: () => Promise<SummaryPointView>;
     setSummaryPoint: (point: SummaryPoint) => Promise<SummaryPointView>;

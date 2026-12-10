@@ -12,7 +12,9 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { LIST_RULES } from "../../../tests/fixtures/policyListRules";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { LOCAL_MACHINE_ID } from "../session/session";
 import { SaidPolicies, taskPolicy } from "./computerPolicies";
+import { crewApprovals } from "./crewApprovals";
 import { createManagedPolicy } from "./managedPolicy";
 import { policyForHome, reportPolicy } from "./reportPolicy";
 
@@ -44,15 +46,8 @@ describe("a task's policy", () => {
   it("takes the home's policy to a computer that said nothing", () => {
     const said = new SaidPolicies();
     expect(taskPolicy(port(fileSays({ disableBrowser: true }), said), "mini")).toEqual({
+      ...UNMANAGED.effective,
       disableBrowser: true,
-      disableRemoteAccess: false,
-      restrictLoopbackMcp: false,
-      disableDiagnostics: false,
-      disableUsageConnection: false,
-      disablePersonalResources: false,
-      disableClaudePluginSkills: false,
-      disableRepositorySkills: false,
-      disableBuiltInBrowserEngine: false,
     });
   });
 
@@ -60,27 +55,10 @@ describe("a task's policy", () => {
     const said = new SaidPolicies();
     said.heard("mini", fileSays({ disableRemoteAccess: true }));
     expect(taskPolicy(port(UNMANAGED, said), "mini")).toEqual({
-      disableBrowser: false,
+      ...UNMANAGED.effective,
       disableRemoteAccess: true,
-      restrictLoopbackMcp: false,
-      disableDiagnostics: false,
-      disableUsageConnection: false,
-      disablePersonalResources: false,
-      disableClaudePluginSkills: false,
-      disableRepositorySkills: false,
-      disableBuiltInBrowserEngine: false,
     });
-    expect(taskPolicy(port(UNMANAGED, said), null)).toEqual({
-      disableBrowser: false,
-      disableRemoteAccess: false,
-      restrictLoopbackMcp: false,
-      disableDiagnostics: false,
-      disableUsageConnection: false,
-      disablePersonalResources: false,
-      disableClaudePluginSkills: false,
-      disableRepositorySkills: false,
-      disableBuiltInBrowserEngine: false,
-    });
+    expect(taskPolicy(port(UNMANAGED, said), null)).toEqual(UNMANAGED.effective);
   });
 });
 
@@ -103,15 +81,8 @@ describe("a computer that runs work says its policy", () => {
       writeFileSync(join(folder, "managed-policy.json"), '{"disableRemoteAccess": true}');
       await owner.refresh();
       expect(sent.at(-1)?.effective).toEqual({
-        disableBrowser: false,
+        ...UNMANAGED.effective,
         disableRemoteAccess: true,
-        restrictLoopbackMcp: false,
-        disableDiagnostics: false,
-        disableUsageConnection: false,
-        disablePersonalResources: false,
-        disableClaudePluginSkills: false,
-        disableRepositorySkills: false,
-        disableBuiltInBrowserEngine: false,
       });
       // A read that finds the same policy says nothing more.
       await owner.refresh();
@@ -219,5 +190,35 @@ describe("a policy report across versions", () => {
       allowRemoteAccess: null,
       blockedSites: [],
     });
+  });
+});
+
+// The approval-modes-policy part of the approved enterprise controls plan
+// (docs/managed-policy.md, "Approval modes"): a task's mode is the person's
+// pick within the strictest of its home's and its computer's policy.
+describe("the crew's approval mode on each computer", () => {
+  const RULES = {
+    environment: [],
+    allow: [],
+    soft_deny: ["Pushing to a release branch"],
+    hard_deny: [],
+  };
+  const home = fileSays({ allowedApprovalModes: ["full", "auto"], autoReview: RULES });
+
+  it("keeps the pick at home, and a computer whose policy allows less to its own mode", () => {
+    const said = new SaidPolicies();
+    said.heard("mini", fileSays({ allowedApprovalModes: ["auto", "ask"] }));
+    said.heard("studio", fileSays({ allowedApprovalModes: ["ask"] }));
+    const modeOn = crewApprovals({
+      homePolicy: () => home,
+      saidPolicy: (deviceId) => said.of(deviceId),
+      pick: () => "full",
+    });
+    expect(modeOn(LOCAL_MACHINE_ID)).toEqual({ mode: "full", autoReview: RULES });
+    expect(modeOn("mini")).toEqual({ mode: "auto", autoReview: RULES });
+    // The two policies share no mode: only Ask first is left.
+    expect(modeOn("studio")).toEqual({ mode: "ask", autoReview: RULES });
+    // A computer that said nothing runs under the home's policy.
+    expect(modeOn("laptop")).toEqual({ mode: "full", autoReview: RULES });
   });
 });

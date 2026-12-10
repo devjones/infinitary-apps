@@ -3,7 +3,7 @@ import { hostname, userInfo } from "node:os";
 import { join } from "node:path";
 import { isAuthFailureMessage, isOutOfCreditsRefusal } from "@shared/authFailure";
 import type { FmEvent } from "@shared/events";
-import { MANAGED_POLICY_KEYS, type ManagedPolicy } from "@shared/managedPolicy";
+import { MANAGED_POLICY_KEYS, type ManagedPolicy, POLICY_KEY_RULES } from "@shared/managedPolicy";
 import type { UsageReporting, UsageReportingRefusalReason, UsageWorkKind } from "@shared/usage";
 import { REFUSAL_LASTS_MS, truthy } from "../claude/claudeReporting";
 import type { ProcessGone } from "../host";
@@ -317,7 +317,9 @@ export class OrgTelemetry {
       computer: this.computer(),
       version: this.options.version,
       policyDigest: policyDigest(policy),
-      switchesOn: MANAGED_POLICY_KEYS.filter((key) => policy.effective[key]),
+      switchesOn: MANAGED_POLICY_KEYS.filter(
+        (key) => POLICY_KEY_RULES[key].kind === "switch" && policy.effective[key] === true,
+      ),
       waiting: this.spool.waiting(),
     });
     if (bodies.metrics) this.spool.put("metrics", bodies.metrics);

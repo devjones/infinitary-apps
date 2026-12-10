@@ -109,6 +109,14 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "an answer over 1 MiB is refused and the address is named unreadable, which fails closed; a longer block list splits across drop-in files on the computer",
     ),
   },
+  "src/shared/approvalMode.ts": {
+    AUTO_REVIEW_RULES_MAX: physical(
+      "Claude's client takes the review rules on its command line, which Windows caps at 32,767 characters; merged rules past 64 in a list are never cut, which would loosen the review: Automatic review is not allowed instead, and the administrator trims their rules",
+    ),
+    AUTO_REVIEW_CHARACTERS_MAX: physical(
+      "the same command-line cap, shared with the rest of what the session passes; merged rules past 16,000 characters leave Automatic review not allowed rather than cut, and the administrator trims their rules",
+    ),
+  },
   "src/shared/zodRefusal.ts": {
     MAX_ENUM_LISTED: physical(
       "lists above 12 enum values print the total count and the first 8 values so a tool refusal stays readable",

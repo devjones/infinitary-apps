@@ -25,7 +25,9 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | Appearance | Apparence | |
 | Approves secret uses (switch) | Approuve l’utilisation des secrets | The computer's Settings → Devices should show the same words. |
 | Ask before merging | Demander avant de fusionner | |
+| Ask first | Demander d’abord | a Crew actions mode |
 | Asks first | Demande d’abord | |
+| Automatic review | Revue automatique | a Crew actions mode |
 | automation | automatisation | The Settings section and each scheduled prompt in it; feminine ("créée par votre second"). |
 | backlog | réserve | A plain word for tasks waiting for your Start. |
 | batch (your approved changes, combined) | lot | Masculine; "groupée" stays the adjective of the pull request and its check. |
@@ -55,6 +57,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | could not start (the Tasks count) | démarrage échoué | "2 démarrages échoués": short enough for the collapsed Tasks header at the narrowest rail; a task's own status keeps its longer words. |
 | credits (a provider's, paid past the allowance) | crédits | ChatGPT's Codex credits; Claude's are called extra usage. |
 | crew | équipage | |
+| Crew actions | Actions de l’équipage | Settings → General's setting |
 | crewmate | équipier | Masculine; shorter than "membre d’équipage" and natural for one member of a crew. |
 | custom API | API personnalisée | Feminine: "une API personnalisée". |
 | Decision cards (a project's setting) / Ask me / Recommend defaults / Decide automatically | Cartes de décision / Me demander / Proposer les choix par défaut / Décider automatiquement | |
@@ -82,6 +85,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | fold (where an iPhone Duo folds) | le pli | |
 | folder picker | sélecteur de dossier | The system window for choosing a folder, as the app's own message names it. |
 | font (Settings → Appearance) | police | |
+| Full access | Accès complet | a Crew actions mode |
 | gate (the checks work passes before it merges) | point de contrôle | "Ici, rien ne passe par un point de contrôle"; kept apart from "les vérifications". |
 | header (a request's) | en-tête | Masculine: "un en-tête". |
 | held (a batch that stopped) | retenu | "Lot retenu", "Retenu depuis {since}"; the same verb as "la retient" on a merge a rule holds. |

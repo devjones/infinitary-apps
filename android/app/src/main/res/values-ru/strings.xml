@@ -2109,6 +2109,7 @@
     <string name="feedComputerWorkOn">Компьютер %1$s снова может брать задачи.%2$s</string>
     <string name="feedContainerFinished">Готово: всё, что в неё входит, завершено</string>
     <string name="feedContainerStopped">Остановлена: ничего из того, что в неё входит, не выполнено</string>
+    <string name="feedCrewActionsAskFirst">Для «Действия экипажа» выбрано «Сначала спрашивать», поэтому этот член экипажа не может выполнять команды и изменять файлы, пока для «Действия экипажа» не выбрано «Полный доступ» или «Автоматическое ревью»</string>
     <string name="feedDeliveryBatched">пакетный пул-реквест</string>
     <string name="feedDeliveryInPlace">собрано прямо в папке</string>
     <string name="feedDeliveryLocal">слито локально</string>
@@ -4169,6 +4170,7 @@
     <string name="phoneWorkspaceShow">Показать</string>
     <string name="phoneWorkspaceTabs">Вкладки</string>
     <string name="placeAs">как %1$s</string>
+    <string name="placeCrewActionsWait">Ожидание: пока для «Действия экипажа» не выбрано «Полный доступ», члена экипажа может запускать только Claude, а ни одна модель Claude не может взять эту задачу. Войдите в Claude в разделе Настройки → Интеллект или выберите «Полный доступ» для «Действия экипажа» в разделе Настройки → Основные, если ваша организация это разрешает.</string>
     <string name="placeHere">здесь</string>
     <string name="placeOn">на компьютере %1$s</string>
     <string name="placeOnOther">на другом компьютере</string>
@@ -5280,6 +5282,12 @@
     <string name="settingsCostLimitDescriptionUnread">Задача и вложенная в неё работа останавливаются в безопасной точке и спрашивают вас, прежде чем потратить больше.</string>
     <string name="settingsCostLimitSwitchLabel">Спрашивать, прежде чем задача потратит больше</string>
     <string name="settingsCostLimitTitle">Спрашивать, когда расходы задачи превысят</string>
+    <string name="settingsCrewActions">Действия экипажа</string>
+    <string name="settingsCrewActionsAsk">Сначала спрашивать</string>
+    <string name="settingsCrewActionsAuto">Автоматическое ревью</string>
+    <string name="settingsCrewActionsDescription">Сколько ваш экипаж делает без вашего согласия. «Полный доступ» выполняет каждую команду и каждую правку. В режиме «Автоматическое ревью» ревьюер Claude проверяет каждую из них по правилам вашей организации. «Сначала спрашивать» останавливается перед любой командой или правкой. Если выбран не «Полный доступ», членов экипажа запускает только Claude.</string>
+    <string name="settingsCrewActionsFull">Полный доступ</string>
+    <string name="settingsCrewActionsRunsAs">Ваш экипаж работает в режиме «%1$s» — ближайшем, который разрешает ваша организация.</string>
     <string name="settingsDecisionUseCardReaderChoice">Член экипажа видит, какие проверки читаемости не пройдены, и сам решает, переписывать ли карточку; карточку никогда не задерживают. Это можно выключить в любой момент.</string>
     <string name="settingsDecisionUseCardReaderCost">Два коротких вопроса на карточку. Когда отвечают ваши модели, каждый раз это занимает несколько секунд и немного лимита вашего тарифа.</string>
     <string name="settingsDecisionUseCardReaderName">Проверка читаемости карточек</string>
@@ -6054,6 +6062,8 @@
     <string name="settingsLevelsAlwaysUseLabel">Пробовать %1$s первой</string>
     <string name="settingsLevelsAlwaysUseNote">Если вы не указали модель для задачи, Infinitary пробует закреплённые модели, прежде чем выбирать по уровню.</string>
     <string name="settingsLevelsBoardHint">Перетащите модель на другой уровень, чтобы переместить её. Удерживайте %1$s, когда отпускаете, чтобы использовать её на обоих. Или выберите модель, чтобы указать её уровни.</string>
+    <string name="settingsLevelsCrewActionsHint">Для «Действия экипажа» выбрано «%1$s», поэтому работу экипажа берут только модели Claude. Модели с пунктирной рамкой остаются на своих местах, но не используются.</string>
+    <string name="settingsLevelsCrewActionsLeftOut">Не используется для работы экипажа, пока для «Действия экипажа» выбрано «%1$s»: если выбран не «Полный доступ», членов экипажа запускает только Claude.</string>
     <string name="settingsLevelsDefaultReasoning">Рассуждения по умолчанию · %1$s</string>
     <string name="settingsLevelsDropAlready">Уже берёт %1$s</string>
     <string name="settingsLevelsDropAlso">Брать также %1$s</string>
@@ -6193,6 +6203,9 @@
     <string name="settingsPolicyAddressSignature">Ответ не подписан ни одним ключом, закреплённым политикой этого компьютера.</string>
     <string name="settingsPolicyAddressUnreadable">Не читается</string>
     <string name="settingsPolicyAllowed">Разрешено вашей организацией.</string>
+    <string name="settingsPolicyAutoReview">Правила режима «Автоматическое ревью»</string>
+    <string name="settingsPolicyAutoReviewOverLimit">Правил больше, чем может унести экипаж, поэтому режим «Автоматическое ревью» не разрешён.</string>
+    <string name="settingsPolicyAutoReviewRules">Правила для ревьюера Claude: окружение — %2$s, разрешить — %1$s, мягкий запрет — %4$s, жёсткий запрет — %3$s.</string>
     <string name="settingsPolicyBrowser">Браузеры задач</string>
     <string name="settingsPolicyBrowserEngine">Встроенный движок браузера</string>
     <string name="settingsPolicyBrowserEngineOff">Отключён. Браузер экипажа открывается только в установленном Chrome или Edge, для каждого браузера в новом профиле.</string>
@@ -6233,7 +6246,7 @@
     <string name="settingsPolicyUnknownValues">Значения списков, которых эта версия не знает</string>
     <string name="settingsPolicyUnknownValuesDescription">%1$s. Эта версия Infinitary ничего не разрешает и не блокирует из-за них.</string>
     <string name="settingsPolicyUnreadable">Не удалось прочитать политику</string>
-    <string name="settingsPolicyUnreadableDescription">Infinitary не удалось прочитать политику. Пока она недоступна, все остальные настройки выше отключены, а MCP-серверы на этом компьютере ограничены.</string>
+    <string name="settingsPolicyUnreadableDescription">Infinitary не удалось прочитать политику. Пока она недоступна, все остальные настройки выше отключены, MCP-серверы на этом компьютере ограничены, а экипаж работает только в режиме «Сначала спрашивать».</string>
     <string name="settingsPolicyUsageConnection">Отчёты об использовании</string>
     <string name="settingsPolicyUsageConnectionOff">Отключены. Использование вашего экипажа не уходит ни в одно подключение для отчётов, добавленное в настройках.</string>
     <string name="settingsPrivateSitesEmpty">Список пуст. Когда члену экипажа понадобится такой сайт, ваш старпом сначала спросит вас.</string>

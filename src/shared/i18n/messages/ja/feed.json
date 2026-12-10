@@ -79,6 +79,7 @@
   "feedComputerWorkOn": "{name} が再び作業を引き受けられるようになりました。{where}",
   "feedContainerFinished": "完了：配下の作業はすべて終わりました",
   "feedContainerStopped": "停止：配下の作業はどれも進みませんでした",
+  "feedCrewActionsAskFirst": "「乗組員の操作」が「先に確認」のため、「乗組員の操作」を「フルアクセス」か「自動レビュー」にするまで、この乗組員はコマンドの実行もファイルの編集もできません",
   "feedDeliveryBatched": "一括プルリクエスト",
   "feedDeliveryInPlace": "その場で作成",
   "feedDeliveryLocal": "ローカルでマージ",

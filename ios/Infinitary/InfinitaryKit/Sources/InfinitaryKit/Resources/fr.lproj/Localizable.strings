@@ -1705,6 +1705,7 @@
 "feedComputerWorkOn" = "%1$@ peut de nouveau prendre du travail.%2$@";
 "feedContainerFinished" = "Terminée : tout ce qu’elle contient est fini";
 "feedContainerStopped" = "Arrêtée : rien de ce qu’elle contient n’a abouti";
+"feedCrewActionsAskFirst" = "« Actions de l’équipage » est réglé sur « Demander d’abord » : cet équipier ne peut ni exécuter de commandes ni modifier de fichiers tant que « Actions de l’équipage » n’est pas réglé sur « Accès complet » ou « Revue automatique »";
 "feedDeliveryBatched" = "demande de tirage groupée";
 "feedDeliveryInPlace" = "construit sur place";
 "feedDeliveryLocal" = "fusion locale";
@@ -3375,6 +3376,7 @@
 "phoneWorkspaceShow" = "Afficher";
 "phoneWorkspaceTabs" = "Onglets";
 "placeAs" = "sous l’utilisateur %1$@";
+"placeCrewActionsWait" = "En attente : seul Claude peut faire tourner un équipier tant que « Actions de l’équipage » n’est pas réglé sur « Accès complet », et aucun modèle Claude ne peut prendre cette tâche. Connectez-vous à Claude dans Réglages → Intelligence, ou choisissez « Accès complet » pour « Actions de l’équipage » dans Réglages → Général si votre organisation le permet.";
 "placeHere" = "ici";
 "placeOn" = "sur %1$@";
 "placeOnOther" = "sur l’autre ordinateur";
@@ -4210,6 +4212,12 @@
 "settingsCostLimitDescriptionUnread" = "Une tâche et le travail qui en dépend s’arrêtent à un point sûr et vous demandent avant de dépenser davantage.";
 "settingsCostLimitSwitchLabel" = "Demander avant qu’une tâche dépense davantage";
 "settingsCostLimitTitle" = "Demander avant qu’une tâche dépense plus de";
+"settingsCrewActions" = "Actions de l’équipage";
+"settingsCrewActionsAsk" = "Demander d’abord";
+"settingsCrewActionsAuto" = "Revue automatique";
+"settingsCrewActionsDescription" = "Ce que votre équipage fait sans votre accord. « Accès complet » exécute chaque commande et chaque modification. Avec « Revue automatique », le relecteur de Claude vérifie chacune selon les règles de votre organisation. « Demander d’abord » s’arrête avant toute commande ou modification. Hors « Accès complet », seul Claude fait tourner les équipiers.";
+"settingsCrewActionsFull" = "Accès complet";
+"settingsCrewActionsRunsAs" = "Votre équipage travaille en « %1$@ », le mode le plus proche que votre organisation autorise.";
 "settingsDecisionUseCardReaderChoice" = "L’équipier voit quelles lectures n’ont pas réussi et décide s’il réécrit la carte ; une carte n’est jamais retenue. Désactivez-le à tout moment.";
 "settingsDecisionUseCardReaderCost" = "Deux courtes questions par carte. Si vos propres modèles répondent, cela prend chaque fois quelques secondes et un peu de l’allocation de votre forfait.";
 "settingsDecisionUseCardReaderName" = "Vérification de lecture des cartes";
@@ -4894,6 +4902,8 @@
 "settingsLevelsAlwaysUseLabel" = "Essayer %1$@ en priorité";
 "settingsLevelsAlwaysUseNote" = "Sans modèle indiqué pour la tâche, Infinitary essaie les modèles épinglés avant de choisir par niveau.";
 "settingsLevelsBoardHint" = "Faites glisser un modèle vers un autre niveau pour le déplacer. Maintenez %1$@ en le déposant pour l’utiliser dans les deux. Ou choisissez-le pour sélectionner ses niveaux.";
+"settingsLevelsCrewActionsHint" = "« Actions de l’équipage » est réglé sur « %1$@ » : seuls les modèles Claude prennent le travail de l’équipage. Les modèles en pointillés restent placés mais ne sont pas utilisés.";
+"settingsLevelsCrewActionsLeftOut" = "Pas utilisé pour le travail de l’équipage tant que « Actions de l’équipage » est réglé sur « %1$@ » : hors « Accès complet », seul Claude fait tourner les équipiers.";
 "settingsLevelsDefaultReasoning" = "Raisonnement par défaut · %1$@";
 "settingsLevelsDropAlready" = "Prend déjà en charge %1$@";
 "settingsLevelsDropAlso" = "Utiliser aussi pour %1$@";
@@ -5027,6 +5037,9 @@
 "settingsPolicyAddressSignature" = "Sa réponse n’est signée par aucune clé que fixe la stratégie de cet ordinateur.";
 "settingsPolicyAddressUnreadable" = "Illisible";
 "settingsPolicyAllowed" = "Autorisé par votre organisation.";
+"settingsPolicyAutoReview" = "Règles de « Revue automatique »";
+"settingsPolicyAutoReviewOverLimit" = "Plus de règles que l’équipage ne peut en porter, donc « Revue automatique » n’est pas autorisée.";
+"settingsPolicyAutoReviewRules" = "Règles du relecteur de Claude : %2$@ d’environnement, %1$@ d’autorisation, %4$@ de refus souple et %3$@ de refus strict.";
 "settingsPolicyBrowser" = "Navigateurs des tâches";
 "settingsPolicyBrowserEngine" = "Moteur de navigateur intégré";
 "settingsPolicyBrowserEngineOff" = "Désactivé. Le navigateur de l’équipage ne s’ouvre que dans un Chrome ou un Edge installé, avec un nouveau profil pour chaque navigateur.";
@@ -5067,7 +5080,7 @@
 "settingsPolicyUnknownValues" = "Valeurs de liste que cette version ne connaît pas";
 "settingsPolicyUnknownValuesDescription" = "%1$@. Cette version d’Infinitary n’autorise et ne bloque rien pour elles.";
 "settingsPolicyUnreadable" = "Stratégie illisible";
-"settingsPolicyUnreadableDescription" = "Infinitary n’a pas pu la lire : chaque autre réglage ci-dessus reste désactivé, et les serveurs MCP sur cet ordinateur restent limités, jusqu’à ce qu’il y parvienne.";
+"settingsPolicyUnreadableDescription" = "Infinitary n’a pas pu la lire : chaque autre réglage ci-dessus reste désactivé, les serveurs MCP sur cet ordinateur restent limités et l’équipage ne travaille qu’en « Demander d’abord », jusqu’à ce qu’il y parvienne.";
 "settingsPolicyUsageConnection" = "Rapports d’utilisation";
 "settingsPolicyUsageConnectionOff" = "Désactivés. L’utilisation de votre équipage ne va vers aucune connexion de rapport ajoutée dans les Réglages.";
 "settingsPrivateSitesEmpty" = "Aucun pour l’instant. Quand un équipier en a besoin d’un, votre second vous demande d’abord.";

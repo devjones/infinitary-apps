@@ -26,7 +26,9 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | Approve and build / Save and defer (a plan card's buttons) | Duyệt và xây dựng / Lưu và để sau | |
 | Approves secret uses (switch) | Duyệt việc dùng bí mật | The computer's Settings → Devices should show the same words. |
 | Ask before merging | Hỏi trước khi gộp | |
+| Ask first | Hỏi trước | a Crew actions mode |
 | Asks first | Hỏi trước | |
+| Automatic review | Rà soát tự động | a Crew actions mode |
 | automation | tự động hóa | The Settings section and each scheduled prompt in it. |
 | backlog | kho chờ | Plain word for tasks waiting for your Start. |
 | batch (your approved changes, combined) | lô | "lô gộp", "pull request theo lô". |
@@ -60,6 +62,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | could not start (the Tasks count) | không khởi chạy được | Short enough for the collapsed Tasks header; a task's own status keeps its full wording. |
 | credits (a provider's, paid past the allowance) | tín dụng | ChatGPT's Codex credits; Claude's are called mức dùng thêm. |
 | crew | thủy thủ đoàn | |
+| Crew actions | Thao tác của thủy thủ đoàn | Settings → General's setting |
 | crew's browser (a task's own browser) | trình duyệt của thủy thủ đoàn | |
 | crewmate | thủy thủ | Pairs directly with thuyền trưởng, thuyền phó and thủy thủ đoàn. |
 | custom API | API tùy chỉnh | |
@@ -90,6 +93,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | folder picker | trình chọn thư mục | The system window for choosing a folder. |
 | font (Settings → Appearance) | phông chữ | |
 | forget (a computer, on the phone) | Quên | Pairs with "Rời khỏi" for Leave. |
+| Full access | Toàn quyền | a Crew actions mode |
 | gate (the checks work passes before it merges) | cổng kiểm duyệt | Kept apart from "các kiểm tra" (the checks). |
 | header (a request's) | tiêu đề (header) | |
 | held (a batch that stopped) | đang tạm giữ | "Lô đang tạm giữ", "Tạm giữ từ {since}". |

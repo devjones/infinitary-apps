@@ -1,5 +1,6 @@
 {
   "placeAs": "以 {user} 身分",
+  "placeCrewActionsWait": "等待中：「船員操作」不是「完整存取」時，只有 Claude 能執行船員，而沒有 Claude 模型能接手這項任務。在 設定 → 智慧等級 中登入 Claude，或在組織允許時，於 設定 → 一般 中把「船員操作」設為「完整存取」。",
   "placeHere": "在這裡",
   "placeOn": "在 {computer} 上",
   "placeOnOther": "在另一台電腦上",

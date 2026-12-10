@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import type { ApprovalMode } from "@shared/approvalMode";
 import { COMPLETION_CARD_HEADINGS } from "@shared/cardHeadings";
 import { HERE, HOME } from "@shared/deviceNames";
 import { FILES_COMMAND } from "@shared/files";
@@ -342,6 +343,18 @@ export function projectSkillsLine(noRepositorySkills?: boolean): string {
 }
 
 /**
+ * What a crewmate is told of the crew's approval mode outside Full access
+ * (docs/managed-policy.md, "Approval modes"): its client enforces the mode,
+ * so the words say what a held or blocked action means for its work.
+ */
+export function crewApprovalNote(mode: Exclude<ApprovalMode, "full">): string {
+  // i18n-exempt: served to a model
+  return mode === "auto"
+    ? "The captain's Crew actions setting is Automatic review: your client's reviewer checks each command and edit against the organization's rules before it runs, and may block one. A blocked action is the rules' answer, never a fault to work around: do what the task needs without it, or ask the captain on a consent card naming the exact action and why, and report it as blocked if the rules still refuse it."
+    : "The captain's Crew actions setting is Ask first: your client stops before each command and edit for a yes this version does not ask for, so the turn ends there. Report what you would run and why, using only reading tools, until Crew actions is Full access or Automatic review.";
+}
+
+/**
  * Two passages of the core are ceilings (docs/principles.md, "Build the
  * agent's reach, never its verdicts"), kept until no model the crew is
  * served needs them: "Never combine your commits into one yourself", after
@@ -382,6 +395,8 @@ export function buildCrewmateSystemPrompt(
   ownBranch?: boolean,
   /** An administrator's policy keeps the repository's own skills out of the session. */
   noRepositorySkills?: boolean,
+  /** The crew's approval mode; Full access, the default, adds no words (`crewApprovalNote`). */
+  approval?: ApprovalMode,
 ): string {
   const projectSkills = projectSkillsLine(noRepositorySkills);
   // i18n-exempt: served to a model
@@ -432,6 +447,7 @@ The user sees cards and their threads, never a chat of your own. Follow ${appToo
     cardReply(),
     CREWMATE_HANDOFF,
     ...(backend ? [crewmateBackendNote(backend)] : []),
+    ...(approval && approval !== "full" ? [crewApprovalNote(approval)] : []),
     ...(evidenceDir ? [crewmateEvidenceNote(evidenceDir)] : []),
     ...(tempDir ? [crewmateTempNote(tempDir, computers?.cardFiles !== false)] : []),
     ...(cardBodiesDir ? [crewmateCardBodiesNote(cardBodiesDir)] : []),

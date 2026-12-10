@@ -382,6 +382,14 @@ export type TaskRuntime = {
   lastTurnRefused?: { category?: string };
   /** `lastTurnError` is a Claude Code policy that left the client in neither permission bypass nor auto mode, as the backend typed it. */
   lastTurnBypassWithheld?: true;
+  /**
+   * The crew's approval, mode and review rules as JSON, that the open
+   * conversation's instructions and client were started under
+   * (`approvalLeftOut`); unset before one opens or where none is set.
+   */
+  openedApproval?: string;
+  /** With `lastTurnBypassWithheld`: the crew's own Ask first left the client there (`turn_failed`'s `askFirst`). */
+  lastTurnAskFirst?: true;
   /** `lastTurnError` is the stop or crash of the computer that ran the turn (`turn_failed`'s `cut`). */
   lastTurnCut?: true;
   /** Beside `lastTurnCut`: that computer ended without its stop (`turn_failed`'s `unexpected`). */

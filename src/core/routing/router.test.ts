@@ -1,3 +1,4 @@
+import type { ApprovalMode } from "@shared/approvalMode";
 import { modelChoiceLine } from "@shared/modelChoice";
 import { STARTER_SLOTS } from "@shared/modelSlots";
 import { CREW_NEAR_FLOOR_PERCENT } from "@shared/quotaSignals";
@@ -5,6 +6,7 @@ import type { WorkShape } from "@shared/routingPolicy";
 import { describe, expect, it } from "vitest";
 import { SpentStart } from "../orchestrator/spentStarts";
 import type { QuotaService } from "../quota/quotaService";
+import { LOCAL_MACHINE_ID } from "../session/session";
 import { openInMemoryDatabase } from "../storage/db";
 import { DecisionStore } from "../storage/decisionStore";
 import { SettingsStore } from "../storage/settingsStore";
@@ -1554,5 +1556,83 @@ describe("Use on alone keeping a task's models", () => {
       });
     expect(there([OPUS])?.useOnOnly).toBe(true);
     expect(there([])?.useOnOnly).toBeUndefined();
+  });
+});
+
+// The approval-modes-policy part of the approved enterprise controls plan
+// (docs/managed-policy.md, "Approval modes"): outside Full access only
+// Claude's client takes a crewmate, so routing leaves every other model out
+// on that computer and says the mode alone did it.
+describe("The crew's approval mode keeping a task's models", () => {
+  const OPUS = { provider: "anthropic-claude", id: "claude-opus-5-5" };
+  const GPT = { provider: "openai-codex", id: "gpt-5.5" };
+  const MINI = "mac-mini";
+  function routerUnder(
+    modes: Record<string, ApprovalMode>,
+    models = [OPUS, GPT],
+    useOnBlocks: readonly string[] = [],
+  ) {
+    const db = openInMemoryDatabase();
+    return new Router({
+      decisions: new DecisionStore(db),
+      settings: new SettingsStore(db),
+      quota: fakeQuota({
+        generatedAt: "now",
+        models: [
+          { provider: "claude", id: OPUS.id, label: "opus", effectivePercentRemaining: 10 },
+          { provider: "codex", id: GPT.id, label: "gpt-5.5", effectivePercentRemaining: 90 },
+        ].filter((row) => models.some((model) => model.id === row.id)),
+      }),
+      availableModels: () => models,
+      crewMode: (machineId) => modes[machineId] ?? "full",
+      servesProject: (provider) => !useOnBlocks.includes(provider),
+    });
+  }
+  const decide = (router: Router, shape: WorkShape) =>
+    router.decide("task-1", "trim the log", shape, {
+      taskId: "task-1",
+      placed: { work: [], samples: [], charges: {} },
+    });
+
+  it("routes among every model at Full access", () => {
+    const router = routerUnder({});
+    expect(decide(router, override(GPT.id))?.choice).toEqual(GPT);
+    expect(decide(router, override(GPT.id))?.approvalOnly).toBeUndefined();
+  });
+
+  it.each(["auto", "ask"] as const)(
+    "under %s takes only Claude, and names the mode when it alone keeps the named model out",
+    (mode) => {
+      const router = routerUnder({ [LOCAL_MACHINE_ID]: mode });
+      const automatic = decide(router, UNCLEAR);
+      expect(automatic?.choice).toEqual(OPUS);
+      expect(automatic?.approvalOnly).toBeUndefined();
+      const named = decide(router, override(GPT.id));
+      expect(named?.choice).not.toEqual(GPT);
+      expect(named?.approvalOnly).toBe(mode);
+    },
+  );
+
+  it("names the mode when no model it allows is left at all", () => {
+    const router = routerUnder({ [LOCAL_MACHINE_ID]: "auto" }, [GPT]);
+    const decision = decide(router, UNCLEAR);
+    expect(decision?.choice).toBeUndefined();
+    expect(decision?.approvalOnly).toBe("auto");
+  });
+
+  // Review INF-11094's R4: a wait names Use on or the mode only when changing
+  // that alone would end it, on this Mac as on a computer's pool.
+  it("names neither Use on nor the mode for a model both leave out on this Mac", () => {
+    const router = routerUnder({ [LOCAL_MACHINE_ID]: "auto" }, [OPUS, GPT], [GPT.provider]);
+    const named = decide(router, override(GPT.id));
+    expect(named?.useOnOnly).toBeUndefined();
+    expect(named?.approvalOnly).toBeUndefined();
+  });
+
+  it("reads the mode of the computer the task runs on", () => {
+    const router = routerUnder({ [MINI]: "ask" });
+    expect(router.holdsAtALevel(GPT, [OPUS, GPT], MINI)).toBe(false);
+    expect(router.holdsAtALevel(GPT, [OPUS, GPT], LOCAL_MACHINE_ID)).not.toBe(false);
+    expect(router.holdsAtALevel(OPUS, [OPUS, GPT], MINI)).not.toBe(false);
   });
 });

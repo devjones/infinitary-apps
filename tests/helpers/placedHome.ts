@@ -220,6 +220,8 @@ export function startPlacedHome(options: {
   runbooks?: Runbooks;
   /** The administrator's policy each task's crew reads for its computer; absent, none. */
   policyOf?: import("../../src/core/orchestrator/crewSupervisorOptions").CrewSupervisorOptions["policyOf"];
+  /** The crew's approval where a task runs (docs/managed-policy.md, "Approval modes"); absent, Full access. */
+  crewApproval?: import("../../src/core/orchestrator/crewSupervisorOptions").CrewSupervisorOptions["crewApproval"];
   /**
    * This Mac's own subscriptions, for a home that routes as `createServices`
    * composes it: the models its own sign-ins serve, their allowance as read
@@ -560,6 +562,7 @@ export function startPlacedHome(options: {
       : {}),
     ...(options.secrets ? { secrets: options.secrets } : {}),
     ...(options.runbooks ? { runbooks: options.runbooks } : {}),
+    ...(options.crewApproval ? { crewApproval: options.crewApproval } : {}),
     bind: async () => options.binding,
     ...(router ? { router } : {}),
     workspace,

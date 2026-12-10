@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { approvalModeSchema, crewActionsViewSchema } from "../approvalMode";
 import { claudeCrewModeSchema } from "../claudeCrewMode";
 import { appCostLimitViewSchema, costLimitSchema } from "../costLimit";
 import { dictationSettingsSchema } from "../dictation";
@@ -335,6 +336,21 @@ export const settingsChannels = {
     reach: "views",
     request: z.tuple([z.string(), z.boolean()]),
     response: z.array(runbookViewSchema),
+  },
+  /** Settings, General's Crew actions row (docs/managed-policy.md, "Approval modes"). */
+  "inf:settings:crew-actions:get": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: crewActionsViewSchema,
+  },
+  "inf:settings:crew-actions:set": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([approvalModeSchema]),
+    response: crewActionsViewSchema,
   },
   "inf:settings:summary-point:get": {
     effect: "read",

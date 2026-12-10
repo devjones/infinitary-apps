@@ -79,6 +79,7 @@
   "feedComputerWorkOn": "{name} có thể nhận công việc trở lại.{where}",
   "feedContainerFinished": "Xong: mọi mục bên dưới đã hoàn tất",
   "feedContainerStopped": "Đã dừng: không có mục nào bên dưới tiếp tục",
+  "feedCrewActionsAskFirst": "“Thao tác của thủy thủ đoàn” đang là “Hỏi trước”, nên thủy thủ này không thể chạy lệnh hay sửa tệp cho đến khi “Thao tác của thủy thủ đoàn” là “Toàn quyền” hoặc “Rà soát tự động”",
   "feedDeliveryBatched": "pull request theo lô",
   "feedDeliveryInPlace": "xây dựng tại chỗ",
   "feedDeliveryLocal": "gộp cục bộ",

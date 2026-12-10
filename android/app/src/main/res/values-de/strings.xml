@@ -1975,6 +1975,7 @@
     <string name="feedComputerWorkOn">%1$s kann wieder Arbeit übernehmen.%2$s</string>
     <string name="feedContainerFinished">Erledigt: Alles darunter ist abgeschlossen</string>
     <string name="feedContainerStopped">Gestoppt: Nichts darunter wurde weitergeführt</string>
+    <string name="feedCrewActionsAskFirst">„Crew-Aktionen“ steht auf „Vorher fragen“, daher kann dieses Crewmitglied keine Befehle ausführen und keine Dateien bearbeiten, bis „Crew-Aktionen“ auf „Voller Zugriff“ oder „Automatisches Review“ steht</string>
     <string name="feedDeliveryBatched">gebündelter Pull Request</string>
     <string name="feedDeliveryInPlace">direkt im Ordner gebaut</string>
     <string name="feedDeliveryLocal">lokal zusammengeführt</string>
@@ -3905,6 +3906,7 @@
     <string name="phoneWorkspaceShow">Anzeigen</string>
     <string name="phoneWorkspaceTabs">Tabs</string>
     <string name="placeAs">als %1$s</string>
+    <string name="placeCrewActionsWait">Wartet: Solange „Crew-Aktionen“ nicht auf „Voller Zugriff“ steht, kann nur Claude ein Crewmitglied ausführen, und kein Claude-Modell kann diese Aufgabe übernehmen. Melde dich unter Einstellungen → Intelligenz bei Claude an oder wähl unter Einstellungen → Allgemein „Voller Zugriff“ für „Crew-Aktionen“, wenn deine Organisation es erlaubt.</string>
     <string name="placeHere">hier</string>
     <string name="placeOn">auf %1$s</string>
     <string name="placeOnOther">auf dem anderen Computer</string>
@@ -4924,6 +4926,12 @@
     <string name="settingsCostLimitDescriptionUnread">Eine Aufgabe und die Arbeit darunter halten an einer sicheren Stelle an und fragen dich, bevor sie mehr ausgeben.</string>
     <string name="settingsCostLimitSwitchLabel">Fragen, bevor eine Aufgabe mehr ausgibt</string>
     <string name="settingsCostLimitTitle">Fragen, bevor eine Aufgabe mehr ausgibt als</string>
+    <string name="settingsCrewActions">Crew-Aktionen</string>
+    <string name="settingsCrewActionsAsk">Vorher fragen</string>
+    <string name="settingsCrewActionsAuto">Automatisches Review</string>
+    <string name="settingsCrewActionsDescription">Wie viel deine Crew ohne dein Ja tut. „Voller Zugriff“ führt jeden Befehl und jede Bearbeitung aus. Bei „Automatisches Review“ prüft Claudes Reviewer jeden Schritt anhand der Regeln deiner Organisation. „Vorher fragen“ hält vor jedem Befehl und jeder Bearbeitung an. Außerhalb von „Voller Zugriff“ führt nur Claude Crewmitglieder aus.</string>
+    <string name="settingsCrewActionsFull">Voller Zugriff</string>
+    <string name="settingsCrewActionsRunsAs">Deine Crew arbeitet unter „%1$s“, dem nächstgelegenen Modus, den deine Organisation erlaubt.</string>
     <string name="settingsDecisionUseCardReaderChoice">Das Crewmitglied sieht, welche Prüfungen nicht bestanden haben, und entscheidet, ob es die Karte umschreibt; eine Karte wird nie zurückgehalten. Schalte das jederzeit aus.</string>
     <string name="settingsDecisionUseCardReaderCost">Zwei kurze Fragen pro Karte. Wenn deine eigenen Modelle antworten, dauert das jedes Mal ein paar Sekunden und kostet etwas vom Kontingent deines Tarifs.</string>
     <string name="settingsDecisionUseCardReaderName">Leseprüfung für Karten</string>
@@ -5668,6 +5676,8 @@
     <string name="settingsLevelsAlwaysUseLabel">%1$s zuerst versuchen</string>
     <string name="settingsLevelsAlwaysUseNote">Ohne Modellvorgabe versucht Infinitary zuerst angeheftete Modelle, dann Modelle nach Stufe.</string>
     <string name="settingsLevelsBoardHint">Zieh ein Modell in eine andere Stufe, um es zu verschieben. Halte beim Loslassen %1$s gedrückt, um es in beiden zu verwenden. Oder wähl es aus, um seine Stufen festzulegen.</string>
+    <string name="settingsLevelsCrewActionsHint">„Crew-Aktionen“ steht auf „%1$s“, daher übernehmen nur Claude-Modelle Crew-Arbeit. Die gestrichelten Modelle bleiben eingeordnet, werden aber nicht genutzt.</string>
+    <string name="settingsLevelsCrewActionsLeftOut">Nicht für Crew-Arbeit genutzt, solange „Crew-Aktionen“ auf „%1$s“ steht: Außerhalb von „Voller Zugriff“ führt nur Claude Crewmitglieder aus.</string>
     <string name="settingsLevelsDefaultReasoning">Standard-Denkaufwand · %1$s</string>
     <string name="settingsLevelsDropAlready">Übernimmt bereits %1$s</string>
     <string name="settingsLevelsDropAlso">Auch für %1$s verwenden</string>
@@ -5805,6 +5815,9 @@
     <string name="settingsPolicyAddressSignature">Ihre Antwort ist mit keinem Schlüssel signiert, den die Richtlinie dieses Computers festlegt.</string>
     <string name="settingsPolicyAddressUnreadable">Nicht lesbar</string>
     <string name="settingsPolicyAllowed">Von deiner Organisation erlaubt.</string>
+    <string name="settingsPolicyAutoReview">Regeln für „Automatisches Review“</string>
+    <string name="settingsPolicyAutoReviewOverLimit">Mehr Regeln, als die Crew mitnehmen kann, daher ist „Automatisches Review“ nicht erlaubt.</string>
+    <string name="settingsPolicyAutoReviewRules">Regeln für Claudes Reviewer: %2$s Umgebung, %1$s Erlauben, %4$s weiches Ablehnen und %3$s hartes Ablehnen.</string>
     <string name="settingsPolicyBrowser">Aufgabenbrowser</string>
     <string name="settingsPolicyBrowserEngine">Eingebaute Browser-Engine</string>
     <string name="settingsPolicyBrowserEngineOff">Aus. Der Browser der Crew öffnet sich nur in einem installierten Chrome oder Edge, für jeden Browser in einem neuen Profil.</string>
@@ -5845,7 +5858,7 @@
     <string name="settingsPolicyUnknownValues">Listenwerte, die diese Version nicht kennt</string>
     <string name="settingsPolicyUnknownValuesDescription">%1$s. Diese Version von Infinitary erlaubt und sperrt dafür nichts.</string>
     <string name="settingsPolicyUnreadable">Richtlinie, die nicht gelesen werden konnte</string>
-    <string name="settingsPolicyUnreadableDescription">Infinitary konnte sie nicht lesen. Deshalb bleibt jede andere Einstellung oben aus und MCP-Server auf diesem Computer bleiben eingeschränkt, bis es sie lesen kann.</string>
+    <string name="settingsPolicyUnreadableDescription">Infinitary konnte sie nicht lesen. Deshalb bleibt jede andere Einstellung oben aus, MCP-Server auf diesem Computer bleiben eingeschränkt und die Crew arbeitet nur unter „Vorher fragen“, bis es sie lesen kann.</string>
     <string name="settingsPolicyUsageConnection">Nutzungsberichte</string>
     <string name="settingsPolicyUsageConnectionOff">Aus. Die Nutzung deiner Crew geht an keine Berichtsverbindung, die in den Einstellungen hinzugefügt wurde.</string>
     <string name="settingsPrivateSitesEmpty">Keine eingetragen. Wenn ein Crewmitglied eine braucht, fragt dein erster Offizier dich zuerst.</string>

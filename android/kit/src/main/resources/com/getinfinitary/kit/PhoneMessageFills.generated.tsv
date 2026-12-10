@@ -1771,6 +1771,7 @@ feedComputerWorkOff	name,where
 feedComputerWorkOn	name,where	
 feedContainerFinished		
 feedContainerStopped		
+feedCrewActionsAskFirst		
 feedDeliveryBatched		
 feedDeliveryInPlace		
 feedDeliveryLocal		
@@ -3506,6 +3507,7 @@ phoneWorkStateWorking
 phoneWorkspaceShow		
 phoneWorkspaceTabs		
 placeAs	user	
+placeCrewActionsWait		
 placeHere		
 placeOn	computer	
 placeOnOther		
@@ -4387,6 +4389,12 @@ settingsCostLimitDescriptionRecent	asked,days,limit,tasks
 settingsCostLimitDescriptionUnread		
 settingsCostLimitSwitchLabel		
 settingsCostLimitTitle		
+settingsCrewActions		
+settingsCrewActionsAsk		
+settingsCrewActionsAuto		
+settingsCrewActionsDescription		
+settingsCrewActionsFull		
+settingsCrewActionsRunsAs	mode	
 settingsDecisionUseCardReaderChoice		
 settingsDecisionUseCardReaderCost		
 settingsDecisionUseCardReaderName		
@@ -5086,6 +5094,8 @@ settingsLevelsAlwaysUseBannerTwo	first,second
 settingsLevelsAlwaysUseLabel	model	
 settingsLevelsAlwaysUseNote		
 settingsLevelsBoardHint	key	
+settingsLevelsCrewActionsHint	mode	
+settingsLevelsCrewActionsLeftOut	mode	
 settingsLevelsDefaultReasoning	reasoning	
 settingsLevelsDropAlready	level	
 settingsLevelsDropAlso	level	
@@ -5220,6 +5230,9 @@ settingsPolicyAddressSerial	serial
 settingsPolicyAddressSignature		
 settingsPolicyAddressUnreadable		
 settingsPolicyAllowed		
+settingsPolicyAutoReview		
+settingsPolicyAutoReviewOverLimit		
+settingsPolicyAutoReviewRules	allow,environment,hardDeny,softDeny	
 settingsPolicyBrowser		
 settingsPolicyBrowserEngine		
 settingsPolicyBrowserEngineOff		

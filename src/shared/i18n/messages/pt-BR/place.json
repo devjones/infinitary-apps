@@ -1,5 +1,6 @@
 {
   "placeAs": "como {user}",
+  "placeCrewActionsWait": "Aguardando: só o Claude pode rodar um tripulante enquanto “Ações da tripulação” não estiver em “Acesso total”, e nenhum modelo do Claude pode assumir esta tarefa. Faça login no Claude em Ajustes → Inteligência, ou escolha “Acesso total” em “Ações da tripulação” em Ajustes → Geral se a sua organização permitir.",
   "placeHere": "aqui",
   "placeOn": "em {computer}",
   "placeOnOther": "no outro computador",

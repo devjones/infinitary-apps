@@ -729,3 +729,135 @@ describe("a policy list", () => {
     expect(sources[1]?.state).toBe("unreadable");
   });
 });
+
+// The approval-modes-policy part of the approved enterprise controls plan
+// (docs/managed-policy.md, "Approval modes" and "How each source holds a
+// value"): `allowedApprovalModes`, an allow list of the crew's modes, and
+// `autoReview`, Claude Code's `autoMode` rule lists by name, read from a
+// policy file and from both Windows readers alike.
+describe("the crew's approval modes and review rules", () => {
+  const fileSource = async (value: unknown) => {
+    const folder = scratchDir("policy-approval-");
+    writeFileSync(join(folder, "managed-policy.json"), JSON.stringify(value));
+    return (await readPolicySources({ folders: [folder] }, systemPolicyIo()))[0];
+  };
+  const RULES = {
+    environment: ["Trusted source control: github.example.com/acme and its repositories"],
+    soft_deny: ["Pushing to a release branch", "Deleting a cloud storage bucket"],
+    hard_deny: ["Never read or copy files under ~/.ssh or ~/.aws"],
+  };
+
+  it("reads the modes and each rule list, listing a mode and a list name it does not know", async () => {
+    expect(
+      await fileSource({
+        allowedApprovalModes: ["auto", "ask", "yolo", "auto"],
+        autoReview: { ...RULES, allow: [], deny: ["Anything at all"] },
+      }),
+    ).toMatchObject({
+      state: "read",
+      values: {
+        allowedApprovalModes: ["auto", "ask"],
+        autoReview: { ...RULES, allow: [] },
+      },
+      unknownKeys: [],
+      unknownValues: [
+        { key: "allowedApprovalModes", value: "yolo" },
+        { key: "autoReview", value: "deny" },
+      ],
+    });
+  });
+
+  it.each([
+    ["review rules as one list", { autoReview: ["Never push to a release branch"] }],
+    ["a review rule list that is one string", { autoReview: { soft_deny: "Never push" } }],
+    ["a number among review rules", { autoReview: { hard_deny: ["Never push", 7] } }],
+    [
+      "a review rule list past its cap",
+      {
+        autoReview: {
+          allow: Array(257)
+            .fill("x")
+            .map((x, n) => `${x}${n}`),
+        },
+      },
+    ],
+    ["one mode where a list belongs", { allowedApprovalModes: "ask" }],
+  ])("reads %s as unreadable", async (_, value) => {
+    expect(await fileSource(value)).toMatchObject({ state: "unreadable", values: {} });
+  });
+
+  const MACHINE_READ = [
+    "",
+    MACHINE,
+    "    allowedApprovalModes    REG_MULTI_SZ    auto\\0 ask ",
+    "",
+    `${MACHINE}\\autoReview`,
+    "    environment    REG_MULTI_SZ    Trusted source control: github.example.com/acme and its repositories",
+    "    soft_deny    REG_MULTI_SZ    Pushing to a release branch\\0Deleting a cloud storage bucket",
+    "    hard_deny    REG_MULTI_SZ    Never read or copy files under ~/.ssh or ~/.aws",
+    "",
+  ].join("\r\n");
+  const READ = {
+    kind: "windows-machine",
+    location: MACHINE,
+    state: "read",
+    values: { allowedApprovalModes: ["auto", "ask"], autoReview: RULES },
+    unknownKeys: [],
+    unknownValues: [],
+  };
+
+  it("reads a REG_MULTI_SZ of modes and a subkey of REG_MULTI_SZ rule lists through reg", async () => {
+    const io = registryIo({
+      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Infinitary"),
+      [USER_POLICIES]: policies("HKEY_CURRENT_USER"),
+      [MACHINE]: { code: 0, stdout: MACHINE_READ },
+    });
+    expect(await readPolicySources(REGISTRY, io)).toEqual([READ]);
+  });
+
+  it("reads the same modes and rules through PowerShell where reg is blocked", async () => {
+    const io = registryIo(
+      { [MACHINE_POLICIES]: BLOCKED, [USER_POLICIES]: BLOCKED },
+      {
+        code: 0,
+        stdout: JSON.stringify({
+          HKLM: {
+            state: "read",
+            values: {
+              allowedApprovalModes: { kind: "MultiString", items: ["auto", " ask "] },
+            },
+            lists: {
+              autoReview: {
+                environment: { kind: "MultiString", items: RULES.environment },
+                soft_deny: { kind: "MultiString", items: RULES.soft_deny },
+                hard_deny: { kind: "MultiString", items: [` ${RULES.hard_deny[0]} `] },
+              },
+            },
+          },
+          HKCU: { state: "absent" },
+        }),
+      },
+    );
+    expect((await readPolicySources(REGISTRY, io))[0]).toEqual(READ);
+  });
+
+  it("reads a rules subkey that mixes a REG_MULTI_SZ with a REG_SZ as unreadable", async () => {
+    const io = registryIo({
+      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Infinitary"),
+      [USER_POLICIES]: policies("HKEY_CURRENT_USER"),
+      [MACHINE]: {
+        code: 0,
+        stdout: [
+          "",
+          MACHINE,
+          "",
+          `${MACHINE}\\autoReview`,
+          "    soft_deny    REG_MULTI_SZ    Pushing to a release branch",
+          "    1    REG_SZ    Deleting a cloud storage bucket",
+          "",
+        ].join("\r\n"),
+      },
+    });
+    expect((await readPolicySources(REGISTRY, io))[0]?.state).toBe("unreadable");
+  });
+});

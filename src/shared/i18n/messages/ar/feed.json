@@ -89,6 +89,7 @@
   "feedComputerWorkOn": "يمكن لـ {name} أخذ العمل مجددًا.{where}",
   "feedContainerFinished": "اكتملت: انتهى كل ما تحتها",
   "feedContainerStopped": "توقفت: لم يمضِ شيء مما تحتها",
+  "feedCrewActionsAskFirst": "«إجراءات الطاقم» مضبوطة على «السؤال أولًا»، لذا لا يستطيع فرد الطاقم هذا تشغيل الأوامر أو تعديل الملفات حتى تُضبط «إجراءات الطاقم» على «وصول كامل» أو «مراجعة تلقائية»",
   "feedDeliveryBatched": "طلب سحب مجمّع",
   "feedDeliveryInPlace": "بناء في المكان",
   "feedDeliveryLocal": "دمج محلي",

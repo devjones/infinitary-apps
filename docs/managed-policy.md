@@ -17,16 +17,19 @@ The shape and the merge are `src/shared/managedPolicy.ts`; the reader is `src/co
 | `disableClaudePluginSkills` | switch | `true` turns off skills from the person's turned-on Claude Code plugins (`docs/personal-resources.md`, "Claude Code plugins"). |
 | `disableRepositorySkills` | switch | `true` turns off skills from a working copy's own folders; its `AGENTS.md` or `CLAUDE.md` still loads (`docs/claude-client.md`, `docs/antigravity-client.md`). |
 | `disableBuiltInBrowserEngine` | switch | `true` turns off the crew's browser's built-in engine: it opens only in an installed Chrome or Edge, each browser in a fresh profile, under that browser's own managed policy (`docs/task-browser.md`, "Installed browser engines"). `disableBrowser` wins when both are set. |
+| `allowedApprovalModes` | allow list of `full`, `auto` and `ask` | The crew's approval modes a person may pick in Settings > General, Crew actions ("Approval modes", below). |
+| `autoReview` | named lists `environment`, `allow`, `soft_deny` and `hard_deny` | The rules Claude's reviewer decides each crew action by under Automatic review, in Claude Code's `autoMode` shape: each list holds rules in prose ("Approval modes", below). |
 
 Each key declares its kind beside its schema in one table, `POLICY_KEY_RULES`, and a key is added there only with the part it limits.
-A key is one of three kinds:
+A key is one of four kinds:
 
 - A switch is a boolean; a source that leaves it out, or sets it to `false`, turns nothing off.
 - An allow list names the only things that stay allowed; while no source names it, nothing is limited.
 - A block list names things that are blocked; while no source names it, nothing is.
+- Named lists are an object of lists, each of rules in prose; while no source names the key, every list is empty.
 
-A list's item is one of the values its key knows, such as a kind of device; a list item the key does not know is listed in Settings with its source and allows or blocks nothing.
-No key this version applies is a list yet.
+A list's item is one of the values its key knows, such as a mode; a list item the key does not know is listed in Settings with its source and allows or blocks nothing.
+A named list's item is any text that is not blank; a list name the key does not know is listed the same way and adds nothing.
 Every other key a source names is listed in Settings and does nothing, so a policy written for a later version of the app is never half-applied by an earlier one.
 A Mac profile's own `Payload…` keys belong to the profile and are not listed.
 
@@ -53,16 +56,17 @@ A source on the computer may also name a policy address, which is read and merge
 
 ## How each source holds a value
 
-| Source | A switch | A list |
-| --- | --- | --- |
-| Mac profile | `<true/>` or `<false/>` | An `<array>` of `<string>` items |
-| Windows key | A `REG_DWORD` of 0 or 1 | A `REG_MULTI_SZ`, or a subkey named for the key holding `REG_SZ` or `REG_EXPAND_SZ` values named `1`, `2`, `3`... in their number order, as Chrome's policies write one |
-| JSON file or drop-in | `true` or `false` | An array of strings |
+| Source | A switch | A list | Named lists |
+| --- | --- | --- | --- |
+| Mac profile | `<true/>` or `<false/>` | An `<array>` of `<string>` items | A `<dict>` whose keys are the list names, each an `<array>` of `<string>` items |
+| Windows key | A `REG_DWORD` of 0 or 1 | A `REG_MULTI_SZ`, or a subkey named for the key holding `REG_SZ` or `REG_EXPAND_SZ` values named `1`, `2`, `3`... in their number order, as Chrome's policies write one | A subkey named for the key holding one `REG_MULTI_SZ` value per list, named for the list |
+| JSON file or drop-in | `true` or `false` | An array of strings | An object whose keys are the list names, each an array of strings |
 
 A list holds at most 256 items of at most 2,048 characters each; a longer list is not cut, since a shorter block list would loosen it, so the source is unreadable.
 An item a list repeats counts once.
 A Windows list item is read without the spaces around it, through `reg` and PowerShell alike; PowerShell expands an expandable string's `%NAME%` variables where `reg` keeps them as written, so a list item holds none.
-A Windows subkey with any value not numbered or not a `REG_SZ` or `REG_EXPAND_SZ`, or a key set both as a value and as a subkey, is not a list; deeper subkeys are not part of the policy, and a key's default value is never read.
+A Windows subkey whose values are all `REG_MULTI_SZ` is read as named lists, each value's items without the spaces around them.
+Any other subkey with a value not numbered or not a `REG_SZ` or `REG_EXPAND_SZ`, or a key set both as a value and as a subkey, is not a list; deeper subkeys are not part of the policy, and a key's default value is never read.
 
 ## Reading each source
 
@@ -86,10 +90,11 @@ Each key comes to the strictest value of every source, by its kind (`strictestOf
 - A switch is on - its part turned off - when any source sets it `true` or any source is unreadable.
 - An allow list holds only what every source that names it lists, and nothing when any source is unreadable.
 - A block list holds what any source lists; an unreadable source adds nothing to it.
+- Named lists hold, list by list, every rule any source names; an unreadable source adds nothing to them.
 
 So adding a source never loosens any key, and no order of sources can turn back on, allow again or unblock what another source set.
 
-A source is unreadable when it is present but could not be read whole: a file that is not JSON or not an object, a known key whose value is not of its kind (a registry value other than the forms above), a list past its caps or holding an item that is not a string, a profile `plutil` cannot convert, a file or folder the app may not open, or a registry key neither `reg` nor PowerShell may read.
+A source is unreadable when it is present but could not be read whole: a file that is not JSON or not an object, a known key whose value is not of its kind (a registry value other than the forms above), a list past its caps or holding an item that is not a string, named lists that are not an object of lists, a profile `plutil` cannot convert, a file or folder the app may not open, or a registry key neither `reg` nor PowerShell may read.
 An unreadable source turns every switch on, empties every allow list and is named in Settings, so the administrator sees which source to fix.
 A source that is not there is not a source; a computer with no source at all is unmanaged.
 
@@ -144,6 +149,33 @@ A person who keeps an older signed copy can put it back in place of a newer one,
 At the start, an address with a good copy applies it at once and is read in the background; with none, the owner waits up to 10 seconds for its answer, then starts with the address unreadable and applies the answer when it comes.
 An address added while the app runs is read the same way before the policy counts it.
 
+## Approval modes
+
+How much the crew does without a person's yes is one of three modes, least strict first (`src/shared/approvalMode.ts`):
+
+| Mode | In Settings | A Claude crewmate's client runs in |
+| --- | --- | --- |
+| `full` | Full access | Permission bypass, or auto mode where a Claude Code policy turns bypass off (`docs/harness-policies.md`) |
+| `auto` | Automatic review | Auto mode, with `autoReview` passed to its reviewer as flag settings `autoMode`; never bypass |
+| `ask` | Ask first | Ask-first mode, where its turn stops, since this version asks no person for each action |
+
+Everyone gets the Crew actions setting in Settings > General, Full access by default, saved on the first mate's computer (`crew-approval-mode`).
+The crew runs in the person's pick when the policy allows it, and otherwise in the nearest allowed mode stricter than it, or, when none is stricter, the nearest less strict one (`crewApprovalMode`).
+A task's mode reads its effective policy, the strictest of its home's and its computer's (`taskPolicy`; `crewApprovals`, `src/core/policy/crewApprovals.ts`), so a computer that allows only `ask` keeps its tasks there whatever the home allows.
+
+The policy allows every mode while no source names `allowedApprovalModes`, and otherwise only those every source lists.
+When nothing is left - sources that share no mode, or an unreadable source, which empties the list - only `ask` is allowed, so a broken policy fails closed.
+Automatic review is not allowed while the merged `autoReview` lists hold more than 64 rules in one list or 16,000 characters in all, since Claude's client takes them on its command line, which Windows caps at 32,767 characters with everything else a session passes; the rules are never cut, as a cut deny rule would loosen the review.
+The merged rules reach a Claude crewmate in every mode that allows them, since Claude's client also runs auto mode under Full access where its own policy turns bypass off.
+
+Outside Full access only Claude's client takes a crewmate, since only it enforces the mode itself: routing leaves every other model out (`Router` option `crewMode`), a task no Claude model can take waits saying so (`placementCrewActionsWait`), and an open conversation on another backend is let go at its next turn and opens again on a model the mode leaves, or waits.
+A Claude conversation keeps the mode and rules it opened under in its instructions and its client, so when they change, either way, it too is let go at its next turn and opens again under them (`approvalLeftOut`, `src/core/orchestrator/useOnHold.ts`).
+The Models board marks each model left out with a dashed outline and a note naming the mode.
+A crewmate's instructions name the mode when it is not Full access (`crewApprovalNote`, `src/core/pi/piResources.ts`).
+
+The home works out each crewmate's mode and rules and sends them to the computer that runs it, at the open and with each prompt (`crew-approval.md`); that computer's Claude client asks for the mode it is sent.
+A computer that does not list the change would run its crewmate with full access, so outside Full access, or under review rules, the home sends a crewmate there no message, and the task waits, started, for that computer to update or for the crew to return to Full access with no review rules (`approvalRefusal`, `src/core/placed/placedSpecs.ts`); its conversation still opens there, with no approval, and runs nothing until a message is sent.
+
 ## Read before anything starts, then kept current
 
 `createManagedPolicy` (`src/core/policy/managedPolicy.ts`) reads every source before it answers, and the home's `createServices` awaits it before it builds the services that start a browser or a listener; a computer that runs work's `startHelper` awaits it before it opens its connection to the home.
@@ -190,7 +222,7 @@ A computer that says its policy from an earlier version names none of these keys
 
 ## In Settings
 
-Settings > General shows a Set by your organization section only on a computer some source manages, with one read-only row per key a source names: what a switch turns off or limits, or what a list allows only or blocks, and the sources behind it.
+Settings > General shows a Set by your organization section only on a computer some source manages, with one read-only row per key a source names: what a switch turns off or limits, what a list allows only or blocks, or how many review rules each named list holds, and the sources behind it.
 An unreadable source, a source with unknown keys and a source with unknown list items each get a row naming the source.
 Where the organization's managed Claude Code settings name a collector the app can send to, the section shows on that computer too, with a row naming its host as where usage and error reports go (`usage.reporting`'s `managed`; `docs/usage-report.md`, "Errors, the heartbeat and kept batches").
 Each policy address gets a row naming the address, the serial of the last copy accepted and when it last answered, marked Applied or Unreadable, and while it is unreadable, why.
@@ -201,6 +233,7 @@ A setting a key locks also changes where it lives: its row shows its value, such
 The pieces are `useManagedPolicy`, `PolicyLockedValue` and `PolicyLockedLine` (`src/renderer/src/settings/policyLock.tsx`), so every locked row reads alike.
 Settings > General's Diagnostics row, Settings > Intelligence's Usage reporting and Global instructions and skills rows, and each personal runbook's row in Settings > Runbooks use them; the reporting row keeps Remove beside its value while a connection is saved, the one button Tab reaches there, and offers no Add or Edit.
 No phone page shows Diagnostics or Usage reporting, and the phones' Settings shows no Global instructions and skills row; the phone's Runbooks page carries the personal runbook's policy words on that row's line (`phonePages.ts`).
+Settings > General's Crew actions row offers the three modes in a select, with a mode the policy does not allow shown but not pickable, a line naming the mode the crew runs in when the pick is not allowed, and the sources behind the limit; setting a mode the policy does not allow is refused with `PolicyLocked`, from the window and the first mate's `crew-actions` action alike.
 
 ## In a journey
 
