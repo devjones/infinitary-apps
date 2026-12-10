@@ -6,6 +6,7 @@ import {
   type DeviceView,
   deviceLabel,
   deviceRunsWork,
+  wordedDeviceLabel,
 } from "@shared/devices";
 import {
   appUpdateCard,
@@ -146,7 +147,7 @@ export class DeviceUpdateNudge {
       const id = appUpdateCardId(device.id);
       const facts = {
         deviceId: device.id,
-        device: deviceLabel(device),
+        device: wordedDeviceLabel(device),
         app: version.app,
         home,
         follow,
@@ -291,7 +292,7 @@ export class DeviceUpdateNudge {
     const allowed = this.options.sourceAllowed?.(deviceId) === true;
     const facts = {
       deviceId,
-      device: deviceLabel(device),
+      device: wordedDeviceLabel(device),
       commit,
       refusal: this.refusals.get(deviceId)?.map((line) => line.text),
       allowed,

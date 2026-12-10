@@ -10,11 +10,11 @@ import {
   automaticStartupWords,
   type DeviceView,
   deviceConnecting,
-  deviceLabel,
   deviceRunsWork,
   deviceWords,
   installedThere,
   isPhone,
+  wordedDeviceLabel,
 } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
 import { remoteLoginWords } from "@shared/remoteLogin";
@@ -119,7 +119,7 @@ export function DeviceRow({
   firstMate?: FirstMateSwitches | undefined;
 }) {
   const here = useHereAs();
-  const label = deviceLabel(device);
+  const label = wordedDeviceLabel(device);
   const works = deviceRunsWork(device.kind);
   const peerTailscale = deviceTailscales?.[device.id];
   const home = homePlace ?? m.placeThisComputer();
@@ -711,7 +711,7 @@ export function AddressChange({
 
 function carryName(devices: readonly DeviceView[], id: string): string {
   const device = devices.find((each) => each.id === id);
-  return device ? deviceLabel(device) : HERE.this;
+  return device ? wordedDeviceLabel(device) : HERE.this;
 }
 
 /**
@@ -746,11 +746,11 @@ export function CarryQuestion({
               each.removal === undefined &&
               each.carrying === undefined,
           )
-          .map((each) => ({ value: each.id, label: deviceLabel(each) })),
+          .map((each) => ({ value: each.id, label: wordedDeviceLabel(each) })),
         { value: RUNS_ON_THIS_MAC, label: here(HERE.This) },
       ];
   const to = picked ? here(carryName(devices, picked)) : "";
-  const fromName = deviceLabel(from);
+  const fromName = wordedDeviceLabel(from);
   // Only tasks that move: a review follows its builder, and Remove now stops it.
   const count = from.carriesOn ?? 0;
   return (

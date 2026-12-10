@@ -7,6 +7,7 @@ import {
   deviceControls,
   deviceJoinedLine,
   deviceLabel,
+  deviceLabelSaid,
   deviceMayBe,
   deviceNameSchema,
   deviceRunsWork,
@@ -22,10 +23,11 @@ import {
   servedAwayWord,
   splitDialAddress,
   systemRunsWork,
+  wordedDeviceLabel,
 } from "./devices";
 import { currentLanguage, inLanguage, setCurrentLanguage } from "./i18n/current.ts";
 import * as m from "./i18n/messages.generated.ts";
-import { wordSaid } from "./i18n/said";
+import { englishOf, said, wordSaid } from "./i18n/said";
 
 const link: PairingLink = {
   kind: "view",
@@ -150,6 +152,28 @@ describe("the words for a device", () => {
     expect(deviceLabel(builder)).toBe("Running as Builder");
     expect(deviceLabel(mini)).toBe("Mac mini");
     expect(namesInWords(["website", "api", "docs"])).toBe("website, api and docs");
+  });
+
+  // Asked for: in every shipped language, another user on this Mac reads as
+  // "Running as Builder" in that language, in the window and in saved lines.
+  it("words another user on this Mac in the reader's language, and keeps any other name as it is", () => {
+    const renamed = { ...builder, name: "Build box", ownName: "MacBook Pro" };
+    expect(inLanguage("de", () => [builder, mini, renamed].map(wordedDeviceLabel))).toEqual([
+      "Läuft als Builder",
+      "Mac mini",
+      "Build box",
+    ]);
+    expect(inLanguage("ko", () => wordedDeviceLabel(builder))).toBe("Builder(으)로 실행");
+    expect(inLanguage("en", () => wordedDeviceLabel(builder))).toBe("Running as Builder");
+  });
+
+  it("saves the label in a line as a fact, worded where the line is read", () => {
+    const line = said("devicesRestarted", { device: deviceLabelSaid(builder) });
+    expect(englishOf(line)).toBe("Infinitary on Running as Builder started again.");
+    expect(inLanguage("de", () => wordSaid(line))).toBe(
+      "Infinitary auf Läuft als Builder wurde neu gestartet.",
+    );
+    expect(deviceLabelSaid(mini)).toBe("Mac mini");
   });
 
   it("says what a computer that runs work has once it joined", () => {

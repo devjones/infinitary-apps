@@ -145,7 +145,8 @@ export function move(
     claudeDir: null,
     appVersion: VERSION,
     ownName: async () => "MacBook Pro",
-    computer: (id) => (id === "mini" ? { name: "Mac mini", runsWork: true } : undefined),
+    computer: (id) =>
+      id === "mini" ? { name: "Mac mini", shown: "Mac mini", runsWork: true } : undefined,
     ask: async (_id, channel, args) => {
       orders.push(channel);
       const answer = await to.incoming.answer(

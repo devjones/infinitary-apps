@@ -1,5 +1,5 @@
 import type { DeviceView } from "@shared/devices";
-import { deviceLabel } from "@shared/devices";
+import { wordedDeviceLabel } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
 import type { StandbyReady, StandbyView, StandbyViews } from "@shared/standby";
 import { useEffect, useState } from "react";
@@ -81,7 +81,7 @@ export function StandbyQuestion({
   onClose: () => void;
 }) {
   const here = useHereAs();
-  const label = deviceLabel(device);
+  const label = wordedDeviceLabel(device);
   const [ready, setReady] = useState<StandbyReady | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [said, setSaid] = useState<string | null>(null);

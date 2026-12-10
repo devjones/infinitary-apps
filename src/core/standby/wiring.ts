@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { deviceLabel, deviceRunsWork } from "@shared/devices";
+import { deviceLabel, deviceRunsWork, wordedDeviceLabel } from "@shared/devices";
 import { lastSwitch } from "@shared/firstMateRoles";
 import type { HomeMoveGap } from "@shared/homeMove";
 import { catalogEntry } from "@shared/providers";
@@ -79,6 +79,8 @@ export function standbyCopies(
     return device
       ? {
           name: deviceLabel(device),
+          // The name for the translated lines, in the language the core speaks.
+          shown: wordedDeviceLabel(device),
           runsWork: deviceRunsWork(device.kind),
           mac: device.system === "macos",
           control: device.abilities?.control.on ?? true,
@@ -312,7 +314,7 @@ export function standbyCopies(
         found &&
         lastSwitch({ control: found.control, work: found.work, run: true }, "run")
       )
-        return { ok: false, text: STANDBY_WORDS.lastSwitch(name) };
+        return { ok: false, text: STANDBY_WORDS.lastSwitch(found.shown) };
       stream.name(deviceId, on);
       keepWayBack();
       if (!on) {

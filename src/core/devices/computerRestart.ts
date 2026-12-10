@@ -5,7 +5,7 @@ import {
   restartRefusalLines,
   restartRefusalSaid,
 } from "@shared/deviceRestart";
-import { type DeviceView, deviceLabel, deviceRunsWork } from "@shared/devices";
+import { type DeviceView, deviceLabel, deviceLabelSaid, deviceRunsWork } from "@shared/devices";
 import { type Said, said } from "@shared/i18n/said";
 import { runsForAnotherFirstmate } from "@shared/sshConnection";
 import {
@@ -75,13 +75,15 @@ export class ComputerRestarts {
     if (!device) throw new Error("No device with that id is on the list.");
     const view = host.view(deviceId) ?? device;
     const label = deviceLabel(device);
+    // Its notes are saved facts, so the computer's label is worded where each is read.
+    const named = deviceLabelSaid(device);
     const note = (line: Said, tone: "info" | "warn" = "info") => {
       host.heard(deviceId);
       host.onNote?.(line, tone);
     };
     const refuse = (refused: DeviceRestartRefusal): DeviceRestartResult => {
-      for (const line of restartRefusalSaid(refused, label)) note(line, "warn");
-      return { refused, lines: restartRefusalLines(refused, label) };
+      for (const line of restartRefusalSaid(refused, named)) note(line, "warn");
+      return { refused, lines: restartRefusalLines(refused, named) };
     };
     if (!deviceRunsWork(device.kind))
       throw new Error(`${label} controls your first mate, and runs no work to restart.`);
@@ -100,7 +102,7 @@ export class ComputerRestarts {
     const back = this.backAfterRestart(deviceId);
     let paused = false;
     try {
-      note(said("devicesRestarting", { device: label }));
+      note(said("devicesRestarting", { device: named }));
       if (host.work.inReach(deviceId)) {
         paused = true;
         let goOn = true;
@@ -110,16 +112,16 @@ export class ComputerRestarts {
           // A save that could not finish never holds a restart: its program is restarted anyway.
         }
         if (!goOn) {
-          note(said("devicesRestartLetGo", { device: label }));
+          note(said("devicesRestartLetGo", { device: named }));
           return { letGo: true };
         }
       }
       const refused = await this.ask(device, route);
       if (refused) return refuse(refused);
       const came = await back.came();
-      if (came) note(said("devicesRestarted", { device: label }));
+      if (came) note(said("devicesRestarted", { device: named }));
       else {
-        note(said("devicesRestartNotBack", { device: label }), "warn");
+        note(said("devicesRestartNotBack", { device: named }), "warn");
         note(said("devicesRestartNotBackNext"), "warn");
       }
       return { restarted: true, back: came };

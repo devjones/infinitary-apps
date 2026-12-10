@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type DeviceView, deviceLabel } from "@shared/devices";
+import { type DeviceView, deviceLabel, wordedDeviceLabel } from "@shared/devices";
 import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { UPDATE_SAVE_LIMIT_MS } from "@shared/workUpdate";
@@ -218,19 +218,19 @@ export class ComputerWorkSaves {
    * yet, as while it waited on the last save's release there.
    */
   sayLetGo(device: DeviceView, why: Exclude<WorkSave, "saved">): void {
-    const name = deviceLabel(device);
+    const shown = wordedDeviceLabel(device);
     const minutes = String(UPDATE_SAVE_LIMIT_MS / 60_000);
     this.host.emitUpdate?.({
       type: "device_update",
       deviceId: device.id,
-      name,
+      name: deviceLabel(device),
       stage: "done",
       text:
         why === "later"
-          ? m.devicesUpdateLetGo({ device: name })
+          ? m.devicesUpdateLetGo({ device: shown })
           : why.letGo.length > 0
-            ? m.devicesUpdateLetGoLimit({ device: name, minutes, tasks: formatList(why.letGo) })
-            : m.devicesUpdateLetGoLimitUnnamed({ device: name, minutes }),
+            ? m.devicesUpdateLetGoLimit({ device: shown, minutes, tasks: formatList(why.letGo) })
+            : m.devicesUpdateLetGoLimitUnnamed({ device: shown, minutes }),
       tone: "info",
     });
     this.host.changed();

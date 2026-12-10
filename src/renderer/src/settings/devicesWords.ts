@@ -10,7 +10,6 @@ import {
   awayWord,
   type DeviceView,
   deviceConnecting,
-  deviceLabel,
   deviceRunsWork,
   isPhoneSystem,
   LINK_SAY,
@@ -18,6 +17,7 @@ import {
   reachFrom,
   sharedVersion,
   userDisplayName,
+  wordedDeviceLabel,
 } from "../../../shared/devices";
 import { PLATFORM_ATTRIBUTE } from "../../../shared/platform";
 import { catalogEntry } from "../../../shared/providers";
@@ -199,7 +199,7 @@ export const DEVICE_ROW_WORDS = {
 
 /** The words of Remove's question (design skill `components/devices/DevicesTab`, "Remove"). */
 export function removeLines(device: DeviceView): [string, ...string[]] {
-  const label = deviceLabel(device);
+  const label = wordedDeviceLabel(device);
   if (!deviceRunsWork(device.kind))
     return [m.settingsDevicesRemoveCutOff({ device: label }), m.settingsDevicesRemoveNewLink()];
   const runs = device.runs ?? [];
@@ -417,7 +417,7 @@ export function deviceSummary(device: DeviceView, signIns: DeviceSignIns | undef
 export function updateWorkLine(device: DeviceView): string | null {
   const work = deviceRunsWork(device.kind) ? device.updateWork : undefined;
   if (!work) return null;
-  const name = deviceLabel(device);
+  const name = wordedDeviceLabel(device);
   if (work.state === "resuming") return m.devicesUpdateResuming({ device: name });
   const saving = [
     m.devicesUpdateSaving({ device: name }),
@@ -518,7 +518,7 @@ export function wayBack(device: DeviceView): { label: string; does: DeviceMake }
 export function heldLine(device: DeviceView): string | null {
   if (!deviceRunsWork(device.kind) || device.inReach || device.otherVersion) return null;
   if (!device.heldOnLocalNetwork) return null;
-  return m.settingsDevicesHeldLine({ device: deviceLabel(device) });
+  return m.settingsDevicesHeldLine({ device: wordedDeviceLabel(device) });
 }
 
 /**
@@ -534,7 +534,7 @@ export function workSetupLine(device: DeviceView): string | null {
   if (!setup || device.inReach) return null;
   return device.heldOnLocalNetwork && setup.reason === "local-network"
     ? null
-    : workSetupWords(deviceLabel(device), setup);
+    : workSetupWords(wordedDeviceLabel(device), setup);
 }
 
 /** Whether a Mac's row offers Fix it: its window is connected and its work cannot be set up. */

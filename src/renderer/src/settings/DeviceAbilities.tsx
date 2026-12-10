@@ -6,9 +6,9 @@ import type {
 import {
   approvesSecretUses,
   type DeviceView,
-  deviceLabel,
   namesInWords,
   userDisplayName,
+  wordedDeviceLabel,
 } from "@shared/devices";
 import { type FirstMateRole, lastSwitch, type MoveLeave, switchStep } from "@shared/firstMateRoles";
 import * as m from "@shared/i18n/messages.generated";
@@ -154,7 +154,7 @@ export function DeviceAbilities({
     s.thisMac?.role === "view" ? s.thisMac.deviceId : undefined,
   );
   const place = firstMateName ?? m.placeThisComputer();
-  const label = device ? deviceLabel(device) : (homeLabel ?? place);
+  const label = device ? wordedDeviceLabel(device) : (homeLabel ?? place);
   const runsHere = !device;
   const candidates = firstMate?.candidates ?? [];
   const [asking, setAsking] = useState<Asking | null>(null);
@@ -411,14 +411,14 @@ export function DeviceAbilities({
                         size="sm"
                         data-move-to={candidate.id}
                         aria-label={m.settingsDevicesMoveHereNamed({
-                          device: deviceLabel(candidate),
+                          device: wordedDeviceLabel(candidate),
                         })}
                         onClick={() => {
                           setAsking(null);
                           firstMate?.onMove(candidate.id, open.leave);
                         }}
                       >
-                        {m.settingsDevicesMoveTo({ device: deviceLabel(candidate) })}
+                        {m.settingsDevicesMoveTo({ device: wordedDeviceLabel(candidate) })}
                       </Button>
                     ))
                   ) : (
