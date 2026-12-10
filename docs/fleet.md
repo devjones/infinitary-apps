@@ -141,7 +141,7 @@ A task can override its repository with its own value, kept in `shape.policies.d
 It is not a merge policy: it moves no policy revision and applies to an answer task as well as work (`decisionCardsFor`).
 The task's record names the setting with its source when it is not Ask me (`TaskDetail.decisionCards`).
 
-When a crewmate's decision card first reaches the stage (`CardRelease`), `CardActions.chooseAutomatically` asks `automaticChoice` (`src/core/orchestrator/automaticChoice.ts`) whether the app answers it, and `recommendedPicks` whether it picks answers for the captain.
+When a crewmate's decision card first reaches the stage (`CardRelease`), `CardActions.chooseAutomatically` delegates to `CardDecisionActions`, which asks `automaticChoice` (`src/core/orchestrator/automaticChoice.ts`) whether the app answers it, and `recommendedPicks` whether it picks answers for the captain.
 It answers only from typed facts, never the card's words.
 All of these must hold:
 
