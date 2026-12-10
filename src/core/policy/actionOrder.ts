@@ -120,7 +120,7 @@ const REVIEW_WHY: Record<Exclude<ReviewVerdict, "allow">, string> = {
 
 /** Why a call too long to review was stopped, in the words the crewmate reads. */
 // i18n-exempt: served to the crewmate's model, never shown
-const CUT_WHY = `its input is longer than the ${GATE_INPUT_MAX.toLocaleString("en-US")} characters the reviewer reads, and a call it cannot read whole does not run`;
+const CUT_WHY = `its input is longer than the ${String(GATE_INPUT_MAX).replace(/\B(?=(\d{3})+$)/g, ",")} characters the reviewer reads, and a call it cannot read whole does not run`;
 
 const NO_WORKAROUND =
   // i18n-exempt: served to the crewmate's model, never shown

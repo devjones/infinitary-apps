@@ -3,9 +3,12 @@ import * as m from "@shared/i18n/messages.generated";
 import type { WriteAsk } from "@shared/writeAsk";
 import { type AppToolWordsMode, appTool } from "../axi/appToolWords";
 import { clean, KnowledgeRefusal, MAX } from "../knowledge/access";
+import { stoppedCall } from "../policy/actionGateService";
 import { CardRefusedError, type DeclaredCardInput, type EmittedAction } from "../session/tools";
+import type { TaskEvent } from "../storage/taskEventStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { escapeCardText } from "./cardText";
+import { allowsStrip, gateStrip } from "./requestStrips";
 
 /**
  * A crewmate card's yeses the host keeps: a marked yes (`allows`) and a
@@ -36,6 +39,36 @@ export function allowsRefusal(input: DeclaredCardInput): void {
     throw new Error(
       "Card refused: allows needs covers, saying what the captain's yes allows, as the card asks it.",
     );
+}
+
+/**
+ * The stopped call a card's `allows.gate` names (docs/action-gate.md, "The
+ * captain's yes"): the task's newest stop of that key the captain's yes can
+ * lift. A key the gate never stopped on the task is refused, so a yes
+ * covers only a call the card shows.
+ */
+export function allowedStop(
+  timeline: () => readonly Pick<TaskEvent, "data">[],
+  gate: string | undefined,
+): { tool: string; input: string } | undefined {
+  const key = gate?.trim();
+  if (!key) return undefined;
+  const call = stoppedCall(timeline(), key);
+  if (!call)
+    throw new Error(
+      `Card refused: allows.gate names ${key}, but the action gate has not stopped that call on this task in a way the captain's yes can lift. Name the key from a stopped call's words, after it was stopped again if it ran on an earlier yes; an administrator's refusal and a hard deny take no yes.`,
+    );
+  return call;
+}
+
+/** What the captain's yes keeps: the exact stopped call it lets run once, or what it covers. */
+export function yesStrip(
+  actions: readonly EmittedAction[],
+  allows: { action: string; covers: string },
+  stopped: { tool: string; input: string } | undefined,
+): string {
+  const label = actions.find((action) => action.id === allows.action)?.label ?? allows.action;
+  return stopped ? gateStrip(label, stopped) : allowsStrip(label, allows.covers);
 }
 
 /** The host's standing yes's action id, which no declared action may take. */
