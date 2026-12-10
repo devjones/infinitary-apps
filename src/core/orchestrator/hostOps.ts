@@ -180,6 +180,23 @@ export class HostOps {
     this.fseventsd.check(id, automatic);
   }
 
+  /**
+   * An fseventsd card's button reads the computer again before its press goes on, and only the
+   * host card's own footer may press it, naming that card.
+   */
+  checkFseventsdPress(
+    card: { id: string; author: string },
+    effect: HostEffect,
+    source: "chrome" | "frame",
+  ): void {
+    const restart = effect.op === FSEVENTSD_RESTART_OP || effect.op === FSEVENTSD_AUTO_RESTART_OP;
+    if (!restart && effect.op !== FSEVENTSD_AUTO_OFF_OP) return;
+    if (source !== "chrome" || card.author !== "host" || effect.arg !== card.id)
+      throw new CardChoiceUnavailableError("undeclared");
+    if (restart) this.checkFseventsd(card.id, effect.op === FSEVENTSD_AUTO_RESTART_OP);
+    else this.checkFseventsdOff(card.id);
+  }
+
   private fseventsdOff:
     | { check: (id: string | undefined) => void; start: (id: string | undefined) => void }
     | undefined;
