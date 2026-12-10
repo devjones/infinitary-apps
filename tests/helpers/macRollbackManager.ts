@@ -30,6 +30,7 @@ export function updateLaunchd() {
     program,
     `#!/bin/sh
 ${launchdPrintShell}
+if [ "$1" != print ]; then echo "$*" >> "${log}"; fi
 if [ -e "${away}" ]; then case "$1" in bootstrap|print) exit 113;; esac; fi
 case "$1" in
   print)
@@ -42,10 +43,8 @@ case "$1" in
       printf '\t%s => %s\n' "$key" "$value"
     done;;
   bootout)
-    echo "$*" >> "${log}"
     rm -f "${dir}/\${2##*/}.plist";;
   bootstrap)
-    echo "$*" >> "${log}"
     job="${dir}/\${3##*/}"
     cp "$3" "$job" && printf '%s' "$3" > "$job.path";;
 esac
