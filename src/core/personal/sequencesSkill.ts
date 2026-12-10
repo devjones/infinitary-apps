@@ -123,7 +123,8 @@ it.
   waits on request until I press Start or ask. The simplest change that meets the accepted
   plan.
 - pieces: siblings under the approved answer's parent, or under the answer itself when
-  it has none and there are two or more; that answer as basis; reuse
+  it has none and there are two or more, except a piece in another project, which
+  keeps no parent; that answer as basis; reuse
   successors. Create them Queued (when-ready) with every blocker in blocked_by: each
   starts once its blockers finish. Read all pieces by parent in a later request;
   correct/re-read only blockers or start policy. Backlog waits for my word; never bypass
