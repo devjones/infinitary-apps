@@ -145,6 +145,7 @@ export type QuietLookFactsKind = {
  * The look's opening words, which only the host writes: the task's kept
  * session tells a look's prompt by them (`CrewActions`).
  */
+// i18n-exempt: served to the crewmate's model, never shown to a person
 export const QUIET_LOOK_OPENING =
   "Nothing new has arrived; this message only keeps your conversation ready.";
 
@@ -156,6 +157,7 @@ export const QUIET_LOOK_OPENING =
 export const QUIET_LOOK_WORDS: KindWords<QuietLookFactsKind> = {
   "quiet-look": (facts) => {
     const { what, when } = lookFills(facts);
+    // i18n-exempt: served to the crewmate's model
     return `${QUIET_LOOK_OPENING} You still wait for ${what}, and the app wakes you ${when}. End this turn now with no tool call.`;
   },
 };
@@ -163,6 +165,7 @@ export const QUIET_LOOK_WORDS: KindWords<QuietLookFactsKind> = {
 function lookFills(facts: QuietLookFactsKind): { what: string; when: string } {
   const minutes = Math.max(1, Math.round((facts.dueMs ?? 0) / 60_000));
   const wait = facts.wait;
+  // i18n-exempt: served to the crewmate's model, as the look's words are
   switch (wait.kind) {
     case "checks":
       return { what: "the checks on your change, which the app watches", when: "when they finish" };
