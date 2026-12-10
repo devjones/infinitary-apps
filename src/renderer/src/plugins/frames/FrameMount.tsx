@@ -382,6 +382,7 @@ export function useFrameController(
   return controllerRef;
 }
 
+const DIAG_DELAY_MS = 3000;
 export function FrameMount({
   title,
   template,
@@ -498,8 +499,16 @@ export function FrameMount({
     {
       ...spec,
       onDrawn: (height, width, held) => {
-        if (mount) setDrawnDocument(mount.mountId);
-        spec.onDrawn?.(height, width, held);
+        const go = () => {
+          if (mount) setDrawnDocument(mount.mountId);
+          spec.onDrawn?.(height, width, held);
+        };
+        // DIAGNOSTIC ONLY (never committed): the question card's body draws late.
+        if (title.startsWith("Rename the guided file?")) {
+          setTimeout(go, DIAG_DELAY_MS);
+          return;
+        }
+        go();
       },
       onResize: (reported) => {
         // The document viewport is pixel-rounded. Auto-height panel documents
