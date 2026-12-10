@@ -14,9 +14,10 @@ import java.util.Base64
 import kotlin.random.Random
 
 /**
- * A card body's pictures, fonts, recordings, sound clips and proof logs on Android, read as the iPhone's `CardAssets`
- * reads them (`docs/ios.md`, "Cards"; `docs/android.md`, "Cards and panels"): only a minted name in the card's own
- * namespace reaches the computer, and a recording comes back exactly as the computer holds it, piece by piece.
+ * A card body's pictures, fonts, recordings, sound clips, proof logs and data files on Android, read as the iPhone's
+ * `CardAssets` and card host read them (`docs/ios.md`, "Cards"; `docs/android.md`, "Cards and panels"): only a minted
+ * name in the card's own namespace reaches the computer, and a recording comes back exactly as the computer holds it,
+ * piece by piece.
  */
 class PhoneCardAssetsTest {
     @Before fun words() = EnglishWords.use()
@@ -174,6 +175,56 @@ class PhoneCardAssetsTest {
         assertEquals("A picture is not a diagram", PICTURE, runBlocking { computer.assets.withFaces(PICTURE) })
     }
 
+    // Formal verification, the data-file rule (INF-11137): a card body's request for a data file reaches the computer
+    // only for a minted data-file name - an owner of 1 to 64 letters, digits, underscores or hyphens, a hyphen, 32
+    // lowercase hex digits and `.json` (docs/card-authoring.md, "Data by reference") - and asks for exactly that name;
+    // any other name asks the computer nothing and is refused with the words the card's script hears. Each case takes a
+    // real name's shape and changes one part of it, so the expected answer is the change's own.
+    @Test fun onlyAMintedDataFileNameReachesTheComputer() {
+        val random = Random(DATA_SEED)
+        var reached = 0
+        repeat(CASES) { case ->
+            val name = "${OWNERS.random(random)}-${hex(32, random)}.json"
+            val change = DATA_CHANGES.random(random)
+            val asked = change.apply(name, random)
+            val computer = Computer { _, _ -> PhoneJson.obj("data" to JsonPrimitive(MAP_DATA)) }
+            val read = runBlocking { runCatching { computer.assets.data(asked) } }
+            val why = "case $case, ${change.name}: $asked"
+            if (change == DataUnchanged) {
+                reached += 1
+                assertEquals(why, MAP_DATA, read.getOrThrow())
+                assertEquals(why, listOf(PhoneCardRequest.`data` to listOf<JsonElement>(JsonPrimitive(name))), computer.asked)
+            } else {
+                assertEquals(why, PhoneMessages.`phoneCardWebNoDataFile`(), (read.exceptionOrNull() as? PhoneError.Refused)?.reason)
+                assertTrue("Nothing was asked for $why", computer.asked.isEmpty() && computer.fonts.isEmpty())
+            }
+        }
+        assertTrue("Some cases keep a real name", reached > CASES / 20)
+    }
+
+    @Test fun aDataFileIsItsTextUpTo8MbOrRefusedAsUnreadable() {
+        // docs/card-authoring.md, "Data by reference": a data file is at most 8 MB (MAX_DATA_FILE_BYTES). Two-byte
+        // letters fill it, so the bound counts the text's UTF-8 bytes, not its letters.
+        val full = "é".repeat(8 * 1024 * 1024 / 2)
+        fun read(answer: JsonElement) = runBlocking { runCatching { Computer { _, _ -> answer }.assets.data(DATA_FILE) } }
+        assertEquals(full, read(PhoneJson.obj("data" to JsonPrimitive(full))).getOrThrow())
+        for ((what, answer) in listOf(
+            "a byte past 8 MB" to PhoneJson.obj("data" to JsonPrimitive(full + "a")),
+            "no text" to PhoneJson.obj("contentType" to JsonPrimitive("application/json")),
+            "a number" to PhoneJson.obj("data" to JsonPrimitive(42)),
+        )) assertEquals(what, PhoneMessages.`phoneCardWebDataUnreadable`(), (read(answer).exceptionOrNull() as? PhoneError.Refused)?.reason)
+    }
+
+    @Test fun aDataFileHasNoAddressThatLoads() {
+        // docs/card-authoring.md, "Data by reference": no host of the frame scheme serves a data file's address.
+        val computer = Computer { _, _ -> fail("A data file is read only through the body's request"); JsonPrimitive(0) }
+        assertTrue(refused { computer.assets.load("app-frame://data/$DATA_FILE") })
+        assertTrue(computer.asked.isEmpty())
+    }
+
+    /** One way a data file's name can differ from a minted one. */
+    private class DataChange(val name: String, val apply: (name: String, random: Random) -> String)
+
     /** One way an address can differ from a minted one: what it does to the address, given its host and name. */
     private class Change(
         val name: String,
@@ -193,6 +244,7 @@ class PhoneCardAssetsTest {
 
     private companion object {
         const val SEED = 11052L
+        const val DATA_SEED = 11137L
         const val CASES = 6_000
         const val MAX_SIZE = 8
 
@@ -204,6 +256,11 @@ class PhoneCardAssetsTest {
         const val PICTURE = "app-frame://images/8e3f395c-0f9a1c2e4b6d8f00a1b2c3d4e5f60718.png"
         const val RECORDING = "app-frame://media/8e3f395c-9c0d1e2f3a4b5c6d7e8f901a2b3c4d5e.mp4"
         const val LOG = "app-frame://logs/8e3f395c-4b1f0e2d3c4a5968778695a4b3c2d1e0f0e1d2c3b4a5968778695a4b3c2d1e0f.log"
+        const val DATA_FILE = "8e3f395c-5d4c3b2a19087f6e5d4c3b2a19087f6e.json"
+
+        /** The start of an architecture map's data, as a card's map part reads it, with letters past ASCII. */
+        const val MAP_DATA = "{\"version\":1,\"title\":\"Phone app\",\"parts\":[{\"id\":\"cards\",\"name\":\"Cards\"," +
+            "\"why\":\"Draws the computer’s cards — 卡片 — in a sandboxed frame\"}]}"
 
         /** Each host the computer serves, with the extensions its names carry (`src/shared/cardPictures.ts`). */
         val HOSTS = mapOf(
@@ -272,6 +329,36 @@ class PhoneCardAssetsTest {
                 "app-frame://$host/${if (host == "fonts") "$owner.$rest" else owner + rest}"
             },
             Change("a space or line break") { address, _, _, random -> address + listOf(" ", "%20", "\n", "%0A").random(random) },
+        )
+
+        val DataUnchanged = DataChange("unchanged") { name, _ -> name }
+
+        val DATA_CHANGES = listOf(
+            DataUnchanged, DataUnchanged, DataUnchanged,
+            DataChange("its address") { name, random -> listOf("app-frame://data/", "app-frame://images/", "https://example.com/").random(random) + name },
+            DataChange("a path") { name, random -> listOf("../$name", "sub/$name", "/$name", "./$name", "$name/").random(random) },
+            DataChange("another extension") { name, random ->
+                name.removeSuffix(".json") + listOf(".JSON", ".json5", ".txt", ".js", ".html", ".png", "").random(random)
+            },
+            DataChange("a hash one digit short or long") { name, random ->
+                val stem = name.removeSuffix(".json")
+                (if (random.nextBoolean()) stem.dropLast(1) else stem + HEX[random.nextInt(16)]) + ".json"
+            },
+            DataChange("a capital in the hash") { name, _ ->
+                val hash = name.removeSuffix(".json").substringAfterLast('-')
+                name.removeSuffix("$hash.json") + hash.uppercase().let { if (it == hash) it + "A" else it } + ".json"
+            },
+            DataChange("an owner outside the minted set") { name, random ->
+                listOf("a".repeat(65), "", "task.one", "task one", "täsk").random(random) + "-" + name.substringAfterLast('-')
+            },
+            DataChange("an escaped character") { name, random ->
+                val at = random.nextInt(name.length)
+                "${name.substring(0, at)}%${"%02X".format(name[at].code)}${name.substring(at + 1)}"
+            },
+            DataChange("a space, line break or nothing byte") { name, random ->
+                val extra = listOf(" ", "\n", "\u0000", "%20").random(random)
+                if (random.nextBoolean()) extra + name else name + extra
+            },
         )
 
         /** Every way to cut `size` bytes into pieces of at least one byte, in order. */

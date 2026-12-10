@@ -112,15 +112,20 @@ fun CardPresentation(presentation: JsonElement, session: PhoneSession, onClose: 
 }
 
 /**
- * Escape closes a viewer or sheet, as the system's back does. The viewer takes the keyboard's focus as it opens, since
- * a new window holds no focus of its own and a key reaches only what holds it or holds what does.
+ * Escape or the Back key closes a viewer or sheet as its Done does. The viewer takes the keyboard's focus as it opens,
+ * since a new window holds no focus of its own and a key reaches only what holds it or holds what does.
+ *
+ * Back is taken here rather than left to the window: once a view inside, such as a card's web view after a tap, holds
+ * the focus, Compose spends an unhandled Back on moving the focus out to this viewer (`FocusDirection.Exit`), so the
+ * first press would close nothing. A back gesture sends no key and closes through the window's own dismissal.
  */
 @Composable
-internal fun escapeCloses(onClose: () -> Unit): Modifier {
+internal fun escapeOrBackCloses(onClose: () -> Unit): Modifier {
     val focus = remember { FocusRequester() }
     LaunchedEffect(focus) { focus.requestFocus() }
     return Modifier.onPreviewKeyEvent {
-        if (it.key == Key.Escape && it.type == KeyEventType.KeyUp) { onClose(); true } else it.key == Key.Escape
+        val closes = it.key == Key.Escape || it.key == Key.Back
+        if (closes && it.type == KeyEventType.KeyUp) { onClose(); true } else closes
     }.focusRequester(focus).focusable()
 }
 
@@ -164,7 +169,7 @@ fun CardPictureViewer(presentation: JsonElement, assets: PhoneCardAssets, onClos
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         val window = (LocalView.current.parent as? DialogWindowProvider)?.window
         SideEffect { window?.let { WindowCompat.getInsetsController(it, it.decorView).isAppearanceLightStatusBars = !dark } }
-        Column(Modifier.fillMaxSize().background(palette.background).safeDrawingPadding().then(escapeCloses(onClose)).testTag("card-picture-viewer")) {
+        Column(Modifier.fillMaxSize().background(palette.background).safeDrawingPadding().then(escapeOrBackCloses(onClose)).testTag("card-picture-viewer")) {
             val picture = pictures.getOrNull(index)
             val source = picture["src"].text
             val drawing = source?.startsWith(PhoneCardAssets.DRAWING_PREFIX) == true
@@ -370,7 +375,7 @@ fun CardRecordingSheet(presentation: JsonElement, assets: PhoneCardAssets, onClo
     }
     ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberBottomSheetState(SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)), containerColor = palette.background) {
         Column(
-            Modifier.fillMaxWidth().padding(bottom = PhoneTheme.space4).then(escapeCloses(onClose)).testTag("card-recording-sheet"),
+            Modifier.fillMaxWidth().padding(bottom = PhoneTheme.space4).then(escapeOrBackCloses(onClose)).testTag("card-recording-sheet"),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(PhoneTheme.space3),
         ) {

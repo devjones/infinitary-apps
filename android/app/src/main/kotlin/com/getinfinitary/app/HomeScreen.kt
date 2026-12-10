@@ -73,6 +73,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.getinfinitary.kit.PhoneCard
 import com.getinfinitary.kit.PhoneCardDrafts
+import com.getinfinitary.kit.PhoneCardPlace
 import com.getinfinitary.kit.PhoneCardRequest
 import com.getinfinitary.kit.PhoneCatchUp
 import com.getinfinitary.kit.PhoneDraftSync
@@ -99,6 +100,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import java.util.concurrent.atomic.AtomicReference
 
 /** Home once a computer is joined: the top bar, the reach line, the row of cards and the change notice. */
 @Composable
@@ -287,6 +289,9 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
     var busy by remember { mutableStateOf(false) }
     // A picture, diagram, recording or proof log the body asked to open.
     var presentation by remember { mutableStateOf<JsonElement?>(null) }
+    // A part of the body, such as the map, opened live in its cover where it stood; the body it hands its place back to.
+    var expansion by remember { mutableStateOf<PhoneCardPlace?>(null) }
+    val drawnBody = remember { AtomicReference<CardBody?>() }
     val density = LocalDensity.current.density
     // The body's height reaches Home's frost in the same change that grows the WebView, so no frame draws a body
     // taller than the GPU's largest texture under the frost.
@@ -300,6 +305,7 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
     // The body is built once for its offer, so its presses read whether the card is at the front now.
     val front by rememberUpdatedState(shown)
     val opens: (JsonElement) -> Unit = { if (front) presentation = it }
+    val expands: (PhoneCardPlace) -> Unit = { if (front) expansion = it }
     val reply = words[card.id].orEmpty()
     val refusal by session.changesOff.collectAsState()
 
@@ -435,6 +441,7 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
                     override fun sound(clip: JsonElement) {
                         if (front && !card.isPast) CardSound.play(context, card.id, clip, CardBody.assets(context, session))
                     }
+                    override fun expand(place: PhoneCardPlace) { expands(place) }
                     override suspend fun action(id: String, value: JsonElement): JsonElement = session.change(
                         PhoneIntent.Kind.Choose(card.id, card.lifecycleId, card.offerId), PhoneCardRequest.`act`,
                         listOf(JsonPrimitive(card.id), JsonPrimitive(id), JsonPrimitive("frame"), value, submission()),
@@ -442,9 +449,10 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
                 }, scope, CardBody.assets(viewContext, session)).also { body ->
                     // Every body of a live card writes its answers to the card's draft and takes another screen's picks.
                     if (!card.isPast) body.detach = drafts.attach(card.id) { body.fill(it) }
+                    drawnBody.set(body)
                 }
             },
-            onRelease = { it.detach?.invoke(); it.close() },
+            onRelease = { drawnBody.compareAndSet(it, null); it.detach?.invoke(); it.close() },
         ) }
         if (!card.isPast && CardSound.clip?.cardId == card.id) CardSoundStrip()
         CardChoices(card, reading, enabled = !busy && refusal == null, onChoose = ::choose, onNoteDone = ::noteDone)
@@ -453,6 +461,12 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
         Spacer(Modifier.height(PhoneTheme.space3))
     }
     presentation?.let { CardPresentation(it, session) { presentation = null } }
+    expansion?.let { opened ->
+        CardDiagramCover(card, opened, session) { place ->
+            expansion = null
+            place?.let { drawnBody.get()?.handBack(it) }
+        }
+    }
 }
 
 /**

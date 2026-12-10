@@ -78,3 +78,23 @@ class PhoneCard private constructor(val value: JsonObject) {
         fun canSendReply(text: String): Boolean = text.isNotBlank() && text.length <= PhoneLimits.reply
     }
 }
+
+/**
+ * Where one of a card's parts that opens live, such as the architecture map, stands (`docs/ios.md`, "Cards", INF-3881):
+ * its index among the body's parts and the part's own state, which its cover opens at and hands back to the card.
+ */
+data class PhoneCardPlace(val index: Int, val state: String) {
+    val json: JsonObject get() = PhoneJson.obj("index" to JsonPrimitive(index), "state" to JsonPrimitive(state))
+
+    companion object {
+        /** The most a part's state may hold, in bytes of UTF-8, as the iPhone's host takes it. */
+        const val STATE_BYTES = 4_096
+
+        /** The place a body's `expand` names: a whole index from zero and a state of at most [STATE_BYTES]; null otherwise. */
+        fun of(message: JsonElement?): PhoneCardPlace? {
+            val index = message["index"].whole?.takeIf { it >= 0 } ?: return null
+            val state = message["state"].text?.takeIf { it.toByteArray(Charsets.UTF_8).size <= STATE_BYTES } ?: return null
+            return PhoneCardPlace(index, state)
+        }
+    }
+}
