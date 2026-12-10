@@ -157,14 +157,17 @@ class PhoneBoardTest {
 
     // INF-1854: re-reading a whole 1,227-row board on every task change stalled the phone's scene each couple of
     // seconds. A delta folds onto the board held, as the Mac's applyTaskBoardDelta does; only a gap re-reads.
+    // A delta from an older Mac carries no `at` (pass `at = null`).
     private fun delta(base: Int, seq: Int, upserts: List<Map<String, Any?>>, removed: List<String>,
-                      added: List<Map<String, String>> = emptyList(), unlinked: List<Map<String, String>> = emptyList()): PhoneBoardDelta =
+                      added: List<Map<String, String>> = emptyList(), unlinked: List<Map<String, String>> = emptyList(),
+                      at: Long? = 1_793_000_100_000): PhoneBoardDelta =
         PhoneBoardDelta.read(json(mapOf(
-            "baseSeq" to base, "seq" to seq, "at" to 1_793_000_100_000, "upserts" to upserts, "removed" to removed,
+            "baseSeq" to base, "seq" to seq, "upserts" to upserts, "removed" to removed,
             "projects" to listOf(mapOf("id" to "proj-harbour", "name" to "Harbour")),
             "links" to mapOf("added" to added, "removed" to unlinked),
-        )))
+        ) + (if (at == null) emptyMap() else mapOf("at" to at))))
 
+    /** The board's time, which Done's seven days count back from, comes with each delta, as on the iPhone (INF-11309). */
     @Test fun aDeltaOnItsBaseGivesTheNextBoard() {
         val later = task("t-tide", "INF-14", "Read the tide table", "open")
         later["createdAt"] = 1_793_000_000_500
@@ -178,13 +181,15 @@ class PhoneBoardTest {
             removed = listOf("t-buoys"), added = listOf(mapOf("fromId" to "t-chart", "toId" to "t-tide", "type" to "blocks")),
         ))!!
         assertEquals(42, next.seq)
+        assertEquals(1_793_000_100_000.0, next.at)
         assertEquals(listOf("t-chart", "t-tide"), next.tasks.map { it.id })
         assertEquals("running", next.tasks.first().activity)
         assertEquals(PhoneTaskGroup.working, next.groups["t-chart"])
         assertEquals(listOf("t-tide"), next.links?.map { it.toId })
         val unlinked = next.applying(delta(42, 43, emptyList(), emptyList(),
-            unlinked = listOf(mapOf("fromId" to "t-chart", "toId" to "t-tide", "type" to "blocks"))))!!
+            unlinked = listOf(mapOf("fromId" to "t-chart", "toId" to "t-tide", "type" to "blocks")), at = null))!!
         assertEquals(true, unlinked.links?.isEmpty())
+        assertEquals(1_793_000_100_000.0, unlinked.at)
     }
 
     @Test fun aDeltaPastAGapAsksForTheWholeBoardAndAnOldOneChangesNothing() {
@@ -197,7 +202,8 @@ class PhoneBoardTest {
     /**
      * INF-2773: a reopen reads a run of deltas and folds them with one sort; the board is the one applying each in turn
      * gives, through an upsert after a removal, a task removed after its upsert, a link added then taken away, an older
-     * delta passed over, and a later gap that asks for the whole board.
+     * delta passed over, and a later gap that asks for the whole board. The board's time is the newest a delta in the
+     * run brings, kept past a delta from an older Mac that brings none (INF-11309).
      */
     @Test fun aRunOfDeltasGivesTheBoardThatApplyingEachInTurnGives() {
         fun at(row: MutableMap<String, Any?>, createdAt: Long): Map<String, Any?> = row.also { it["createdAt"] = createdAt }
@@ -212,8 +218,9 @@ class PhoneBoardTest {
             delta(42, 43, listOf(at(task("t-buoys", "INF-13", "Count the buoys", "active", "running"), 1_793_000_000_200)),
                 emptyList(), added = listOf(mapOf("fromId" to "t-buoys", "toId" to "t-tide", "type" to "blocks"))),
             delta(43, 44, listOf(at(task("t-mast", "INF-15", "Step the mast", "queued"), 1_793_000_000_100)),
-                listOf("t-tide"), unlinked = listOf(mapOf("fromId" to "t-chart", "toId" to "t-tide", "type" to "blocks"))),
-            delta(44, 45, listOf(task("t-chart", "INF-12", "Chart the northern entrance", "done")), emptyList()),
+                listOf("t-tide"), unlinked = listOf(mapOf("fromId" to "t-chart", "toId" to "t-tide", "type" to "blocks")),
+                at = 1_793_000_200_000),
+            delta(44, 45, listOf(task("t-chart", "INF-12", "Chart the northern entrance", "done")), emptyList(), at = null),
         )
         val stepped = run.fold(held) { board, next -> board.applying(next)!! }
         val folded = held.applying(run = run)!!
@@ -221,6 +228,8 @@ class PhoneBoardTest {
         assertEquals(stepped.tasks.map { it.id }, folded.tasks.map { it.id })
         assertEquals(stepped.tasks.map { it.status }, folded.tasks.map { it.status })
         assertEquals(stepped.links?.map { "${it.fromId} ${it.toId}" }, folded.links?.map { "${it.fromId} ${it.toId}" })
+        assertEquals(1_793_000_200_000.0, stepped.at)
+        assertEquals(stepped.at, folded.at)
         assertEquals(listOf("t-chart", "t-mast", "t-buoys"), folded.tasks.map { it.id })
         assertNull(held.applying(run = run + delta(47, 48, emptyList(), emptyList())))
         assertEquals(2, held.applying(run = listOf(delta(39, 40, emptyList(), listOf("t-chart"))))?.tasks?.size)
