@@ -125,6 +125,11 @@
     "one": "{count} waiting on repair",
     "other": "{count} waiting on repair"
   },
+  "batchesPanelPracticeWaitsFor": {
+    "plural": "count",
+    "one": "{count} waits for {key}",
+    "other": "{count} wait for {key}"
+  },
   "batchesPanelRepairing": "repairing {duration}",
   "batchesPanelRerunPassed": "rerun passed",
   "batchesPanelResume": "Resume",
@@ -159,7 +164,8 @@
     "other": "{count} waiting"
   },
   "batchesPanelWaitingHeading": "waiting",
-  "batchesPanelWaitsAfter": "Waits for {key} to merge first",
+  "batchesPanelWaitsAfter": "Goes right behind {key}, which it is built on",
+  "batchesPanelWaitsBase": "Waits for {key} before it is checked for the next batch",
   "batchesPanelWaitsBatch": "Joins the batch after #{number}",
   "batchesPanelWaitsFits": "Fits for the next batch",
   "batchesPanelWaitsFitsAfter": "Fits for the next batch right behind {key}",

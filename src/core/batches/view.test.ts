@@ -171,6 +171,31 @@ describe("batches.list", () => {
     });
   });
 
+  // Intent: the captain's ask "why is that one not checked?" (INF-11415's answer): a waiting
+  // change practice skipped for the change it is built on names that change by its key, with no
+  // practice result of its own, so an older panel still counts it as not checked yet.
+  it("names the change a waiting change waits for when practice skipped it for that change", () => {
+    const [repo] = batchesView({
+      ...sources([{ ...METER, batch: RECORD }]),
+      practice: () => ({
+        onto: HEAD,
+        held: false,
+        entries: [
+          {
+            taskId: "t-legend",
+            head: RECORD.line[0]?.head ?? "",
+            state: "waiting-base",
+            ahead: "t-export",
+          },
+        ],
+      }),
+    }).repos;
+    const [legend] = repo?.line ?? [];
+    expect(legend).toMatchObject({ taskId: "t-legend", practiceWaitsKey: "MTR-14" });
+    expect(legend).not.toHaveProperty("practice");
+    expect(legend).not.toHaveProperty("practiceAheadKey");
+  });
+
   // Intent: INF-6147's accepted plan, piece 1, with the captain's answer to its review (let the
   // first rebuild stand): a version told to rebuild while in line, whose batch merged first,
   // waits in no batch, so the panel lists it as left out with why and what it waits for.

@@ -507,7 +507,8 @@
 "batchesPanelTryAgain" = "إعادة المحاولة";
 "batchesPanelTryAgainEffect" = "إعادة المحاولة تدمج الدفعة مجددًا وتعيد تشغيل كل الفحوصات.";
 "batchesPanelWaitingHeading" = "منتظرة";
-"batchesPanelWaitsAfter" = "ينتظر دمج %1$@ أولًا";
+"batchesPanelWaitsAfter" = "يأتي مباشرةً بعد %1$@ الذي بُني عليه";
+"batchesPanelWaitsBase" = "ينتظر %1$@ قبل أن يُفحص للدفعة التالية";
 "batchesPanelWaitsBatch" = "ينضم إلى الدفعة التي بعد #%1$@";
 "batchesPanelWaitsFits" = "جاهز للدفعة التالية";
 "batchesPanelWaitsFitsAfter" = "جاهز للدفعة التالية مباشرة بعد %1$@";

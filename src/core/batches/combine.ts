@@ -169,6 +169,8 @@ export type Combined = {
     stackLanded?: true;
     /** An outside pull request left out once merge commits are not allowed (`BatchLeftOut.alone`). */
     alone?: true;
+    /** It does not build on the approved version of the change it is built on (`after`). */
+    behind?: true;
   }[];
   /**
    * The changes built on another change's approved version (`after`) whose
@@ -377,7 +379,7 @@ export async function combine(input: CombineInput): Promise<Combined> {
         (carried) => carried.taskId === change.after && carried.head === builtOn,
       );
       if ((based === "behind" || based === "unread") && !carriedBase) {
-        leftOut.push({ change, reason: behindWords(based, builtOn as string) });
+        leftOut.push({ change, reason: behindWords(based, builtOn as string), behind: true });
         continue;
       }
       const standsAhead = (carried: { taskId: string; head: string }) =>
@@ -491,7 +493,7 @@ export async function combine(input: CombineInput): Promise<Combined> {
           reason: LEFT_OUT_WORDS.stackMerged(old.head, input.defaultBranch, landed),
           stackMain: { branch: input.defaultBranch, head: main },
         });
-      } else leftOut.push({ change, reason: behindWords(based, builtOn as string) });
+      } else leftOut.push({ change, reason: behindWords(based, builtOn as string), behind: true });
       continue;
     }
     // A fix built on a version of the held batch carries only its own difference from it,

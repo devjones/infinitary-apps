@@ -157,6 +157,15 @@
     "many": "{count} بانتظار إصلاح",
     "other": "{count} بانتظار إصلاح"
   },
+  "batchesPanelPracticeWaitsFor": {
+    "plural": "count",
+    "zero": "{count} بانتظار {key}",
+    "one": "{count} ينتظر {key}",
+    "two": "{count} ينتظران {key}",
+    "few": "{count} تنتظر {key}",
+    "many": "{count} ينتظر {key}",
+    "other": "{count} تنتظر {key}"
+  },
   "batchesPanelRepairing": "قيد الإصلاح منذ {duration}",
   "batchesPanelRerunPassed": "نجحت إعادة التشغيل",
   "batchesPanelResume": "استئناف",
@@ -203,7 +212,8 @@
     "other": "المنتظرة: {count}"
   },
   "batchesPanelWaitingHeading": "منتظرة",
-  "batchesPanelWaitsAfter": "ينتظر دمج {key} أولًا",
+  "batchesPanelWaitsAfter": "يأتي مباشرةً بعد {key} الذي بُني عليه",
+  "batchesPanelWaitsBase": "ينتظر {key} قبل أن يُفحص للدفعة التالية",
   "batchesPanelWaitsBatch": "ينضم إلى الدفعة التي بعد #{number}",
   "batchesPanelWaitsFits": "جاهز للدفعة التالية",
   "batchesPanelWaitsFitsAfter": "جاهز للدفعة التالية مباشرة بعد {key}",

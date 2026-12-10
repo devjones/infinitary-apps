@@ -507,7 +507,8 @@
 "batchesPanelTryAgain" = "重试";
 "batchesPanelTryAgainEffect" = "重试会重新组合这批改动，并把所有检查重跑一遍。";
 "batchesPanelWaitingHeading" = "等待中";
-"batchesPanelWaitsAfter" = "等 %1$@ 先合并";
+"batchesPanelWaitsAfter" = "紧跟在它所基于的 %1$@ 之后";
+"batchesPanelWaitsBase" = "等待 %1$@，之后才会为下一批改动检查";
 "batchesPanelWaitsBatch" = "加入 #%1$@ 之后的那一批";
 "batchesPanelWaitsFits" = "可直接进入下一批次";
 "batchesPanelWaitsFitsAfter" = "紧随 %1$@ 之后进入下一批次";

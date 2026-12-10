@@ -483,6 +483,30 @@
       <string>%1$ld بانتظار إصلاح</string>
     </dict>
   </dict>
+  <key>batchesPanelPracticeWaitsFor</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld بانتظار %2$@</string>
+      <key>one</key>
+      <string>%1$ld ينتظر %2$@</string>
+      <key>two</key>
+      <string>%1$ld ينتظران %2$@</string>
+      <key>few</key>
+      <string>%1$ld تنتظر %2$@</string>
+      <key>many</key>
+      <string>%1$ld ينتظر %2$@</string>
+      <key>other</key>
+      <string>%1$ld تنتظر %2$@</string>
+    </dict>
+  </dict>
   <key>batchesPanelStopSays</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

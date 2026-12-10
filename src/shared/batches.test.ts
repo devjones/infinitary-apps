@@ -7,6 +7,7 @@ import {
   leftOutNext as panelLeftOutNext,
   practiceSummary,
   shortCheckName,
+  waitFull,
 } from "../../resources/runbooks/batches/panel/words";
 import {
   type BatchHoldFacts,
@@ -647,18 +648,37 @@ describe("the controls the Batches panel offers", () => {
 
 // Intent: the captain's answer on INF-11002's card, bringing back the waiting row's counts line
 // "adding “not checked yet” so it sums to the total": every waiting change is counted once,
-// in the part its state names, so the parts add up to the changes waiting. A bounded check runs
-// every line of up to five changes over the five states a waiting change can be in, with and
-// without a held snapshot.
+// in the part its state names, so the parts add up to the changes waiting. A change practice
+// skipped for another change is counted as waiting for that change, by its key, never as not
+// checked yet (the captain's ask "why is that one not checked?", INF-11415's answer). A bounded
+// check runs every line of up to five changes over the states a waiting change can be in, waiting
+// for one of two changes among them, with and without a held snapshot.
 describe("the Batches panel's waiting counts", () => {
-  type State = "fits" | "rebuilding" | "waiting-repair" | "unchecked" | "fix";
-  const STATES: readonly State[] = ["fits", "rebuilding", "waiting-repair", "unchecked", "fix"];
+  type State =
+    | "fits"
+    | "rebuilding"
+    | "waiting-repair"
+    | "unchecked"
+    | "fix"
+    | "waits-INF-1"
+    | "waits-INF-2";
+  const STATES: readonly State[] = [
+    "fits",
+    "rebuilding",
+    "waiting-repair",
+    "unchecked",
+    "fix",
+    "waits-INF-1",
+    "waits-INF-2",
+  ];
   // Each part's English words, by the state it counts; a fix is named by key, not counted.
   const PART: ReadonlyArray<[RegExp, State]> = [
     [/^(\d+) fits?$/, "fits"],
     [/^(\d+) rebuilding$/, "rebuilding"],
     [/^(\d+) waiting on repair$/, "waiting-repair"],
     [/^(\d+) not checked yet$/, "unchecked"],
+    [/^(\d+) waits? for INF-1$/, "waits-INF-1"],
+    [/^(\d+) waits? for INF-2$/, "waits-INF-2"],
   ];
   const lines = function* (max: number): Generator<State[]> {
     yield [];
@@ -688,6 +708,7 @@ describe("the Batches panel's waiting counts", () => {
       ...(state === "fits" || state === "rebuilding" || state === "waiting-repair"
         ? { practice: state }
         : {}),
+      ...(state.startsWith("waits-") ? { practiceWaitsKey: state.slice("waits-".length) } : {}),
     })),
     open: null,
     leftOut: [],
@@ -714,7 +735,7 @@ describe("the Batches panel's waiting counts", () => {
             counted.set(state, Number(words.exec(part)?.[1]));
           } else throw new Error(`an unknown part: ${part}`);
         }
-        for (const state of ["fits", "rebuilding", "waiting-repair", "unchecked"] as const)
+        for (const state of STATES.filter((each) => each !== "fix"))
           expect(counted.get(state) ?? 0).toBe(states.filter((each) => each === state).length);
         expect(fixKeys).toEqual(
           states.flatMap((state, at) => (state === "fix" ? [`INF-${100 + at}`] : [])),
@@ -723,7 +744,44 @@ describe("the Batches panel's waiting counts", () => {
         expect(total + fixKeys.length).toBe(states.length);
         expect(snapshot).toBe(onHeld && states.length > 0);
       }
-    // 1 + 5 + 25 + 125 + 625 + 3125 lines, each with and without a held snapshot.
-    expect(cases).toBe(7812);
+    // 1 + 7 + 49 + 343 + 2401 + 16807 lines, each with and without a held snapshot.
+    expect(cases).toBe(39216);
+  });
+});
+
+// Intent: the captain's ask "why is that one not checked?" (INF-11415's answer): the details card
+// says which change a waiting part waits for, and a part waiting on its base no longer reads as
+// waiting for that change to merge first, since it goes right behind it in the same batch.
+describe("why a part built on another change waits, in the details card", () => {
+  const repo: PanelBatchRepo = {
+    repoId: "repo-meter",
+    name: "meter",
+    projectId: null,
+    place: "GitHub",
+    gap: 180,
+    nextBatchAt: null,
+    paused: null,
+    line: [],
+    open: null,
+    leftOut: [],
+    finished: [],
+  };
+  const part = {
+    taskId: "t-audit",
+    key: "INF-10843",
+    title: "Audit each command",
+    at: 1_000,
+    afterKey: "INF-10842",
+    fix: false,
+  };
+
+  it("names the change practice skipped it for", () => {
+    expect(waitFull(repo, { ...part, practiceWaitsKey: "INF-10842" })).toBe(
+      "Waits for INF-10842 before it is checked for the next batch",
+    );
+  });
+
+  it("goes right behind the change it is built on before practice reads it", () => {
+    expect(waitFull(repo, part)).toBe("Goes right behind INF-10842, which it is built on");
   });
 });
