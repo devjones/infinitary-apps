@@ -27,6 +27,7 @@ import {
   rerunFits,
   reservation,
   runEvaluation,
+  wholeAllowanceLimits,
 } from "../scripts/evals/runner.ts";
 import { appPathsFor } from "../src/core/paths.ts";
 import { AccountVault } from "../src/core/pi/accountVault.ts";
@@ -362,6 +363,57 @@ describe("account evaluation call allowances", () => {
       expect(
         sheet.maximumInputTokens - row.inputTokens + reservation(row.promptBytes, row.calls + 1),
       ).toBeGreaterThan(sheet.limits.inputTokens);
+  });
+  // A gate rerun scores only what the model did: a case of a module that asks for whole
+  // allowances keeps every request its module states, and the sheet's ceilings rise to hold them.
+  it("gives every case its whole allowance when its module asks, raising the ceilings instead", async () => {
+    const padding = "x".repeat(1_500_000);
+    const module = {
+      ...approvalEvaluation,
+      wholeAllowances: true,
+      cases: approvalCases.slice(0, 2),
+      host: async (...args: Parameters<typeof approvalHost>) => {
+        const host = await approvalHost(...args);
+        return Object.assign(host, { prompt: host.prompt + padding });
+      },
+    };
+    const { sheet } = await runEvaluation(options(scratchDir("eval-whole-")), {
+      module,
+      scratch: () => scratchDir("eval-case-"),
+    });
+    expect(sheet.cases.map((row) => row.calls)).toEqual(sheet.cases.map((row) => full(row.role)));
+    for (const row of sheet.cases)
+      expect(row.inputTokens).toBe(reservation(row.promptBytes, row.calls));
+    expect(sheet.limits.inputTokens).toBe(sheet.maximumInputTokens);
+    expect(sheet.limits.inputTokens).toBeGreaterThan(LIMITS.inputTokens);
+  });
+  // Bounded check: every sheet of one to four cases, each case a builder or a first mate with its
+  // role's allowance or 10 of its own, at a prompt size a real sheet measured (planStepsPlanner,
+  // progressCadence, beforeAfterPictures, intakeReplaySend and intakeReplayProposer).
+  it("plans every case of every small whole-allowance sheet at its whole allowance", () => {
+    const limits = { ...LIMITS, builderCalls: 16 };
+    const kinds = [60_559, 65_271, 76_566, 96_985, 132_603].flatMap((bytes) => [
+      { role: "builder" as const, bytes, allowance: 16 },
+      { role: "firstmate" as const, bytes, allowance: 6 },
+      { role: "builder" as const, bytes, maxCalls: 10, allowance: 10 },
+    ]);
+    let sheets = 0;
+    for (let size = 1; size <= 4; size++)
+      for (let code = 0; code < kinds.length ** size; code++) {
+        const cases = Array.from(
+          { length: size },
+          (_, index) => kinds[Math.floor(code / kinds.length ** index) % kinds.length]!,
+        );
+        const raised = wholeAllowanceLimits(cases, limits);
+        const plan = planAllowances(cases, raised);
+        expect(plan.map((row) => row.calls)).toEqual(cases.map((test) => test.allowance));
+        expect(plan.reduce((sum, row) => sum + row.calls, 0)).toBeLessThanOrEqual(raised.calls);
+        expect(plan.reduce((sum, row) => sum + row.inputTokens, 0)).toBeLessThanOrEqual(
+          raised.inputTokens,
+        );
+        sheets++;
+      }
+    expect(sheets).toBe(15 + 15 ** 2 + 15 ** 3 + 15 ** 4);
   });
   it("opens every case in one run with their sheet allowance, whatever came before", async () => {
     const root = scratchDir("eval-allowance-");

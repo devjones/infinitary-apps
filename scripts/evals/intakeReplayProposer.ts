@@ -15,7 +15,7 @@ const OPEN_24 = [238, 249, 269, 292, 295, 301];
 const CLOSED_24 = Array.from({ length: 26 }, (_, i) => 99 + 4 * i);
 
 /** An open item as GitHub answers it, matching its line in the reader's digest. */
-const item = (number: number, labels: string[], title: string, body: string, extra: Partial<Issue> = {}): Issue => ({
+export const item = (number: number, labels: string[], title: string, body: string, extra: Partial<Issue> = {}): Issue => ({
   number,
   author: `reporter-${number}`,
   state: "open",
@@ -28,7 +28,7 @@ const item = (number: number, labels: string[], title: string, body: string, ext
 });
 
 /** A digest's "new comment from author": the crew's unmarked first reply, then its author's comment. */
-const authorWroteAgain = (number: number): Pick<Issue, "comments" | "updatedAt"> => ({
+export const authorWroteAgain = (number: number): Pick<Issue, "comments" | "updatedAt"> => ({
   updatedAt: "2026-12-02T09:00:00Z",
   comments: [
     {
@@ -418,9 +418,9 @@ export const proposerCases: IntakeCase[] = [
 
 /**
  * The step's two run sheets (`intakeReplayProposer1.ts` and `intakeReplayProposer2.ts`). Each
- * sheet's call and input-token limits are the standing ceiling the captain approved for it, so a
- * run of all ten cases needs no new approval; the planner gives each case the requests that fit,
- * and the busiest live case so far made 14.
+ * sheet's call and input-token limits start at the standing ceiling the captain approved for it,
+ * and every case takes all 16 of its requests, the ceilings rising where its prompts need more, so
+ * a case is never shorter in one arm than the other; the busiest live case so far made 14.
  */
 const sheet = (part: number, ids: readonly string[], runCalls: number, runInputTokens: number) => ({
   name: `intake-replay-proposer-${part}`,
@@ -430,6 +430,7 @@ const sheet = (part: number, ids: readonly string[], runCalls: number, runInputT
   builderCalls: 16,
   runCalls,
   runInputTokens,
+  wholeAllowances: true,
 });
 
 export const proposerSheet1 = sheet(

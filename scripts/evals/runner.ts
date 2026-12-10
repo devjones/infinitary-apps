@@ -88,6 +88,9 @@ export const WORKSPACE_MAX: WorkspaceLimits = {
   inputTokens: 6_000_000,
   caseMs: 3 * 60 * 60_000,
 };
+/** The runner's own caps on a sheet's call and input-token ceilings, whatever a module sets. */
+const RUN_CALLS_MAX = 2_000;
+const RUN_INPUT_TOKENS_MAX = 500_000_000;
 export const LIMITS: Limits = {
   calls: 80,
   // Reservations count UTF-8 bytes as tokens (`reservation`), far above what a run reads.
@@ -168,6 +171,12 @@ export type EvaluationModule = {
    */
   runCalls?: number;
   runInputTokens?: number;
+  /**
+   * Every case takes its whole allowance (`wholeAllowanceLimits`): where the full plan passes
+   * either ceiling, the ceiling rises to it instead of a case giving up calls, so a prompt that
+   * grows never shortens a case below what its module states.
+   */
+  wholeAllowances?: boolean;
   /** A module whose cases must not run again on a provider failure sets 0; at most 2. */
   providerReruns?: number;
   /** Whole-task cases: coding tools in a working copy, under these limits instead of byte reservations. */
@@ -544,6 +553,32 @@ export function planAllowances(
   }));
 }
 /**
+ * The ceilings that hold every case's whole allowance (its own `maxCalls`, else its role's limit):
+ * each ceiling the full plan passes rises to exactly that plan's sum, and one it fits stays as the
+ * module set it. A plan past the runner's own caps is refused rather than shortened.
+ */
+export function wholeAllowanceLimits(
+  cases: readonly { role: Role; bytes: number; maxCalls?: number }[],
+  limits: Limits,
+): Limits {
+  const calls = cases.map((test) =>
+    test.maxCalls ?? (test.role === "builder" ? limits.builderCalls : limits.firstmateCalls),
+  );
+  const raised = {
+    ...limits,
+    calls: Math.max(limits.calls, calls.reduce((sum, n) => sum + n, 0)),
+    inputTokens: Math.max(
+      limits.inputTokens,
+      cases.reduce((sum, test, i) => sum + reservation(test.bytes, calls[i]!, limits), 0),
+    ),
+  };
+  if (raised.calls > RUN_CALLS_MAX || raised.inputTokens > RUN_INPUT_TOKENS_MAX)
+    throw new Error(
+      `Every case's whole allowance needs ${raised.calls} calls and ${raised.inputTokens} input tokens, past the runner's ${RUN_CALLS_MAX} and ${RUN_INPUT_TOKENS_MAX}: run fewer cases on the sheet`,
+    );
+  return raised;
+}
+/**
  * A whole-task sheet's plan: every case may make its full request allowance and spend its full input
  * cap, counted from usage, never reserved from prompt bytes. A sheet past the run's ceilings is
  * refused rather than shortened, so the limits the captain approves are each case's exactly.
@@ -650,7 +685,7 @@ export async function runEvaluation(
     limits.providerReruns > LIMITS.providerReruns
   )
     throw new Error("Invalid provider rerun count");
-  if (!Number.isSafeInteger(limits.calls) || limits.calls < 1 || limits.calls > 2_000)
+  if (!Number.isSafeInteger(limits.calls) || limits.calls < 1 || limits.calls > RUN_CALLS_MAX)
     throw new Error("Invalid run call ceiling");
   if (
     limits.workspace &&
@@ -665,7 +700,7 @@ export async function runEvaluation(
   if (
     !Number.isSafeInteger(limits.inputTokens) ||
     limits.inputTokens < 1 ||
-    limits.inputTokens > 500_000_000
+    limits.inputTokens > RUN_INPUT_TOKENS_MAX
   )
     throw new Error("Invalid run input-token ceiling");
   const ids = evaluation.cases.map((test) => test.id);
@@ -720,16 +755,15 @@ export async function runEvaluation(
       rmSync(dir, { recursive: true, force: true });
     }
   }
+  const planned = measured.map((row, index) => ({
+    role: row.role,
+    bytes: row.promptBytes,
+    maxCalls: evaluation.cases[index]!.maxCalls,
+  }));
+  if (evaluation.wholeAllowances && !limits.workspace) limits = wholeAllowanceLimits(planned, limits);
   const plan = limits.workspace
     ? workspacePlan(measured.length, limits)
-    : planAllowances(
-        measured.map((row, index) => ({
-          role: row.role,
-          bytes: row.promptBytes,
-          maxCalls: evaluation.cases[index]!.maxCalls,
-        })),
-        limits,
-      );
+    : planAllowances(planned, limits);
   // First-use help reads and whole help are added after the plan, and the run's ceilings grow by
   // them, so the ceilings' reduction never takes them back from a commands case.
   const prepared: Sheet["cases"] = measured.map((row, i) => {

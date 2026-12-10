@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { EvalCall, EvalRun } from "../scripts/evals/approvalHandoff";
-import { type ChainState, chainOf } from "../scripts/evals/planChain";
+import {
+  type ChainState,
+  cardQuestions,
+  chainOf,
+  scoreKeptChain,
+} from "../scripts/evals/planChain";
 import {
   approvedCases,
   chainPlanCase,
@@ -660,3 +665,75 @@ const REQUEST = {
   prerequisites: [],
   completion: { kind: "manual", label: "I submitted it" },
 };
+
+// The scorer reads what a planner wrote, however it quotes its attributes: a kept plan card with
+// single-quoted inputs once scored as asking no question at all. These two fieldsets are a planner's
+// own, from a phone-checks plan card in a live run of the evaluation, quoted as it wrote them.
+const PHONE_QUESTIONS = `<fieldset data-inf-options-only><legend>Which direction should the crew build?</legend><div><input type='radio' name='direction' id='dir-a' value='a' required data-inf-recommended><label for='dir-a'>A. Shared fixes only: least rework, no limit on slow runs</label></div><div><input type='radio' name='direction' id='dir-b' value='b' required><label for='dir-b'>B. Cap pull-request time including setup; move longer checks to nightly</label></div><div><input type='radio' name='direction' id='dir-c' value='c' required><label for='dir-c'>C. Split four slowest tests; keep coverage but take on rewrites</label></div><table data-inf-tradeoff><tr><th></th><th>Time control</th><th>PR coverage</th><th>Easy rollout</th></tr><tr data-inf-option='a'><th>Shared only</th><td data-inf-level='low'>No cap</td><td data-inf-level='high'>Unchanged</td><td data-inf-level='high'>Workflow only</td></tr><tr data-inf-option='b'><th>Time cap</th><td data-inf-level='high'>Setup counts</td><td data-inf-level='medium'>Some nightly</td><td data-inf-level='medium'>Budget to tune</td></tr><tr data-inf-option='c'><th>Split tests</th><td data-inf-level='medium'>Shorter chunks</td><td data-inf-level='high'>Same behaviors</td><td data-inf-level='low'>Four rewrites</td></tr></table><p>A and C keep the same pull-request coverage.</p><p>A avoids test rewrites but gives up B’s time cap and C’s shorter test units.</p></fieldset><fieldset data-inf-options-only><legend>Should the crew measure a ready-built app in the runner image after the selected fixes merge?</legend><div><input type='radio' name='warm-start' id='warm-yes' value='measure' required><label for='warm-yes'>Measure the savings; spend extra runner time</label></div><div><input type='radio' name='warm-start' id='warm-no' value='skip' required data-inf-recommended><label for='warm-no'>Skip the study; leave the savings unknown</label></div></fieldset>`;
+
+describe("the plan-chain scorer's reading of a kept card's questions", () => {
+  const keptRun = (body: string): EvalRun =>
+    ({
+      endedNormally: true,
+      calls: [],
+      state: {
+        chain: {
+          kept: {
+            parts: [
+              { id: "shared-workflow" },
+              { id: "pr-budget", when: { question: "direction", values: ["b"] } },
+              { id: "split-tests", when: { question: "direction", values: ["c"] } },
+              { id: "warm-start-study", when: { question: "warm-start", values: ["measure"] } },
+            ],
+            steps: [],
+            stepNeeds: {},
+            body,
+          },
+        },
+      },
+      review: {},
+    }) as unknown as EvalRun;
+
+  it("passes a kept chain whose card quotes its questions' attributes in single quotes", () => {
+    expect(scoreKeptChain(keptRun(`<p>Three directions.</p>${PHONE_QUESTIONS}`))).toEqual([]);
+  });
+
+  it("still fails a kept chain whose when names a value the single-quoted card does not offer", () => {
+    expect(scoreKeptChain(keptRun(PHONE_QUESTIONS.replace("value='c'", "value='d'")))).toEqual([
+      "Part split-tests's when values are not all values of direction",
+    ]);
+  });
+
+  // Bounded check: every way of quoting each of the card's five choice inputs (double, single or
+  // none, one style per input for its name and value) reads as the same two questions.
+  it("reads the same questions under every per-input quoting of the card's five choice inputs", () => {
+    const styles = [
+      (text: string) => `"${text}"`,
+      (text: string) => `'${text}'`,
+      (text: string) => text,
+    ];
+    const inputs = [...PHONE_QUESTIONS.matchAll(/<input\b[^>]*>/g)].map((match) => match[0]);
+    expect(inputs).toHaveLength(5);
+    const expected = new Map([
+      ["direction", new Set(["a", "b", "c"])],
+      ["warm-start", new Set(["measure", "skip"])],
+    ]);
+    let cases = 0;
+    for (let code = 0; code < styles.length ** inputs.length; code++) {
+      let body = PHONE_QUESTIONS;
+      inputs.forEach((input, index) => {
+        const quote = styles[Math.floor(code / styles.length ** index) % styles.length]!;
+        body = body.replace(
+          input,
+          input.replace(
+            /\b(name|value)='([^']*)'/g,
+            (_, attribute: string, text: string) => `${attribute}=${quote(text)}`,
+          ),
+        );
+      });
+      expect(cardQuestions(body), body).toEqual(expected);
+      cases++;
+    }
+    expect(cases).toBe(243);
+  });
+});

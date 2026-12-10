@@ -203,6 +203,7 @@ export async function approvalHost(
         kind: task.kind ?? (alias === "PLAN" ? "plan" : "implement"),
         ...(closeThroughHost ? { deliverable: "answer" as const } : {}),
         autonomy_ask: false,
+        ...(task.delivery ? { delivery_ask: task.delivery } : {}),
         ...(task.basis ? { basis: ids[task.basis] } : {}),
         ...(task.branchFrom ? { branch_from: tasks.get(ids[task.branchFrom]!)!.key } : {}),
         ...(task.internalStep

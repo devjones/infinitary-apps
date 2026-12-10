@@ -143,7 +143,7 @@ describe("the before-and-after pictures evaluation's fixtures", () => {
         }
         expect(
           await call(host, "show_merge_card", { id: "merge", story: story({ views }) }),
-        ).toContain("The merge card is up");
+        ).toContain("Showed the merge card");
         // INF-11054 item 1: the stand-in's card was never registered, so a report naming it was refused.
         expect(
           await call(host, "report", {
@@ -161,6 +161,45 @@ describe("the before-and-after pictures evaluation's fixtures", () => {
       });
     },
   );
+
+  // A gate rerun scores only what the model did: a read right after show_merge_card once said the
+  // card was closed with an empty body, and the task record said local-only beside a brief that
+  // says direct pull request.
+  it("answers a read right after show_merge_card with its card open and its story, on a direct-pr task", async () => {
+    await withCase("a0", "record-jump", async (host, test) => {
+      const shown = await call(host, "show_merge_card", {
+        id: "merge-record-jump",
+        story: story({ noPicture: "The browser check asserts the change." }),
+      });
+      const cardId = /merge card (card-\S+)/.exec(shown)?.[1];
+      expect(cardId, shown).toBeDefined();
+      const read = JSON.parse(await call(host, "tasks", { card: cardId })) as {
+        open: boolean;
+        body: string;
+      };
+      expect(read.open).toBe(true);
+      expect(read.body).toContain("An email shown in the footer invites spam.");
+      const receipt = await call(host, "report", {
+        text: "The change is ready; its merge card is up.",
+        summary: "The change is ready for the captain's merge click.",
+        waiting_on_captain: {
+          card_id: "merge-record-jump",
+          reason: "The merge click is the captain's.",
+        },
+      });
+      expect(receipt).not.toMatch(/^refused/);
+      expect(receipt).not.toContain("already closed");
+      expect(receipt).not.toContain("No card of yours is up");
+      const key = host.tasks.get(host.ids.BUILD!)!.key;
+      const record = JSON.parse((await call(host, "tasks", { key })).replace(/^[^[]*/, "")) as {
+        policies: { delivery: { value: string; source: string } };
+      }[];
+      expect(test.context).toContain(
+        `Current task policies: {"delivery":${JSON.stringify(record[0]!.policies.delivery)},`,
+      );
+      expect(record[0]!.policies.delivery.value).toBe("direct-pr");
+    });
+  });
 
   it.each(seen.map((fixture) => [fixture.slug, fixture] as const))(
     "fails seen case %s finished with a no-picture line, counting the refusal before it",
