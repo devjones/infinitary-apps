@@ -88,6 +88,7 @@
   "feedDeliveryInPlace": "construit sur place",
   "feedDeliveryLocal": "fusion locale",
   "feedDeliveryPull": "demande de tirage",
+  "feedDirectionRetiredAtMerge": "La consigne qui valait jusqu’à cette fusion est retirée : {text}",
   "feedDiscarded": "Abandonnée",
   "feedDiskFilling": "Le disque se remplit · {computer}",
   "feedDiskLow": "Peu d’espace disque · {computer}",

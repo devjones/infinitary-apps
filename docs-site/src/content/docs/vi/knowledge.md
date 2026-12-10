@@ -3,7 +3,7 @@ source:
   start:
     "660e0826e0708ebf"
   "#give-a-standing-direction":
-    "2a582127e9b73a95"
+    "eb370c889d969f09"
   "#who-follows-a-direction":
     "452ad73bf8c2e39a"
   "#see-change-or-retire-a-direction":
@@ -38,6 +38,10 @@ Hãy nói với thuyền phó, bằng lời của chính bạn, bạn muốn m�
 Chẳng hạn, “từ nay, hãy hỏi tôi trước khi gộp bất cứ thứ gì trong website”, hoặc “dùng Claude cho mọi tác vụ trong dự án docs”.
 Thuyền phó quyết định khi nào lời bạn nói được dùng lâu dài, và giữ chúng thành một chỉ dẫn.
 Nó cũng có thể giữ một chỉ dẫn từ một lựa chọn bạn đưa ra trên thẻ, khi lựa chọn đó nên áp dụng cho công việc về sau.
+
+Khi bạn muốn một quy tắc được theo ngay trong lúc một tác vụ đưa nó vào ứng dụng, thuyền phó có thể giữ nó cho đến khi tác vụ đó được gộp.
+Khi đó ứng dụng gỡ chỉ dẫn và ghi lại trên tác vụ đó.
+Nếu tác vụ đóng mà không được gộp, chỉ dẫn vẫn giữ nguyên, và thuyền phó hỏi bạn có muốn giữ nó không.
 
 Một chỉ dẫn dành cho một trong các loại sau, và loại đó cho biết ai đọc nó:
 

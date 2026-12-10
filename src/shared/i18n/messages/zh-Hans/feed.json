@@ -84,6 +84,7 @@
   "feedDeliveryInPlace": "就地构建",
   "feedDeliveryLocal": "本地合并",
   "feedDeliveryPull": "拉取请求",
+  "feedDirectionRetiredAtMerge": "保留到本次合并的指引已停用：{text}",
   "feedDiscarded": "已丢弃",
   "feedDiskFilling": "磁盘空间正在耗尽 · {computer}",
   "feedDiskLow": "磁盘空间不足 · {computer}",

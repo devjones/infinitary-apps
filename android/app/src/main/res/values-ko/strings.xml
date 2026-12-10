@@ -1922,6 +1922,7 @@
     <string name="feedDeliveryInPlace">그 자리에서 만듦</string>
     <string name="feedDeliveryLocal">로컬에서 병합</string>
     <string name="feedDeliveryPull">끌어오기 요청</string>
+    <string name="feedDirectionRetiredAtMerge">이 병합까지 유지한 지침을 종료했어요: %1$s</string>
     <string name="feedDiscarded">폐기함</string>
     <string name="feedDiskFilling">디스크가 차고 있음 · %1$s</string>
     <string name="feedDiskLow">디스크 공간 부족 · %1$s</string>

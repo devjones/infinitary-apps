@@ -20,6 +20,10 @@ For example, "from now on, ask me before merging anything in website", or "use C
 Your first mate decides when your words are meant to last, and keeps them as a direction.
 It can also keep one from a choice you make on a card, when that choice should hold for later work.
 
+When you want a rule followed now while a task builds it into the app, your first mate can keep it until that task merges.
+The app then retires the direction and says so on that task.
+If the task closes without merging, the direction stays, and your first mate asks whether to keep it.
+
 A direction is for one of these, which says who reads it:
 
 - **Everywhere**: your first mate reads it, and so does every crewmate in every project, including projects you add later.

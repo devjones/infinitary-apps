@@ -1791,6 +1791,7 @@ public enum PhoneMessages {
     public static func `feedDeliveryInPlace`() -> String { PhoneWords.format("feedDeliveryInPlace", []) }
     public static func `feedDeliveryLocal`() -> String { PhoneWords.format("feedDeliveryLocal", []) }
     public static func `feedDeliveryPull`() -> String { PhoneWords.format("feedDeliveryPull", []) }
+    public static func `feedDirectionRetiredAtMerge`(`text`: String) -> String { PhoneWords.format("feedDirectionRetiredAtMerge", [`text`]) }
     public static func `feedDiscarded`() -> String { PhoneWords.format("feedDiscarded", []) }
     public static func `feedDiskFilling`(`computer`: String) -> String { PhoneWords.format("feedDiskFilling", [`computer`]) }
     public static func `feedDiskLow`(`computer`: String) -> String { PhoneWords.format("feedDiskLow", [`computer`]) }
@@ -8709,6 +8710,7 @@ extension PhoneWords {
         "feedDeliveryInPlace": [],
         "feedDeliveryLocal": [],
         "feedDeliveryPull": [],
+        "feedDirectionRetiredAtMerge": ["text"],
         "feedDiscarded": [],
         "feedDiskFilling": ["computer"],
         "feedDiskLow": ["computer"],

@@ -84,6 +84,7 @@
   "feedDeliveryInPlace": "xây dựng tại chỗ",
   "feedDeliveryLocal": "gộp cục bộ",
   "feedDeliveryPull": "pull request",
+  "feedDirectionRetiredAtMerge": "Chỉ dẫn được giữ đến lần gộp này đã được gỡ: {text}",
   "feedDiscarded": "Đã hủy bỏ",
   "feedDiskFilling": "Ổ đĩa sắp đầy · {computer}",
   "feedDiskLow": "Ổ đĩa gần hết dung lượng · {computer}",

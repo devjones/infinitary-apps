@@ -3,7 +3,7 @@ source:
   start:
     "660e0826e0708ebf"
   "#give-a-standing-direction":
-    "2a582127e9b73a95"
+    "eb370c889d969f09"
   "#who-follows-a-direction":
     "452ad73bf8c2e39a"
   "#see-change-or-retire-a-direction":
@@ -38,6 +38,10 @@ Dile a tu primer oficial, con tus propias palabras, cómo quieres que se haga al
 Por ejemplo, «de ahora en adelante, pregúntame antes de fusionar cualquier cosa en website», o «usa Claude para cada tarea del proyecto docs».
 Tu primer oficial decide cuándo tus palabras deben perdurar, y las guarda como una directriz.
 También puede guardar una a partir de una elección que haces en una tarjeta, cuando esa elección debe valer para el trabajo posterior.
+
+Cuando quieres que se siga una regla ya mientras una tarea la incorpora a la app, tu primer oficial puede guardarla hasta que esa tarea se fusione.
+Entonces la app retira la directriz y lo indica en esa tarea.
+Si la tarea se cierra sin fusionarse, la directriz se mantiene, y tu primer oficial te pregunta si quieres conservarla.
 
 Una directriz es para una de estas opciones, que dice quién la lee:
 

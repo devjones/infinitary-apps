@@ -878,6 +878,23 @@ const CASES: WordsCases<FirstmateNoticeWakeKind> = {
         "[fm-op] These standing directions were saved before Infinitary recorded where it heard the captain's own words for each: d:release-review, d:quiet-hours. Until the captain is heard, each stays an instruction, and no check approval or visible validation effect rests on it. Raise one card now listing each with its exact wording and project as a checkbox whose value is its d: id, none ticked, asking which are the captain's own. When they answer, revise each ticked direction with its exact current text and expectedRevision, citing from that card's id; leave the rest as they are. This is asked once: if they decline or put the card away, do not ask again.",
     },
   ],
+  "direction-until-unmerged": [
+    {
+      name: "a direction kept until a build merges, whose build closed unmerged (the Dec 9 session audit's finding 1)",
+      wake: {
+        facts: {
+          kind: "direction-until-unmerged",
+          id: "d:d-7q2kx9",
+          revision: 2,
+          text: "Careful review runs only before the captain's approval.",
+          task: "INF-10752",
+          closed: "cancelled",
+        },
+      },
+      words:
+        "[fm-op] Standing direction d:d-7q2kx9 (revision 2) was kept until INF-10752 merges, and INF-10752 closed without merging (cancelled). The direction still stands. If another open task now carries the same build, revise d:d-7q2kx9 with until naming that task. Otherwise ask the captain on one card whether to keep it as a lasting direction (revise it with until null) or retire it. Its wording: Careful review runs only before the captain's approval.",
+    },
+  ],
 };
 
 pinWakeWords("the first mate's notice wakes, byte for byte", CASES);

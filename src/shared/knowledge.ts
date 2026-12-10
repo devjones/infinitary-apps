@@ -248,6 +248,16 @@ export const knowledgeDirectionHeardSchema = z.strictObject({
 export type KnowledgeDirectionHeard = z.infer<typeof knowledgeDirectionHeardSchema>;
 
 /** Directions are instructions or advice, never ordinary findings or permissions. */
+/**
+ * The task whose merge retires a direction (`DirectionsUntilMerge`,
+ * src/core/orchestrator/directionsUntilMerge.ts): its id, and the key the
+ * first mate and crew read.
+ */
+export const knowledgeDirectionUntilSchema = z.object({
+  taskId: z.string().min(1),
+  key: z.string().min(1),
+});
+export type KnowledgeDirectionUntil = z.infer<typeof knowledgeDirectionUntilSchema>;
 export const knowledgeDirectionRowSchema = z.object({
   id: z.string(),
   kind: z.literal("direction"),
@@ -260,6 +270,8 @@ export const knowledgeDirectionRowSchema = z.object({
   updatedAt: z.number(),
   /** Where the captain's words for the current revision were heard; absent when they were not. */
   heard: knowledgeDirectionHeardSchema.optional(),
+  /** The task whose merge retires the direction; absent when nothing but a change retires it. */
+  until: knowledgeDirectionUntilSchema.optional(),
 });
 export type KnowledgeDirectionRow = z.infer<typeof knowledgeDirectionRowSchema>;
 
@@ -295,6 +307,7 @@ export const knowledgeDirectionSchema = knowledgeDirectionRowSchema.extend({
       evidence: z.string(),
       at: z.number(),
       heard: knowledgeDirectionHeardSchema.optional(),
+      until: knowledgeDirectionUntilSchema.optional(),
     }),
   ),
   page: z.number().int().nonnegative(),
@@ -321,6 +334,15 @@ const directionChangeIdSchema = z.string().regex(/^(d:)?[a-z0-9][a-z0-9-]{0,63}$
 const directionChangeTextSchema = z.string().min(1).max(4000);
 const directionChangeReasonSchema = z.string().min(1).max(400);
 const directionChangeRevisionSchema = z.number().int().positive().optional();
+/**
+ * The task whose merge retires the direction, by key or id: the dispatcher
+ * resolves it to an open task before the change runs, and refuses any
+ * other. A revise without it keeps the current one; null clears it.
+ */
+const directionChangeUntilSchema = z
+  .strictObject({ task: z.string().trim().min(1).max(64), key: z.string().min(1).optional() })
+  .nullable()
+  .optional();
 export const knowledgeDirectionChangeSchema = z.discriminatedUnion("op", [
   z.strictObject({
     op: z.literal("add"),
@@ -333,6 +355,7 @@ export const knowledgeDirectionChangeSchema = z.discriminatedUnion("op", [
      * project's id, read by its crewmates too.
      */
     scope: scopeSchema.optional(),
+    until: directionChangeUntilSchema,
     reason: directionChangeReasonSchema,
     heard: knowledgeDirectionHeardSchema.optional(),
   }),
@@ -342,6 +365,7 @@ export const knowledgeDirectionChangeSchema = z.discriminatedUnion("op", [
     text: directionChangeTextSchema,
     /** A new scope, as add takes it; the id and history stay. Absent keeps the current one. */
     scope: scopeSchema.optional(),
+    until: directionChangeUntilSchema,
     expectedRevision: directionChangeRevisionSchema,
     reason: directionChangeReasonSchema,
     heard: knowledgeDirectionHeardSchema.optional(),

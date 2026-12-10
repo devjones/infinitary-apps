@@ -22,6 +22,8 @@ export const correctionOfferSchema = z.object({
   declineActionId: z.string(),
   expectedRevision: z.number().int().optional(),
   savedRevision: z.number().int().optional(),
+  /** The open task whose merge retires the direction, when the offer keeps it only until then. */
+  until: z.object({ taskId: z.string(), key: z.string() }).optional(),
 });
 export type CorrectionOffer = z.infer<typeof correctionOfferSchema>;
 export const correctionInputSchema = z.object({

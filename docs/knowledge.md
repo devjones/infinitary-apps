@@ -156,6 +156,17 @@ When the same wording is kept as a direction for several projects, the first mat
 A revise may move a direction to another scope with the `direction` line's `scope`, keeping its id and history; widening one to Everywhere needs the captain's own words or click cited with `from`, and the host refuses one without, saving nothing (`StandingDirections.change`).
 No host parser, trigger store or polling schedule decides these judgments.
 
+### Kept until a build merges
+
+A rule the captain wants applied now, while the task that builds it into the product has yet to merge, is kept as a direction naming that task: the `direction` line's `until` takes the open task's key, and the direction applies at once (the Dec 9 session audit's finding 1, which the captain started).
+The host resolves the key before saving and refuses an unknown or closed task, saving nothing (`resolveDirectionUntil`, `src/core/orchestrator/directionsUntilMerge.ts`); each revision keeps the task it names in `direction_until`, a revise without `until` keeps the current one, and `until: null` clears it.
+When that task closes merged or landed, the host retires the direction, with the reason in its history, and writes a line on the task's timeline saying so (`DirectionsUntilMerge`); it reads only the task's close reason, a typed fact it holds, and parses no wording.
+When the task closes any other way, the direction still stands, and the first mate is woken once (`direction-until-unmerged`) to move it to a task now carrying the build or to ask the captain whether to keep it for good or retire it.
+A close while the app was not running, or while Knowledge could not be read, is settled at the next start.
+A correction offer can carry the same task (`correction_case` `offer` with `untilTask`): its card says the rule applies now and is kept until that task merges, and `recover` confirms only a save naming that task.
+The flagged-correction wake tells the first mate to offer a rule this way when the captain wants it now and also asked for its build, instead of setting it aside as a product request.
+Served directions name the task as `"until": "<key> merges"`, with one line saying what that means when any direction carries one.
+
 ### Heard from the captain
 
 Each revision of a direction records whether the captain's own words for it were heard, and from where (`direction_heard` in the knowledge store, kept by `StandingDirections.change`).

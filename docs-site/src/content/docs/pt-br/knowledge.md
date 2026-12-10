@@ -3,7 +3,7 @@ source:
   start:
     "660e0826e0708ebf"
   "#give-a-standing-direction":
-    "2a582127e9b73a95"
+    "eb370c889d969f09"
   "#who-follows-a-direction":
     "452ad73bf8c2e39a"
   "#see-change-or-retire-a-direction":
@@ -38,6 +38,10 @@ Diga ao seu imediato, com as suas palavras, como você quer que algo seja feito 
 Por exemplo, “daqui em diante, me pergunte antes de mesclar qualquer coisa em website” ou “use o Claude em todas as tarefas do projeto docs”.
 Seu imediato decide quando suas palavras são para durar e as guarda como uma diretriz.
 Ele também pode guardar uma a partir de uma escolha que você faz em um cartão, quando essa escolha deve valer para trabalhos futuros.
+
+Quando você quer que uma regra valha já enquanto uma tarefa a incorpora ao app, seu imediato pode guardá-la até essa tarefa ser mesclada.
+Então o app retira a diretriz e registra isso nessa tarefa.
+Se a tarefa for fechada sem mesclagem, a diretriz continua, e seu imediato pergunta se você quer mantê-la.
 
 Uma diretriz é para uma destas opções, que diz quem a lê:
 

@@ -84,6 +84,7 @@
   "feedDeliveryInPlace": "그 자리에서 만듦",
   "feedDeliveryLocal": "로컬에서 병합",
   "feedDeliveryPull": "끌어오기 요청",
+  "feedDirectionRetiredAtMerge": "이 병합까지 유지한 지침을 종료했어요: {text}",
   "feedDiscarded": "폐기함",
   "feedDiskFilling": "디스크가 차고 있음 · {computer}",
   "feedDiskLow": "디스크 공간 부족 · {computer}",

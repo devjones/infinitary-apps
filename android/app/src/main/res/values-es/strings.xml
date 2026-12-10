@@ -2056,6 +2056,7 @@
     <string name="feedDeliveryInPlace">construido en el lugar</string>
     <string name="feedDeliveryLocal">fusionado localmente</string>
     <string name="feedDeliveryPull">solicitud de incorporación de cambios</string>
+    <string name="feedDirectionRetiredAtMerge">La directriz que regía hasta esta fusión queda retirada: %1$s</string>
     <string name="feedDiscarded">Descartada</string>
     <string name="feedDiskFilling">El disco se está llenando · %1$s</string>
     <string name="feedDiskLow">Poco espacio en disco · %1$s</string>

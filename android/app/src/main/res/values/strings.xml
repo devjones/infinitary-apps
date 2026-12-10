@@ -1989,6 +1989,7 @@
     <string name="feedDeliveryInPlace">built in place</string>
     <string name="feedDeliveryLocal">merged locally</string>
     <string name="feedDeliveryPull">pull request</string>
+    <string name="feedDirectionRetiredAtMerge">The direction kept until this merge is retired: %1$s</string>
     <string name="feedDiscarded">Discarded</string>
     <string name="feedDiskFilling">Disk filling · %1$s</string>
     <string name="feedDiskLow">Disk low · %1$s</string>

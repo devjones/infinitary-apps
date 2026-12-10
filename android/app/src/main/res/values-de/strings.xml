@@ -1989,6 +1989,7 @@
     <string name="feedDeliveryInPlace">direkt im Ordner gebaut</string>
     <string name="feedDeliveryLocal">lokal zusammengeführt</string>
     <string name="feedDeliveryPull">Pull Request</string>
+    <string name="feedDirectionRetiredAtMerge">Die Vorgabe, die bis zu diesem Zusammenführen galt, ist beendet: %1$s</string>
     <string name="feedDiscarded">Verworfen</string>
     <string name="feedDiskFilling">Datenträger füllt sich · %1$s</string>
     <string name="feedDiskLow">Wenig freier Speicherplatz · %1$s</string>

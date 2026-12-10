@@ -3,7 +3,7 @@ source:
   start:
     "660e0826e0708ebf"
   "#give-a-standing-direction":
-    "2a582127e9b73a95"
+    "eb370c889d969f09"
   "#who-follows-a-direction":
     "452ad73bf8c2e39a"
   "#see-change-or-retire-a-direction":
@@ -38,6 +38,10 @@ Sag deinem ersten Offizier in deinen eigenen Worten, wie etwas ab jetzt laufen s
 Zum Beispiel: „Frag mich ab jetzt, bevor du etwas in Website zusammenführst“ oder „Nimm für jede Aufgabe im Docs-Projekt Claude“.
 Dein erster Offizier entscheidet, wann deine Worte auf Dauer gemeint sind, und hält sie als Vorgabe fest.
 Er kann auch aus einer Wahl, die du auf einer Karte triffst, eine Vorgabe machen, wenn diese Wahl für spätere Arbeit gelten soll.
+
+Willst du eine Regel ab sofort befolgt haben, während eine Aufgabe sie in die App einbaut, kann dein erster Offizier sie halten, bis diese Aufgabe zusammengeführt ist.
+Dann beendet die App die Vorgabe und vermerkt das bei dieser Aufgabe.
+Wird die Aufgabe ohne Zusammenführen geschlossen, bleibt die Vorgabe, und dein erster Offizier fragt, ob du sie behalten willst.
 
 Eine Vorgabe gilt für eines davon, und das bestimmt, wer sie liest:
 

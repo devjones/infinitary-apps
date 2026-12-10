@@ -1719,6 +1719,7 @@
 "feedDeliveryInPlace" = "direkt im Ordner gebaut";
 "feedDeliveryLocal" = "lokal zusammengeführt";
 "feedDeliveryPull" = "Pull Request";
+"feedDirectionRetiredAtMerge" = "Die Vorgabe, die bis zu diesem Zusammenführen galt, ist beendet: %1$@";
 "feedDiscarded" = "Verworfen";
 "feedDiskFilling" = "Datenträger füllt sich · %1$@";
 "feedDiskLow" = "Wenig freier Speicherplatz · %1$@";

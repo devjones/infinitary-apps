@@ -1922,6 +1922,7 @@
     <string name="feedDeliveryInPlace">その場で作成</string>
     <string name="feedDeliveryLocal">ローカルでマージ</string>
     <string name="feedDeliveryPull">プルリクエスト</string>
+    <string name="feedDirectionRetiredAtMerge">このマージまで保っていた方針を終了しました：%1$s</string>
     <string name="feedDiscarded">破棄</string>
     <string name="feedDiskFilling">ディスクの空き容量が減少中 · %1$s</string>
     <string name="feedDiskLow">ディスクの空き容量が不足 · %1$s</string>

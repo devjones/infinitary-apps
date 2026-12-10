@@ -88,6 +88,7 @@
   "feedDeliveryInPlace": "construido en el lugar",
   "feedDeliveryLocal": "fusionado localmente",
   "feedDeliveryPull": "solicitud de incorporación de cambios",
+  "feedDirectionRetiredAtMerge": "La directriz que regía hasta esta fusión queda retirada: {text}",
   "feedDiscarded": "Descartada",
   "feedDiskFilling": "El disco se está llenando · {computer}",
   "feedDiskLow": "Poco espacio en disco · {computer}",

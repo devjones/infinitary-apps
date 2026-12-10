@@ -1798,6 +1798,7 @@
   {"said":{"m":"feedDeliveryInPlace"},"words":"built in place"},
   {"said":{"m":"feedDeliveryLocal"},"words":"merged locally"},
   {"said":{"m":"feedDeliveryPull"},"words":"pull request"},
+  {"said":{"m":"feedDirectionRetiredAtMerge","a":{"text":"‹text›"}},"words":"The direction kept until this merge is retired: ‹text›"},
   {"said":{"m":"feedDiscarded"},"words":"Discarded"},
   {"said":{"m":"feedDiskFilling","a":{"computer":"‹computer›"}},"words":"Disk filling · ‹computer›"},
   {"said":{"m":"feedDiskLow","a":{"computer":"‹computer›"}},"words":"Disk low · ‹computer›"},

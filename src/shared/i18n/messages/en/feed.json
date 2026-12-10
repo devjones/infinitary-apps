@@ -86,6 +86,7 @@
   "feedDeliveryInPlace": "built in place",
   "feedDeliveryLocal": "merged locally",
   "feedDeliveryPull": "pull request",
+  "feedDirectionRetiredAtMerge": "The direction kept until this merge is retired: {text}",
   "feedDiscarded": "Discarded",
   "feedDiskFilling": "Disk filling · {computer}",
   "feedDiskLow": "Disk low · {computer}",

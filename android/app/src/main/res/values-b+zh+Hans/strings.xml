@@ -1922,6 +1922,7 @@
     <string name="feedDeliveryInPlace">就地构建</string>
     <string name="feedDeliveryLocal">本地合并</string>
     <string name="feedDeliveryPull">拉取请求</string>
+    <string name="feedDirectionRetiredAtMerge">保留到本次合并的指引已停用：%1$s</string>
     <string name="feedDiscarded">已丢弃</string>
     <string name="feedDiskFilling">磁盘空间正在耗尽 · %1$s</string>
     <string name="feedDiskLow">磁盘空间不足 · %1$s</string>

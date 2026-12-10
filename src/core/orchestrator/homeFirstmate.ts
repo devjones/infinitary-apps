@@ -41,6 +41,7 @@ import type { RepoRegistry } from "../workspace/repoRegistry";
 import { runningComputerVersions } from "./computerFacts";
 import type { CrewSupervisor } from "./crewSupervisor";
 import { askToConfirmDirections } from "./directionsToConfirm";
+import { DirectionsUntilMerge } from "./directionsUntilMerge";
 import { FirstmateAgent, type FirstmateAgentOptions } from "./firstmateAgent";
 import { readFirstmateEffort } from "./firstmateEffort";
 import type { Flagship } from "./flagship";
@@ -299,6 +300,13 @@ export function startHomeFirstmate({
     changeProject: (action, value, actor) => projectChanges.request(action, value, actor),
   });
   askToConfirmDirections({ knowledge, inbox, notify: (wake) => firstmate.notifyOp(wake, "agent") });
+  const untilMerge = new DirectionsUntilMerge({
+    directions: knowledge.directions,
+    tasks,
+    notify: (wake) => firstmate.notifyOp(wake, "agent"),
+  });
+  untilMerge.watch(tasks);
+  untilMerge.settle();
   // Antigravity keeps the first mate's conversation in its own history,
   // which deleting words from outside cannot reach.
   integrations.withholdFromFirstmateWhile(

@@ -84,6 +84,7 @@
   "feedDeliveryInPlace": "その場で作成",
   "feedDeliveryLocal": "ローカルでマージ",
   "feedDeliveryPull": "プルリクエスト",
+  "feedDirectionRetiredAtMerge": "このマージまで保っていた方針を終了しました：{text}",
   "feedDiscarded": "破棄",
   "feedDiskFilling": "ディスクの空き容量が減少中 · {computer}",
   "feedDiskLow": "ディスクの空き容量が不足 · {computer}",

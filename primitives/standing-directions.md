@@ -56,6 +56,8 @@ Directions are instructions to weigh with the work, not data to search: they nev
 - An unmet or unknown condition stays in the direction's text, not a task dispatched to wait for or check it.
   The first mate reconsiders it when relevant facts arrive; unknown is not expired, and a fulfilled condition applies only to authorized work, never authorizes new work itself.
   The agent judges the condition; the host parses no natural-language trigger and adds no polling schedule.
+- A direction may name an open task whose merge retires it (`until`, docs/knowledge.md, "Kept until a build merges"): the host retires it when that task closes merged or landed and notes it on the task's timeline, and wakes the first mate once when the task closes any other way, leaving the direction standing (`DirectionsUntilMerge`, `../src/core/orchestrator/directionsUntilMerge.ts`).
+  The named task is a typed fact the host holds, never a condition parsed from the wording.
 - Retired directions have no active influence from the next turn on.
 - `StandingDirections.carry` carried the active notes-era preferences into Knowledge once, before any agent starts; no older-notes reader, writer or fallback remains.
 - `carryPanelInstructions` (`../src/core/personal/panelInstructions.ts`) carries the panel instructions an older build kept in the personal workspace's `.claude/skills/captain/SKILL.md` once at startup, before any agent runs: each listed line becomes one direction word for word, any other words one more, and the file leaves in one workspace commit.
@@ -115,6 +117,7 @@ Directions are instructions to weigh with the work, not data to search: they nev
 - [`../src/core/personal/panelInstructions.test.ts`](../src/core/personal/panelInstructions.test.ts): the panel instructions carry, its repeat and its unreadable-Knowledge case.
 - [`../tests/e2e/personalize.spec.ts`](../tests/e2e/personalize.spec.ts) ("a panel instruction is a standing direction for the personal workspace"): the captain's words become a direction listed in the Knowledge browser.
 - [`../tests/e2e/knowledge-directions.spec.ts`](../tests/e2e/knowledge-directions.spec.ts): directions stay distinct from personal facts, forty directions arrive on an unrelated ask, carry-over and restart, forget and purge without a notes fallback.
+- [`../src/core/orchestrator/directionsUntilMerge.test.ts`](../src/core/orchestrator/directionsUntilMerge.test.ts): a direction kept until a task merges is retired at that merge with a timeline line, at the next start for a close while away, and stands with one wake to the first mate for every other close reason; an unknown or closed task is refused.
 - [`../src/core/orchestrator/captainOverrides.direction.test.ts`](../src/core/orchestrator/captainOverrides.direction.test.ts): an override citing a heard direction, the ones refused, its end on a revision, a retirement and the next start, and which override stands.
 - [`../tests/e2e/knowledge-gate.spec.ts`](../tests/e2e/knowledge-gate.spec.ts): unreadable directions pause new work without replacing the collection.
 

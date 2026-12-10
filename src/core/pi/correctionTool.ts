@@ -19,6 +19,12 @@ export function createCorrectionTool(handle: (request: CorrectionCaseRequest) =>
       projectId: Type.Optional(Type.String()),
       text: Type.Optional(Type.String()),
       directionId: Type.Optional(Type.String()),
+      untilTask: Type.Optional(
+        Type.String({
+          description:
+            "On offer, the key of the open task that builds this rule for good, when the captain wants it applied until that task merges.",
+        }),
+      ),
       expectedRevision: Type.Optional(Type.Integer()),
       affectedTaskIds: Type.Optional(Type.Array(Type.String())),
       reply: Type.Optional(

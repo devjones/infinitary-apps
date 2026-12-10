@@ -1719,6 +1719,7 @@
 "feedDeliveryInPlace" = "feito no local";
 "feedDeliveryLocal" = "mesclado localmente";
 "feedDeliveryPull" = "solicitação de pull";
+"feedDirectionRetiredAtMerge" = "A diretriz mantida até esta mesclagem foi retirada: %1$@";
 "feedDiscarded" = "Descartada";
 "feedDiskFilling" = "O disco está enchendo · %1$@";
 "feedDiskLow" = "Pouco espaço em disco · %1$@";

@@ -3,7 +3,7 @@ source:
   start:
     "660e0826e0708ebf"
   "#give-a-standing-direction":
-    "2a582127e9b73a95"
+    "eb370c889d969f09"
   "#who-follows-a-direction":
     "452ad73bf8c2e39a"
   "#see-change-or-retire-a-direction":
@@ -38,6 +38,10 @@ Dites à votre second, avec vos propres mots, comment vous voulez que quelque ch
 Par exemple, « désormais, demande-moi avant de fusionner quoi que ce soit dans website », ou « utilise Claude pour chaque tâche du projet docs ».
 Votre second décide quand vos mots sont faits pour durer, et les garde comme consigne.
 Il peut aussi en garder une à partir d’un choix que vous faites sur une carte, quand ce choix doit valoir pour le travail à venir.
+
+Quand vous voulez qu’une règle s’applique dès maintenant pendant qu’une tâche l’intègre à l’app, votre second peut la garder jusqu’à la fusion de cette tâche.
+L’app retire alors la consigne et l’indique sur cette tâche.
+Si la tâche se ferme sans fusion, la consigne reste, et votre second vous demande s’il faut la garder.
 
 Une consigne concerne l’un de ces cas, qui dit qui la lit :
 

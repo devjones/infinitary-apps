@@ -1719,6 +1719,7 @@
 "feedDeliveryInPlace" = "xây dựng tại chỗ";
 "feedDeliveryLocal" = "gộp cục bộ";
 "feedDeliveryPull" = "pull request";
+"feedDirectionRetiredAtMerge" = "Chỉ dẫn được giữ đến lần gộp này đã được gỡ: %1$@";
 "feedDiscarded" = "Đã hủy bỏ";
 "feedDiskFilling" = "Ổ đĩa sắp đầy · %1$@";
 "feedDiskLow" = "Ổ đĩa gần hết dung lượng · %1$@";

@@ -50,6 +50,20 @@ export type NoticeFacts =
   | CorrectionReview
   | { kind: "kept-project-direction"; id: string; revision: number; text: string }
   | {
+      /**
+       * A direction kept until a task merges, whose task closed without
+       * merging, so it still stands (`DirectionsUntilMerge`).
+       */
+      kind: "direction-until-unmerged";
+      id: string;
+      revision: number;
+      text: string;
+      /** The task's key. */
+      task: string;
+      /** How it closed: its close reason. */
+      closed: string;
+    }
+  | {
       kind: "resource-pressure";
       computerId: string | null;
       label: string;
@@ -799,22 +813,24 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
   "kept-project-direction": (facts) =>
     `The captain kept this instruction for your project (${facts.id}, revision ${facts.revision}). Apply it where it concerns your current work; it grants no new permission.\n${facts.text}`,
   "directions-to-confirm": renderDirectionsToConfirm,
+  "direction-until-unmerged": (facts) =>
+    `[fm-op] Standing direction ${facts.id} (revision ${facts.revision}) was kept until ${facts.task} merges, and ${facts.task} closed without merging (${facts.closed}). The direction still stands. If another open task now carries the same build, revise ${facts.id} with until naming that task. Otherwise ask the captain on one card whether to keep it as a lasting direction (revise it with until null) or retire it. Its wording: ${facts.text}`,
   "correction-input": (facts) =>
     `A new captain input is queued for a closed question: ${facts.source.key}.`,
   "correction-review": (facts) =>
     facts.saved
       ? `A verified project direction awaits your affected-work judgment. Use correction_case inspect and recover with inputId ${facts.inputId}, then guide only affected running task ids, or an empty list. Do not offer or save it again.`
       : facts.retry
-        ? `The captain's chosen project instruction is still not saved after your turn on it. Use correction_case inspect and recover with inputId ${facts.inputId}. If it can be saved, use the existing app_change direction writer with the offer's stable identifier, exact wording, project, expected revision, and from set to the offer's cardId so the revision is heard from the captain. If it cannot, use correction_case ignore with a reply telling the captain why it was not kept. The app does not ask again.`
+        ? `The captain's chosen project instruction is still not saved after your turn on it. Use correction_case inspect and recover with inputId ${facts.inputId}. If it can be saved, use the existing app_change direction writer with the offer's stable identifier, exact wording, project, until when the offer has one, expected revision, and from set to the offer's cardId so the revision is heard from the captain. If it cannot, use correction_case ignore with a reply telling the captain why it was not kept. The app does not ask again.`
         : facts.selected
-          ? `The captain requested this project instruction. Use correction_case inspect and recover with inputId ${facts.inputId}. Read before retrying an uncertain write. If it is not kept, use the existing app_change direction writer with the offer's stable identifier, exact wording, project, expected revision, and from set to the offer's cardId so the revision is heard from the captain. No second choice is needed. Do not say kept before verified readback; keep failures pending. Then declare affected work with guide.`
+          ? `The captain requested this project instruction. Use correction_case inspect and recover with inputId ${facts.inputId}. Read before retrying an uncertain write. If it is not kept, use the existing app_change direction writer with the offer's stable identifier, exact wording, project, until when the offer has one, expected revision, and from set to the offer's cardId so the revision is heard from the captain. No second choice is needed. Do not say kept before verified readback; keep failures pending. Then declare affected work with guide.`
           : [
               `A decision model flagged one possible lasting correction. Source: ${facts.source.key}; input: ${facts.inputId}.`,
               "Only this flagged case needs consideration; the flag is not permission to save or start work. The original author handles the current correction normally.",
-              "Use correction_case inspect with inputId to read the source-time text. Check its meaning, intended project, existing directions and earlier offers. A current product request alone need not become a direction.",
+              "Use correction_case inspect with inputId to read the source-time text. Check its meaning, intended project, existing directions and earlier offers. A current product request alone need not become a direction. When the captain wants the rule applied now and also asked for a build that makes it permanent, offer it with untilTask naming that build's open task: the app retires it when that task merges.",
               "If useful for later work, use correction_case offer with the exact proposed text and intended project. Preserve all conditions and numbers, including bounded rules; always and repetition are not required. Otherwise use correction_case ignore. Never silently edit project instruction files.",
               "Keep the offer separate from the original task's approval and merge. Reuse an unresolved offer. A declined offer stays declined without new evidence. Projectless work needs an identified project, never an invented one.",
-              "After Keep, use the existing app_change direction writer with the offered stable identifier, exact wording, scope, and from set to the offer's cardId so the revision is heard from the captain. Read before retrying an uncertain write; never overwrite a newer revision. Keep failures pending, and do not say kept before verified readback.",
+              "After Keep, use the existing app_change direction writer with the offered stable identifier, exact wording, scope, until when offered, and from set to the offer's cardId so the revision is heard from the captain. Read before retrying an uncertain write; never overwrite a newer revision. Keep failures pending, and do not say kept before verified readback.",
               "Explicit requests to keep a rule retain your existing authority and require no extra confirmation. Tell only running crewmates whose work the saved change affects; use correction_case guide with their ids after saving. Saving grants no other permission.",
             ].join("\n"),
   // i18n-exempt: typed operational wake served to the first mate, not a person.

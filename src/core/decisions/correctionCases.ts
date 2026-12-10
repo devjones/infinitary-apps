@@ -25,6 +25,7 @@ export const correctionCaseRequestSchema = z.object({
   projectId: z.string().optional(),
   text: z.string().optional(),
   directionId: z.string().optional(),
+  untilTask: z.string().optional(),
   expectedRevision: z.number().int().optional(),
   affectedTaskIds: z.array(z.string()).optional(),
   explicitSourceId: z.string().optional(),
@@ -54,6 +55,7 @@ export class CorrectionCases {
             revision: number;
             retired?: boolean;
             heard?: KnowledgeDirectionHeard;
+            until?: { taskId: string; key: string };
           }
         | undefined;
     },
@@ -207,6 +209,13 @@ export class CorrectionCases {
     if (existing && existing.scope !== project.id)
       throw new Error("A replacement keeps the existing project reach.");
     if (input.offer?.savedRevision) throw new Error("This offer is already saved.");
+    const untilTask = request.untilTask ? this.options.tasks.resolve(request.untilTask) : undefined;
+    if (request.untilTask && !untilTask)
+      throw new Error(`No task ${request.untilTask}: untilTask names an open task by its key.`);
+    if (untilTask && untilTask.status !== "open" && untilTask.status !== "active")
+      throw new Error(
+        `${untilTask.key} is closed: untilTask names an open task whose merge retires the direction.`,
+      );
     const cardId =
       input.offer?.cardId ??
       `${FIRSTMATE_CARD_PREFIX}${createHash("sha256")
@@ -222,6 +231,7 @@ export class CorrectionCases {
       keepActionId: "keep-project",
       declineActionId: "just-this-time",
       ...(expectedRevision !== undefined ? { expectedRevision } : {}),
+      ...(untilTask ? { until: { taskId: untilTask.id, key: untilTask.key } } : {}),
     };
     const quote =
       typeof input.state.facts.latest_captain_reply === "string"
@@ -246,7 +256,11 @@ export class CorrectionCases {
         (existing
           ? `<p>Current wording</p><blockquote>${escapeCardText(existing.text)}</blockquote><p>Proposed wording</p>`
           : "") +
-        `<blockquote style="white-space:pre-wrap">${escapeCardText(offer.text)}</blockquote><p>Reply to change the wording before keeping it.</p>` +
+        `<blockquote style="white-space:pre-wrap">${escapeCardText(offer.text)}</blockquote>` +
+        (untilTask
+          ? `<p>It applies now and is kept until <a href="#" data-inf-task="${escapeCardText(untilTask.key)}">${escapeCardText(untilTask.key)}</a> merges, when the app retires it.</p>`
+          : "") +
+        "<p>Reply to change the wording before keeping it.</p>" +
         `<details><summary>Your correction</summary><p>${escapeCardText(quote)}</p></details>`,
       actions: [
         { id: offer.declineActionId, label: CORRECTION_OFFER_WORDS.decline, declines: true },
@@ -283,6 +297,7 @@ export class CorrectionCases {
         text: offer.text,
         scope: offer.projectId,
         expectedRevision: offer.expectedRevision,
+        ...(offer.until ? { until: `${offer.until.key} merges` } : {}),
       },
     };
   }
@@ -437,6 +452,7 @@ export class CorrectionCases {
       actual.retired !== true &&
       actual.text === offer.text &&
       actual.scope === offer.projectId &&
+      sameUntil(actual, offer) &&
       !actual.heard &&
       (actual.revision === expectedNext || actual.revision === offer.expectedRevision)
     ) {
@@ -458,13 +474,17 @@ export class CorrectionCases {
       actual.retired === true ||
       actual.text !== offer.text ||
       actual.scope !== offer.projectId ||
+      !sameUntil(actual, offer) ||
       actual.revision !== expectedNext
     )
       return {
         status: "not-kept",
         directionId: offer.directionId,
         expectedRevision: offer.expectedRevision,
-        message: "Read the direction before retrying. A newer revision must not be overwritten.",
+        ...(offer.until ? { until: { task: offer.until.key } } : {}),
+        message: offer.until
+          ? `Read the direction before retrying. A newer revision must not be overwritten. Save it with until {task: "${offer.until.key}"}, as the offer keeps it.`
+          : "Read the direction before retrying. A newer revision must not be overwritten.",
       };
     if (!offer.savedRevision) {
       const project = this.options.project(offer.projectId);
@@ -514,7 +534,8 @@ export class CorrectionCases {
         current.retired ||
         current.revision !== offer.savedRevision ||
         current.text !== offer.text ||
-        current.scope !== offer.projectId
+        current.scope !== offer.projectId ||
+        !sameUntil(current, offer)
       )
         throw new Error(
           "The direction changed after saving; read its current wording before guiding work.",
@@ -604,4 +625,12 @@ export class CorrectionCases {
       }
     }
   }
+}
+
+/** A saved direction names the task the offer keeps it until, or neither names one. */
+function sameUntil(
+  actual: { until?: { taskId: string } },
+  offer: Pick<CorrectionOffer, "until">,
+): boolean {
+  return actual.until?.taskId === offer.until?.taskId;
 }

@@ -2123,6 +2123,7 @@
     <string name="feedDeliveryInPlace">собрано прямо в папке</string>
     <string name="feedDeliveryLocal">слито локально</string>
     <string name="feedDeliveryPull">пул-реквест</string>
+    <string name="feedDirectionRetiredAtMerge">Указание, действовавшее до этого слияния, снято: %1$s</string>
     <string name="feedDiscarded">Отброшена</string>
     <string name="feedDiskFilling">Диск заполняется · %1$s</string>
     <string name="feedDiskLow">Мало места на диске · %1$s</string>
