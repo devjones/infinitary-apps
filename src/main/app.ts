@@ -18,6 +18,7 @@ import { type Core, startCore } from "@core/index";
 import { isAllowedOpenExternalUrl } from "@core/openExternal";
 import { appPathsFor } from "@core/paths";
 import { createManagedPolicy } from "@core/policy/managedPolicy";
+import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "@core/policy/policyAddress";
 import { readStandIns } from "@core/standIns";
 import { dataFolderRefusal } from "@core/storage/dataFolderRefusal";
 import { clearPrivateTemp, keepDataFolderPrivate } from "@core/storage/ownerOnly";
@@ -188,7 +189,15 @@ function carryStartAtLogin(move: FolderMove): void {
  * computer's policy itself, beside its window, and follows it until quit.
  */
 function viewChannelPolicy(): ChannelPolicy {
-  const owner = createManagedPolicy({ standIns: readStandIns(app.isPackaged, process.env) });
+  // A view runs no core and no work run writes its profile, so this reader
+  // alone keeps its addresses' last good copies there.
+  const owner = createManagedPolicy({
+    standIns: readStandIns(app.isPackaged, process.env),
+    address: {
+      folder: join(app.getPath("userData"), POLICY_ADDRESS_FOLDER),
+      userAgent: policyUserAgent(app.getVersion()),
+    },
+  });
   app.once(
     "will-quit",
     () =>
