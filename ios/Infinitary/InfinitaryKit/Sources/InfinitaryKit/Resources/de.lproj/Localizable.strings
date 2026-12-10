@@ -361,6 +361,7 @@
 "accountsCustomApiUseProfileSizes" = "Diese Größen verwenden";
 "accountsCustomApiUseProfileSizesFor" = "Diese Größen für %1$@ verwenden";
 "accountsCustomApiUseTitle" = "%1$@ %2$@ verwenden";
+"accountsPanelPlace" = "Konto %1$@";
 "accountsQuotaOpenCodeGoNoPlan" = "OpenCode Go hat für diesen Schlüssel kein aktives Go-Abo gefunden.";
 "accountsSavedResetBusy" = "Infinitary löst bereits einen gespeicherten Reset für %1$@ ein. Warte, bis es fertig ist.";
 "accountsSavedResetCodexStopped" = "Codex hat nicht mehr geantwortet, bevor etwas eingelöst wurde, daher wurde kein gespeicherter Reset eingelöst. Versuch es noch einmal.";

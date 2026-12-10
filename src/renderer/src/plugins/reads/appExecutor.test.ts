@@ -279,7 +279,8 @@ describe("the app read executor's quota reading", () => {
           provider: "claude",
           label: "Claude",
           accountId: "acct-claude-7f3e",
-          accountLabel: "Personal",
+          accountLabel: "someone@example.com",
+          panelAccountLabel: "Account 1",
           account: "someone@example.com",
           status: "ok",
           stale: false,
@@ -309,7 +310,7 @@ describe("the app read executor's quota reading", () => {
         {
           provider: "claude",
           label: "Claude",
-          accountLabel: "Personal",
+          accountLabel: "Account 1",
           status: "ok",
           stale: false,
           windows: [{ id: "session", label: "session", percentRemaining: 62 }],

@@ -411,6 +411,7 @@
     <string name="accountsCustomApiUseProfileSizes">استخدام هذه الأحجام</string>
     <string name="accountsCustomApiUseProfileSizesFor">استخدام هذه الأحجام لـ %1$s</string>
     <string name="accountsCustomApiUseTitle">استخدام %1$s %2$s</string>
+    <string name="accountsPanelPlace">الحساب %1$s</string>
     <string name="accountsQuotaOpenCodeGoNoPlan">لم يجد OpenCode Go خطة Go نشطة لهذا المفتاح.</string>
     <string name="accountsSavedResetBusy">يستخدم Infinitary إعادة تعيين محفوظة على %1$s بالفعل. انتظر حتى ينتهي.</string>
     <string name="accountsSavedResetCodexStopped">توقف Codex عن الرد قبل أن يستخدم أي شيء، لذلك لم تُستخدم أي إعادة تعيين محفوظة. حاول مرة أخرى.</string>

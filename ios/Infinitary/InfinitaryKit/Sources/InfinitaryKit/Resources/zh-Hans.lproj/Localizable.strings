@@ -361,6 +361,7 @@
 "accountsCustomApiUseProfileSizes" = "使用这些大小";
 "accountsCustomApiUseProfileSizesFor" = "为 %1$@ 使用这些大小";
 "accountsCustomApiUseTitle" = "%2$@使用 %1$@";
+"accountsPanelPlace" = "账户 %1$@";
 "accountsQuotaOpenCodeGoNoPlan" = "OpenCode Go 没有找到这个密钥的有效 Go 套餐。";
 "accountsSavedResetBusy" = "Infinitary 已在 %1$@ 上使用已保存的重置。请等待它完成。";
 "accountsSavedResetCodexStopped" = "Codex 在使用任何内容之前停止了响应，因此没有使用已保存的重置。请重试。";

@@ -186,8 +186,19 @@ export const quotaProviderViewSchema = z.object({
    * in legacy fixtures/snapshots, which render as a single unnamed account.
    */
   accountId: z.string().optional(),
-  /** The account's user label ("Personal", "Work #2"). */
+  /**
+   * The account's label as Settings shows it: the name the person gave it
+   * ("Personal", "Work #2"), or for a Claude account the email its client
+   * reports, which the vault renames it to on every read.
+   */
   accountLabel: z.string().optional(),
+  /**
+   * What a panel, a card and the published views call the account, laid on
+   * by the home (`stampPanelAccountLabels`): `accountLabel`, or for a Claude
+   * account its place among the Claude accounts ("Account 2"), never its
+   * sign-in email. Absent on a reading an older home took.
+   */
+  panelAccountLabel: z.string().optional(),
   plan: z.string().optional(),
   /** Provider-reported identity (an email or org), when the fetch knows it. */
   account: z.string().optional(),
@@ -374,6 +385,9 @@ export type QuotaSnapshotView = z.infer<typeof quotaSnapshotViewSchema>;
  * resets and the sensor's machine reasons stay on the reading Settings draws.
  * Naming what a panel keeps, rather than what it loses, keeps a field later
  * added to the reading away from panels until the panel contract names it.
+ * The account is named by `panelAccountLabel` alone: `accountLabel` is a
+ * Claude account's sign-in email, so a row the home never named reaches a
+ * panel with no account name rather than that one.
  */
 export function panelQuotaSnapshot(view: QuotaSnapshotView | null): PanelQuotaSnapshot {
   if (!view) return null;
@@ -384,7 +398,7 @@ function panelQuotaProvider(row: QuotaProviderView): PanelQuotaProvider {
   return {
     provider: row.provider,
     label: row.label,
-    ...(row.accountLabel === undefined ? {} : { accountLabel: row.accountLabel }),
+    ...(row.panelAccountLabel === undefined ? {} : { accountLabel: row.panelAccountLabel }),
     ...(row.plan === undefined ? {} : { plan: row.plan }),
     status: row.status,
     stale: row.stale,

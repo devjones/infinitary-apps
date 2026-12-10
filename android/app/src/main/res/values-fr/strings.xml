@@ -393,6 +393,7 @@
     <string name="accountsCustomApiUseProfileSizes">Utiliser ces tailles</string>
     <string name="accountsCustomApiUseProfileSizesFor">Utiliser ces tailles pour %1$s</string>
     <string name="accountsCustomApiUseTitle">Utiliser %1$s %2$s</string>
+    <string name="accountsPanelPlace">Compte %1$s</string>
     <string name="accountsQuotaOpenCodeGoNoPlan">OpenCode Go n’a trouvé aucun forfait Go actif pour cette clé.</string>
     <string name="accountsSavedResetBusy">Infinitary utilise déjà une réinitialisation enregistrée sur %1$s. Attendez qu’elle se termine.</string>
     <string name="accountsSavedResetCodexStopped">Codex a cessé de répondre avant d\'utiliser quoi que ce soit : aucune réinitialisation enregistrée n\'a été utilisée. Réessayez.</string>

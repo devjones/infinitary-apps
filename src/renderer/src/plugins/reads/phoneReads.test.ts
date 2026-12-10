@@ -23,6 +23,7 @@ describe("the phone's quota read for a panel", () => {
           label: "Codex",
           accountId: "acct-codex-21aa",
           accountLabel: "Work",
+          panelAccountLabel: "Work",
           account: "Example Org",
           status: "rate_limited",
           reason: "vendor_429",

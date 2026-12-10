@@ -18513,6 +18513,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Use ${name} ${on}`;
   }
+  function accountsPanelPlace(input2) {
+    const number2 = input2.number;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الحساب ${number2}`;
+      case "de":
+        return `Konto ${number2}`;
+      case "es":
+        return `Cuenta ${number2}`;
+      case "fr":
+        return `Compte ${number2}`;
+      case "ja":
+        return `アカウント ${number2}`;
+      case "ko":
+        return `계정 ${number2}`;
+      case "pt-BR":
+        return `Conta ${number2}`;
+      case "ru":
+        return `Аккаунт ${number2}`;
+      case "vi":
+        return `Tài khoản ${number2}`;
+      case "zh-Hans":
+        return `账户 ${number2}`;
+      case "zh-Hant":
+        return `帳號 ${number2}`;
+      case "en-XA":
+        return `[Åççöûñţ ${number2} ~~~]`;
+      case "ar-XB":
+        return `‮Account ‬${number2}`;
+    }
+    return `Account ${number2}`;
+  }
   function accountsQuotaOpenCodeGoNoPlan() {
     switch (currentLanguage()) {
       case "ar":
@@ -197471,6 +197503,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsCustomApiUseProfileSizes,
     accountsCustomApiUseProfileSizesFor,
     accountsCustomApiUseTitle,
+    accountsPanelPlace,
     accountsQuotaOpenCodeGoNoPlan,
     accountsSavedResetBusy,
     accountsSavedResetCodexStopped,
@@ -203124,6 +203157,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsCustomApiUseProfileSizes": [],
     "accountsCustomApiUseProfileSizesFor": ["name"],
     "accountsCustomApiUseTitle": ["name", "on"],
+    "accountsPanelPlace": ["number"],
     "accountsQuotaOpenCodeGoNoPlan": [],
     "accountsSavedResetBusy": ["account"],
     "accountsSavedResetCodexStopped": [],
@@ -224776,8 +224810,19 @@ ${startersHtml()}`;
      * in legacy fixtures/snapshots, which render as a single unnamed account.
      */
     accountId: string().optional(),
-    /** The account's user label ("Personal", "Work #2"). */
+    /**
+     * The account's label as Settings shows it: the name the person gave it
+     * ("Personal", "Work #2"), or for a Claude account the email its client
+     * reports, which the vault renames it to on every read.
+     */
     accountLabel: string().optional(),
+    /**
+     * What a panel, a card and the published views call the account, laid on
+     * by the home (`stampPanelAccountLabels`): `accountLabel`, or for a Claude
+     * account its place among the Claude accounts ("Account 2"), never its
+     * sign-in email. Absent on a reading an older home took.
+     */
+    panelAccountLabel: string().optional(),
     plan: string().optional(),
     /** Provider-reported identity (an email or org), when the fetch knows it. */
     account: string().optional(),
@@ -224872,7 +224917,7 @@ ${startersHtml()}`;
     return {
       provider: row.provider,
       label: row.label,
-      ...row.accountLabel === void 0 ? {} : { accountLabel: row.accountLabel },
+      ...row.panelAccountLabel === void 0 ? {} : { accountLabel: row.panelAccountLabel },
       ...row.plan === void 0 ? {} : { plan: row.plan },
       status: row.status,
       stale: row.stale,

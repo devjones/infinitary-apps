@@ -361,6 +361,7 @@
 "accountsCustomApiUseProfileSizes" = "Dùng các kích thước này";
 "accountsCustomApiUseProfileSizesFor" = "Dùng các kích thước này cho %1$@";
 "accountsCustomApiUseTitle" = "Dùng %1$@ %2$@";
+"accountsPanelPlace" = "Tài khoản %1$@";
 "accountsQuotaOpenCodeGoNoPlan" = "OpenCode Go không tìm thấy gói Go nào đang hoạt động cho khóa này.";
 "accountsSavedResetBusy" = "Infinitary đang dùng một lượt đặt lại đã lưu trên %1$@. Hãy chờ quá trình hoàn tất.";
 "accountsSavedResetCodexStopped" = "Codex đã ngừng trả lời trước khi sử dụng gì, nên chưa dùng lượt đặt lại đã lưu nào. Hãy thử lại.";

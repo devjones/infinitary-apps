@@ -393,6 +393,7 @@
     <string name="accountsCustomApiUseProfileSizes">Usar estes tamanhos</string>
     <string name="accountsCustomApiUseProfileSizesFor">Usar estes tamanhos para %1$s</string>
     <string name="accountsCustomApiUseTitle">Usar %1$s %2$s</string>
+    <string name="accountsPanelPlace">Conta %1$s</string>
     <string name="accountsQuotaOpenCodeGoNoPlan">O OpenCode Go não encontrou um plano Go ativo para esta chave.</string>
     <string name="accountsSavedResetBusy">O Infinitary já está usando uma redefinição salva em %1$s. Espere terminar.</string>
     <string name="accountsSavedResetCodexStopped">O Codex parou de responder antes de usar qualquer coisa, então nenhuma redefinição salva foi usada. Tente de novo.</string>

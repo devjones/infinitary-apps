@@ -381,6 +381,7 @@
     <string name="accountsCustomApiUseProfileSizes">使用这些大小</string>
     <string name="accountsCustomApiUseProfileSizesFor">为 %1$s 使用这些大小</string>
     <string name="accountsCustomApiUseTitle">%2$s使用 %1$s</string>
+    <string name="accountsPanelPlace">账户 %1$s</string>
     <string name="accountsQuotaOpenCodeGoNoPlan">OpenCode Go 没有找到这个密钥的有效 Go 套餐。</string>
     <string name="accountsSavedResetBusy">Infinitary 已在 %1$s 上使用已保存的重置。请等待它完成。</string>
     <string name="accountsSavedResetCodexStopped">Codex 在使用任何内容之前停止了响应，因此没有使用已保存的重置。请重试。</string>

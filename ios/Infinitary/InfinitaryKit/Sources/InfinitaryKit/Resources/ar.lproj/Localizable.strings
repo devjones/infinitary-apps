@@ -361,6 +361,7 @@
 "accountsCustomApiUseProfileSizes" = "استخدام هذه الأحجام";
 "accountsCustomApiUseProfileSizesFor" = "استخدام هذه الأحجام لـ %1$@";
 "accountsCustomApiUseTitle" = "استخدام %1$@ %2$@";
+"accountsPanelPlace" = "الحساب %1$@";
 "accountsQuotaOpenCodeGoNoPlan" = "لم يجد OpenCode Go خطة Go نشطة لهذا المفتاح.";
 "accountsSavedResetBusy" = "يستخدم Infinitary إعادة تعيين محفوظة على %1$@ بالفعل. انتظر حتى ينتهي.";
 "accountsSavedResetCodexStopped" = "توقف Codex عن الرد قبل أن يستخدم أي شيء، لذلك لم تُستخدم أي إعادة تعيين محفوظة. حاول مرة أخرى.";

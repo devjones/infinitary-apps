@@ -403,6 +403,7 @@
   "accountsCustomApiUseProfileSizes": "Использовать эти размеры",
   "accountsCustomApiUseProfileSizesFor": "Использовать эти размеры для {name}",
   "accountsCustomApiUseTitle": "Использовать {name} {on}",
+  "accountsPanelPlace": "Аккаунт {number}",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go не нашёл активного тарифа Go для этого ключа.",
   "accountsSavedResetBusy": "Infinitary уже использует сохранённый сброс для аккаунта {account}. Дождитесь завершения.",
   "accountsSavedResetCodexStopped": "Codex перестал отвечать, ещё ничего не использовав, поэтому сохранённый сброс не использован. Попробуйте снова.",

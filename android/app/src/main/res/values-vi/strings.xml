@@ -381,6 +381,7 @@
     <string name="accountsCustomApiUseProfileSizes">Dùng các kích thước này</string>
     <string name="accountsCustomApiUseProfileSizesFor">Dùng các kích thước này cho %1$s</string>
     <string name="accountsCustomApiUseTitle">Dùng %1$s %2$s</string>
+    <string name="accountsPanelPlace">Tài khoản %1$s</string>
     <string name="accountsQuotaOpenCodeGoNoPlan">OpenCode Go không tìm thấy gói Go nào đang hoạt động cho khóa này.</string>
     <string name="accountsSavedResetBusy">Infinitary đang dùng một lượt đặt lại đã lưu trên %1$s. Hãy chờ quá trình hoàn tất.</string>
     <string name="accountsSavedResetCodexStopped">Codex đã ngừng trả lời trước khi sử dụng gì, nên chưa dùng lượt đặt lại đã lưu nào. Hãy thử lại.</string>

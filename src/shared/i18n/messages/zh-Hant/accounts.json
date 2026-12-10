@@ -385,6 +385,7 @@
   "accountsCustomApiUseProfileSizes": "使用這些大小",
   "accountsCustomApiUseProfileSizesFor": "為 {name} 使用這些大小",
   "accountsCustomApiUseTitle": "{on}使用 {name}",
+  "accountsPanelPlace": "帳號 {number}",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go 找不到這個金鑰的有效 Go 方案。",
   "accountsSavedResetBusy": "Infinitary 已在 {account} 上使用已儲存的重設。請等待它完成。",
   "accountsSavedResetCodexStopped": "Codex 在使用任何內容之前停止了回應，因此沒有使用已儲存的重設。請再試一次。",

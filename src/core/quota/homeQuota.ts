@@ -42,6 +42,7 @@ import {
 import { stampSnapshot, stampSwitch } from "./creditsSwitch";
 import { createFixtureRefresh } from "./fixture";
 import { createQuotaHttp } from "./http";
+import { stampPanelAccountLabels } from "./panelAccountLabels";
 import {
   PushedQuotaStore,
   pushedCredits,
@@ -436,7 +437,10 @@ export function startHomeQuota(options: {
     // Every turn's usage is booked here, a computer's placed turns included,
     // so each pay-per-use row reads its month from this ledger alone.
     stamp: (snapshot) => ({
-      ...stampSnapshot(snapshot, keepsGoing),
+      ...stampPanelAccountLabels(
+        stampSnapshot(snapshot, keepsGoing),
+        vault.list(CLAUDE_PROVIDER_ID).map((account) => account.id),
+      ),
       spend: usage.monthlySpend(Date.now()),
     }),
     broadcast: options.broadcast,

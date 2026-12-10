@@ -372,6 +372,7 @@ object PhoneMessages {
     fun `accountsCustomApiUseProfileSizes`(): String = PhoneWords.format("accountsCustomApiUseProfileSizes", listOf())
     fun `accountsCustomApiUseProfileSizesFor`(`name`: String): String = PhoneWords.format("accountsCustomApiUseProfileSizesFor", listOf(`name`))
     fun `accountsCustomApiUseTitle`(`name`: String, `on`: String): String = PhoneWords.format("accountsCustomApiUseTitle", listOf(`name`, `on`))
+    fun `accountsPanelPlace`(`number`: String): String = PhoneWords.format("accountsPanelPlace", listOf(`number`))
     fun `accountsQuotaOpenCodeGoNoPlan`(): String = PhoneWords.format("accountsQuotaOpenCodeGoNoPlan", listOf())
     fun `accountsSavedResetBusy`(`account`: String): String = PhoneWords.format("accountsSavedResetBusy", listOf(`account`))
     fun `accountsSavedResetCodexStopped`(): String = PhoneWords.format("accountsSavedResetCodexStopped", listOf())

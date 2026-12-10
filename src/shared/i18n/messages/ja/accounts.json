@@ -385,6 +385,7 @@
   "accountsCustomApiUseProfileSizes": "このサイズを使う",
   "accountsCustomApiUseProfileSizesFor": "{name} にこのサイズを使う",
   "accountsCustomApiUseTitle": "{name} を{on}使う",
+  "accountsPanelPlace": "アカウント {number}",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go で、このキーに有効な Go プランが見つかりませんでした。",
   "accountsSavedResetBusy": "Infinitary はすでに {account} で保存済みのリセットを使っています。終わるまでお待ちください。",
   "accountsSavedResetCodexStopped": "Codex が何かを使う前に応答しなくなったため、保存済みのリセットは使われていません。もう一度お試しください。",

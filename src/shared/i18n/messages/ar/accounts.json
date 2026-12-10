@@ -415,6 +415,7 @@
   "accountsCustomApiUseProfileSizes": "استخدام هذه الأحجام",
   "accountsCustomApiUseProfileSizesFor": "استخدام هذه الأحجام لـ {name}",
   "accountsCustomApiUseTitle": "استخدام {name} {on}",
+  "accountsPanelPlace": "الحساب {number}",
   "accountsQuotaOpenCodeGoNoPlan": "لم يجد OpenCode Go خطة Go نشطة لهذا المفتاح.",
   "accountsSavedResetBusy": "يستخدم Infinitary إعادة تعيين محفوظة على {account} بالفعل. انتظر حتى ينتهي.",
   "accountsSavedResetCodexStopped": "توقف Codex عن الرد قبل أن يستخدم أي شيء، لذلك لم تُستخدم أي إعادة تعيين محفوظة. حاول مرة أخرى.",

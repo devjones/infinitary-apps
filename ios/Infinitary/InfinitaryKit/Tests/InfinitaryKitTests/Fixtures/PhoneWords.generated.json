@@ -385,6 +385,7 @@
   {"said":{"m":"accountsCustomApiUseProfileSizes"},"words":"Use these sizes"},
   {"said":{"m":"accountsCustomApiUseProfileSizesFor","a":{"name":"‹name›"}},"words":"Use these sizes for ‹name›"},
   {"said":{"m":"accountsCustomApiUseTitle","a":{"name":"‹name›","on":"‹on›"}},"words":"Use ‹name› ‹on›"},
+  {"said":{"m":"accountsPanelPlace","a":{"number":"‹number›"}},"words":"Account ‹number›"},
   {"said":{"m":"accountsQuotaOpenCodeGoNoPlan"},"words":"OpenCode Go found no active Go plan for this key."},
   {"said":{"m":"accountsSavedResetBusy","a":{"account":"‹account›"}},"words":"Infinitary is already using a saved reset on ‹account›. Wait for it to finish."},
   {"said":{"m":"accountsSavedResetCodexStopped"},"words":"Codex stopped answering before it used anything, so no saved reset was used. Try again."},

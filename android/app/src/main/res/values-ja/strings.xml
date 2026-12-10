@@ -381,6 +381,7 @@
     <string name="accountsCustomApiUseProfileSizes">このサイズを使う</string>
     <string name="accountsCustomApiUseProfileSizesFor">%1$s にこのサイズを使う</string>
     <string name="accountsCustomApiUseTitle">%1$s を%2$s使う</string>
+    <string name="accountsPanelPlace">アカウント %1$s</string>
     <string name="accountsQuotaOpenCodeGoNoPlan">OpenCode Go で、このキーに有効な Go プランが見つかりませんでした。</string>
     <string name="accountsSavedResetBusy">Infinitary はすでに %1$s で保存済みのリセットを使っています。終わるまでお待ちください。</string>
     <string name="accountsSavedResetCodexStopped">Codex が何かを使う前に応答しなくなったため、保存済みのリセットは使われていません。もう一度お試しください。</string>

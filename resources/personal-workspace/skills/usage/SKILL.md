@@ -96,7 +96,9 @@ own conversation is its own row, keyed `FIRSTMATE` and titled `First mate`.
 - **The first mate is not a crewmate.** Show its row apart from the crew's,
   labelled First mate, never folded into "the crew".
 - **Never an account's id.** The views carry `account_label` - the name the
-  captain gave the account - and never its internal id. `account_label` is
+  captain gave the account, or for a Claude account its place among the
+  Claude accounts ("Account 2"), never a sign-in email - and never its
+  internal id. `account_label` is
   `null` when the latest reading of the plan's allowance does not name that
   account: render the provider's name alone.
 - **Quota is the allowance, with its own rules.** For a plan's allowance keep

@@ -361,6 +361,7 @@
 "accountsCustomApiUseProfileSizes" = "このサイズを使う";
 "accountsCustomApiUseProfileSizesFor" = "%1$@ にこのサイズを使う";
 "accountsCustomApiUseTitle" = "%1$@ を%2$@使う";
+"accountsPanelPlace" = "アカウント %1$@";
 "accountsQuotaOpenCodeGoNoPlan" = "OpenCode Go で、このキーに有効な Go プランが見つかりませんでした。";
 "accountsSavedResetBusy" = "Infinitary はすでに %1$@ で保存済みのリセットを使っています。終わるまでお待ちください。";
 "accountsSavedResetCodexStopped" = "Codex が何かを使う前に応答しなくなったため、保存済みのリセットは使われていません。もう一度お試しください。";

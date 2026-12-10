@@ -160,6 +160,11 @@ export type PanelQuotaProvider = {
   /** Quota provider id: codex, grok, claude. */
   provider: string;
   label: string;
+  /**
+   * The account's name here: the one the captain gave it, or for a Claude
+   * account its place among the Claude accounts ("Account 2"), never a
+   * sign-in email. Absent when the reading names no account: show `label`.
+   */
   accountLabel?: string;
   plan?: string;
   /**

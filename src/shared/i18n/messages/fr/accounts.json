@@ -397,6 +397,7 @@
   "accountsCustomApiUseProfileSizes": "Utiliser ces tailles",
   "accountsCustomApiUseProfileSizesFor": "Utiliser ces tailles pour {name}",
   "accountsCustomApiUseTitle": "Utiliser {name} {on}",
+  "accountsPanelPlace": "Compte {number}",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go n’a trouvé aucun forfait Go actif pour cette clé.",
   "accountsSavedResetBusy": "Infinitary utilise déjà une réinitialisation enregistrée sur {account}. Attendez qu’elle se termine.",
   "accountsSavedResetCodexStopped": "Codex a cessé de répondre avant d'utiliser quoi que ce soit : aucune réinitialisation enregistrée n'a été utilisée. Réessayez.",

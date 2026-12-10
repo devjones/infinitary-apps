@@ -399,6 +399,7 @@
     <string name="accountsCustomApiUseProfileSizes">Использовать эти размеры</string>
     <string name="accountsCustomApiUseProfileSizesFor">Использовать эти размеры для %1$s</string>
     <string name="accountsCustomApiUseTitle">Использовать %1$s %2$s</string>
+    <string name="accountsPanelPlace">Аккаунт %1$s</string>
     <string name="accountsQuotaOpenCodeGoNoPlan">OpenCode Go не нашёл активного тарифа Go для этого ключа.</string>
     <string name="accountsSavedResetBusy">Infinitary уже использует сохранённый сброс для аккаунта %1$s. Дождитесь завершения.</string>
     <string name="accountsSavedResetCodexStopped">Codex перестал отвечать, ещё ничего не использовав, поэтому сохранённый сброс не использован. Попробуйте снова.</string>
