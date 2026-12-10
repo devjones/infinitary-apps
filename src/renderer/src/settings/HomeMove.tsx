@@ -1,5 +1,5 @@
 import type { DeviceView } from "@shared/devices";
-import { deviceLabel } from "@shared/devices";
+import { wordedDeviceLabel } from "@shared/devices";
 import { KEEP_BOTH, type MoveLeave } from "@shared/firstMateRoles";
 import type { HomeMoveGap, HomeMoveProgress, HomeMoveReady } from "@shared/homeMove";
 import * as m from "@shared/i18n/messages.generated";
@@ -166,7 +166,7 @@ export function HomeMoveQuestion({
   onClose: () => void;
 }) {
   const here = useHereAs();
-  const label = deviceLabel(device);
+  const label = wordedDeviceLabel(device);
   const [ready, setReady] = useState<HomeMoveReady | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);

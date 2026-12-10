@@ -6,6 +6,7 @@ import {
   deviceWords,
 } from "@shared/devices";
 import { feedLineFrom } from "@shared/feed";
+import { inLanguage } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
 import { NEARBY_OFF, type NearbyMacsView, nearbyMacsWords } from "@shared/nearbyMacs";
 import { type RemoteLoginRefusedAnswer, remoteLoginWords } from "@shared/remoteLogin";
@@ -932,6 +933,14 @@ describe("Settings -> Devices", () => {
     expect(html).toContain("Runs website and api");
     expect(acts(html, "builder")).toContain("remove");
     expect(acts(html, "mini")).toContain("remove");
+  });
+
+  // Asked for: another user on this Mac reads in the window's own language, as its sign-ins do.
+  it("names another user on this Mac in the window's own language", () => {
+    const html = inLanguage("de", () => render({ devices: [MINI, BUILDER], selection: null }));
+    const row = html.slice(html.indexOf('data-device-row="builder"'));
+    expect(row).toContain('<span class="fm-devices-name">Läuft als Builder</span>');
+    expect(html).not.toContain("Running as");
   });
 
   it("asks before removing a computer that runs work, and how when it is out of reach", () => {

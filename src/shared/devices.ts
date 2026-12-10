@@ -1095,18 +1095,46 @@ export function namesInWords(names: readonly string[]): string {
 /**
  * How the home names a device (design skill `components/devices/DevicesTab`):
  * by the name the person chose for it, else another Mac by its own name and
- * another macOS user on this Mac as "Running as Builder".
+ * another macOS user on this Mac as "Running as Builder". In English, for
+ * served text and the lines still typed in English; a window and a
+ * translated line take `wordedDeviceLabel`.
  */
-export function deviceLabel(device: {
-  name: string;
-  ownName?: string | undefined;
-  user?: string | undefined;
-  onThisMac?: boolean | undefined;
-}): string {
+export function deviceLabel(device: LabelledDevice): string {
   if (device.ownName !== undefined) return device.name;
   return device.onThisMac && device.user
     ? `Running as ${userDisplayName(device.user)}`
     : device.name;
+}
+
+type LabelledDevice = {
+  name: string;
+  ownName?: string | undefined;
+  user?: string | undefined;
+  onThisMac?: boolean | undefined;
+};
+
+/** "Running as Builder" as a saved fact's part, its user as the label names it. */
+export type RunningAsFact = { m: "placeRunningAs"; a: { user: string } };
+
+/**
+ * `deviceLabel` as a saved fact's fill (docs/i18n.md, "Saved facts"): another
+ * macOS user on this Mac as the catalog's "Running as Builder", worded in the
+ * language of whoever shows the line, and any other device by its name.
+ */
+export function deviceLabelSaid(device: LabelledDevice): string | RunningAsFact {
+  if (device.ownName !== undefined || !device.onThisMac || !device.user) return device.name;
+  return { m: "placeRunningAs", a: { user: userDisplayName(device.user) } };
+}
+
+/**
+ * `deviceLabel` in the language the process speaks when it is called: what a
+ * window shows and what fills a translated message. Served text and the
+ * English lines still typed in the code keep `deviceLabel`. The message is
+ * called by name, as `wordedPlace` calls it, so no bundle takes the catalog.
+ */
+export function wordedDeviceLabel(device: LabelledDevice): string {
+  const label = deviceLabelSaid(device);
+  return typeof label === "string" ? label : m.placeRunningAs(label.a);
 }
 
 /**

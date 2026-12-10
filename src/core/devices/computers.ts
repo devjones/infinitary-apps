@@ -14,12 +14,14 @@ import {
   deviceFoldedLine,
   deviceFoldText,
   deviceLabel,
+  deviceLabelSaid,
   deviceRunsWork,
   deviceTakesWork,
   installedThere,
   installItThereWords,
   ownNameOf,
   servedAwayWord,
+  wordedDeviceLabel,
 } from "@shared/devices";
 import { refusalLines } from "@shared/deviceUpdateNudge";
 import * as m from "@shared/i18n/messages.generated";
@@ -412,7 +414,7 @@ export class Computers {
     if (this.failedHere(deviceId))
       throw new Error(
         sourceCommitOf(this.options.home?.build)
-          ? m.devicesSourceFailedHere({ device: deviceLabel(device) })
+          ? m.devicesSourceFailedHere({ device: wordedDeviceLabel(device) })
           : remoteLoginWords.failedHere(device, this.options.home?.app ?? "").join(" "),
       );
     // A joined computer that reached this Mac's release while its package route's
@@ -743,8 +745,8 @@ export class Computers {
       if (repo.runsOn === from) repos.setRunsOn(repo.id, to === RUNS_ON_THIS_MAC ? null : to);
     // Saved as a fact beside its English, so it follows the language it is shown in.
     const carried = said("devicesCarryRunsOn", {
-      to: target ? toName : PLACE_SAID.this,
-      from: label,
+      to: target ? deviceLabelSaid(target) : PLACE_SAID.this,
+      from: deviceLabelSaid(source),
     });
     for (const taskId of tasks.placement.moveRunsOn(from, to, toName, carried))
       this.options.runsOnMoved?.(taskId);
@@ -795,10 +797,10 @@ export class Computers {
       if (!device) continue;
       const target = this.options.pairing.list().find((entry) => entry.id === to);
       const toName = target ? deviceLabel(target) : HERE.this;
-      const toSaid = target ? toName : PLACE_SAID.this;
+      const toSaid = target ? deviceLabelSaid(target) : PLACE_SAID.this;
       if (left > 0) {
         this.options.onProblem(
-          said("devicesCarryStayed", { count: left, from: deviceLabel(device) }),
+          said("devicesCarryStayed", { count: left, from: deviceLabelSaid(device) }),
         );
         continue;
       }
@@ -817,7 +819,7 @@ export class Computers {
         .catch((caught: unknown) =>
           this.options.onProblem(
             said("devicesCarryNotRemoved", {
-              from: deviceLabel(device),
+              from: deviceLabelSaid(device),
               why: caught instanceof Error ? caught.message : String(caught),
             }),
           ),
@@ -947,7 +949,7 @@ export class Computers {
     const device = pairing.list().find((entry) => entry.id === deviceId);
     if (!device) return;
     const lines = COMMIT.test(failed)
-      ? [m.devicesSourceWentBack({ device: deviceLabel(device) })]
+      ? [m.devicesSourceWentBack({ device: wordedDeviceLabel(device) })]
       : remoteLoginWords.wentBack(device, failed);
     for (const line of lines) this.sayDone(device, line, "warn");
   }
@@ -999,7 +1001,7 @@ export class Computers {
     this.workSetups.set(deviceId, { report, at: this.options.now() });
     // The copy its background started was gone, so it starts the app there now: said once.
     if (report.copyGone)
-      this.sayDone(device, m.devicesWorkCopyGone({ device: deviceLabel(device) }));
+      this.sayDone(device, m.devicesWorkCopyGone({ device: wordedDeviceLabel(device) }));
     this.graceTimers.get(deviceId)?.();
     this.graceTimers.delete(deviceId);
     // A run found, or one asked for and not there yet, has its moment to

@@ -20,7 +20,13 @@ import {
 } from "./customApi";
 import { customHomeDefinitionSchema } from "./customApiFile";
 import { COMPUTER } from "./deviceNames";
-import { computerReachSchema, deviceLabel, userDisplayName } from "./devices";
+import {
+  computerReachSchema,
+  deviceLabel,
+  deviceLabelSaid,
+  type RunningAsFact,
+  userDisplayName,
+} from "./devices";
 import {
   commitIdentitySchema,
   connectionIdentityViewSchema,
@@ -731,7 +737,7 @@ export type DeviceSignInEvent = z.infer<typeof deviceSignInEventSchema>;
 export type PlaceFact =
   | { m: "placeOn"; a: { computer: string } }
   | { m: "placeAs"; a: { user: string } }
-  | { m: "placeRunningAs"; a: { user: string } }
+  | RunningAsFact
   | { m: "placeOnOther" }
   | { m: "placeOther" };
 
@@ -790,7 +796,7 @@ export function signInPlace(device: {
     where: user ? `as ${user}` : `on ${device.name}`,
     who: user ?? device.name,
     said: {
-      label: user && !renamed ? { m: "placeRunningAs", a: { user } } : device.name,
+      label: deviceLabelSaid(device),
       where: user ? { m: "placeAs", a: { user } } : { m: "placeOn", a: { computer: device.name } },
       who: user ?? device.name,
     },

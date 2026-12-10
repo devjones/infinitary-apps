@@ -1,6 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { takesUpdate } from "@shared/contractFeatures";
-import { buildsSourceThere, type DeviceView, deviceLabel } from "@shared/devices";
+import {
+  buildsSourceThere,
+  type DeviceView,
+  deviceLabel,
+  wordedDeviceLabel,
+} from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
 import type { Said } from "@shared/i18n/said";
 import { type RemoteLoginRefusal, remoteLoginWords } from "@shared/remoteLogin";
@@ -300,6 +305,7 @@ export class ComputerConnectionUpdates {
   async matchSource(device: DeviceView, commit: string, now = false): Promise<DeviceView> {
     const { work } = this.options;
     const label = deviceLabel(device);
+    const shown = wordedDeviceLabel(device);
     const say = (
       stage: DeviceUpdateEvent["stage"],
       text: string,
@@ -327,12 +333,12 @@ export class ComputerConnectionUpdates {
       );
     if (!buildsSourceThere(device.system))
       return refused("other-system", [
-        m.devicesSourceNotMac({ device: label }),
+        m.devicesSourceNotMac({ device: shown }),
         m.devicesSourceKeepsVersion(),
       ]);
     if (!version.changes?.includes(SOURCE_BUILDS_CHANGE))
       return refused("not-updatable", [
-        m.devicesSourceTooOld({ device: label }),
+        m.devicesSourceTooOld({ device: shown }),
         m.devicesSourceTooOldNext(),
       ]);
     this.host.updating.add(device.id);
@@ -343,11 +349,11 @@ export class ComputerConnectionUpdates {
     const step = (state: string) => {
       const text =
         state === "fetching"
-          ? m.devicesSourceFetching({ device: label })
+          ? m.devicesSourceFetching({ device: shown })
           : state === "installing"
-            ? m.devicesSourceInstalling({ device: label })
+            ? m.devicesSourceInstalling({ device: shown })
             : state === "building"
-              ? m.devicesSourceBuilding({ device: label })
+              ? m.devicesSourceBuilding({ device: shown })
               : undefined;
       if (!text || text === said) return;
       said = text;
@@ -417,7 +423,7 @@ export class ComputerConnectionUpdates {
       }
       if ("failed" in answer) {
         const lines: [string, string] = [
-          SOURCE_FAILED_WORDS[answer.failed](label),
+          SOURCE_FAILED_WORDS[answer.failed](shown),
           m.devicesSourceKeepsVersion(),
         ];
         this.host.sayRefusal(device, lines);

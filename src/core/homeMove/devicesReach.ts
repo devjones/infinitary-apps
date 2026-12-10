@@ -5,6 +5,7 @@ import {
   deviceRunsWork,
   isPhone,
   PAIRING_LINK_ALSO_MAX,
+  wordedDeviceLabel,
 } from "@shared/devices";
 import {
   type HomeDialAnswer,
@@ -33,7 +34,10 @@ import { HOME_MOVE_WORDS } from "./words";
  */
 export const DEVICE_REACH_WAIT_MS = 10_000;
 
-/** What one device found: an address that answered with that computer's key, none, or not asked. */
+/**
+ * What one device found: an address that answered with that computer's key,
+ * none, or not asked; `name` in the language the core speaks, for the Ready list's lines.
+ */
 export type DialFound = { id: string; name: string } & (
   | { kind: "reached" }
   | { kind: "none"; tried: { address: string; why: HomeDialWhy }[] }
@@ -97,14 +101,14 @@ export async function devicesReach(
       .filter((device) => device.id !== to)
       .map(async (device): Promise<DialFound> => {
         const id = device.id;
-        const name = deviceLabel(device);
+        const name = wordedDeviceLabel(device);
         const asks: Promise<unknown>[] = [];
         // The phone answers in a later change; until then it is never asked.
         if (!isPhone(device)) {
           if (deviceRunsWork(device.kind) && host.work.speaks(id))
             asks.push(host.work.ask(id, ask));
           if (deviceControls(device.kind) && host.window.speaks(id))
-            asks.push(host.window.ask(id, name, ask));
+            asks.push(host.window.ask(id, deviceLabel(device), ask));
         }
         const answers = (
           await Promise.all(asks.map((each) => answered(each, ask.addresses, waitMs)))
