@@ -142,6 +142,8 @@ describe("withWordings", () => {
       "<figure data-inf-wording><blockquote data-inf-before>Run the full suite.</blockquote></figure>",
       "<figure data-inf-wording><blockquote data-inf-before>One.</blockquote><blockquote data-inf-before>Two.</blockquote><blockquote data-inf-after>Three.</blockquote></figure>",
       "<figure><blockquote data-inf-before>Run the full suite.</blockquote><blockquote data-inf-after>Run the reached tests.</blockquote></figure>",
+      "<figure data-inf-wording><blockquote data-inf-before>Run the full suite.</blockquote><blockquote data-inf-after>Run the reached tests.</figure><p>Keep it?</p>",
+      "<figure data-inf-wording><blockquote data-inf-before>Run the full suite.</blockquote><blockquote data-inf-after>Run the reached tests.</blockquote>",
     ];
     for (const body of written) expect(withWordings(body)).toBe(body);
   });
@@ -248,11 +250,12 @@ const AROUND = [
   "<details><summary>Why</summary><p>The review asked for it.</p></details>",
   "\n",
 ] as const;
-/** Figures the app leaves as written: markup in a quote, a quote missing or doubled. */
+/** Figures the app leaves as written: markup in a quote, a quote missing, doubled or unclosed. */
 const UNDRAWN = [
   "<figure data-inf-wording><blockquote data-inf-before>Run the <strong>full</strong> suite.</blockquote><blockquote data-inf-after>Run the reached tests.</blockquote></figure>",
   "<figure data-inf-wording><blockquote data-inf-after>Only the new wording.</blockquote></figure>",
   "<figure data-inf-wording><blockquote data-inf-before>One.</blockquote><blockquote data-inf-before>Two.</blockquote><blockquote data-inf-after>Three.</blockquote></figure>",
+  "<figure data-inf-wording><blockquote data-inf-before>Run the full suite.</blockquote><blockquote data-inf-after>Run the reached tests.</figure>",
 ] as const;
 
 /** A quote's wording as an author writes it: escaped, sometimes with entities and edge lines. */

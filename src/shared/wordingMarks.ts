@@ -202,6 +202,17 @@ function plainWords(quote: Node): string | undefined {
 
 type Side = { quote: Node; words: string };
 
+/**
+ * Whether the element ends in its own close tag. htmlparser2 ends an
+ * unclosed element at its parent's close tag, so an unclosed quote's span
+ * would swallow the figure's `</figure>` and a splice over it would drop it.
+ */
+function closedAsWritten(html: string, node: Node): boolean {
+  const end = (node.endIndex ?? -1) + 1;
+  const tail = html.slice(Math.max(node.startIndex ?? 0, end - 64), end);
+  return new RegExp(`</${tagOf(node)}\\s*>$`, "i").test(tail);
+}
+
 /** The figure's two quotes, when it is one the app can draw. */
 function sidesOf(figure: Node): { before: Side; after: Side } | undefined {
   const quotes = (figure.children ?? []).filter((child) => tagOf(child) === "blockquote");
@@ -224,8 +235,8 @@ function sidesOf(figure: Node): { before: Side; after: Side } | undefined {
  * in `blockquote[data-inf-after]`, plain text, and every reader draws it
  * from `cardBodyMarkup`. Each quote keeps its own opening tag and gains its
  * label and marks inside a side the frame stylesheet sets beside the other.
- * A figure the app cannot draw - a quote missing or doubled, or holding
- * markup - stays as written, its two quotes reading whole; so does a drawn
+ * A figure the app cannot draw - a quote missing, doubled, unclosed or
+ * holding markup, or the figure itself unclosed - stays as written, its two quotes reading whole; so does a drawn
  * one, whose quotes no longer sit directly in the figure.
  */
 export function withWordings(html: string): string {
@@ -239,6 +250,10 @@ export function withWordings(html: string): string {
   for (const figure of figuresIn(root)) {
     const sides = sidesOf(figure);
     if (!sides) continue;
+    if (
+      ![figure, sides.before.quote, sides.after.quote].every((node) => closedAsWritten(html, node))
+    )
+      continue;
     const marks = markWordings(sides.before.words, sides.after.words);
     const drawn = (key: "before" | "after", side: Side, label: string, parts: WordingPart[]) => {
       const start = side.quote.startIndex ?? 0;

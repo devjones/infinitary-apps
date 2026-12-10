@@ -220446,6 +220446,11 @@ ${FRAME_KEYBOARD_SCRIPT}
     if (children.some((child) => child.type !== Text$1)) return void 0;
     return children.map((child) => child.data ?? "").join("");
   }
+  function closedAsWritten(html, node2) {
+    const end = (node2.endIndex ?? -1) + 1;
+    const tail = html.slice(Math.max(node2.startIndex ?? 0, end - 64), end);
+    return new RegExp(`</${tagOf(node2)}\\s*>$`, "i").test(tail);
+  }
   function sidesOf(figure) {
     const quotes = (figure.children ?? []).filter((child) => tagOf(child) === "blockquote");
     const one = (key) => {
@@ -220470,6 +220475,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     for (const figure of figuresIn(root2)) {
       const sides2 = sidesOf(figure);
       if (!sides2) continue;
+      if (![figure, sides2.before.quote, sides2.after.quote].every((node2) => closedAsWritten(html, node2)))
+        continue;
       const marks = markWordings(sides2.before.words, sides2.after.words);
       const drawn = (key, side, label, parts) => {
         const start = side.quote.startIndex ?? 0;

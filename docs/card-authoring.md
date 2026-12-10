@@ -640,7 +640,7 @@ Each quote takes its label from the catalog, Current wording and Proposed wordin
 Words the proposed wording removes are a `del` struck through on `--danger-dim`, and words it adds an `ins` on `--ok-dim`, both `--fg-1`; punctuation is compared apart from words and an emoji is marked whole (`markWordings`).
 Two wordings past 600 pieces on either side, or sharing fewer than a quarter of the longer one's words, show whole and unmarked.
 The two sides stand side by side while each keeps 20rem and stack on a narrower card, and a body holding the figure is wide (`src/core/pi/cardWidth.ts`).
-A figure the app cannot draw - one missing a quote, or holding two of one kind, or whose quote holds markup - stays as written, as does the figure in a view or phone too old to know it: the two quotes still read whole, one above the other.
+A figure the app cannot draw - one missing a quote, holding two of one kind, or left unclosed, or whose quote holds markup or is left unclosed - stays as written, as does the figure in a view or phone too old to know it: the two quotes still read whole, one above the other.
 
 ### Style
 
