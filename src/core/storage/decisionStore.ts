@@ -6,6 +6,7 @@ import { z } from "zod";
 import type { WakeFacts } from "../orchestrator/wakes";
 import type { ChargeFact } from "../routing/placedWork";
 import type { AppDatabase } from "./db";
+import { indexedBy } from "./indexReadiness";
 import { prepared } from "./statements";
 
 /**
@@ -444,6 +445,23 @@ export class DecisionStore {
         input.facts ? JSON.stringify(input.facts) : null,
       );
     return Number(info.lastInsertRowid);
+  }
+
+  /**
+   * When an account was last picked, by the id its pick recorded (this
+   * Mac's own by its id, a computer's by its key); undefined when never:
+   * the turn-taking among equal accounts every computer's selector starts
+   * from after a restart (`SelectionMarks`).
+   */
+  lastAccountPick(account: string): number | undefined {
+    // i18n-exempt: a statement, never shown
+    const row = this.db
+      .prepare(
+        `SELECT at FROM decisions ${indexedBy(this.db, "decisions_account_pick")}
+         WHERE kind = 'account' AND account_id = ? ORDER BY at DESC LIMIT 1`,
+      )
+      .get(account) as { at: number } | undefined;
+    return row?.at;
   }
 
   /** The candidate facts a routing row saved, by its id; null when it saved none. */

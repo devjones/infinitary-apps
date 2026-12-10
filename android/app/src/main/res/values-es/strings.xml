@@ -4128,6 +4128,7 @@
     <string name="placeOther">La otra computadora</string>
     <string name="placePremiumModelWait">Esperando: %1$s, el modelo indicado para esta tarea, ahora está en Premium, y no se pidió Premium. El trabajo existente se queda donde empezó.</string>
     <string name="placeRunningAs">Se ejecuta como %1$s</string>
+    <string name="placeSignInWait">Esperando el inicio de sesión de %1$s en esta computadora, que ya no funciona. Empieza sola en cuanto vuelva a funcionar.</string>
     <string name="placeSourceHomeWait">Esperando a que el trabajo de %2$s vuelva desde %1$s. Empieza sola en cuanto ese trabajo quede guardado.</string>
     <string name="placeTaskWait">«%1$s»: %2$s</string>
     <string name="placeThisComputer">esta computadora</string>

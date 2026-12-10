@@ -62,6 +62,12 @@ export type AccountPool = {
 export type AccountSelectorOptions = {
   pool: AccountPool;
   placedWork?: PlacedWorkScores;
+  /**
+   * The computer that runs work whose accounts this selector picks among,
+   * by its id: the work running there charges its reading (`PlacedWorkScores`).
+   * Absent for the home's own.
+   */
+  placedSource?: string;
   quota: { latest(): QuotaSnapshotView | undefined };
   /** The Firstmate flagship account to protect, when one is pinned. */
   flagshipAccountId: () => string | null;
@@ -162,18 +168,16 @@ export class AccountSelector {
    * The account `selectForSpawn` would pick, with its writes kept apart: a
    * move that may still be abandoned after the pick - a stop, a quit or
    * another move meanwhile - writes the decision row (`record`) in the
-   * move's own transaction, and marks the account selected (`selected`, a
-   * file write no transaction rolls back) only once that transaction
-   * committed, so an abandoned move leaves neither.
+   * move's own transaction, and marks the account selected (`selected`,
+   * the turn-taking mark no transaction rolls back) only once that
+   * transaction committed, so an abandoned move leaves neither.
    */
   async pickForSpawn(
     taskId: string,
     piProviderId: string,
     crew?: { model: string; passing?: readonly string[] },
   ): Promise<{ accountId?: string; record(): void; selected(): void }> {
-    const placed = await this.options.placedWork?.prepare(
-      this.options.quota.latest()?.providers ?? [],
-    );
+    const placed = await this.preparePlaced();
     const decision = this.readFacts(() => this.decide(piProviderId, crew, placed, taskId));
     if (!decision) return { record: () => {}, selected: () => {} };
     const as = this.options.recordAs;
@@ -569,6 +573,15 @@ export class AccountSelector {
     return pool.withheldReason(accountId) === undefined;
   }
 
+  /** The work running on each account, read once for one pick, against this computer's reading. */
+  private async preparePlaced(): Promise<PlacedWorkData | undefined> {
+    return this.options.placedWork?.prepare(
+      this.options.quota.latest()?.providers ?? [],
+      Date.now(),
+      this.options.placedSource,
+    );
+  }
+
   labelOf(accountId: string): string | undefined {
     return this.options.pool.list().find((account) => account.id === accountId)?.label;
   }
@@ -661,7 +674,10 @@ export class AccountSelector {
         (provider) => provider.accountId === account.id && provider.provider === quotaId,
       );
       const effective = effectiveFromProvider(row, now, model);
-      const score = row && data ? placedWork?.score(row, now, model, data) : undefined;
+      const score =
+        row && data
+          ? placedWork?.score(row, now, model, data, this.options.placedSource)
+          : undefined;
       const connected = this.options.pool.connectedSync(account.id);
       const withheld = this.options.pool.withheldReason(account.id);
       const useOn = this.options.pool.limitedToSync?.(account.id);

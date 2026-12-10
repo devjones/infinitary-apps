@@ -3992,6 +3992,7 @@
     <string name="placeOther">The other computer</string>
     <string name="placePremiumModelWait">Waiting: %1$s, the model named for this task, is now at Premium, and premium was not asked for. Existing work stays where it started.</string>
     <string name="placeRunningAs">Running as %1$s</string>
+    <string name="placeSignInWait">Waiting for the %1$s sign-in on this computer, which no longer serves. It starts by itself once it serves again.</string>
     <string name="placeSourceHomeWait">Waiting for %2$s\'s work to come back from %1$s. It starts by itself once that work is saved.</string>
     <string name="placeTaskWait">\"%1$s\": %2$s</string>
     <string name="placeThisComputer">this computer</string>

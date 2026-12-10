@@ -4,13 +4,16 @@ import { STARTER_SLOTS } from "@shared/modelSlots";
 import { CREW_NEAR_FLOOR_PERCENT } from "@shared/quotaSignals";
 import type { WorkShape } from "@shared/routingPolicy";
 import { describe, expect, it } from "vitest";
+import { choiceOver } from "../../../tests/helpers/accountSelectors";
 import { SpentStart } from "../orchestrator/spentStarts";
+import { downgradeLine } from "../orchestrator/starts";
 import type { QuotaService } from "../quota/quotaService";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import { openInMemoryDatabase } from "../storage/db";
 import { DecisionStore } from "../storage/decisionStore";
 import { SettingsStore } from "../storage/settingsStore";
 import { AccountSelector } from "./accountRouter";
+import { computerPool } from "./computerPool";
 import { modelChoiceOf } from "./modelChoice";
 import { ModelSlots } from "./modelSlots";
 import { Router } from "./router";
@@ -245,6 +248,91 @@ describe("Router", () => {
     const spent = decideWithOpusAt(0);
     expect(spent).toMatchObject({ bucket: "high", servedBucket: "medium" });
     expect(spent?.withheld).toBeUndefined();
+  });
+
+  // INF-11370 (INF-11366's plan, part 1, gap 8): a withheld account on a
+  // computer that runs work gives the downgrade the same words as this Mac's.
+  it("names a computer's signed-out account and that computer when its pool serves a lower level", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const now = Date.now();
+    const opus = { provider: "anthropic-claude", id: "claude-opus-5-5" };
+    const terra = { provider: "openai-codex", id: "gpt-5.6-terra" };
+    const slots = new ModelSlots({
+      settings,
+      accounts: () => [
+        {
+          accountId: "acct-codex",
+          accountLabel: "work",
+          providerId: "openai-codex",
+          models: [terra],
+        },
+        {
+          accountId: "acct-claude",
+          accountLabel: "personal",
+          providerId: "anthropic-claude",
+          models: [opus],
+        },
+      ],
+      quotaModels: () => undefined,
+    });
+    slots.reconcile();
+    for (const slot of ["premium", "high", "medium", "low"] as const) {
+      slots.setSlotMembership("openai-codex/gpt-5.6-terra", slot, slot === "medium");
+      slots.setSlotMembership("anthropic-claude/claude-opus-5-5", slot, slot === "high");
+    }
+    // This Mac serves Claude's high model; the work computer's own Claude sign-in is signed out.
+    const router = new Router({
+      decisions: new DecisionStore(db),
+      settings,
+      quota: fakeQuota({ generatedAt: "now", models: [] }),
+      availableModels: () => [opus, terra],
+      slots,
+    });
+    const row = (id: string, providerId: string, extra = {}) => ({
+      id,
+      providerId,
+      kind: "subscription_oauth" as const,
+      label: id,
+      enabled: true,
+      connected: true,
+      pinned: false,
+      createdAt: 1,
+      ...extra,
+    });
+    const signIns = {
+      providers: [],
+      accounts: [
+        row("acct-codex", "openai-codex"),
+        row("acct-claude", "anthropic-claude", {
+          cutOff: { class: "signed_out", since: now - 60_000 },
+        }),
+      ],
+      quota: null,
+    };
+    const pool = computerPool(
+      "Kun's Mac mini",
+      signIns,
+      [
+        { ...terra, name: "GPT-5.6 Terra" },
+        { ...opus, name: "Claude Opus 5.5" },
+      ],
+      now,
+      choiceOver("mac-mini", signIns, () => now),
+    );
+    const routed = router.decide("task-there", "tidy the hull fittings", UNCLEAR, {
+      pool,
+      placed: { work: [], samples: [], charges: {} },
+    });
+    expect(routed).toMatchObject({
+      bucket: "high",
+      servedBucket: "medium",
+      choice: terra,
+      withheld: { provider: "anthropic-claude", reason: "signed_out", place: "Kun's Mac mini" },
+    });
+    const line = downgradeLine("Hull fittings", "medium", routed!);
+    expect(line).toContain("until you sign in again");
+    expect(line).not.toContain("used up");
   });
 
   it("leads the record with the shape and the rule that chose the tier", () => {

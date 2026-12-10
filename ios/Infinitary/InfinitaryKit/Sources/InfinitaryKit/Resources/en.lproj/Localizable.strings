@@ -3446,6 +3446,7 @@
 "placeOther" = "The other computer";
 "placePremiumModelWait" = "Waiting: %1$@, the model named for this task, is now at Premium, and premium was not asked for. Existing work stays where it started.";
 "placeRunningAs" = "Running as %1$@";
+"placeSignInWait" = "Waiting for the %1$@ sign-in on this computer, which no longer serves. It starts by itself once it serves again.";
 "placeSourceHomeWait" = "Waiting for %2$@'s work to come back from %1$@. It starts by itself once that work is saved.";
 "placeTaskWait" = "\"%1$@\": %2$@";
 "placeThisComputer" = "this computer";

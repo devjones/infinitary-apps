@@ -202,6 +202,11 @@ export const QUERY_INDEXES: readonly QueryIndexDefinition[] = [
     sql: "CREATE INDEX decisions_chosen_task_at ON decisions (kind, task_id, at DESC, id DESC) WHERE provider IS NOT NULL",
   },
   {
+    name: "decisions_account_pick",
+    table: "decisions",
+    sql: "CREATE INDEX decisions_account_pick ON decisions (account_id, at DESC) WHERE kind = 'account'",
+  },
+  {
     name: "decisions_routing_model_recent",
     table: "decisions",
     sql: "CREATE INDEX decisions_routing_model_recent ON decisions (provider, model, id DESC) WHERE kind = 'routing' AND provider IS NOT NULL",

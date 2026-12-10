@@ -247,43 +247,54 @@ export class AccountVault {
 
   /** Account views for the renderer: metadata plus live connected status. */
   async views(): Promise<AccountView[]> {
-    return Promise.all(
-      this.liveAccounts().map(async (account) => {
-        const status = await this.status(account.id);
-        // Read after the status, so the row says what stands as it is sent.
-        const cutOff = this.cutOff(account.id);
-        const modelHolds = this.modelHolds.standing(account.id);
-        return {
-          id: account.id,
-          providerId: account.providerId,
-          kind: account.kind,
-          label: account.label,
-          enabled: account.enabled,
-          connected: status.connected,
-          pinned: this.registry.pins[account.providerId] === account.id,
-          ...(account.keepGoingOnCredits === true ? { keepGoingOnCredits: true } : {}),
-          ...(account.useSavedResets === true ? { useSavedResets: true } : {}),
-          ...(account.allowanceReader ? { allowanceReader: account.allowanceReader } : {}),
-          ...(this.budget(account.id) ? { budget: this.budget(account.id) } : {}),
-          ...(account.useOn ? { useOn: [...account.useOn] } : {}),
-          createdAt: account.createdAt,
-          ...(account.lastConnectedAt ? { lastConnectedAt: account.lastConnectedAt } : {}),
-          ...accountViewStatusFields(status),
-          ...(status.detail && isClientIssueReason(status.reason) ? { detail: status.detail } : {}),
-          ...(cutOff
-            ? {
-                cutOff: {
-                  class: cutOff.class,
-                  since: cutOff.since,
-                  ...(cutOff.resetsAt !== undefined ? { resetsAt: cutOff.resetsAt } : {}),
-                  ...(cutOff.credits === true ? { credits: true as const } : {}),
-                },
-              }
-            : {}),
-          ...(modelHolds.length > 0 ? { modelHolds } : {}),
-        };
-      }),
+    const accounts = this.liveAccounts();
+    const statuses = await Promise.all(accounts.map((account) => this.status(account.id)));
+    return accounts.map((account, index) => this.viewOf(account, statuses[index]));
+  }
+
+  /**
+   * The rows of `views` from each account's last status, reading nothing now, for the
+   * account rules (`ownAccountFacts`); an unread account reads connected (`connectedSync`).
+   */
+  viewsNow(): AccountView[] {
+    return this.liveAccounts().map((account) =>
+      this.viewOf(account, this.lastStatus.get(account.id)),
     );
+  }
+
+  private viewOf(account: AccountRecord, status: AccountStatus | undefined): AccountView {
+    // Read after the status, so the row says what stands as it is sent.
+    const cutOff = this.cutOff(account.id);
+    const modelHolds = this.modelHolds.standing(account.id);
+    return {
+      id: account.id,
+      providerId: account.providerId,
+      kind: account.kind,
+      label: account.label,
+      enabled: account.enabled,
+      connected: status?.connected ?? true,
+      pinned: this.registry.pins[account.providerId] === account.id,
+      ...(account.keepGoingOnCredits === true ? { keepGoingOnCredits: true } : {}),
+      ...(account.useSavedResets === true ? { useSavedResets: true } : {}),
+      ...(account.allowanceReader ? { allowanceReader: account.allowanceReader } : {}),
+      ...(this.budget(account.id) ? { budget: this.budget(account.id) } : {}),
+      ...(account.useOn ? { useOn: [...account.useOn] } : {}),
+      createdAt: account.createdAt,
+      ...(account.lastConnectedAt ? { lastConnectedAt: account.lastConnectedAt } : {}),
+      ...(status ? accountViewStatusFields(status) : {}),
+      ...(status?.detail && isClientIssueReason(status.reason) ? { detail: status.detail } : {}),
+      ...(cutOff
+        ? {
+            cutOff: {
+              class: cutOff.class,
+              since: cutOff.since,
+              ...(cutOff.resetsAt !== undefined ? { resetsAt: cutOff.resetsAt } : {}),
+              ...(cutOff.credits === true ? { credits: true as const } : {}),
+            },
+          }
+        : {}),
+      ...(modelHolds.length > 0 ? { modelHolds } : {}),
+    };
   }
 
   /**
@@ -1251,26 +1262,16 @@ export class AccountVault {
   }
 
   /**
-   * The models an account withheld by a fact beside its credential would
-   * serve (`withheldReason`: a standing sign-out or refusal, no client to
-   * run it), each with that reason. They never join the pool above; routing
-   * reads them only to say why a task was served from a lower level than it
-   * asked for (docs/routing.md, "Serveability").
+   * The models a client-served account lists, whatever withholds it now
+   * (`AccountVaultOptions.modelsForAccount`): what a withheld account would
+   * serve, which routing names when it says why a task took a lower level.
    */
-  withheldModels(): { provider: string; id: string; reason: string }[] {
-    const models: { provider: string; id: string; reason: string }[] = [];
-    for (const account of this.liveAccounts()) {
-      if (!account.enabled || backendForProvider(account.providerId) === "pi") continue;
-      const reason = this.withheldReason(account.id);
-      if (!reason) continue;
-      const served =
-        this.options.modelsForAccount?.({
-          accountId: account.id,
-          providerId: account.providerId,
-        }) ?? [];
-      for (const model of served) models.push({ provider: model.provider, id: model.id, reason });
-    }
-    return models;
+  listedModels(account: { id: string; providerId: string }): { provider: string; id: string }[] {
+    if (backendForProvider(account.providerId) === "pi") return [];
+    return (
+      this.options.modelsForAccount?.({ accountId: account.id, providerId: account.providerId }) ??
+      []
+    );
   }
 
   /**

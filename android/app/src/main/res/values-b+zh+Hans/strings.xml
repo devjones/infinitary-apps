@@ -3856,6 +3856,7 @@
     <string name="placeOther">另一台电脑</string>
     <string name="placePremiumModelWait">等待中：为此任务指定的模型 %1$s 现在位于顶级，但没有请求顶级。已有的工作留在开始的地方。</string>
     <string name="placeRunningAs">以 %1$s 身份运行</string>
+    <string name="placeSignInWait">等待中：这台电脑上的 %1$s 登录已不再可用。恢复可用后会自动开始。</string>
     <string name="placeSourceHomeWait">等待 %2$s 的工作从 %1$s 传回。这项工作保存后，它会自动开始。</string>
     <string name="placeTaskWait">“%1$s”：%2$s</string>
     <string name="placeThisComputer">这台电脑</string>

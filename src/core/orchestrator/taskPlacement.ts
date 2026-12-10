@@ -24,6 +24,7 @@ import {
   AUTOMATIC_WORD,
   placementCandidateLines,
   placementReason,
+  placementSignInWait,
   UNCOMPARED_WAIT,
 } from "@shared/placement";
 import { backendForProvider } from "@shared/providers";
@@ -35,6 +36,7 @@ import type { TaskPlace } from "@shared/tasks";
 import { resolveWorkComputer, takesNoNewWorkWords } from "@shared/workComputer";
 import { ANTIGRAVITY_ON_COMPUTERS } from "../antigravity/placedContract";
 import { contractChange } from "../connection/contractChanges";
+import { providerWord } from "../placed/placedAccounts";
 import type { PreparedRouteOptions, RouteOptions, RouteResult, Router } from "../routing/router";
 import type { PiModelRef } from "../routing/routingEngine";
 import { LOCAL_MACHINE_ID, type SessionBinding } from "../session/session";
@@ -810,6 +812,27 @@ export class TaskPlacement {
     if (!held || !record) return false;
     if (!record.deviceId) this.options.tasks.placement.setDevice(taskId, target);
     this.sayPlacedWait(this.waitSubject(record), target, { ...held, kind: "cut-off" });
+    return true;
+  }
+
+  /**
+   * The same wait on this computer: a task routing found nothing for, when
+   * only a sign-in a cut-off withholds here would serve it, waits for that
+   * sign-in as a placement wait and starts by itself once it serves again,
+   * the one rule every computer keeps (docs/quota.md, "Which account
+   * serves"). A spent allowance is no such wait: its start routes and stops
+   * with the run-out card. `before` is the record as it stood before this
+   * attempt, which says whether the wait was already said. Says whether it
+   * waits.
+   */
+  waitsForSignInHere(before: TaskRecord, ignoreAsk: boolean): boolean {
+    const held = this.options.accounts?.signInHold?.(null);
+    if (!held) return false;
+    const wait = placementSignInWait(providerWord(held.providerId));
+    this.options.tasks.placement.waitForPlacement(before.id, ignoreAsk, wait.words, wait.said);
+    if (before.shape?.placement_wait?.words === wait.words)
+      this.options.tasks.placement.setPlacementWait(before.id, before.shape.placement_wait);
+    else this.sayAutomaticWait(before, wait);
     return true;
   }
 

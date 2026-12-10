@@ -2483,6 +2483,7 @@
   {"said":{"m":"placeOther"},"words":"The other computer"},
   {"said":{"m":"placePremiumModelWait","a":{"model":"‹model›"}},"words":"Waiting: ‹model›, the model named for this task, is now at Premium, and premium was not asked for. Existing work stays where it started."},
   {"said":{"m":"placeRunningAs","a":{"user":"‹user›"}},"words":"Running as ‹user›"},
+  {"said":{"m":"placeSignInWait","a":{"provider":"‹provider›"}},"words":"Waiting for the ‹provider› sign-in on this computer, which no longer serves. It starts by itself once it serves again."},
   {"said":{"m":"placeSourceHomeWait","a":{"computer":"‹computer›","task":"‹task›"}},"words":"Waiting for ‹task›'s work to come back from ‹computer›. It starts by itself once that work is saved."},
   {"said":{"m":"placeTaskWait","a":{"title":"‹title›","wait":"‹wait›"}},"words":"\"‹title›\": ‹wait›"},
   {"said":{"m":"placeThisComputer"},"words":"this computer"},

@@ -46,10 +46,11 @@ export type RouteResult = {
   /**
    * Set beside a downgrade when the slot asked for would have served from a
    * model whose account is withheld (a standing sign-out or refusal, no
-   * client to run it): that model's provider and the account's reason, so
-   * the feed says what kept it out instead of blaming an allowance.
+   * client to run it): that model's provider and the account's reason, and
+   * the computer it is withheld on when that is not this Mac, so the feed
+   * says what kept it out instead of blaming an allowance.
    */
-  withheld?: { provider: string; reason: string };
+  withheld?: { provider: string; reason: string; place?: string };
   /**
    * Set beside a downgrade, or a level nothing could serve, when the turn
    * carries pictures and every model placed at the level asked for reads
@@ -90,7 +91,7 @@ export type RouteResult = {
   spent?: SpentAllowance;
 };
 
-/** A model a withheld account would serve, with why it is withheld (`AccountVault.withheldModels`). */
+/** A model a withheld account would serve, with why it is withheld (`withheldModelsOf`). */
 export type WithheldModel = PiModelRef & { reason: string };
 
 /**
@@ -116,6 +117,11 @@ export type RoutingPool = {
   unowned?: PiModelRef[];
   /** Models only accounts whose Use on leaves the task's project out serve there (`usedThere`). */
   leftOut?: PiModelRef[];
+  /**
+   * Models a withheld account there would serve, with why (`withheldModelsOf`):
+   * read only to say why a task there took a lower level, as this Mac's own.
+   */
+  withheld?: WithheldModel[];
 };
 
 /** A read-only evaluation: smaller rank preserves the stronger requested preference. */
@@ -277,7 +283,7 @@ export class Router {
     const rows = options.pool
       ? (options.pool.readings ?? [])
       : (this.options.quota.latest()?.providers ?? []);
-    const placed = await this.options.placedWork?.prepare(rows);
+    const placed = await this.options.placedWork?.prepare(rows, Date.now(), options.pool?.deviceId);
     return { ...options, placed: placed ?? { work: [], samples: [], charges: {}, readings: rows } };
   }
 
@@ -432,8 +438,14 @@ export class Router {
       options.placed?.readings ??
       (pool ? (pool.readings ?? []) : (this.options.quota.latest()?.providers ?? []));
     const catalog =
-      this.options.placedWork?.catalog(rawCatalog, readings, Date.now(), bound, options.placed) ??
-      rawCatalog;
+      this.options.placedWork?.catalog(
+        rawCatalog,
+        readings,
+        Date.now(),
+        bound,
+        options.placed,
+        pool?.deviceId,
+      ) ?? rawCatalog;
     const pooled = (options.pool?.available ?? this.options.availableModels()).filter(
       (model) => !without || model.provider !== without,
     );
@@ -552,10 +564,13 @@ export class Router {
         `passed over the preferred ${shape.review_model}: ${decision.preferPassed}`,
       );
     }
-    // This Mac's own withheld accounts; a computer's pool says nothing of its own.
+    // The withheld accounts where the task runs: this Mac's, or the pool's own.
     const withheld =
-      !options.pool && decision.servedBucket && isDowngrade(decision.bucket, decision.servedBucket)
-        ? this.withheldCause(input)
+      decision.servedBucket && isDowngrade(decision.bucket, decision.servedBucket)
+        ? this.withheldCause(
+            input,
+            options.pool ? (options.pool.withheld ?? []) : (this.options.withheldModels?.() ?? []),
+          )
         : undefined;
     if (withheld) {
       decision.reasons.push(
@@ -611,7 +626,15 @@ export class Router {
       ...(decision.servedBucket ? { servedBucket: decision.servedBucket } : {}),
       ...(decision.unserveable ? { unserveable: true as const } : {}),
       ...(decision.emptyBucket ? { emptyBucket: true as const } : {}),
-      ...(withheld ? { withheld: { provider: withheld.provider, reason: withheld.reason } } : {}),
+      ...(withheld
+        ? {
+            withheld: {
+              provider: withheld.provider,
+              reason: withheld.reason,
+              ...(options.pool?.place ? { place: options.pool.place } : {}),
+            },
+          }
+        : {}),
       ...(picturesUnread ? { picturesUnread: true as const } : {}),
       ...(decision.choice ? { choice: decision.choice } : {}),
       ...(decision.preferPassed ? { preferPassed: decision.preferPassed } : {}),
@@ -814,16 +837,26 @@ export class Router {
    * pool's own are. Undefined when that ladder still falls back, or picks a
    * model that was never withheld - then the withheld account is not why.
    */
-  private withheldCause(input: RoutingInput): WithheldModel | undefined {
+  private withheldCause(
+    input: RoutingInput,
+    withheld: readonly WithheldModel[],
+  ): WithheldModel | undefined {
     const pooled = new Set(input.available.map((model) => `${model.provider}/${model.id}`));
-    const held = (this.options.withheldModels?.() ?? []).filter(
-      (model) => !pooled.has(`${model.provider}/${model.id}`),
-    );
+    const held = withheld.filter((model) => !pooled.has(`${model.provider}/${model.id}`));
     if (held.length === 0) return undefined;
     const available = [...input.available, ...held.map(({ provider, id }) => ({ provider, id }))];
     const routable = this.options.slots?.routable(available);
+    // A withheld account reads no allowance, so its models may have no
+    // catalog row - a computer's pool lists only what serves there - and a
+    // model with no row is never walked while the catalog lists others: each
+    // takes a row without a reading, so it is walked at its own level.
+    const described = new Set(input.catalog.map((model) => servedModelKey(model)));
+    const unread = held
+      .filter((model) => !described.has(servedModelKey(model)))
+      .map(({ provider, id }) => ({ provider, id, label: id }));
     const unheld = route({
       ...input,
+      catalog: [...input.catalog, ...unread],
       available,
       ...(routable ? { slotted: routable.models, slotNote: routable.note } : {}),
     });

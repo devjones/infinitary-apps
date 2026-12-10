@@ -66,9 +66,12 @@ export const LEDGER: Ledger = {
     ],
     "src/core/orchestrator/crewSession.ts": [stands("owns", TOOLS_THERE, 10)],
     "src/core/orchestrator/crewSessions.ts": [
-      stands("owns", "a crewmate's session, its folders, files and tools are made on the computer that runs the task, so the home takes the placed way for another computer", 19),
+      stands("owns", "a crewmate's session, its folders, files and tools are made on the computer that runs the task, so the home takes the placed way for another computer", 18),
       stands("older", "a computer takes hand-over files and source files only where its contract lists the change that adds them", 2),
       stands("older", "a crewmate is told of the app's own search tool only where its computer's contract has the change that adds it", 1),
+    ],
+    "src/core/orchestrator/customConnection.ts": [
+      stands("owns", "a custom connection lives on the computer that runs the task, so its removal is read from that computer's own accounts", 1),
     ],
     "src/core/orchestrator/crewWebSearch.ts": [
       stands("older", "the routed web search and the provider search switch reach a computer only where its contract has the change that adds them, and a function asked before each search cannot cross the link", 1),
@@ -137,6 +140,9 @@ export const LEDGER: Ledger = {
       stands("link", "a computer that has said nothing of its sign-ins cannot be routed for, so the start or review waits", 2),
       stands("one record", "a task's Runs on keeps null for this Mac, so a selector naming this Mac is turned into the record's null", 2),
       stands("link", "placement chooses the computer a task runs on, never one whose Can take work is off, and waits for one out of reach", 11),
+    ],
+    "src/core/orchestrator/useOnHold.ts": [
+      stands("owns", "a plain account id on a task another computer runs is that computer's own, so its Use on is read where that computer binds it", 1),
     ],
     "src/core/orchestrator/workflowEvidence.ts": [stands("owns", FILES_THERE, 6)],
     "src/core/orchestrator/workShape.ts": [stands("owns", FILES_THERE, 4)],
@@ -351,7 +357,7 @@ export const LEDGER: Ledger = {
   },
 
   names: {
-    "src/core/accounts/homeAccountCards.ts": [merges("accounts-shape", 2)],
+    "src/core/accounts/homeAccountCards.ts": [stands("owns", "a task on a computer that runs work has its account bound by that computer, which its session there reports", 2)],
     "src/core/browser/homeBrowsers.ts": [stands("link", HANDS_IN_ADAPTER, 3)],
     "src/core/orchestrator/crewSupervisorOptions.ts": [merges("secrets-there", 1)],
     "src/core/orchestrator/homeChangeDelivery.ts": [stands("one record", BRANCH_HOME, 10)],
@@ -360,7 +366,6 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/settleHost.ts": [stands("link", HANDS_IN_ADAPTER, 1)],
     "src/core/orchestrator/starts.ts": [stands("owns", "a task on a computer that runs work has its working copy prepared there by that computer", 9)],
     "src/core/orchestrator/workflowEvidence.ts": [stands("owns", FILES_THERE, 1)],
-    "src/core/routing/homeRouting.ts": [merges("accounts-shape", 4)],
     "src/core/routing/placementEngine.ts": [stands("one record", NULL_IS_HOME, 2)],
     "src/core/routing/router.ts": [stands("owns", "a placed task routes among the sign-ins of the computer it runs on, which that computer prepares", 8)],
     "src/core/services.ts": [stands("link", HANDS_IN_ADAPTER, 16)],
@@ -378,7 +383,9 @@ export const LEDGER: Ledger = {
   },
 
   twins: {
-    "src/core/orchestrator/spentStarts.ts": [merges("accounts-shape", 1)],
+    "src/core/orchestrator/spentStarts.ts": [
+      stands("owns", "a start that finds no model sends the person to where its sign-ins live: this Mac's Settings, or the computer it runs on, which owns its own", 1),
+    ],
     "src/renderer/src/devices/SetUpThere.tsx": [
       stands("link", "the component sets up another computer from this one over the connection; SetUpHere is the type of the answer a set-up sends, sharing only the word", 1),
     ],

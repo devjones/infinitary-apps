@@ -3581,6 +3581,7 @@ placeOnOther
 placeOther		
 placePremiumModelWait	model	
 placeRunningAs	user	
+placeSignInWait	provider	
 placeSourceHomeWait	computer,task	
 placeTaskWait	title,wait	
 placeThisComputer		

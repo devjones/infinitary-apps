@@ -83687,6 +83687,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Running as ${user}`;
   }
+  function placeSignInWait(input2) {
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `في الانتظار: تسجيل الدخول إلى ${provider} على هذا الحاسوب لم يعد يعمل. تبدأ تلقائيًا عندما يعمل مجددًا.`;
+      case "de":
+        return `Wartet auf die ${provider}-Anmeldung auf diesem Computer, die nicht mehr funktioniert. Sie startet von selbst, sobald die Anmeldung wieder funktioniert.`;
+      case "es":
+        return `Esperando el inicio de sesión de ${provider} en esta computadora, que ya no funciona. Empieza sola en cuanto vuelva a funcionar.`;
+      case "fr":
+        return `En attente de la connexion ${provider} sur cet ordinateur, qui ne fonctionne plus. Elle démarre d’elle-même dès que la connexion fonctionne à nouveau.`;
+      case "ja":
+        return `このコンピューターの ${provider} のサインインが使えなくなったため待機中です。再び使えるようになると自動で始まります。`;
+      case "ko":
+        return `이 컴퓨터의 ${provider} 로그인이 더 이상 작동하지 않아 대기 중입니다. 다시 작동하면 저절로 시작됩니다.`;
+      case "pt-BR":
+        return `Aguardando o login do ${provider} neste computador, que não funciona mais. Ela começa sozinha assim que o login voltar a funcionar.`;
+      case "ru":
+        return `Ожидание: вход в ${provider} на этом компьютере больше не работает. Задача начнётся сама, как только он снова заработает.`;
+      case "vi":
+        return `Đang chờ: đăng nhập ${provider} trên máy tính này không còn hoạt động. Việc sẽ tự bắt đầu khi đăng nhập hoạt động lại.`;
+      case "zh-Hans":
+        return `等待中：这台电脑上的 ${provider} 登录已不再可用。恢复可用后会自动开始。`;
+      case "zh-Hant":
+        return `等待中：這台電腦上的 ${provider} 登入已無法使用。恢復可用後會自動開始。`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ ţĥé ${provider} šîĝñ-îñ öñ ţĥîš çöɱþûţéŕ, ŵĥîçĥ ñö ļöñĝéŕ šéŕṽéš. Îţ šţáŕţš ƀý îţšéļƒ öñçé îţ šéŕṽéš áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for the ‬${provider}‮ sign-in on this computer, which no longer serves. It starts by itself once it serves again.‬`;
+    }
+    return `Waiting for the ${provider} sign-in on this computer, which no longer serves. It starts by itself once it serves again.`;
+  }
   function placeSourceHomeWait(input2) {
     const computer = input2.computer;
     const task = input2.task;
@@ -200785,6 +200817,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     placeOther,
     placePremiumModelWait,
     placeRunningAs,
+    placeSignInWait,
     placeSourceHomeWait,
     placeTaskWait,
     placeThisComputer,
@@ -206477,6 +206510,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "placeOther": [],
     "placePremiumModelWait": ["model"],
     "placeRunningAs": ["user"],
+    "placeSignInWait": ["provider"],
     "placeSourceHomeWait": ["computer", "task"],
     "placeTaskWait": ["title", "wait"],
     "placeThisComputer": [],

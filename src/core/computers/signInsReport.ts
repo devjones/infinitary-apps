@@ -13,6 +13,7 @@ import {
 import { claudeReasoningCapabilities } from "../claude/reasoning";
 import type { ServedModels } from "../models/servedModels";
 import type { AccountVault } from "../pi/accountVault";
+import { ownAccountFacts } from "./accountFacts";
 
 /**
  * What one computer holds of its own sign-ins, read where they live: its
@@ -44,43 +45,54 @@ export type SignInsSource = {
  * One computer's sign-ins in the one shape every computer reports them in
  * (docs/helper.md, "A new feature"): a computer that runs work sends it to
  * its home, and the home builds the same shape of itself through the
- * computer port (`./computers.ts`), so a rule reads both the same way.
+ * computer port (`./computers.ts`), so a rule reads both the same way. Its
+ * account facts are the ones the home's own account choice reads
+ * (`ownAccountFacts`), with each status read afresh and the model lists
+ * bounded for the wire.
  */
 export async function signInsReport(source: SignInsSource): Promise<ComputerSignIns> {
   const views = await source.vault.views();
+  const facts = ownAccountFacts({
+    rows: () => views,
+    vault: source.vault,
+    allowance: source.allowance,
+  });
   const forges = source.forges?.();
   return {
     providers: source.providers(),
-    accounts: source.rows ? source.rows(views) : views,
-    quota: source.allowance(),
+    accounts: source.rows ? source.rows(facts.accounts) : facts.accounts,
+    quota: facts.quota,
     ...(forges ? { forges } : {}),
     // Always present, so a reader can tell this computer from one too old to say.
     custom: source.vault.customViews(),
-    served: source.vault
-      .availableModelsByAccount()
-      .filter((row) => source.servedProvider?.(row.providerId) ?? true)
-      .map((row) => ({
-        accountId: row.accountId,
-        ...accountListOf(source, row.accountId, row.providerId),
-        models: servedForHome(
-          row.providerId,
-          row.models.map((model) => {
-            if (model.provider === "anthropic-claude")
-              return { ...model, reasoningCapabilities: claudeReasoningCapabilities(model.id) };
-            const speeds =
-              model.provider === "openai-codex"
-                ? source.speedCapabilities?.(row.accountId, model.id)
+    served: (facts.served ?? []).flatMap((row) => {
+      const providerId = views.find((view) => view.id === row.accountId)?.providerId;
+      if (!providerId || !(source.servedProvider?.(providerId) ?? true)) return [];
+      return [
+        {
+          accountId: row.accountId,
+          ...accountListOf(source, row.accountId, providerId),
+          models: servedForHome(
+            providerId,
+            row.models.map((model) => {
+              if (model.provider === "anthropic-claude")
+                return { ...model, reasoningCapabilities: claudeReasoningCapabilities(model.id) };
+              const speeds =
+                model.provider === "openai-codex"
+                  ? source.speedCapabilities?.(row.accountId, model.id)
+                  : undefined;
+              const speedsUntil = speeds
+                ? source.speedExpiresAt?.(row.accountId, model.id)
                 : undefined;
-            const speedsUntil = speeds
-              ? source.speedExpiresAt?.(row.accountId, model.id)
-              : undefined;
-            return {
-              ...model,
-              ...(speeds && speedsUntil ? { speeds: [...speeds], speedsUntil } : {}),
-            };
-          }),
-        ),
-      })),
+              return {
+                ...model,
+                ...(speeds && speedsUntil ? { speeds: [...speeds], speedsUntil } : {}),
+              };
+            }),
+          ),
+        },
+      ];
+    }),
   };
 }
 

@@ -61,6 +61,7 @@ import {
 import type { ResumeAccount } from "./crewSupervisorOptions";
 import { CrewTurn } from "./crewTurn";
 import { crewWebSearch } from "./crewWebSearch";
+import { customConnectionGone } from "./customConnection";
 import { notePersonalRead } from "./personalRead";
 import { premiumWaitAt } from "./premiumHold";
 import { keptOn, reopenedOn } from "./reopenedOn";
@@ -858,11 +859,7 @@ export class CrewSessions {
     const previousProvider = this.core.options.router?.servedProvider(taskId);
     const custom = previousProvider && isCustomApiProvider(previousProvider);
     const machine = this.core.facts.machineOf(record.id);
-    if (
-      machine === LOCAL_MACHINE_ID &&
-      custom &&
-      (!record.accountId || !this.core.options.accounts?.labelOf(record.accountId))
-    )
+    if (custom && (await customConnectionGone(this.core, record)))
       throw new Error(
         "This task’s custom connection was disconnected. It cannot resume on another server automatically.",
       );

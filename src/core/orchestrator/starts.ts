@@ -139,7 +139,8 @@ export function downgradeLine(
   const held = `${lead}. ${name}'s ${levelModels(routed.bucket)} are paused`;
   if (withheld.reason === CUT_OFF_SIGNED_OUT) return `${held} until you sign in again.`;
   if (withheld.reason === CUT_OFF_REFUSED) return `${held} while ${name} refuses your sign-in.`;
-  if (isClientIssueReason(withheld.reason)) return `${held}: ${name} cannot run on ${HERE.this}.`;
+  if (isClientIssueReason(withheld.reason))
+    return `${held}: ${name} cannot run on ${withheld.place ?? HERE.this}.`;
   return `${held} right now.`;
 }
 
@@ -1334,6 +1335,20 @@ export class CrewStarts {
         return;
       }
       if (heldWithNoModel(this.core, record, routed, ignoreAsk)) return;
+      // The same sign-in wait here, read only once routing found nothing: a
+      // model this computer serves with no account of its own never waits
+      // on one.
+      if (
+        routed &&
+        !routed.choice &&
+        !selected &&
+        target === null &&
+        !this.core.tasks.has(taskId) &&
+        this.core.placement.waitsForSignInHere(record, ignoreAsk)
+      ) {
+        this.core.facts.broadcastCrewCounts();
+        return;
+      }
       // A wait it said before, such as for the named model, is over.
       if (!selected) this.core.options.tasks.placement.setPlacementWait(taskId, null);
       if (!ignoreAsk && routed && requiresReasoningWait(shape, routed)) {

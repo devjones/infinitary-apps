@@ -71,7 +71,7 @@ export class RecordReadEngine {
       case "placed":
         return {
           data: data
-            ? this.scores.preparedCharges(request.input.rows, data)
+            ? this.scores.preparedCharges(request.input.rows, data, request.input.source)
             : { work: [], samples: [], charges: {} },
           prices: this.prices,
         };

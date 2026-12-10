@@ -1,5 +1,5 @@
 import type { AttachmentRef } from "@shared/attachments";
-import type { CutOff } from "@shared/authFailure";
+import type { CutOff, CutOffClass } from "@shared/authFailure";
 import type { Card, CardAnswer, CardThread, TurnImage } from "@shared/cards";
 import type { CheckChangeInput } from "@shared/checkRepair";
 import type { ClaudeAccessSource } from "@shared/claudeAccess";
@@ -187,6 +187,14 @@ export type FirstmateHooks = {
   cardPlaced?: () => void;
 };
 
+/** What `AccountAttachment.signInHold` names: the account, its provider and the cut-off holding it. */
+export type SignInHold = {
+  account: string;
+  providerId: string;
+  class: CutOffClass;
+  resetsAt?: number;
+};
+
 /** The account-selection surface the supervisor consumes (AccountSelector). */
 export type AccountAttachment = {
   /**
@@ -243,6 +251,13 @@ export type AccountAttachment = {
    * - so a wait for a model tries again once one could serve.
    */
   servingState?(deviceId?: string | null): string;
+  /**
+   * The sign-in a lost sign-in or a refusal alone keeps from serving on the
+   * computer (absent or null, this Mac), when nothing else there serves: a
+   * start there waits for it (`heldBySignIn`), by one rule on every
+   * computer. Its account is named by its key (`accountKeyOn`).
+   */
+  signInHold?(deviceId?: string | null): SignInHold | undefined;
   /**
    * Whether the account serves the model for the task now - its Use on
    * allows the task's project, and it is on, connected, withheld by
