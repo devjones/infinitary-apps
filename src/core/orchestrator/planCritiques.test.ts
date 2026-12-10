@@ -14,7 +14,7 @@ import {
   PLAN_CRITIQUE_ACTION,
   type PlanCritiqueVerdict,
 } from "@shared/planCritique";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   endTurn,
   fakeCrewmate,
@@ -262,5 +262,80 @@ describe("Critique on a ready plan card", () => {
     ).toContain(m.cardPlanCritiqueBlocked({ reason: "the card file was empty" }));
     expect(critiqueActionFor({ ...run, notRun: "failed" }, "v1")?.label).toBe(m.cardPlanCritique());
     expect(critiqueActionFor({ ...run, state: "running" }, "v1")).toBeUndefined();
+  });
+
+  // Review of #426's change, F1: a critique that reports with no typed
+  // verdict must not leave the card without Critique for good.
+  it("closes a critique that reports no verdict as not run, and offers Critique again", async () => {
+    const h = await planned();
+    h.press();
+    await briefed(h.critic);
+    const critique = h.critiques()[0];
+    if (!critique) throw new Error("no critique started");
+    const before = h.planner.promptCalls.length;
+    await reportTurn(h.critic, critique.id, "I read the plan and it looks fine.");
+    await tick();
+    expect(h.tasks.get(h.taskId)?.delivery?.planCritique?.run).toMatchObject({
+      state: "not-run",
+      notRun: "failed",
+    });
+    expect(h.tasks.get(critique.id)?.status).toBe("done");
+    expect(h.shown()?.body).toContain(m.cardPlanCritiqueFailed());
+    expect(h.shown()?.actions.filter((action) => action.critique)).toHaveLength(1);
+    expect(h.planner.promptCalls.slice(before).join("\n")).not.toContain(
+      PLAN_CRITIQUE_FINDINGS_OPENING,
+    );
+  });
+
+  // F2: a start that ends without a critique task, thrown or not, says so.
+  it("marks the critique not run when its start ends without starting one", async () => {
+    const h = await planned();
+    const start = vi
+      .spyOn(h.supervisor.intake, "commissionCritique")
+      .mockResolvedValue({ taskId: "never", crewmate: "none" });
+    h.press();
+    await tick();
+    expect(start).toHaveBeenCalledOnce();
+    expect(h.critiques()).toHaveLength(0);
+    expect(h.tasks.get(h.taskId)?.delivery?.planCritique?.run).toMatchObject({
+      state: "not-run",
+      notRun: "failed",
+    });
+    expect(h.shown()?.actions.filter((action) => action.critique)).toHaveLength(1);
+  });
+
+  // F4: a yes the plan card marks stays bound to the card's offer after the Critique line redraws it.
+  it("keeps the card's marked yes on the offer the redrawn card shows", async () => {
+    const h = await planned({
+      ...PLAN,
+      allows: { action: "build", covers: "Build the plan's parts." },
+    });
+    const offerOf = () =>
+      h.tasks
+        .get(h.taskId)
+        ?.delivery?.allowanceOffers?.find((entry) => entry.card === h.shown()?.id);
+    expect(offerOf()?.offer).toBe(h.shown()?.offerId);
+    const before = h.shown()?.offerId;
+    h.press();
+    await briefed(h.critic);
+    expect(h.shown()?.offerId).not.toBe(before);
+    expect(offerOf()).toMatchObject({ offer: h.shown()?.offerId, action: "build" });
+  });
+
+  // F3: a critique the first mate starts on a named model refuses, as a review does, when nothing serves that model.
+  it("starts no critique on a model no sign-in serves", async () => {
+    const h = await planned();
+    const plannerKey = h.tasks.get(h.taskId)?.key || h.taskId;
+    await expect(
+      h.supervisor.intake.commission({
+        title: "Critique the plan",
+        intent: intentOf("critique it on fable"),
+        shape: { review_of: h.taskId, override_model_id: "claude-fable-5-1" },
+      }),
+    ).rejects.toThrow(
+      `No sign-in on ${plannerKey}'s computer serves claude-fable-5-1, the model named for this review`,
+    );
+    await tick();
+    expect(h.critiques()).toEqual([]);
   });
 });

@@ -33,7 +33,7 @@ source:
   "#merge-cards":
     "2d88f0eeb6edcf79"
   "#critique-a-plan":
-    "9187278140c63e44"
+    "b0dd380476e9a04a"
   "#things-only-you-can-do":
     "3394ebb4aa65ec32"
   "#past-cards":
@@ -276,7 +276,7 @@ Xem [Tác vụ đầu tiên của bạn](/vi/your-first-task/) để biết mỗ
 ## Phản biện một kế hoạch {#critique-a-plan}
 
 Thẻ kế hoạch đã sẵn sàng để duyệt có nút **Phản biện** bên trái nút chính.
-Nhấn nút để một mô hình khác đọc kế hoạch trước khi bạn duyệt: nó đọc thẻ, lời của bạn và báo cáo của người lập kế hoạch, không bao giờ đọc cuộc trò chuyện của người lập kế hoạch, và xem hướng đi cùng hình dạng của kế hoạch có đúng không.
+Nhấn nút để một người đánh giá độc lập đọc kế hoạch trước khi bạn duyệt: nó đọc thẻ, lời của bạn và báo cáo của người lập kế hoạch, không bao giờ đọc cuộc trò chuyện của người lập kế hoạch, và xem hướng đi cùng hình dạng của kế hoạch có đúng không.
 Không gì được duyệt hay đóng, và thẻ vẫn ở đó với một dòng phản biện cho biết mô hình nào đang đọc.
 Khi phản biện xong, dòng này đếm các phát hiện theo mức nghiêm trọng, và người lập kế hoạch sửa chính thẻ đó: đổi kế hoạch ở chỗ đồng ý, hỏi bạn ở chỗ chỉ lựa chọn của bạn mới quyết được, và gộp các phát hiện vào thẻ.
 Sau khi kế hoạch thay đổi, nút đổi thành **Phản biện lại**.

@@ -33,7 +33,7 @@ source:
   "#merge-cards":
     "2d88f0eeb6edcf79"
   "#critique-a-plan":
-    "9187278140c63e44"
+    "b0dd380476e9a04a"
   "#things-only-you-can-do":
     "3394ebb4aa65ec32"
   "#past-cards":
@@ -276,7 +276,7 @@ Voir [Votre première tâche](/fr/your-first-task/) pour ce que fait chaque bout
 ## Faire critiquer un plan {#critique-a-plan}
 
 Une carte de plan prête à approuver a un bouton **Critiquer** à gauche de son bouton principal.
-Appuie dessus pour qu’un autre modèle lise le plan avant que tu l’approuves : il lit la carte, tes mots et le rapport du planificateur, jamais la conversation du planificateur, et regarde si la direction et la forme du plan sont justes.
+Appuie dessus pour qu’un relecteur indépendant lise le plan avant que tu l’approuves : il lit la carte, tes mots et le rapport du planificateur, jamais la conversation du planificateur, et regarde si la direction et la forme du plan sont justes.
 Rien n’est approuvé ni fermé, et la carte reste affichée avec une ligne Critique qui dit quel modèle la lit.
 Quand la critique est faite, la ligne compte ses remarques selon leur gravité, et le planificateur révise la même carte : il change le plan là où il est d’accord, te demande là où seul ton choix tranche, et replie les remarques dans la carte.
 Une fois le plan changé, le bouton devient **Critiquer à nouveau**.

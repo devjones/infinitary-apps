@@ -237,7 +237,7 @@ See [Your first task](/your-first-task/) for what each button does while the che
 ## Critique a plan
 
 A plan card that is ready to approve has a **Critique** button left of its main button.
-Press it to have another model read the plan before you approve it: it reads the card, your words and the planner's report, never the planner's conversation, and looks at whether the plan's direction and shape are right.
+Press it to have an independent reviewer read the plan before you approve it: it reads the card, your words and the planner's report, never the planner's conversation, and looks at whether the plan's direction and shape are right.
 Nothing is approved or closed, and the card stays up with a Critique line that says which model is reading it.
 When the critique is done, the line counts its findings by how serious they are, and the planner revises the same card: it changes the plan where it agrees, asks you where only your choice settles it, and folds the findings into the card.
 After the plan changes, the button reads **Critique again**.

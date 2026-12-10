@@ -689,23 +689,7 @@ export class TaskIntake {
     expectTaskProject(this.options.tasks, taskId, builder.projectId ?? null);
     const routed = await this.host.placement
       .routeTask(taskId, told, shape, builder.deviceId ?? null, route, (routed) => {
-        // A review never runs on another model than the one the captain
-        // named: it has no queue to wait in, so nothing starts and the
-        // first mate asks, as a start's named-model wait does.
-        if (
-          routed &&
-          input.named &&
-          !this.host.placement.servesNamed(input.named, builder.deviceId ?? null, routed)
-        ) {
-          const useOn = limitWaitFor({ options: this.options }, builder, routed);
-          if (useOn)
-            throw new Error(
-              `${NOTHING_SPAWNED} The account that serves ${input.named} on ${handle}'s computer leaves its project out of its Use on. ${useOn.words} Ask the captain whether to allow it, or to review on another model: the same call without override_model_id starts it now.`,
-            );
-          throw new Error(
-            `${NOTHING_SPAWNED} No sign-in on ${handle}'s computer serves ${input.named}, the model named for this review, so it would run on another model. Ask the captain whether to wait for ${input.named}, such as until they sign in to it there, or to review on another model: the same call without override_model_id starts it now.`,
-          );
-        }
+        this.refuseUnservedName(builder, handle, input.named, routed);
         // Two asks for the same review at once - the captain's click and the
         // first mate's spawn - open one review: the second finds the first.
         const raced = this.host.openReviewOf(builder.id);
@@ -866,6 +850,7 @@ export class TaskIntake {
     expectTaskProject(this.options.tasks, taskId, planner.projectId ?? null);
     const routed = await this.host.placement
       .routeTask(taskId, told, shape, planner.deviceId ?? null, route, (routed) => {
+        this.refuseUnservedName(planner, handle, input.named, routed);
         if (!routed?.choice) return;
         const raced = this.options.tasks.graph
           .children(planner.id)
@@ -953,6 +938,29 @@ export class TaskIntake {
       return { taskId, crewmate: "starting", started };
     }
     return start();
+  }
+
+  /**
+   * A review or critique never runs on another model than the one the
+   * captain named: it has no queue to wait in, so nothing starts and the
+   * first mate asks, as a start's named-model wait does.
+   */
+  private refuseUnservedName(
+    builder: TaskRecord,
+    handle: string,
+    named: string | undefined,
+    routed: RouteResult | undefined,
+  ): void {
+    if (!routed || !named) return;
+    if (this.host.placement.servesNamed(named, builder.deviceId ?? null, routed)) return;
+    const useOn = limitWaitFor({ options: this.options }, builder, routed);
+    if (useOn)
+      throw new Error(
+        `${NOTHING_SPAWNED} The account that serves ${named} on ${handle}'s computer leaves its project out of its Use on. ${useOn.words} Ask the captain whether to allow it, or to review on another model: the same call without override_model_id starts it now.`,
+      );
+    throw new Error(
+      `${NOTHING_SPAWNED} No sign-in on ${handle}'s computer serves ${named}, the model named for this review, so it would run on another model. Ask the captain whether to wait for ${named}, such as until they sign in to it there, or to review on another model: the same call without override_model_id starts it now.`,
+    );
   }
 
   /** Whether a builder's working copy holds edits not yet committed; null when unreadable. */

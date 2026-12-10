@@ -400,7 +400,6 @@ export type MergeAuthorization = {
 
 export type QueueApprovalRemoval = Pick<MergeAuthorization, "target" | "review"> & { head: string };
 
-/** Delivery facts, as they become known (check_pr_ci, land, merge-pr, review). */
 /**
  * A plan card's critique (#426, docs/delivery-rigor.md "Critiquing a plan").
  * `shown` is the plan card up now and its version, a digest of what the
@@ -432,6 +431,7 @@ export type PlanCritiqueRun = {
   toldAt?: number;
 };
 
+/** Delivery facts, as they become known (check_pr_ci, land, merge-pr, review). */
 export type TaskDelivery = {
   /** A prepared task's publication target, independent of later project route choices. */
   publicationOrigin?: string;

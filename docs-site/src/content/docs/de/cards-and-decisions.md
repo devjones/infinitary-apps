@@ -33,7 +33,7 @@ source:
   "#merge-cards":
     "2d88f0eeb6edcf79"
   "#critique-a-plan":
-    "9187278140c63e44"
+    "b0dd380476e9a04a"
   "#things-only-you-can-do":
     "3394ebb4aa65ec32"
   "#past-cards":
@@ -276,7 +276,7 @@ Unter [Deine erste Aufgabe](/de/your-first-task/) steht, was jede Schaltfläche 
 ## Einen Plan kritisieren lassen {#critique-a-plan}
 
 Eine Plankarte, die bereit zur Freigabe ist, hat links neben ihrem Hauptknopf einen Knopf **Kritik**.
-Drück ihn, damit ein anderes Modell den Plan liest, bevor du ihn freigibst: Es liest die Karte, deine Worte und den Bericht des Planers, nie das Gespräch des Planers, und prüft, ob Richtung und Zuschnitt des Plans stimmen.
+Drück ihn, damit ein unabhängiger Prüfer den Plan liest, bevor du ihn freigibst: Er liest die Karte, deine Worte und den Bericht des Planers, nie das Gespräch des Planers, und prüft, ob Richtung und Zuschnitt des Plans stimmen.
 Nichts wird freigegeben oder geschlossen, und die Karte bleibt mit einer Kritik-Zeile stehen, die sagt, welches Modell sie liest.
 Ist die Kritik fertig, zählt die Zeile ihre Befunde nach Ernst, und der Planer überarbeitet dieselbe Karte: Er ändert den Plan, wo er zustimmt, fragt dich, wo nur deine Wahl entscheidet, und nimmt die Befunde zusammengeklappt in die Karte auf.
 Nachdem sich der Plan geändert hat, heißt der Knopf **Erneut kritisieren**.

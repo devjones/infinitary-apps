@@ -243,13 +243,21 @@ export function refreshPlanCard(
     );
   if (sameActions && body === card.body) return;
   cards.put({ ...card, actions, body }, { revise: true });
-  // The plan's parts were kept with the offer the card showed; they stay the plan's at the new one.
-  const offer = tasks.get(plannerId)?.delivery?.requiredActionOffer;
+  // What was kept with the offer the card showed - the plan's parts and a
+  // marked yes - stays the card's at the new one.
+  const delivery = tasks.get(plannerId)?.delivery;
   const offerId = cards.get(shown.cardId)?.offerId;
-  if (offer?.cardId === shown.cardId && offerId && offer.offerId !== offerId)
+  if (!offerId) return;
+  const offer = delivery?.requiredActionOffer;
+  if (offer?.cardId === shown.cardId && offer.offerId !== offerId)
     tasks.delivery.recordPermissionRecords(plannerId, {
       requiredActionOffer: { ...offer, offerId },
     });
+  const allowance = delivery?.allowanceOffers?.find((entry) => entry.card === shown.cardId);
+  if (allowance && allowance.offer !== offerId) {
+    const { card: _card, ...kept } = allowance;
+    tasks.delivery.offerAllowance(plannerId, shown.cardId, { ...kept, offer: offerId });
+  }
 }
 
 /**
@@ -295,15 +303,23 @@ export class PlanCritiques {
       at: this.core.now(),
     });
     refreshPlanCard(this.tasks, this.core.cards, planner.id);
+    // Only a started critique records its task on the run, which its close
+    // settles; a start that ends any other way leaves a run nothing settles.
+    const unstarted = (why: string) => {
+      const run = planCritiqueOf(this.tasks.get(planner.id))?.run;
+      if (run?.state === "running" && !run.reviewId && run.version === shown.version)
+        this.notRun(planner.id, shown, "failed", why, trimmed);
+    };
     void this.core.intake
       .commissionCritique(planner.id, {
         started: "critique",
         ...(trimmed ? { words: trimmed } : {}),
       })
-      .catch((caught: unknown) => {
-        const why = caught instanceof Error ? caught.message : String(caught);
-        this.notRun(planner.id, shown, "failed", why, trimmed);
-      });
+      .then(
+        // i18n-exempt: an English why the record keeps; the card's line words it from notRun
+        () => unstarted("the critique did not start"),
+        (caught: unknown) => unstarted(caught instanceof Error ? caught.message : String(caught)),
+      );
     return {};
   }
 
@@ -335,19 +351,28 @@ export class PlanCritiques {
   /**
    * A critique reported: its typed verdict is its only answer. The counts go
    * on the planner's record and line, the findings go to the planner once,
-   * and the critique closes. A report with no verdict leaves it open to
-   * report again.
+   * and the critique closes. A report with no verdict, like a blocked one,
+   * closes it as not run, so the card offers Critique again.
    */
   async settle(task: TaskRuntime, result: unknown): Promise<void> {
     const critique = this.tasks.get(task.id);
     const verdict = planCritiqueVerdictOf(result);
     const plannerId = critique?.parentId;
-    if (!critique || !isPlanCritique(critique.shape) || !verdict || !plannerId) return;
+    if (!critique || !isPlanCritique(critique.shape) || !plannerId) return;
     const planner = this.tasks.get(plannerId);
     const run = planCritiqueOf(planner)?.run;
     const ours = run?.reviewId === critique.id ? run : undefined;
     if (planner && !TaskService.isClosed(planner) && ours) {
-      if (verdict.verdict === "blocked") {
+      if (!verdict) {
+        recordCritiqueRun(this.tasks, plannerId, {
+          ...ours,
+          state: "not-run",
+          notRun: "failed",
+          // i18n-exempt: an English record note
+          why: "it reported no typed verdict",
+          at: this.core.now(),
+        });
+      } else if (verdict.verdict === "blocked") {
         recordCritiqueRun(this.tasks, plannerId, {
           ...ours,
           state: "not-run",
@@ -386,7 +411,7 @@ export class PlanCritiques {
         reason: "finished",
         actor: "host",
         // i18n-exempt: an English record close text
-        text: `critiqued the plan: ${verdict.verdict}`,
+        text: `critiqued the plan: ${verdict?.verdict ?? "no verdict"}`,
         feed: false,
       })
       .catch((caught: unknown) => {
