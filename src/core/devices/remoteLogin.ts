@@ -568,12 +568,14 @@ export class RemoteLogin {
         // Infinitary began to go there: its download answered, or SSH read
         // more of the copy than a pipe holds, which it does only once signed in.
         let sending = false;
-        const start = () => {
-          starting = true;
+        const sayStarting = () =>
           step.say("updating", remoteLoginWords.starting(name), {
             deviceId,
             copy: { state: "starting" },
           });
+        const start = () => {
+          starting = true;
+          sayStarting();
         };
         const backstopMs = this.options.sendTimeoutMs ?? SEND_TIMEOUT_MS;
         if (download) {
@@ -644,6 +646,12 @@ export class RemoteLogin {
                 run,
               });
           }, this.options.copyEveryMs ?? COPY_EVERY_MS);
+          // That computer's tar stops at the archive's end, so it can start
+          // the update before this Mac hears its own packing end, most often
+          // on a loaded Mac. Starting waits for the copy's last count: a
+          // count said after it put the row back to sending while the
+          // update ran there (INF-11233).
+          let counted = false;
           ran = await runSsh({
             ...this.sshFor(address),
             command: [
@@ -657,19 +665,25 @@ export class RemoteLogin {
             ],
             stdin: async (sink, activity) => {
               let sent = 0;
-              await sendCopy(build, sink, (bytes) => {
-                activity();
-                copy.add(bytes);
-                sent += bytes;
-                if (sent > PIPE_HOLDS) sending = true;
-              });
-              copy.end();
+              try {
+                await sendCopy(build, sink, (bytes) => {
+                  activity();
+                  copy.add(bytes);
+                  sent += bytes;
+                  if (sent > PIPE_HOLDS) sending = true;
+                });
+              } finally {
+                copy.end();
+                counted = true;
+                if (starting) sayStarting();
+              }
               activity.end();
             },
             onLine: (line, activity) => {
               if (line === UPDATE_STARTING && !starting) {
                 activity.end();
-                start();
+                starting = true;
+                if (counted) sayStarting();
               }
               return false;
             },
