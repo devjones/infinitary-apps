@@ -1611,6 +1611,30 @@
       <string>%3$@: دُمج %2$@ مع %1$ld تغيير، بإيداع واحد لكل تغيير.</string>
     </dict>
   </dict>
+  <key>feedComputerCopiesKept</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%2$@: %1$ld مهمة مغلقة تحتفظ بنسخ عملها لأن عملها تعذّر حفظه أولًا: %3$@.</string>
+      <key>one</key>
+      <string>%2$@: مهمة مغلقة واحدة تحتفظ بنسخة عملها لأن عملها تعذّر حفظه أولًا: %3$@.</string>
+      <key>two</key>
+      <string>%2$@: مهمتان مغلقتان تحتفظان بنسختي عملهما لأن عملهما تعذّر حفظه أولًا: %3$@.</string>
+      <key>few</key>
+      <string>%2$@: %1$ld مهام مغلقة تحتفظ بنسخ عملها لأن عملها تعذّر حفظه أولًا: %3$@.</string>
+      <key>many</key>
+      <string>%2$@: %1$ld مهمة مغلقة تحتفظ بنسخ عملها لأن عملها تعذّر حفظه أولًا: %3$@.</string>
+      <key>other</key>
+      <string>%2$@: %1$ld مهمة مغلقة تحتفظ بنسخ عملها لأن عملها تعذّر حفظه أولًا: %3$@.</string>
+    </dict>
+  </dict>
   <key>feedRepairsCapped</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

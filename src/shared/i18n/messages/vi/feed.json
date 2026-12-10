@@ -65,6 +65,10 @@
   "feedClaudeBypassWithheld": "một chính sách của Claude Code không cho thủy thủ này dùng chế độ bỏ qua quyền lẫn chế độ tự động, nên thủy thủ này không thể chạy lệnh hay sửa tệp",
   "feedComputerControlOff": "{name} không còn điều khiển được thuyền phó của bạn.{where}",
   "feedComputerControlOn": "{name} giờ có thể điều khiển thuyền phó của bạn.{where}",
+  "feedComputerCopiesKept": {
+    "plural": "count",
+    "other": "{name}: {count} tác vụ đã đóng giữ lại bản sao làm việc vì công việc của chúng chưa lưu được trước: {titles}."
+  },
   "feedComputerJoinedControlOnly": "{name} đã tham gia. Máy này có thể điều khiển thuyền phó của bạn và không nhận công việc. Các tác vụ và cuộc trò chuyện của thuyền phó vẫn ở trên {computer}.",
   "feedComputerJoinedControlOnlyLocal": "{name} đã tham gia. Máy này có thể điều khiển thuyền phó của bạn và không nhận công việc. Các tác vụ và cuộc trò chuyện của thuyền phó vẫn ở trên {computer}. Máy đã liên lạc với {computer} qua mạng này.",
   "feedComputerJoinedControlOnlyPrivate": "{name} đã tham gia. Máy này có thể điều khiển thuyền phó của bạn và không nhận công việc. Các tác vụ và cuộc trò chuyện của thuyền phó vẫn ở trên {computer}. Máy đã liên lạc với {computer} qua mạng riêng của bạn.",

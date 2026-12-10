@@ -303,6 +303,7 @@ export function startHomeCrew({
     source: () => readSelfSourceAsync(sourceLocation),
     sessions: sessionFactories,
     machines: placed,
+    copiesOf: (deviceId) => later.port().at(deviceId).copies,
     takesNoWorkUntilUpdated,
     reachOf,
     updatingOf: homeDevices.updatingOf,

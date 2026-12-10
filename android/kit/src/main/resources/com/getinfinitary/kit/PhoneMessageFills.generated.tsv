@@ -1769,6 +1769,7 @@ feedChecksUpdated
 feedClaudeBypassWithheld		
 feedComputerControlOff	name,where	
 feedComputerControlOn	name,where	
+feedComputerCopiesKept	count,name,titles	count
 feedComputerJoinedControlOnly	computer,name	
 feedComputerJoinedControlOnlyLocal	computer,name	
 feedComputerJoinedControlOnlyPrivate	computer,name	

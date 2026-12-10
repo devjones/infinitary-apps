@@ -69,6 +69,12 @@
   "feedClaudeBypassWithheld": "una política de Claude Code no deja a este tripulante ni la omisión de permisos ni el modo automático, así que no puede ejecutar comandos ni editar archivos",
   "feedComputerControlOff": "{name} ya no puede controlar a tu primer oficial.{where}",
   "feedComputerControlOn": "{name} ya puede controlar a tu primer oficial.{where}",
+  "feedComputerCopiesKept": {
+    "plural": "count",
+    "one": "{name}: {count} tarea cerrada conserva su copia de trabajo porque su trabajo no se pudo guardar antes: {titles}.",
+    "many": "{name}: {count} de tareas cerradas conservan sus copias de trabajo porque su trabajo no se pudo guardar antes: {titles}.",
+    "other": "{name}: {count} tareas cerradas conservan sus copias de trabajo porque su trabajo no se pudo guardar antes: {titles}."
+  },
   "feedComputerJoinedControlOnly": "{name} se unió. Puede controlar a tu primer oficial y no acepta trabajo. Las tareas y la conversación de tu primer oficial se quedan en {computer}.",
   "feedComputerJoinedControlOnlyLocal": "{name} se unió. Puede controlar a tu primer oficial y no acepta trabajo. Las tareas y la conversación de tu primer oficial se quedan en {computer}. Llegó a {computer} por esta red.",
   "feedComputerJoinedControlOnlyPrivate": "{name} se unió. Puede controlar a tu primer oficial y no acepta trabajo. Las tareas y la conversación de tu primer oficial se quedan en {computer}. Llegó a {computer} por tu red privada.",

@@ -1906,6 +1906,9 @@
     <string name="feedClaudeBypassWithheld">一项 Claude Code 策略让这位船员既不能使用权限绕过也不能使用自动模式，因此它无法运行命令或编辑文件</string>
     <string name="feedComputerControlOff">%1$s 不能再控制你的大副了。%2$s</string>
     <string name="feedComputerControlOn">%1$s 现在可以控制你的大副了。%2$s</string>
+    <plurals name="feedComputerCopiesKept">
+        <item quantity="other">%2$s：%1$s 个已关闭的任务因工作未能先保存而保留了工作副本：%3$s。</item>
+    </plurals>
     <string name="feedComputerJoinedControlOnly">%2$s 已加入。它可以控制你的大副，不接工作。你的大副的任务和对话留在%1$s上。</string>
     <string name="feedComputerJoinedControlOnlyLocal">%2$s 已加入。它可以控制你的大副，不接工作。你的大副的任务和对话留在%1$s上。它通过此网络连接到%1$s。</string>
     <string name="feedComputerJoinedControlOnlyPrivate">%2$s 已加入。它可以控制你的大副，不接工作。你的大副的任务和对话留在%1$s上。它通过你的私有网络连接到%1$s。</string>

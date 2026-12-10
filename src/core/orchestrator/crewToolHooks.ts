@@ -478,7 +478,8 @@ export class CrewToolHooks {
    * here, in this Mac's knowledge, whatever computer the task runs on. A
    * computer that runs work forwards each call here once it speaks
    * `KNOWLEDGE_THERE_SINCE`. Its working copy there is no folder of this
-   * Mac's, so a kept source is checked where a reader with none checks it.
+   * Mac's, so a kept source naming a file is checked in the task's copy
+   * through the computer port, there or here alike.
    */
   private knowledgeHooks(task: TaskRuntime, machine: string): Pick<CrewmateSpec, "knowledge"> {
     const knowledge = this.knowledgeFor(task.id, machine);
@@ -486,13 +487,22 @@ export class CrewToolHooks {
     const repoId = record?.repoId;
     if (!knowledge) return {};
     const cwd = machine === LOCAL_MACHINE_ID ? task.workspace?.cwd : undefined;
+    const copiesOf = this.core.options.copiesOf;
     return {
-      knowledge: knowledgeBinding(knowledge, () => ({
-        kind: "crewmate",
-        taskId: task.id,
-        repoId: repoId ?? "",
-        ...(cwd ? { cwd } : {}),
-      })),
+      knowledge: knowledgeBinding(
+        knowledge,
+        () => ({
+          kind: "crewmate",
+          taskId: task.id,
+          repoId: repoId ?? "",
+          ...(cwd ? { cwd } : {}),
+        }),
+        undefined,
+        // Checked in the task's own copy, wherever it runs (`ComputerCopiesSide.checkFiles`).
+        copiesOf
+          ? (files) => copiesOf(record?.deviceId ?? null).checkFiles(task.id, files)
+          : undefined,
+      ),
     };
   }
 

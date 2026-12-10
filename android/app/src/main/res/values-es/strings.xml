@@ -2040,6 +2040,11 @@
     <string name="feedClaudeBypassWithheld">una política de Claude Code no deja a este tripulante ni la omisión de permisos ni el modo automático, así que no puede ejecutar comandos ni editar archivos</string>
     <string name="feedComputerControlOff">%1$s ya no puede controlar a tu primer oficial.%2$s</string>
     <string name="feedComputerControlOn">%1$s ya puede controlar a tu primer oficial.%2$s</string>
+    <plurals name="feedComputerCopiesKept">
+        <item quantity="one">%2$s: %1$s tarea cerrada conserva su copia de trabajo porque su trabajo no se pudo guardar antes: %3$s.</item>
+        <item quantity="many">%2$s: %1$s de tareas cerradas conservan sus copias de trabajo porque su trabajo no se pudo guardar antes: %3$s.</item>
+        <item quantity="other">%2$s: %1$s tareas cerradas conservan sus copias de trabajo porque su trabajo no se pudo guardar antes: %3$s.</item>
+    </plurals>
     <string name="feedComputerJoinedControlOnly">%2$s se unió. Puede controlar a tu primer oficial y no acepta trabajo. Las tareas y la conversación de tu primer oficial se quedan en %1$s.</string>
     <string name="feedComputerJoinedControlOnlyLocal">%2$s se unió. Puede controlar a tu primer oficial y no acepta trabajo. Las tareas y la conversación de tu primer oficial se quedan en %1$s. Llegó a %1$s por esta red.</string>
     <string name="feedComputerJoinedControlOnlyPrivate">%2$s se unió. Puede controlar a tu primer oficial y no acepta trabajo. Las tareas y la conversación de tu primer oficial se quedan en %1$s. Llegó a %1$s por tu red privada.</string>

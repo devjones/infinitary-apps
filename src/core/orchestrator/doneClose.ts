@@ -467,12 +467,15 @@ export class DoneClose {
     }
     // The working copy: what it holds is saved by the close.
     if (record.worktreeDir || record.branch || record.deviceId) {
+      const copies = this.host.copiesOf?.(record.deviceId ?? null);
       const work = await (async () =>
-        record.deviceId
-          ? ((await this.host.placed?.workStatus(record.id)) ?? null)
-          : await this.host.workspace.taskWorkStatus(workspaceOf(record), {
-              strict: true,
-            }))().catch(() => null);
+        copies
+          ? ((await copies.shape(record.id)).unmerged ?? { dirty: false, unlandedCommits: 0 })
+          : record.deviceId
+            ? ((await this.host.placed?.workStatus(record.id)) ?? null)
+            : await this.host.workspace.taskWorkStatus(workspaceOf(record), {
+                strict: true,
+              }))().catch(() => null);
       read.work = work;
       if (!work)
         facts.push({ kind: "work", basis: "unread", text: "Its working copy could not be read" });
