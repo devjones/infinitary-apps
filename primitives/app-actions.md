@@ -20,6 +20,8 @@ Panels and plugins gain no change ability through the catalog.
 A panel reads a line only through its panel value (`PANEL_SETTINGS`, `src/shared/panelSettings.ts`, served as `settings.current`, [live-reads.md](live-reads.md)); a new line names its panel value or a ground for having none, or the catalog does not compile.
 Keyboard commands are a separate catalog (`KEYBOARD_COMMANDS` in `src/shared/keyboardCommands.ts`, `docs/keyboard.md`) with their own resolver and handlers, not this dispatcher; a key that changes a setting makes the same catalog change as the control it mirrors (the size keys make the `window-size` change the Size picker makes).
 
+Every new Settings row names its place in `src/shared/settingsPlaces.ts`, using a prefix for a family and a separate registration when the row is not a generic landing target.
+
 ## What stays outside the catalog
 
 Every changing core request is a catalog line or an excuse in `ACTION_EXCEPTIONS`, and every changing request the window's own program answers (`surface: "host"`) is a catalog line, such as the key reminder's switch, or an excuse in `HOST_ACTION_EXCEPTIONS`.

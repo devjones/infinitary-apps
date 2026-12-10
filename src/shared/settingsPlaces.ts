@@ -18,6 +18,29 @@ export type SettingsPlace = {
   title: () => string;
 };
 
+const FONT_ROW_PREFIX = "font-";
+
+// A null family has no individually named places; the section owns any arrivals.
+export const SETTINGS_ROW_FAMILIES: Readonly<Record<string, readonly string[] | null>> = {
+  [FONT_ROW_PREFIX]: FONT_SLOTS,
+  "policy-": null,
+  "runbook-": null,
+  "web-search-": null,
+};
+
+// These hooks do not accept a generic arrival: the section owns it or the row only reports state.
+export const SETTINGS_ROWS_WITHOUT_PLACES = [
+  "delete-outside-data",
+  "device-address",
+  "home-update",
+  "policy-address",
+  "policy-reporting",
+  "policy-unknown",
+  "policy-unknown-values",
+  "policy-unreadable",
+  "project-accounts",
+] as const;
+
 const FONT_TITLES = {
   app: m.settingsFontApp,
   reading: m.settingsFontReading,
@@ -71,7 +94,7 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
   { section: "appearance", item: "theme", title: m.settingsAppearanceTheme },
   ...FONT_SLOTS.map((slot) => ({
     section: "appearance" as const,
-    item: `font-${slot}`,
+    item: `${FONT_ROW_PREFIX}${slot}`,
     title: FONT_TITLES[slot],
   })),
   { section: "appearance", item: "ambient-music", title: m.settingsSoundAmbientMusic },
