@@ -32,7 +32,8 @@ const BASH_PARAMETERS = Type.Object({
 /** The arguments the crewmate's bash takes in place of Pi's own. */
 export type EventBashInput = Static<typeof BASH_PARAMETERS>;
 
-export type BashRunner = (input: EventBashInput) => Promise<BashOutcome>;
+/** Runs one call's command; `callId` is the harness's id for the call (`ShellCalls`). */
+export type BashRunner = (input: EventBashInput, callId: string) => Promise<BashOutcome>;
 
 export function createEventBashTool(runner: BashRunner): ToolDefinition {
   return defineTool({
@@ -47,11 +48,14 @@ export function createEventBashTool(runner: BashRunner): ToolDefinition {
       "outside event.",
     ].join(" "),
     parameters: BASH_PARAMETERS,
-    execute: async (_toolCallId, params) => {
-      const outcome = await runner({
-        command: params.command,
-        ...(params.background !== undefined ? { background: params.background } : {}),
-      });
+    execute: async (toolCallId, params) => {
+      const outcome = await runner(
+        {
+          command: params.command,
+          ...(params.background !== undefined ? { background: params.background } : {}),
+        },
+        toolCallId,
+      );
       if (outcome.kind === "done") {
         return {
           content: [

@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { chmod, mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { antigravityMissingText } from "@shared/antigravity";
+import type { ShellAuditBody } from "@shared/auditEvents";
 import type { CutOff } from "@shared/authFailure";
 import { HERE } from "@shared/deviceNames";
 import type { FmUsage } from "@shared/events";
@@ -29,6 +30,7 @@ import type {
   SessionSpec,
   ThinkingLevel,
 } from "../session/session";
+import { ShellCalls } from "../session/shellCalls";
 import { claimStagingFolder, type StagingFolder } from "../session/stagingFolders";
 import { CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
 import { ACP_AUTH_REQUIRED, AcpConnection, AcpError, AcpTimeout, isRecord } from "./acpConnection";
@@ -445,6 +447,8 @@ export class AntigravitySession implements ModelSession {
   /** The field descriptions the served schemas leave out, carried by the instructions. */
   private readonly fieldGuide: string;
   private readonly retirement: { promise: Promise<void>; resolve: () => void };
+  /** The shell commands the program runs for the agent, for the audit stream alone. */
+  private readonly shells: ShellCalls;
 
   private constructor(
     private readonly spec: SessionSpec,
@@ -458,6 +462,7 @@ export class AntigravitySession implements ModelSession {
         : spec.tools,
     );
     this.own = new Set(spec.tools.map((tool) => tool.name));
+    this.shells = new ShellCalls({ workingCopy: spec.cwd });
     this.fieldGuide = agyFieldGuide(spec.tools);
     this.instructions = spec.instructions.served;
     let resolve!: () => void;
@@ -543,6 +548,10 @@ export class AntigravitySession implements ModelSession {
   subscribe(listener: (event: SessionEvent) => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
+  }
+
+  shellCommands(listener: (body: ShellAuditBody) => void): () => void {
+    return this.shells.listen(listener);
   }
 
   prompt(text: string, images?: SessionImage[], order?: string): Promise<void> {
@@ -650,6 +659,7 @@ export class AntigravitySession implements ModelSession {
     const live = this.live;
     this.live = undefined;
     this.staging?.release();
+    this.shells.close();
     void (async () => {
       await this.attaching?.catch(() => undefined);
       await Promise.all([live?.acp.close(), this.live?.acp.close(), this.toolServer.stop()]);
@@ -1093,6 +1103,9 @@ export class AntigravitySession implements ModelSession {
           ? { outcome: { outcome: "selected", optionId: no.optionId } }
           : { outcome: { outcome: "cancelled" } };
       }
+      // A command the program asks leave for is one the agent asked for,
+      // whether or not it later reports the call.
+      if (isRecord(params.toolCall)) this.noteShell(params.toolCall);
       // Once before always: a remembered grant could leave rules behind in
       // the person's Antigravity settings or the working copy.
       const pick =
@@ -1103,6 +1116,23 @@ export class AntigravitySession implements ModelSession {
         : { outcome: { outcome: "cancelled" } };
     }
     throw new AcpError(-32601, `Infinitary does not answer ${method}.`);
+  }
+
+  /**
+   * A command the program runs for the agent, read from its own call: an
+   * `execute` call's input as the program reports it, so a shell prefix of
+   * the person's own cannot hide the command.
+   */
+  private noteShell(call: Record<string, unknown>): void {
+    const callId = typeof call.toolCallId === "string" ? call.toolCallId : "";
+    if (!callId || call.kind !== "execute") return;
+    const args = toolArgsOf(call);
+    const command = typeof args.command === "string" ? args.command : undefined;
+    if (command === undefined) return;
+    this.shells.started(callId, {
+      command,
+      ...(typeof args.cwd === "string" ? { cwd: args.cwd } : {}),
+    });
   }
 
   /**
@@ -1220,6 +1250,7 @@ export class AntigravitySession implements ModelSession {
           turn.started.add(callId);
           const toolName = toolNameOf(update, this.own);
           this.record.toolCall(callId, toolName, toolArgsOf(update));
+          this.noteShell(update);
           this.emit({ type: "tool_start", taskId, callId, toolName });
         }
         if (
@@ -1231,6 +1262,7 @@ export class AntigravitySession implements ModelSession {
           const toolName = this.record.toolNameOf(callId);
           const result = toolResultText(update);
           this.record.toolResult(callId, result, isError);
+          this.shells.ended(callId, isError);
           this.emit({ type: "tool_end", taskId, callId, toolName, isError });
           // The program cut one of the app's tools to fit its budget: the turn
           // stops naming it, never goes on without it (issue #324).
