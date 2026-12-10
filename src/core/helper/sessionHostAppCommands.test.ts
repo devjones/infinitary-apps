@@ -71,6 +71,23 @@ describe("a bare task command on a computer that runs work", () => {
     expect(await appHome?.("tasks")).toEqual(FACTS);
   });
 
+  // docs/axi-commands.md: with the home out of reach the bare command shows its verbs alone,
+  // answered well inside the command's own limit rather than parked as busy.
+  it("shows only the verbs when the home does not answer in time", {
+    timeout: 20_000,
+  }, async () => {
+    const { commands, homes } = channel();
+    const at = await placed({ commands, homeChanges: CONTRACT_CHANGES.names });
+    const held = at.home.hold("inf:work:task-command-facts");
+    at.spec.appCommands = true;
+    await at.open();
+    const started = Date.now();
+    expect(await homes[0]?.("tasks")).toEqual({});
+    // The bare command's process is stopped at 60 seconds (`PROCESS_BOUND_MS`).
+    expect(Date.now() - started).toBeLessThan(15_000);
+    held.open();
+  });
+
   it("serves only the verbs when the home is older", async () => {
     const { commands, homes } = channel();
     const at = await placed({ commands, homeChanges: changesWithout("task-command-facts") });

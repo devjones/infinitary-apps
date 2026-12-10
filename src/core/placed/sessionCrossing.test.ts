@@ -106,12 +106,14 @@ it("sends every SessionSpec field the coverage map names carried in the open a c
   }
 });
 
-it("sends a reader's fence only to a computer that lists fenced-reader", () => {
+it("sends a reader's fence to a computer that lists fenced-reader, and refuses any other", () => {
   const fenced = { ...BASE, fenced: true } as HeldSpec;
   expect(askedSpec("pi", fenced, THERE).fenced).toBe(true);
   const older = {
     ...THERE,
     takes: { ...TAKES_ALL, listsChange: (_: string, change: string) => change !== "fenced-reader" },
   };
-  expect(askedSpec("pi", fenced, older).fenced).toBeUndefined();
+  expect(() => askedSpec("pi", fenced, older)).toThrow(
+    expect.objectContaining({ name: "ComputerBehindError", change: "fenced-reader" }),
+  );
 });

@@ -360,9 +360,7 @@ export class TaskPlacement {
         !record.branch &&
         !record.sessionFile &&
         (record.placement ||
-          (!this.runsOnlyHere(record) &&
-            !isUnsafeDataReader(record) &&
-            this.runsOnFor(record) === AUTOMATIC_COMPUTER)),
+          (!this.runsOnlyHere(record) && this.runsOnFor(record) === AUTOMATIC_COMPUTER)),
     );
   }
 
@@ -419,16 +417,19 @@ export class TaskPlacement {
   }
 
   /**
-   * Whether a task only ever runs on this Mac: a repair assessment, and one
-   * whose project can run only here (`runsHereOnly`), or any task where
-   * no computer can run work. A task with no project runs where the captain
-   * asks, and here without a word.
+   * Whether a task only ever runs on this Mac: a repair assessment, an
+   * unsafe data reader with no project, and one whose project can run only
+   * here (`runsHereOnly`), or any task where no computer can run work. Any
+   * other task with no project runs where the captain asks, and here
+   * without a word.
    */
   private runsOnlyHere(record: PlacementRecord): boolean {
     // A folder repair runs where the folder is (INF-549).
     if (!this.options.machines || isRepairAssessment(record.shape) || record.shape?.in_place)
       return true;
-    if (!record.repoId) return false;
+    // A reader with no project reads an empty folder here; another computer
+    // would seed its copy from its default workspace (docs/agents-reach.md).
+    if (!record.repoId) return isUnsafeDataReader(record);
     const repo = this.options.repos.get(record.repoId);
     return !repo || runsHereOnly(repo) !== null;
   }

@@ -673,11 +673,19 @@ export class PlacedSession implements ModelSession {
           ? { type: "continuation_ended", unheard: true, promptUnread: true }
           : event.leftOut
             ? { type: "continuation_ended", leftOut: true, promptUnread: true }
-            : {
-                type: "continuation_ended",
-                ...(error !== undefined && knownFailure === undefined ? { error } : {}),
-                ...(event.promptUnread ? { promptUnread: true } : {}),
-              },
+            : event.outcome === "interrupted" && knownFailure === undefined
+              ? {
+                  // Cut by a stop or crash there, as a continuation's own end is (`continuation-cut.md`).
+                  type: "continuation_ended",
+                  cut: true,
+                  ...(event.unexpected ? { unexpected: true as const } : {}),
+                  ...(event.promptUnread ? { promptUnread: true } : {}),
+                }
+              : {
+                  type: "continuation_ended",
+                  ...(error !== undefined && knownFailure === undefined ? { error } : {}),
+                  ...(event.promptUnread ? { promptUnread: true } : {}),
+                },
       );
   }
 

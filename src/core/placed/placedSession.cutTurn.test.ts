@@ -114,6 +114,25 @@ describe("a continuation carried on by a computer that runs work, cut there", ()
     ]);
   });
 
+  it("reaches the crew as cut when a stop there ends a turn the crewmate started by itself", async () => {
+    const placed = sessionThere(linkThere());
+    const events: SessionEvent[] = [];
+    placed.subscribe((event) => events.push(event));
+    // A numbered turn no prompt of the home's asked for: the crewmate carried on there.
+    await placed.take({ type: "turn_started", turn: 1, orderId: "rows:7:wake" });
+    await placed.take({
+      type: "turn_ended",
+      turn: 1,
+      outcome: "interrupted",
+      unexpected: true,
+      orderId: "rows:7:wake",
+      undelivered: [],
+    });
+    expect(
+      events.filter((event) => event.type === "continuation_ended" || event.type === "turn_failed"),
+    ).toEqual([{ type: "continuation_ended", cut: true, unexpected: true }]);
+  });
+
   it("keeps a continuation's own failure when nothing cut it", async () => {
     const placed = sessionThere(linkThere());
     const events: SessionEvent[] = [];

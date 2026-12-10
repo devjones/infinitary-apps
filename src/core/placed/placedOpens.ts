@@ -102,20 +102,21 @@ export class PlacedOpens {
     spec: SessionSpec,
   ): Promise<PlacedSession> {
     refuseUnheld(deviceId, backend, spec);
-    // An older computer's host rebuilds the spec with the whole coding set,
-    // so a fenced session would lose its fence there; placement keeps an
-    // unsafe data reader at the home for such a computer (`TaskPlacement`).
-    if (spec.fenced && !this.reach.listsChange(deviceId, FENCED_READER))
-      throw new ComputerBehindError(
-        `${this.reach.nameOf(deviceId)} must be updated before it can hold an unsafe data reader's fenced conversation.`,
-        deviceId,
-        FENCED_READER,
-      );
     const device = this.reach.device(deviceId);
     if (!this.options.devices.inReach(deviceId) || !device.roster)
       throw new DeviceOutOfReachError(
         `${this.reach.nameOf(deviceId)} is ${awayWord(this.options.reachOf?.(deviceId) === "connecting")}, so the conversation waits`,
         { deviceId },
+      );
+    // An older computer's host rebuilds the spec with the whole coding set,
+    // so a fenced session would lose its fence there; placement keeps an
+    // unsafe data reader at the home for such a computer (`TaskPlacement`).
+    // Its change list is read once it is in reach, as the reopen's gates do.
+    if (spec.fenced && !this.reach.listsChange(deviceId, FENCED_READER))
+      throw new ComputerBehindError(
+        `${this.reach.nameOf(deviceId)} must be updated before it can hold an unsafe data reader's fenced conversation.`,
+        deviceId,
+        FENCED_READER,
       );
     if (spec.runbookSkills?.length && !this.options.devices.takesCurrentWork(deviceId))
       throw new Error(

@@ -47,7 +47,7 @@ export const PLACED_SESSION_MEMBERS = {
   letGoIdle: "serves",
   stopSafely: {
     stays: "owns",
-    why: "each computer saves its own crew's turns before its own update (docs/alpha.md, 'Saving work before an update'), so the home never asks another computer's turn to stop safely",
+    why: "an update's safe stop is asked of each computer's own sessions by that computer before its own update (docs/helper.md, 'Saving its work before an update'); the home's cost-limit stop of a turn there interrupts it instead, as Interrupt does (`CostLimits.stopSafely`), and its lane row carries it on",
   },
 } as const satisfies Record<OptionalMember<ModelSession>, "serves" | Stays>;
 
@@ -133,23 +133,9 @@ type Served = {
 type RequiredMember<T> = Exclude<keyof T, OptionalMember<T>>;
 
 /**
- * Fails the build when an optional `ModelSession` member is named neither
- * served nor staying, when a member named served is missing from
- * `PlacedSession` or optional there, or when a name is no member
- * (INF-11366's plan, part 3).
+ * Fails the build when a member named served is missing from
+ * `PlacedSession` or optional there; the maps' `satisfies` fail it for a
+ * member or field named nowhere or a name that is none (INF-11366's plan,
+ * part 3).
  */
-export type PlacedSessionCoverage = None<
-  | Exclude<OptionalMember<ModelSession>, keyof typeof PLACED_SESSION_MEMBERS>
-  | Exclude<keyof typeof PLACED_SESSION_MEMBERS, OptionalMember<ModelSession>>
-  | Exclude<Served, RequiredMember<PlacedSession>>
->;
-
-/**
- * Fails the build when a `SessionSpec` field is named neither carried, read
- * only at the home nor staying, when a name is no field, or when a field
- * names an order field that does not exist (INF-11366's plan, part 3).
- */
-export type PlacedSpecCoverage = None<
-  | Exclude<keyof SessionSpec, keyof typeof PLACED_SPEC_FIELDS>
-  | Exclude<keyof typeof PLACED_SPEC_FIELDS, keyof SessionSpec>
->;
+export type PlacedSessionCoverage = None<Exclude<Served, RequiredMember<PlacedSession>>>;

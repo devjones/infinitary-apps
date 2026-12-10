@@ -150,6 +150,12 @@ const FORWARDED_TOOLS = new Set<string>(Object.keys(APP_TOOL_REQUESTS));
 const JOINED_CREW_PROMPT = contractChange("joined-crew-prompt");
 /** The home answers what a bare task command shows (`task-command-facts.md`). */
 const TASK_COMMAND_FACTS = contractChange("task-command-facts");
+/**
+ * How long a bare task command waits for the home's facts before it shows
+ * its verbs alone: well inside the 60-second process bound and any shell's
+ * cap, which would otherwise park the command and answer it busy.
+ */
+const TASK_COMMAND_FACTS_MS = 5_000;
 /** A home that draws an ask's how-to (`secret-ask-how.md`). */
 const SECRET_ASK_HOW = contractChange("secret-ask-how");
 /** A home that answers a status read of an ask (`secret-ask-status.md`). */
@@ -1281,10 +1287,12 @@ export class SessionHost {
    */
   private async taskCommandFacts(held: Held, command: string): Promise<Record<string, unknown>> {
     try {
-      const answer = (await this.call(held, "inf:work:task-command-facts", {
-        callId: randomUUID(),
-        command,
-      })) as { facts: Record<string, unknown> };
+      const answer = (await this.call(
+        held,
+        "inf:work:task-command-facts",
+        { callId: randomUUID(), command },
+        AbortSignal.timeout(TASK_COMMAND_FACTS_MS),
+      )) as { facts: Record<string, unknown> };
       return answer.facts;
     } catch (error) {
       // i18n-exempt: a line in this computer's own log, read in English like its others
