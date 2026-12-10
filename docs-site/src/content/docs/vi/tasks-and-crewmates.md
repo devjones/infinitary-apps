@@ -5,7 +5,7 @@ source:
   "#where-a-task-stands":
     "efaed21c967abc09"
   "#the-mark-beside-each-task":
-    "f0596348a17fd7f0"
+    "b439081ad954bb46"
   "#the-task-board":
     "3e251e34b174a872"
   "#a-tasks-card":
@@ -13,7 +13,7 @@ source:
   "#a-task-split-into-parts":
     "426aecd18febc4fa"
   "#tags":
-    "98285e6f6a3a52b1"
+    "6bed00f97966b8f6"
   "#steering-a-crewmate":
     "1d3f51a22bed8474"
   "#rigor":
@@ -91,6 +91,8 @@ Một tác vụ đang xếp hàng giữ dấu Đang xếp hàng ở đó, còn m
 Khi một việc còn mở hoặc đang làm, mức ưu tiên khẩn cấp, cao hoặc thấp thêm một dấu bên cạnh dấu trạng thái: <svg class="task-mark task-mark-hot" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.5 8 4.5 12 8.5 M4 12.5 8 8.5 12 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Khẩn cấp**, <svg class="task-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10 8 6 12 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Cao**, <svg class="task-mark task-mark-dim" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6 8 10 12 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Thấp**.
 Việc có mức ưu tiên bình thường không có dấu nào.
 Ô của nó trên bảng và các thẻ của nó hiện cùng dấu đó, hồ sơ của nó ghi mức ưu tiên, và để con trỏ trên dấu sẽ hiện chữ của dấu.
+Trong mỗi nhóm của Tác vụ, tác vụ khẩn hơn được liệt kê trước.
+**Nhóm tác vụ**, ở đầu Tác vụ, cũng có thể liệt kê các tác vụ của bạn **Theo mức ưu tiên**: mỗi mức ưu tiên một nhóm, Khẩn cấp và Cao mở sẵn, Bình thường và Thấp được gấp lại cho đến khi bạn mở.
 
 Để đọc trạng thái của tác vụ và lý do bằng lời, hãy đặt con trỏ lên hàng của nó, hoặc di chuyển tới hàng đó bằng bàn phím.
 
@@ -163,7 +165,7 @@ Bạn có thể tìm tác vụ theo nhãn ở ba nơi:
   Nhấn một nhãn để chỉ liệt kê các tác vụ mang nhãn đó, **Chưa gắn nhãn** cho các tác vụ không mang nhãn nào, hoặc **Tất cả nhãn** để thấy lại mọi tác vụ.
 - **Nhóm tác vụ**, bên cạnh, liệt kê các tác vụ của bạn **Theo nhãn** thay vì **Theo trạng thái**.
   Mỗi nhãn là một nhóm, được gấp lại cho đến khi bạn mở.
-  Một tác vụ đang chờ bạn được liệt kê đầu tiên trong nhóm của mỗi nhãn mà nó mang, và vẫn được liệt kê ngay cả khi nhóm đó đang gấp.
+  Trong mỗi nhóm, tác vụ khẩn hơn được liệt kê trước; một tác vụ đang chờ bạn vẫn được liệt kê ngay cả khi nhóm của nó đang gấp.
 - Bảng tác vụ có hàng nhãn riêng, và chế độ xem **Theo nhãn** của nó đếm các tác vụ của mỗi nhãn theo chỗ chúng đang đứng.
 
 Nhãn hiển thị cho từng dự án một: dự án đang được tập trung, hoặc dự án duy nhất của bạn có nhãn.

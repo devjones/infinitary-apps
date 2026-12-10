@@ -5,7 +5,7 @@ source:
   "#where-a-task-stands":
     "efaed21c967abc09"
   "#the-mark-beside-each-task":
-    "f0596348a17fd7f0"
+    "b439081ad954bb46"
   "#the-task-board":
     "3e251e34b174a872"
   "#a-tasks-card":
@@ -13,7 +13,7 @@ source:
   "#a-task-split-into-parts":
     "426aecd18febc4fa"
   "#tags":
-    "98285e6f6a3a52b1"
+    "6bed00f97966b8f6"
   "#steering-a-crewmate":
     "1d3f51a22bed8474"
   "#rigor":
@@ -91,6 +91,8 @@ description: 작업이 무엇인지, 백로그에서 완료까지 어떻게 진�
 작업이 열려 있거나 진행 중인 동안, 우선순위가 긴급, 높음, 낮음이면 상태 표시 옆에 표시가 붙습니다: <svg class="task-mark task-mark-hot" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.5 8 4.5 12 8.5 M4 12.5 8 8.5 12 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **긴급**, <svg class="task-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10 8 6 12 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **높음**, <svg class="task-mark task-mark-dim" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6 8 10 12 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **낮음**.
 우선순위가 보통인 작업에는 붙지 않습니다.
 보드의 타일과 카드에도 같은 표시가 붙고, 기록에는 우선순위가 나오며, 표시 위에 포인터를 올리면 그 말이 보입니다.
+작업의 묶음마다 더 급한 작업이 먼저 나와요.
+작업 머리글의 **작업 묶기**로 작업을 **우선순위별**로도 나열할 수 있어요. 우선순위마다 묶음 하나가 되고, 긴급과 높음은 열려 있고 보통과 낮음은 열기 전까지 접혀 있어요.
 
 작업의 상태와 그 이유를 글로 읽으려면, 그 줄에 포인터를 올리거나 키보드로 그 줄로 이동하세요.
 
@@ -163,7 +165,7 @@ description: 작업이 무엇인지, 백로그에서 완료까지 어떻게 진�
   태그를 누르면 그 태그가 붙은 작업만 나열되고, **태그 없음**을 누르면 태그가 없는 작업이, **모든 태그**를 누르면 다시 모든 작업이 나열돼요.
 - 그 옆의 **작업 묶기**는 작업을 **상태별** 대신 **태그별**로 나열해요.
   태그마다 묶음 하나가 되고, 열기 전까지는 접혀 있어요.
-  **선장님을 기다림** 작업은 붙은 태그마다 그 묶음의 맨 위에 나오고, 묶음이 접혀 있어도 계속 보여요.
+  묶음마다 더 급한 작업이 먼저 나오고, **선장님을 기다림** 작업은 묶음이 접혀 있어도 계속 보여요.
 - 작업 보드에도 태그 줄이 따로 있고, 보드의 **태그별** 보기는 태그마다 작업을 상태별로 세어 보여 줘요.
 
 태그는 한 번에 한 프로젝트의 것만 보여요: 집중하고 있는 프로젝트이거나, 태그가 있는 프로젝트가 하나뿐이면 그 프로젝트예요.

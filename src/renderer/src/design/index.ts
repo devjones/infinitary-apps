@@ -74,7 +74,13 @@ export {
   waitChainWords,
   waitRecordedTime,
 } from "@shared/taskPresentation";
-export { taskPriorityLabelPart } from "@shared/taskPriority";
+export {
+  TASK_PRIORITY_GROUPS,
+  type TaskPriorityGroup,
+  taskPriorityGroupOf,
+  taskPriorityGroupWords,
+  taskPriorityLabelPart,
+} from "@shared/taskPriority";
 export { taskWaitSummary, waitStopsOf } from "@shared/taskWaits";
 export { CARD_STACK_WIDTH, CardStack, type CardStackProps } from "./cards/CardStack";
 export { ResponseCard, type ResponseCardKind, type ResponseCardProps } from "./cards/ResponseCard";
@@ -102,7 +108,7 @@ export { useRestLabel } from "./core/restLabel";
 export { SecretField, type SecretFieldHandle, type SecretFieldProps } from "./core/SecretField";
 export { StatusDot, type StatusDotProps, type StatusDotTone } from "./core/StatusDot";
 export { Switch, type SwitchProps } from "./core/Switch";
-export { TaskPriorityMark } from "./core/TaskPriorityMark";
+export { TaskPriorityGlyph, TaskPriorityMark } from "./core/TaskPriorityMark";
 export { TaskStatusMark } from "./core/TaskStatusMark";
 // The many-line field a panel sends from with ⌘Enter, Input's sibling (#429).
 export { TextArea, type TextAreaProps } from "./core/TextArea";

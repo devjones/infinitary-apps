@@ -5914,6 +5914,7 @@
   {"said":{"m":"uiTaskFactsTask"},"words":"Task"},
   {"said":{"m":"uiTaskPriorityHigh"},"words":"High"},
   {"said":{"m":"uiTaskPriorityLow"},"words":"Low"},
+  {"said":{"m":"uiTaskPriorityNormal"},"words":"Normal"},
   {"said":{"m":"uiTaskPriorityUrgent"},"words":"Urgent"},
   {"said":{"m":"uiTaskResourceRun"},"words":"Run"},
   {"said":{"m":"uiTaskResourceRunFree","a":{"memory":"‹memory›","processors":0}},"words":"first in line · 0 processors and ‹memory› GB free"},

@@ -5,7 +5,7 @@ source:
   "#where-a-task-stands":
     "efaed21c967abc09"
   "#the-mark-beside-each-task":
-    "f0596348a17fd7f0"
+    "b439081ad954bb46"
   "#the-task-board":
     "3e251e34b174a872"
   "#a-tasks-card":
@@ -13,7 +13,7 @@ source:
   "#a-task-split-into-parts":
     "426aecd18febc4fa"
   "#tags":
-    "98285e6f6a3a52b1"
+    "6bed00f97966b8f6"
   "#steering-a-crewmate":
     "1d3f51a22bed8474"
   "#rigor":
@@ -91,6 +91,8 @@ Eine eingereihte Aufgabe behält dort das Zeichen für Eingereiht, eine Backlog-
 Solange eine Aufgabe offen ist oder bearbeitet wird, setzt eine dringende, hohe oder niedrige Priorität ein Zeichen neben ihr Statuszeichen: <svg class="task-mark task-mark-hot" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.5 8 4.5 12 8.5 M4 12.5 8 8.5 12 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Dringend**, <svg class="task-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10 8 6 12 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Hoch**, <svg class="task-mark task-mark-dim" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6 8 10 12 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Niedrig**.
 Eine Aufgabe mit normaler Priorität zeigt keines.
 Ihre Kachel auf dem Board und ihre Karten zeigen dasselbe Zeichen, ihr Verlauf nennt ihre Priorität, und hältst du den Zeiger über das Zeichen, zeigt es sein Wort.
+In jeder Gruppe von Aufgaben stehen dringendere Aufgaben weiter oben.
+**Aufgaben gruppieren** im Kopf von Aufgaben listet deine Aufgaben auch **Nach Priorität** auf: eine Gruppe je Priorität, Dringend und Hoch offen, Normal und Niedrig eingeklappt, bis du sie öffnest.
 
 Um den Status einer Aufgabe und seinen Grund in Worten zu lesen, halte den Zeiger über ihre Zeile oder geh mit der Tastatur zur Zeile.
 
@@ -163,7 +165,7 @@ An drei Stellen kannst du Aufgaben nach Tag finden:
   Drück auf ein Tag, um nur die Aufgaben aufzulisten, die es tragen, auf **Ohne Tag** für die Aufgaben, die keines tragen, oder auf **Alle Tags**, um wieder jede Aufgabe zu sehen.
 - **Aufgaben gruppieren**, gleich daneben, listet deine Aufgaben **Nach Tag** statt **Nach Status** auf.
   Jedes Tag ist eine Gruppe, eingeklappt, bis du sie öffnest.
-  Eine Aufgabe, die **Wartet auf dich**, steht in der Gruppe jedes ihrer Tags ganz oben und bleibt sichtbar, auch wenn die Gruppe eingeklappt ist.
+  In jeder Gruppe stehen dringendere Aufgaben weiter oben; eine Aufgabe, die **Wartet auf dich**, bleibt sichtbar, auch wenn ihre Gruppe eingeklappt ist.
 - Das Aufgabenboard hat eine eigene Reihe von Tags, und seine Ansicht **Nach Tag** zählt die Aufgaben jedes Tags danach, wo sie stehen.
 
 Tags werden immer nur für ein Projekt gezeigt: das Projekt im Fokus oder dein einziges Projekt mit Tags.

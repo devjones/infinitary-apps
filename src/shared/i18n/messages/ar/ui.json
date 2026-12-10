@@ -165,6 +165,7 @@
   "uiTaskFactsTask": "المهمة",
   "uiTaskPriorityHigh": "عالية",
   "uiTaskPriorityLow": "منخفضة",
+  "uiTaskPriorityNormal": "عادية",
   "uiTaskPriorityUrgent": "عاجلة",
   "uiTaskResourceRun": "التشغيل",
   "uiTaskResourceRunFree": {

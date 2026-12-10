@@ -9,3 +9,4 @@ Inside a row, tile or key that is the Tab stop it takes no focus of its own, and
 It sits between the status mark and the key: in a board tile's head in its own place, so a dim word never hides it; leading a Tasks row's title, so a normal row keeps its width; before the key in a card list row, where every row keeps a slot for it while any row holds a mark, so keys and titles stay in line; before the key in a card's head and a past card's strip; and before the key at the top of the phone's record.
 The crew summary names it as the record does, a Priority cell with its word.
 Nothing sets priority from the window and the mark changes no order: lists already sort by priority.
+`TaskPriorityGlyph` draws a level's chevrons alone, hidden from assistive technology and with no rest label, beside a word that already names it, such as a Tasks group's header under By priority (`../now/NowPanel.prompt.md`, "By priority").

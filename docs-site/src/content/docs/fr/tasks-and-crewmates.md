@@ -5,7 +5,7 @@ source:
   "#where-a-task-stands":
     "efaed21c967abc09"
   "#the-mark-beside-each-task":
-    "f0596348a17fd7f0"
+    "b439081ad954bb46"
   "#the-task-board":
     "3e251e34b174a872"
   "#a-tasks-card":
@@ -13,7 +13,7 @@ source:
   "#a-task-split-into-parts":
     "426aecd18febc4fa"
   "#tags":
-    "98285e6f6a3a52b1"
+    "6bed00f97966b8f6"
   "#steering-a-crewmate":
     "1d3f51a22bed8474"
   "#rigor":
@@ -91,6 +91,8 @@ Une tâche en attente y garde la marque En attente, tandis qu’une tâche de la
 Tant qu'une tâche est ouverte ou en cours, une priorité urgente, haute ou basse ajoute une marque à côté de sa marque d'état : <svg class="task-mark task-mark-hot" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.5 8 4.5 12 8.5 M4 12.5 8 8.5 12 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Urgente**, <svg class="task-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10 8 6 12 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Haute**, <svg class="task-mark task-mark-dim" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6 8 10 12 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Basse**.
 Une tâche de priorité normale n'en montre aucune.
 Sa tuile sur le tableau et ses cartes montrent la même marque, sa fiche nomme sa priorité, et laisser le pointeur sur la marque montre son mot.
+Dans chaque groupe de Tâches, les tâches les plus urgentes apparaissent en tête.
+**Grouper les tâches**, dans l’en-tête de Tâches, peut aussi lister vos tâches **Par priorité** : un groupe par priorité, Urgente et Haute ouverts, Normale et Basse repliés jusqu’à ce que vous les ouvriez.
 
 Pour lire en toutes lettres l’état d’une tâche et sa raison, laissez le pointeur sur sa ligne, ou placez-vous sur la ligne avec le clavier.
 
@@ -163,7 +165,7 @@ Vous pouvez retrouver des tâches par étiquette à trois endroits :
   Appuyez sur une étiquette pour ne lister que les tâches qui la portent, sur **Sans étiquette** pour celles qui n’en portent aucune, ou sur **Toutes les étiquettes** pour revoir toutes les tâches.
 - **Grouper les tâches**, juste à côté, liste vos tâches **Par étiquette** au lieu de **Par état**.
   Chaque étiquette forme un groupe, replié jusqu’à ce que vous l’ouvriez.
-  Une tâche **En attente de vous** apparaît en tête du groupe de chacune de ses étiquettes, et reste visible même quand ce groupe est replié.
+  Dans chaque groupe, les tâches les plus urgentes apparaissent en tête ; une tâche **En attente de vous** reste visible même quand son groupe est replié.
 - Le tableau des tâches a sa propre rangée d’étiquettes, et sa vue **Par étiquette** compte les tâches de chaque étiquette selon leur état.
 
 Les étiquettes s’affichent pour un seul projet à la fois : le projet qui a le focus, ou votre seul projet à avoir des étiquettes.

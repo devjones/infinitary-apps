@@ -2471,6 +2471,7 @@
 "nowPanelCloseSearch" = "Cerrar búsqueda";
 "nowPanelFilterLabel" = "Filtrar tareas";
 "nowPanelFilterPlaceholder" = "clave o título";
+"nowPanelGroupByPriority" = "Por prioridad";
 "nowPanelGroupByStatus" = "Por estado";
 "nowPanelGroupByTag" = "Por etiqueta";
 "nowPanelGroupEarlier" = "anteriores";
@@ -6481,6 +6482,7 @@
 "uiTaskFactsTask" = "Tarea";
 "uiTaskPriorityHigh" = "Alta";
 "uiTaskPriorityLow" = "Baja";
+"uiTaskPriorityNormal" = "Normal";
 "uiTaskPriorityUrgent" = "Urgente";
 "uiTaskResourceRun" = "Ejecución";
 "uiTaskResourceRunHigh" = "prioridad alta";

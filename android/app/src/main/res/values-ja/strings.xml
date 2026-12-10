@@ -2761,6 +2761,7 @@
     <string name="nowPanelCloseSearch">検索を閉じる</string>
     <string name="nowPanelFilterLabel">タスクを絞り込む</string>
     <string name="nowPanelFilterPlaceholder">キーまたはタイトル</string>
+    <string name="nowPanelGroupByPriority">優先度別</string>
     <string name="nowPanelGroupByStatus">状態別</string>
     <string name="nowPanelGroupByTag">タグ別</string>
     <string name="nowPanelGroupEarlier">以前</string>
@@ -7173,6 +7174,7 @@
     <string name="uiTaskFactsTask">タスク</string>
     <string name="uiTaskPriorityHigh">高</string>
     <string name="uiTaskPriorityLow">低</string>
+    <string name="uiTaskPriorityNormal">通常</string>
     <string name="uiTaskPriorityUrgent">緊急</string>
     <string name="uiTaskResourceRun">実行</string>
     <plurals name="uiTaskResourceRunFree">
