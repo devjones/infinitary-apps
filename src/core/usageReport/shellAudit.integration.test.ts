@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { PROTOCOL_VERSION } from "@shared/ipc";
 import type { TaskBrowserFact } from "@shared/taskBrowser";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { writeMockClaudeClient } from "../../../tests/e2e/mockClaudeClient";
 import type { AgyScenario } from "../../../tests/helpers/agyStandIn";
 import {
   beginAnthropicStream,
@@ -27,7 +28,6 @@ import {
 import { piStubRuntime } from "../../../tests/helpers/piStubRuntime";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { FakePage } from "../../../tests/helpers/taskBrowserStandIn";
-import { writeMockClaudeClient } from "../../../tests/e2e/mockClaudeClient";
 import { createAntigravitySessionFactory } from "../antigravity/session";
 import { resolveClaudeExecutable } from "../claude/claudeCli";
 import { CLAUDE_MODEL_PROVIDER } from "../claude/claudeQueryCore";

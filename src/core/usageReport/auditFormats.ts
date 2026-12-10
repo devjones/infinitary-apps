@@ -115,6 +115,7 @@ function eventAttributes(
     case "shell.command":
       return {
         // Claude's client's own fields, each a string as it sends them.
+        // i18n-exempt: the tool's name in Claude's client's record, never shown to a person
         tool_name: "Bash",
         tool_use_id: event.callId,
         success: event.success ? "true" : "false",
