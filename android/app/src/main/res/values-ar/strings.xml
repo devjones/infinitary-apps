@@ -1305,6 +1305,23 @@
     <string name="cardRevisedRevised">عُدّلت %1$s</string>
     <string name="cardRevisedRewritten">أُعيدت كتابتها %1$s</string>
     <string name="cardRevisionAreaGone">لم تعد هذه المنطقة موجودة في البطاقة الحالية.</string>
+    <string name="cardRevisionLineCard">البطاقة</string>
+    <string name="cardRevisionLineChanged">عُدِّل: %1$s</string>
+    <string name="cardRevisionLineChoices">الخيارات</string>
+    <plurals name="cardRevisionLineMoreSections">
+        <item quantity="zero">%1$s قسم آخر</item>
+        <item quantity="one">%1$s قسم آخر</item>
+        <item quantity="two">%1$s قسمان آخران</item>
+        <item quantity="few">%1$s أقسام أخرى</item>
+        <item quantity="many">%1$s قسمًا آخر</item>
+        <item quantity="other">%1$s قسم آخر</item>
+    </plurals>
+    <string name="cardRevisionLineNamed">«%1$s»</string>
+    <string name="cardRevisionLinePreview">المعاينة</string>
+    <string name="cardRevisionLineQuestion">السؤال</string>
+    <string name="cardRevisionLineQuiet">عُدِّل: %1$s؛ السؤال وخياراته لم تتغيّر</string>
+    <string name="cardRevisionLineText">النص</string>
+    <string name="cardRevisionLineTitle">العنوان</string>
     <string name="cardRevisionLinksUnavailable">روابط التغيير غير متاحة</string>
     <string name="cardRevisionMore">%1$s أخرى</string>
     <string name="cardRevisionShowFewer">عرض أقل</string>

@@ -895,6 +895,15 @@
 "cardRevisedRevised" = "Revisado %1$@";
 "cardRevisedRewritten" = "Reescrito %1$@";
 "cardRevisionAreaGone" = "Esta área não está mais disponível no cartão atual.";
+"cardRevisionLineCard" = "o cartão";
+"cardRevisionLineChanged" = "Alterações: %1$@";
+"cardRevisionLineChoices" = "as opções";
+"cardRevisionLineNamed" = "“%1$@”";
+"cardRevisionLinePreview" = "a prévia";
+"cardRevisionLineQuestion" = "a pergunta";
+"cardRevisionLineQuiet" = "Alterações: %1$@; a pergunta e as opções não mudaram";
+"cardRevisionLineText" = "o texto";
+"cardRevisionLineTitle" = "o título";
 "cardRevisionLinksUnavailable" = "Links de alteração indisponíveis";
 "cardRevisionMore" = "mais %1$@";
 "cardRevisionShowFewer" = "Mostrar menos";

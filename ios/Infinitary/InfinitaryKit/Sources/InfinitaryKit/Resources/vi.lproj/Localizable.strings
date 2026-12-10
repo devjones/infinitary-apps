@@ -895,6 +895,15 @@
 "cardRevisedRevised" = "Đã sửa lại %1$@";
 "cardRevisedRewritten" = "Đã viết lại %1$@";
 "cardRevisionAreaGone" = "Khu vực này không còn trong thẻ hiện tại.";
+"cardRevisionLineCard" = "thẻ";
+"cardRevisionLineChanged" = "Đã sửa %1$@";
+"cardRevisionLineChoices" = "các lựa chọn";
+"cardRevisionLineNamed" = "“%1$@”";
+"cardRevisionLinePreview" = "bản xem trước";
+"cardRevisionLineQuestion" = "câu hỏi";
+"cardRevisionLineQuiet" = "Đã sửa %1$@; câu hỏi và các lựa chọn không đổi";
+"cardRevisionLineText" = "văn bản";
+"cardRevisionLineTitle" = "tiêu đề";
 "cardRevisionLinksUnavailable" = "Không có liên kết thay đổi";
 "cardRevisionMore" = "Thêm %1$@";
 "cardRevisionShowFewer" = "Thu gọn";

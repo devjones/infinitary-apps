@@ -24,7 +24,6 @@ import type { CrewResponse } from "@shared/crewResponses";
 import { FIRSTMATE_SESSION_ID } from "@shared/observe";
 import type { RequiredActionText } from "@shared/requiredActions";
 import { cutText } from "@shared/textCut";
-import { revisedLineWords } from "@shared/threadLines";
 import { appTool } from "../axi/appToolWords";
 import type { MessageFile } from "../overflow";
 import { decidedCardWidth } from "../pi/cardWidth";
@@ -48,6 +47,7 @@ import {
 import type { WakeCard } from "./reportWakes";
 import { requiredActionCard, requiredActionProvenance } from "./requiredActionCard";
 import { openReviewQuestions } from "./reviewCard";
+import { revisionLineWords } from "./revisionLine";
 import { type StackHold, stackHold, stackHoldWords } from "./stackHold";
 
 /**
@@ -832,7 +832,7 @@ export class CardThreads {
       this.stack.addMessage(
         card.id,
         "host",
-        revisedLineWords(updated.title),
+        revisionLineWords(card, updated),
         undefined,
         undefined,
         revisionLinks(card, updated),
@@ -1065,7 +1065,7 @@ export class CardThreads {
         this.stack.addMessage(
           card.id,
           "host",
-          revisedLineWords(card.title),
+          revisionLineWords(shown, card),
           undefined,
           undefined,
           revisionLinks(shown, card),

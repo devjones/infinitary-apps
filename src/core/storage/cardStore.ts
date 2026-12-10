@@ -51,6 +51,7 @@ import type { MessageFile } from "../overflow";
 import { attachmentOf, filesOf, liveReadsOf, riskOf } from "./cardRowReaders";
 import { MESSAGE_COLUMNS, type MessageRow, messageOf, withWords } from "./cardThreadRows";
 import type { AppDatabase } from "./db";
+import { QuietUpdates } from "./quietUpdates";
 import { prepared } from "./statements";
 
 /**
@@ -329,7 +330,15 @@ export type CaptainCardInput = {
 
 export class CardStore {
   private readonly captainListeners = new Set<(observation: string) => void>();
-  constructor(private readonly db: AppDatabase) {}
+  /** Which released updates are quiet, and which updates a sighting reads through. */
+  readonly quiet: QuietUpdates;
+  constructor(private readonly db: AppDatabase) {
+    this.quiet = new QuietUpdates(
+      db,
+      (cardId, offerId) => this.offer(cardId, offerId)?.payload,
+      this.updateSeen.bind(this),
+    );
+  }
 
   /** Factual new-input notification inside the enclosing write, not a history scan. */
   onCaptainInteraction(listener: (observation: string) => void): () => void {
@@ -1680,8 +1689,9 @@ export class CardStore {
    * The cards of a task whose current version the captain saw, each with
    * when they last saw it (INF-2845): what "an answer you saw" reads once a
    * message's work has ended. Only a sighting of the card's current offer
-   * counts, and of its current update once one was released, since an older
-   * sighting cannot prove the latest answer was read (docs/card-evidence.md);
+   * counts, and of its current update once one was released, or of an update
+   * in its quiet run (`QuietUpdates.through`), since an older sighting cannot
+   * prove the latest answer was read (docs/card-evidence.md);
    * a lifecycle its own author withdrew never counts.
    */
   seenCards(taskId: string): { cardId: string; at: number }[] {
@@ -1708,7 +1718,10 @@ export class CardStore {
         withdrawn.add(`${row.card_id}\u0000${row.lifecycle_id}`);
       }
     }
-    const current = new Map<string, { lifecycleId?: string; offerId?: string; update?: string }>();
+    const current = new Map<
+      string,
+      { lifecycleId?: string; offerId?: string; through?: Set<string> }
+    >();
     const seen = new Map<string, number>();
     for (const row of rows) {
       if (row.kind !== "seen" || withdrawn.has(`${row.card_id}\u0000${row.lifecycle_id}`)) continue;
@@ -1721,12 +1734,18 @@ export class CardStore {
         };
         if (version.lifecycleId && version.offerId) {
           const update = this.currentUpdate(row.card_id, version.lifecycleId, version.offerId);
-          if (update) version.update = update;
+          if (update)
+            version.through = new Set(this.quiet.through(row.card_id, version.lifecycleId, update));
         }
         current.set(row.card_id, version);
       }
-      if (row.lifecycle_id !== version.lifecycleId || row.offer_id !== version.offerId) continue;
-      if (version.update && row.update_id !== version.update) continue;
+      if (row.lifecycle_id !== version.lifecycleId) continue;
+      if (
+        version.through
+          ? !version.through.has(row.update_id ?? "")
+          : row.offer_id !== version.offerId
+      )
+        continue;
       seen.set(row.card_id, Math.max(seen.get(row.card_id) ?? 0, row.recorded_at));
     }
     return [...seen].map(([cardId, at]) => ({ cardId, at }));

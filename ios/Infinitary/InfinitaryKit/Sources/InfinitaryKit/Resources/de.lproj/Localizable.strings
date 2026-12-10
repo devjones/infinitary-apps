@@ -895,6 +895,15 @@
 "cardRevisedRevised" = "Überarbeitet %1$@";
 "cardRevisedRewritten" = "Neu geschrieben %1$@";
 "cardRevisionAreaGone" = "Dieser Bereich ist in der aktuellen Karte nicht mehr vorhanden.";
+"cardRevisionLineCard" = "Karte";
+"cardRevisionLineChanged" = "%1$@ geändert";
+"cardRevisionLineChoices" = "Auswahl";
+"cardRevisionLineNamed" = "„%1$@“";
+"cardRevisionLinePreview" = "Vorschau";
+"cardRevisionLineQuestion" = "Frage";
+"cardRevisionLineQuiet" = "%1$@ geändert; Frage und Auswahl unverändert";
+"cardRevisionLineText" = "Text";
+"cardRevisionLineTitle" = "Titel";
 "cardRevisionLinksUnavailable" = "Änderungslinks nicht verfügbar";
 "cardRevisionMore" = "%1$@ weitere";
 "cardRevisionShowFewer" = "Weniger anzeigen";

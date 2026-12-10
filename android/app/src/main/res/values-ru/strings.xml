@@ -1203,6 +1203,21 @@
     <string name="cardRevisedRevised">Изменено %1$s</string>
     <string name="cardRevisedRewritten">Переписано %1$s</string>
     <string name="cardRevisionAreaGone">Этой области больше нет в текущей версии карточки.</string>
+    <string name="cardRevisionLineCard">карточка</string>
+    <string name="cardRevisionLineChanged">Изменено: %1$s</string>
+    <string name="cardRevisionLineChoices">варианты ответа</string>
+    <plurals name="cardRevisionLineMoreSections">
+        <item quantity="one">ещё %1$s раздел</item>
+        <item quantity="few">ещё %1$s раздела</item>
+        <item quantity="many">ещё %1$s разделов</item>
+        <item quantity="other">ещё %1$s раздела</item>
+    </plurals>
+    <string name="cardRevisionLineNamed">«%1$s»</string>
+    <string name="cardRevisionLinePreview">предпросмотр</string>
+    <string name="cardRevisionLineQuestion">вопрос</string>
+    <string name="cardRevisionLineQuiet">Изменено: %1$s; вопрос и варианты ответа не изменились</string>
+    <string name="cardRevisionLineText">текст</string>
+    <string name="cardRevisionLineTitle">заголовок</string>
     <string name="cardRevisionLinksUnavailable">Ссылки на изменения недоступны</string>
     <string name="cardRevisionMore">ещё %1$s</string>
     <string name="cardRevisionShowFewer">Показать меньше</string>

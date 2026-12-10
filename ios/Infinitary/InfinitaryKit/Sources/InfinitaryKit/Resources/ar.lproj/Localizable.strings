@@ -895,6 +895,15 @@
 "cardRevisedRevised" = "عُدّلت %1$@";
 "cardRevisedRewritten" = "أُعيدت كتابتها %1$@";
 "cardRevisionAreaGone" = "لم تعد هذه المنطقة موجودة في البطاقة الحالية.";
+"cardRevisionLineCard" = "البطاقة";
+"cardRevisionLineChanged" = "عُدِّل: %1$@";
+"cardRevisionLineChoices" = "الخيارات";
+"cardRevisionLineNamed" = "«%1$@»";
+"cardRevisionLinePreview" = "المعاينة";
+"cardRevisionLineQuestion" = "السؤال";
+"cardRevisionLineQuiet" = "عُدِّل: %1$@؛ السؤال وخياراته لم تتغيّر";
+"cardRevisionLineText" = "النص";
+"cardRevisionLineTitle" = "العنوان";
 "cardRevisionLinksUnavailable" = "روابط التغيير غير متاحة";
 "cardRevisionMore" = "%1$@ أخرى";
 "cardRevisionShowFewer" = "عرض أقل";
