@@ -913,7 +913,7 @@ import XCTest
         let rest = try await home("secrets-series-rest")
         XCTAssertTrue((rest["states"] as? [String] ?? []).allSatisfy { $0 != "waiting" }, "\(rest)")
         state = try await home("secrets-state", method: "GET")
-        XCTAssertEqual(state["series"] as? [String], (1...7).map { "--series-\($0)" })
+        XCTAssertEqual(rest["series"] as? [String], (1...7).map { "--series-\($0)" })
         XCTAssertEqual(state["confirmed"] as? Int, asked, "Allow for this task on this phone asks for no confirmation on the computer")
         XCTAssertEqual((state["cards"] as? [Any])?.count, 0)
         picture("secrets-task-allowed")

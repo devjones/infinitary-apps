@@ -58,6 +58,9 @@ export function phoneSecretUses(
       stop();
     }
   };
+  /** Each series run's script that ran with the key, sorted: runs 2-7 start once the run before began, so two can note in either order. */
+  const series = () =>
+    existsSync(seriesRan) ? readFileSync(seriesRan, "utf8").trim().split("\n").sort() : [];
   const routes: Record<string, () => Promise<unknown>> = {
     "POST secrets-request": async () => {
       reads += 1;
@@ -122,7 +125,7 @@ export function phoneSecretUses(
       return { request: receipt.request, state: receipt.state, title: card?.title ?? null, pass };
     },
     // The series' six later runs, once the first ran: each receipt's state, which reads started for a run that
-    // needed no card, answered once all seven ended here.
+    // needed no card, and the runs that went ahead with the key, answered once all seven ended here.
     "POST secrets-series-rest": async () => {
       const states: string[] = [];
       const requests: string[] = [];
@@ -133,7 +136,7 @@ export function phoneSecretUses(
       }
       if (states.every((state) => state !== "waiting"))
         await waitEnded(requests, "A series run did not end on this computer");
-      return { states };
+      return { states, series: series() };
     },
     // Answers once every shared-card row ended on this computer, as Secrets says when each use ends.
     "POST secrets-rows-ended": async () => {
@@ -145,8 +148,5 @@ export function phoneSecretUses(
     command: (route: string) => routes[route]?.(),
     /** Each shared-card row's script that ran with the key, sorted. */
     rows: () => (existsSync(ran) ? readFileSync(ran, "utf8").trim().split("\n").sort() : []),
-    /** Each series run's script that ran with the key, sorted: runs 2-7 start once the run before began, so two can note in either order. */
-    series: () =>
-      existsSync(seriesRan) ? readFileSync(seriesRan, "utf8").trim().split("\n").sort() : [],
   };
 }
