@@ -977,10 +977,8 @@ export class CrewSessions {
     if (superseded())
       throw new Error("This task's crewmate was let go while its conversation opened.");
     // Use on: a reopen it left with no allowed account waits as a start would (`bindHere` there).
-    // An account a computer that runs work binds is named by its own id there, which names
-    // none of this Mac's, so its Use on is read where that computer binds it.
     const leftOut =
-      attachment.leftOut || (local && accountLeftOut(this.core, record.id, attachment.accountId));
+      attachment.leftOut || accountLeftOut(this.core, record.id, attachment.accountId);
     if (!target && leftOut) {
       const wait = boundLeftOutWait(this.core, record);
       sayLeftOutOnce(this.core, record);

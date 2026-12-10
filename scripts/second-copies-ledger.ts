@@ -138,6 +138,9 @@ export const LEDGER: Ledger = {
       stands("one record", "a task's Runs on keeps null for this Mac, so a selector naming this Mac is turned into the record's null", 2),
       stands("link", "placement chooses the computer a task runs on, never one whose Can take work is off, and waits for one out of reach", 11),
     ],
+    "src/core/orchestrator/useOnHold.ts": [
+      stands("owns", "a plain account id on a task another computer runs is that computer's own, so its Use on is read where that computer binds it", 1),
+    ],
     "src/core/orchestrator/workflowEvidence.ts": [stands("owns", FILES_THERE, 6)],
     "src/core/orchestrator/workShape.ts": [stands("owns", FILES_THERE, 4)],
     "src/core/quota/creditsCards.ts": [stands("owns", SIGN_IN_THERE, 1)],

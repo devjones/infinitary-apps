@@ -7,7 +7,9 @@ import {
   placementCrewActionsWait,
   placementUseOnWait,
 } from "@shared/placement";
+import { parseAccountKey } from "../placed/placedAccounts";
 import type { RouteResult } from "../routing/router";
+import { LOCAL_MACHINE_ID } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { CrewCore } from "./crewCore";
 import type { TaskRuntime } from "./crewRuntime";
@@ -80,7 +82,7 @@ export function heldForUseOn(
  * at its next turn and its next reopen, never only at its next start.
  */
 export function boundLeftOut(
-  core: Pick<CrewCore, "options" | "ladder">,
+  core: Pick<CrewCore, "options" | "ladder" | "facts">,
   taskId: string,
   accountId: string | undefined,
 ): boolean {
@@ -125,18 +127,21 @@ export function openUnderApproval(
 
 /**
  * Whether `accountId`, as `allowsTask` reads it - this Mac's by its id, a
- * computer's by its key - leaves the task's project out of its Use on. An
- * id a computer gave its own account names none of this Mac's, so it is
- * checked where that computer binds it (`bindHere`).
+ * computer's by its key - leaves the task's project out of its Use on. A
+ * plain id on a task a computer runs is one that computer gave its own
+ * account (an older computer names no key), which names none of this Mac's
+ * and would read as unlisted, so it is checked where that computer binds it
+ * (`bindHere`).
  */
 export function accountLeftOut(
-  core: Pick<CrewCore, "options">,
+  core: Pick<CrewCore, "options" | "facts">,
   taskId: string,
   accountId: string | undefined,
 ): boolean {
-  return (
-    accountId !== undefined && core.options.accounts?.allowsTask?.(accountId, taskId) === false
-  );
+  if (accountId === undefined) return false;
+  if (!parseAccountKey(accountId) && core.facts.machineOf(taskId) !== LOCAL_MACHINE_ID)
+    return false;
+  return core.options.accounts?.allowsTask?.(accountId, taskId) === false;
 }
 
 /** The wait a reopen says when `boundLeftOut`: the Use on wait naming its project, or the model wait. */

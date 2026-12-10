@@ -23,7 +23,11 @@ fakeCrewTimersEachTest();
 // by itself when the account actually runs out (INF-8296's approved plan,
 // "First mate and crew", built on computers that run work at the
 // captain's answer on the review of INF-8491).
-async function idleOnTheMinisSpentAccount(proUseOn?: string[], resumeOn?: string) {
+async function idleOnTheMinisSpentAccount(
+  proUseOn?: string[],
+  resumeOn?: string,
+  statesNoAccount = false,
+) {
   const fable = { provider: CLAUDE_PROVIDER_ID, id: "claude-fable-5-1" };
   const crewmate = fakeCrewmate({ model: fable });
   const h = setup(crewmate, { routeResult: { choice: fable, bucket: "premium", rule: "R0" } });
@@ -81,8 +85,8 @@ async function idleOnTheMinisSpentAccount(proUseOn?: string[], resumeOn?: string
       ],
     }),
     servingAccount: () => undefined,
-    // The conversation last ran on the spent account there.
-    accountOf: () => "max@mac-mini",
+    // The conversation last ran on the spent account there; an older computer's state names none.
+    accountOf: () => (statesNoAccount ? undefined : "max@mac-mini"),
     cutOffOf: () => undefined,
     knows: () => false,
   } as unknown as CrewMachines;
@@ -95,7 +99,7 @@ async function idleOnTheMinisSpentAccount(proUseOn?: string[], resumeOn?: string
       ...(proUseOn ? { accounts: limitedAccounts(proUseOn, resumeOn) } : {}),
     },
   );
-  return { h, fresh, taskId, opened, fable };
+  return { h, fresh, taskId, opened, fable, boot };
 }
 
 // The real Use on reader over the computer's own accounts as it said them,
@@ -202,6 +206,22 @@ describe("a resume on a computer that runs work, read by the real Use on reader"
       machine: "mac-mini",
       binding: { backend: "claude", accountId: "pro" },
     });
+    await fresh.disposeAll();
+  });
+
+  // A computer whose state names no account (an older one, `PlacedState.accountId`)
+  // leaves the task's own id there as what each turn reads.
+  it("takes the steer that follows on a computer whose state names no account, never letting the conversation go", async () => {
+    const { fresh, taskId, opened, boot } = await idleOnTheMinisSpentAccount(
+      ["skill-packs"],
+      "pro",
+      true,
+    );
+    await fresh.sessions.resumeTask(taskId);
+    const openedAfterResume = opened.length;
+    await fresh.steer.steerCrewmate(taskId, "carry on");
+    await vi.waitFor(() => expect(boot.promptCalls.length).toBeGreaterThan(0));
+    expect(opened.length).toBe(openedAfterResume);
     await fresh.disposeAll();
   });
 });
