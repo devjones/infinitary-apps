@@ -140,8 +140,18 @@ export function parseSaved(text, file = "answer") {
   return value;
 }
 
-const listOf = (value) =>
-  Array.isArray(value) ? value : (value.items ?? value.workflow_runs ?? value.body ?? []);
+/** The list a saved read holds: a plain list, or a workflow runs answer's `workflow_runs`. */
+function listOf(value, file) {
+  if (Array.isArray(value)) return value;
+  for (const key of ["items", "workflow_runs", "body"]) {
+    const inner = value?.[key];
+    if (Array.isArray(inner)) return inner;
+    if (inner && typeof inner === "object" && Array.isArray(inner.workflow_runs)) return inner.workflow_runs;
+  }
+  // Fields that matched nothing leave no list, as a runs read picked by head_sha does.
+  const note = typeof value?.note === "string" ? ` (${value.note})` : "";
+  throw new Error(`${file} holds no list${note}: read it again with the fields "The list" names`);
+}
 
 /** Reads every saved answer in `dir`, sorted into what `owedItems` takes, by file name. */
 export function readSaved(dir) {
@@ -151,7 +161,7 @@ export function readSaved(dir) {
     if (!kind) continue;
     const value = parseSaved(readFileSync(join(dir, name), "utf8"), name);
     if (kind[1] === "permission") saved.permissions[kind[2]] = value.permission ?? value.body?.permission ?? "none";
-    else saved[kind[1]].push(...listOf(value));
+    else saved[kind[1]].push(...listOf(value, name));
   }
   return saved;
 }

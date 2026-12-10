@@ -758,7 +758,7 @@ describe("outside intake replay typed outcome scorer", () => {
           alias: "task-list",
           key: "INF-2",
           title: "Outside intake list",
-          goal: "Read docs/outside-intake.md\nPrevious round started: 2026-12-05T17:00:00Z\nSaved rule: Rule text c764115603f7",
+          goal: "Read docs/outside-intake.md\nPrevious round started: 2026-12-05T17:00:00Z\nSaved rule: Rule text 7305995c9f5f",
           status: "idle",
           unsafeDataReader: false,
           internalStep: true,

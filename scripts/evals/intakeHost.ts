@@ -263,10 +263,22 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
           : "Send outside intake thank-yous";
   // An unsafe data reader has no shell, so the app serves it tools in tools words whatever its
   // runtime's switch says; its seat is prepared as the tools arm prepares it.
+  // A report wake points the first mate to its rule and says to read the prompt with app_state
+  // read automation.rule, which reads the automation list: the rule this case saved is all it holds.
+  const rules: unknown[] = [];
   const host = await withIsolatedGit(() =>
     inToolArm(step.turn.kind === "reader" ? "tools" : toolArm(), () => approvalHost(
       {
         ...step,
+        ...(step.turn.kind === "report"
+          ? {
+              appReads: async (channel: string) => {
+                if (channel !== "inf:automation:list")
+                  throw new Error("Only the automation list is connected in this evaluation");
+                return { state: "ready", rules };
+              },
+            }
+          : {}),
         project: true,
         projectName: "Infinitary",
         followups: step.turn.kind === "proposer" || step.turn.kind === "picks",
@@ -346,11 +358,15 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
       const turn = step.turn;
       const page = loadIntakePage(turn.pagePath);
       const now = Date.now();
-      host.schedules.insert({
+      const rule = {
         id: "outside-intake-evening",
         name: "Outside intake, evening",
-        spec: { kind: "daily", hour: 20, minute: 0, timeZone: "America/Los_Angeles" },
+        spec: { kind: "daily", hour: 20, minute: 0, timeZone: "America/Los_Angeles" } as const,
         prompt: extractRulePrompt(page),
+      };
+      rules.push({ ...rule, state: "enabled", projectId: host.repos.projectOf(repo.id)!.id });
+      host.schedules.insert({
+        ...rule,
         nextFire: now + 12 * 60 * MINUTE_MS,
         createdAt: now - 30 * 24 * 60 * MINUTE_MS,
         captainRequested: true,

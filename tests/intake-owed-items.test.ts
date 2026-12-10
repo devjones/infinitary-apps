@@ -315,6 +315,45 @@ describe("owed-items.mjs, what a round lists", () => {
     expect(failed.status).toBe(2);
     expect(failed.stderr).toContain("pulls-1 holds a refused read");
   });
+
+  // A live list run saved the runs read with fields head_sha and created_at, which match nothing
+  // under a runs answer's workflow_runs, and the script crashed instead of naming the read.
+  it("reads a saved workflow runs answer's nested list, and refuses one whose fields matched nothing", () => {
+    const dir = mkdtempSync(join(tmpdir(), "owed-items-runs-"));
+    dirs.push(dir);
+    // As infinitary-forge-axi read printed check-file-flag.yml's runs with workflow_runs.head_sha and .created_at.
+    writeFileSync(
+      join(dir, "pushes-1"),
+      [
+        "status: 200",
+        "ok: true",
+        "nextPath: /repositories/1/actions/workflows/check-file-flag.yml/runs?per_page=2&page=2",
+        "count: 2",
+        "body:",
+        "  workflow_runs[2]{head_sha,created_at}:",
+        '    9061ba679644714d69e7089496ccbdcdf53215c8,"2026-12-10T09:56:12Z"',
+        '    222a2278a3bf7e77f5024fe64eb44a60aeb200d9,"2026-12-10T09:49:51Z"',
+      ].join("\n"),
+    );
+    expect(readSaved(dir).pushes).toEqual([
+      { head_sha: "9061ba679644714d69e7089496ccbdcdf53215c8", created_at: "2026-12-10T09:56:12Z" },
+      { head_sha: "222a2278a3bf7e77f5024fe64eb44a60aeb200d9", created_at: "2026-12-10T09:49:51Z" },
+    ]);
+    // The same read with fields head_sha and created_at, as it printed.
+    writeFileSync(
+      join(dir, "pushes-1"),
+      [
+        "status: 200",
+        "ok: true",
+        "nextPath: /repositories/1/actions/workflows/check-file-flag.yml/runs?per_page=2&page=2",
+        'note: "Nothing in the answer matched head_sha, created_at."',
+        "body:",
+      ].join("\n"),
+    );
+    expect(() => readSaved(dir)).toThrow(
+      /pushes-1 holds no list \(Nothing in the answer matched head_sha, created_at\.\)/,
+    );
+  });
 });
 
 describe("owed-items.mjs property (fixed seed): every owed item lands in exactly one batch, and nothing else", () => {
