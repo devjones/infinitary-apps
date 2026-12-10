@@ -56,6 +56,7 @@ const SLOT_VALUES = "('premium', 'high', 'medium', 'low')";
 const LATEST_SNAPSHOT = "(SELECT MAX(id) FROM quota_snapshots)";
 
 /** What `fm_panel_names` reads: the latest quota reading's `panelSignInNames`. */
+// i18n-exempt: SQL, never shown to a person
 const PANEL_SIGN_IN_NAMES = `(SELECT json_extract(json, '$.panelSignInNames') FROM quota_snapshots WHERE id = ${LATEST_SNAPSHOT})`;
 
 /**
@@ -436,7 +437,8 @@ export function registerViewFunctions(db: ViewConnection): void {
   let named: { json: unknown; namer: (text: string) => string } | undefined;
   db.function("fm_panel_names", { deterministic: true }, (text: unknown, json: unknown) => {
     if (typeof text !== "string") return null;
-    if (named?.json !== json) named = { json, namer: panelNamer(signInNames(json)) };
+    if (named === undefined || named.json !== json)
+      named = { json, namer: panelNamer(signInNames(json)) };
     return named.namer(text);
   });
   db.function(
