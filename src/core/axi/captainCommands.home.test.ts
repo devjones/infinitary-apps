@@ -72,7 +72,7 @@ describe("the status command's task counts", () => {
     const day = 24 * 60 * 60 * 1000;
     const at = 30 * day;
     const closed = (id: string, closedAt: number) =>
-      ({ ...task(id, null), status: "done", activity: null, closedAt }) as unknown as TaskView;
+      ({ ...task(id, undefined), status: "done", activity: null, closedAt }) as unknown as TaskView;
     const part = { ...task("2", { state: "active", reason: "turn" }), parentId: "1" } as TaskView;
     const connection = connectionWith([closed("1", at - 8 * day), part, closed("3", at - day)], at);
     const home = (await captainAxi("0.0.0", async () => connection).home(connection)) as Record<

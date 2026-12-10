@@ -755,7 +755,7 @@ try {
     // INF-7344: started work only someone outside can move, or that the captain put off, lists last in Working under
     // its own sub-line, a tree resting only when every part rests the same way; a clock wait keeps its place.
     const posture = (workPosture: Record<string, unknown>) => ({ activity: "idle", workPosture });
-    const resting = { tasks: [
+    const resting = { at: now, tasks: [
       row(2950, "Contribute the widget fix upstream", { ...started(50), ...posture({ state: "idle", reason: "checks", maintainers: true }) }),
       row(2951, "Choose the logo later", { ...started(48), ...posture({ state: "idle", reason: "captain", putOff: "word" }) }),
       row(2952, "Confirm the caterer's quote", { ...started(46), ...posture({ state: "idle", reason: "inactive", outside: "the caterer" }) }),

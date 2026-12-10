@@ -1,11 +1,11 @@
 import type { PanelTaskBoard, PanelTaskRow } from "@infinitary/contracts";
 import {
   closedPastWeek,
-  pinnedPastWeek,
   foldForSearch,
   NOW_GROUP_LABELS,
   type NowGroup,
   nowGroupOf,
+  pinnedPastWeek,
 } from "@infinitary/ui";
 import * as m from "./messages.generated";
 import {
