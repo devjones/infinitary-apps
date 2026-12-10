@@ -760,6 +760,18 @@ export class TaskEventStore {
     return row?.id;
   }
 
+  cardResolvedAs(taskId: string, cardId: string, action: string): boolean {
+    const row = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      `SELECT 1 AS found FROM task_events
+       WHERE kind = 'card_resolved' AND ref = ? AND task_id = ?
+       AND CASE WHEN json_valid(data_json) THEN json_extract(data_json, '$.action') END = ?
+       LIMIT 1`,
+    ).get(cardId, taskId, action);
+    return row !== undefined;
+  }
+
   latestAtOtherRef(taskId: string, kind: TaskEventKind, ref: string): number | undefined {
     const row = this.db
       .prepare(
