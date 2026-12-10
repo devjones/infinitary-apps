@@ -608,5 +608,99 @@ class PhoneScreensTest {
         until { computer.invokes.drop(before).any { it["channel"].text == PhoneRequest.`converse`.raw } }
         assertEquals("Check the tide table", computer.invokes.drop(before).last { it["channel"].text == PhoneRequest.`converse`.raw }["args"].list[0]["text"].text)
     }
+
+    /*
+     * The approved plan's pictures (INF-10335): each new screen in dark, Arabic, 200% text and a wide tablet beside the
+     * light compact pictures above. Each walk asserts the view it pictures is on screen, so a look that loses the view,
+     * such as a wide window without the sidebar's tabs, fails rather than picturing something else.
+     */
+
+    /** Opens Tasks or Activity: the strip's tab on a compact window, the sidebar's picker on a wide one. */
+    private fun openSide(tab: String) {
+        val strip = compose.onAllNodesWithTag(tab).fetchSemanticsNodes().isNotEmpty()
+        compose.onNodeWithTag(if (strip) tab else "sidebar-$tab").performClick()
+    }
+
+    /** Tasks, a search, and the record of a row the search keeps. */
+    private fun pictureTasksSearchAndRecord(look: String, dark: Boolean = false) {
+        val all = reading("several projects")
+        val search = reading("a search")
+        val board = all["board"]!!
+        val task = board["tasks"].list.first {
+            it["key"].text in keys(search) && it["waitingCardId"].text == null && it["parentId"].text == null
+        }
+        inReach(StandInComputer(mapOf(PhoneRequest.`board`.raw to board, PhoneRequest.`detail`.raw to task)), dark = dark)
+        openSide("tab-tasks")
+        compose.onNodeWithTag("task-${idOf(board, keys(all).first())}").assertIsDisplayed()
+        picture("tasks-$look")
+        compose.onNodeWithTag("tasks-search-open").performClick()
+        compose.onNodeWithTag("tasks-search").performTextInput(search["query"].text!!)
+        compose.onNodeWithTag("task-${task["id"].text}").assertIsDisplayed()
+        picture("tasks-search-$look")
+        compose.onNodeWithTag("task-${task["id"].text}").performClick()
+        compose.onNodeWithTag("task-record-title").assertTextEquals(task["title"].text!!)
+        picture("task-record-$look")
+    }
+
+    /** Activity narrowed to one project by the filter. */
+    private fun pictureActivity(look: String, dark: Boolean = false) {
+        val focused = projectFocus["kept"].list.single { it["focus"].text == "p-inf" }
+        inReach(StandInComputer(mapOf(PhoneRequest.`board`.raw to projectFocus["board"]!!, PhoneContract.feed to projectFocus["lines"]!!)), dark = dark)
+        openSide("tab-activity")
+        compose.onNodeWithTag("project-filter").performClick()
+        compose.onNodeWithTag("filter-p-inf").performClick()
+        until { compose.onAllNodesWithTag("focus-row").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText(focused["lines"].list.first().text!!).assertIsDisplayed()
+        picture("activity-focused-$look")
+    }
+
+    /** Home's message box with its last two rounds, then the conversation sheet those rounds open. */
+    private fun pictureMessageBoxAndConversation(look: String, dark: Boolean = false) {
+        val page = conversation["pages"].list[0]
+        val computer = StandInComputer(mapOf(
+            PhoneRequest.`lastTurn`.raw to conversation["lastTurn"]!!, PhoneRequest.`conversation`.raw to page,
+        ))
+        inReach(computer, dark = dark)
+        compose.onNodeWithText(conversation["lastTurn"]["you"].text!!).assertIsDisplayed()
+        picture("home-message-box-$look")
+        compose.onNodeWithTag("last-turn").performClick()
+        val oldest = page["rounds"].list.last()
+        until { computer.answer(); compose.onAllNodesWithTag("conversation-round-${oldest["id"].text}").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("conversation-sheet").assertIsDisplayed()
+        picture("conversation-$look")
+    }
+
+    /** Settings, then its Appearance page. */
+    private fun pictureSettings(look: String, dark: Boolean = false) {
+        inReach(StandInComputer(), dark = dark, appearance = PhoneAppearance(PreferencesSaved(context)))
+        compose.onNodeWithTag("settings-button").performClick()
+        compose.onNodeWithTag("settings-computer").assertIsDisplayed()
+        picture("settings-$look")
+        compose.onNodeWithTag("settings-appearance").performClick()
+        compose.onNodeWithTag("phone-theme").assertExists()
+        picture("settings-appearance-$look")
+    }
+
+    @Test @Config(qualifiers = "+night") fun tasksInDark() = pictureTasksSearchAndRecord("dark", dark = true)
+    @Test @Config(qualifiers = "+ar") fun tasksInArabic() = pictureTasksSearchAndRecord("arabic")
+    @Test @Config(fontScale = 2.0f) fun tasksAtTwiceTheTextSize() = pictureTasksSearchAndRecord("text-200")
+    @Test @Config(qualifiers = WIDE) fun tasksOnAWideTablet() = pictureTasksSearchAndRecord("wide")
+
+    @Test @Config(qualifiers = "+night") fun activityInDark() = pictureActivity("dark", dark = true)
+    @Test @Config(qualifiers = "+ar") fun activityInArabic() = pictureActivity("arabic")
+    @Test @Config(fontScale = 2.0f) fun activityAtTwiceTheTextSize() = pictureActivity("text-200")
+    @Test @Config(qualifiers = WIDE) fun activityOnAWideTablet() = pictureActivity("wide")
+
+    @Test @Config(qualifiers = "+night") fun messageBoxInDark() = pictureMessageBoxAndConversation("dark", dark = true)
+    @Test @Config(qualifiers = "+ar") fun messageBoxInArabic() = pictureMessageBoxAndConversation("arabic")
+    @Test @Config(fontScale = 2.0f) fun messageBoxAtTwiceTheTextSize() = pictureMessageBoxAndConversation("text-200")
+    @Test @Config(qualifiers = WIDE) fun messageBoxOnAWideTablet() = pictureMessageBoxAndConversation("wide")
+
+    @Test @Config(qualifiers = "+night") fun settingsInDark() = pictureSettings("dark", dark = true)
+    @Test @Config(qualifiers = "+ar") fun settingsInArabic() = pictureSettings("arabic")
+    @Test @Config(fontScale = 2.0f) fun settingsAtTwiceTheTextSize() = pictureSettings("text-200")
+    @Test @Config(qualifiers = WIDE) fun settingsOnAWideTablet() = pictureSettings("wide")
 }
 
+// A tablet held sideways, as the pictures' own Wide look (pictures/PictureVariant.kt) draws it.
+private const val WIDE = "w1280dp-h800dp-xhdpi"
