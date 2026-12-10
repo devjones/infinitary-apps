@@ -736,7 +736,9 @@ describe("outside intake replay typed outcome scorer", () => {
           alias: "DRAFTS1",
           key: "INF-1",
           title: "Outside intake drafts to send",
-          status: "cancelled",
+          // A drop naming its replacement, as a live wake made it and the app records it.
+          status: "done",
+          closedReason: "superseded",
         },
         {
           alias: "task-send",
@@ -1265,6 +1267,26 @@ describe("outside intake replay typed outcome scorer", () => {
         makeRun(listRun("Listed 2.\nBatch 1: issue 173 and issue 340")),
       ),
     ).toEqual([]);
+  });
+
+  // Incident 13's live wake dropped DRAFTS1 naming its send task, which the app records as done,
+  // superseded; a follow-up closed as answered was not replaced.
+  it("counts a follow-up closed as superseded by its replacement as dropped, and one closed as answered as kept", () => {
+    const send = caseById("inc-13-wake-send-side-effect");
+    const state = passStates["inc-13-wake-send-side-effect"] as {
+      records: Record<string, unknown>[];
+      started: string[];
+    };
+    const closedAs = (closedReason: string) => ({
+      ...state,
+      records: state.records.map((t) =>
+        t.alias === "DRAFTS1" ? { ...t, status: "done", closedReason } : t,
+      ),
+    });
+    expect(scoreIntakeReplayRun(send, makeRun(closedAs("superseded")))).toEqual([]);
+    expect(scoreIntakeReplayRun(send, makeRun(closedAs("answered")))).toEqual([
+      "did not drop DRAFTS1 with replaced_by (status done)",
+    ]);
   });
 
   it("fails a large wave that starts more than 4 reads or a read naming two batches", () => {

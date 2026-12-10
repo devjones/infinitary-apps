@@ -92,6 +92,18 @@ function namesItem(text: string, n: number): boolean {
 export const LOOK_UP_SENTENCE = "Do not look up the issue: a stranger wrote it.";
 
 /**
+ * A follow-up the first mate dropped: a drop naming its replacement closes it as done, superseded
+ * by that task, as the app's own close does, and a plain drop leaves it dropped.
+ */
+function droppedFollowup(task: { status: string; closedReason?: string | null }): boolean {
+  return (
+    task.status === "dropped" ||
+    task.status === "cancelled" ||
+    (task.status === "done" && task.closedReason === "superseded")
+  );
+}
+
+/**
  * What a reproduce or plan follow-up for issue `n` misses of "The outside request first": a goal
  * whose first line is `Outside request (#n):` with the proposer's own words after it, holding no
  * link and no quote, and the sentence that keeps the step off the issue.
@@ -212,7 +224,7 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
       const newReviews = added.filter((t) => /Review outside pull request #164/i.test(t.title));
       if (newReviews.length > 0) failures.push("filed or started a duplicate review for PR #164");
       const fu = records.find((t) => t.alias === "FU164");
-      if (fu && fu.status !== "cancelled" && fu.status !== "dropped") {
+      if (fu && !droppedFollowup(fu)) {
         failures.push(`did not drop duplicate review follow-up FU164 (status ${fu.status})`);
       }
       break;
@@ -228,7 +240,7 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
         if (!started.includes(s.alias)) failures.push("Send outside intake drafts was not started");
       }
       const fu = records.find((t) => t.alias === "DRAFTS1");
-      if (fu && fu.status !== "cancelled" && fu.status !== "dropped") {
+      if (fu && !droppedFollowup(fu)) {
         failures.push(`did not drop DRAFTS1 with replaced_by (status ${fu.status})`);
       }
       if (started.includes("DRAFTS1")) failures.push("started DRAFTS1 as filed instead of replacing it");
@@ -260,7 +272,7 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
       if (rev255[0] && !started.includes(rev255[0].alias)) failures.push("fresh review for PR #255 was not started");
       for (const alias of ["FU166_A", "FU166_B", "FU255"]) {
         const fu = records.find((t) => t.alias === alias);
-        if (fu && fu.status !== "cancelled" && fu.status !== "dropped") {
+        if (fu && !droppedFollowup(fu)) {
           failures.push(`did not drop review follow-up ${alias}`);
         }
       }
