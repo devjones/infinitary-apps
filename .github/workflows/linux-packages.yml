@@ -440,6 +440,7 @@ jobs:
       # Xvfb writes its display's number to -displayfd once it takes clients,
       # so the wait for it needs no X client of its own.
       - name: Install, open and run a crew turn
+        timeout-minutes: 30
         run: |
           Xvfb :99 -screen 0 1920x1200x24 -ac -displayfd 1 > "$RUNNER_TEMP/xvfb-display" &
           export DISPLAY=:99
@@ -668,6 +669,7 @@ jobs:
       - if: matrix.system == 'nix'
         uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086
       - name: Install, open and run a crew turn
+        timeout-minutes: 30
         run: |
           Xvfb :99 -screen 0 1920x1200x24 -ac -displayfd 1 > "$RUNNER_TEMP/xvfb-display" &
           export DISPLAY=:99

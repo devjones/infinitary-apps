@@ -665,6 +665,7 @@
         "!tests/detach-disk-image.test.ts",
         "!tests/apt-install.test.ts",
         "!tests/apt-next-mirror.test.ts",
+        "!tests/package-check-attempts.test.ts",
         "!tests/on-screen.test.ts",
         "!tests/wsl-evidence.test.ts",
         "!tests/wsl-over-ssh.test.ts",
