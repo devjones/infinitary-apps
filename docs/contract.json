@@ -171243,6 +171243,103 @@
           ]
         }
       },
+      "inf:working-copy:check-files": {
+        "effect": "read",
+        "request": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "object",
+              "properties": {
+                "task": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                },
+                "files": {
+                  "maxItems": 64,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096
+                      },
+                      "fileDigest": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      "commit": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "dirty": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "fileDigest",
+                      "commit",
+                      "dirty"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "task",
+                "files"
+              ]
+            }
+          ],
+          "items": false,
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "response": {
+          "type": "object",
+          "properties": {
+            "checks": {
+              "maxItems": 64,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "unchanged",
+                      "changed",
+                      "missing",
+                      "unknown"
+                    ]
+                  },
+                  "detail": {
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "state",
+                  "detail"
+                ]
+              }
+            }
+          },
+          "required": [
+            "checks"
+          ]
+        }
+      },
       "inf:working-copy:status": {
         "effect": "read",
         "request": {
@@ -171330,6 +171427,23 @@
                 "branch",
                 "head"
               ]
+            },
+            "folder": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "leftoverBranch": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
             },
             "unpushed": {
               "type": "object",
@@ -171520,6 +171634,10 @@
                 "task": {
                   "type": "string",
                   "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                },
+                "always": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [
@@ -171603,6 +171721,10 @@
                       "type": "null"
                     }
                   ]
+                },
+                "discard": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [

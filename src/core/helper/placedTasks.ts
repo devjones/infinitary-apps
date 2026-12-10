@@ -219,6 +219,16 @@ export class PlacedTasks {
     return placedTaskFolders(this.tasksDir, this.checked(task), this.worktreesDir);
   }
 
+  /**
+   * The task's folders the resource sample reads (docs/helper.md, "Running
+   * tasks' resource use"): its working copy only while one is there, as the
+   * home's sample names a task's working copy only while it holds one.
+   */
+  sampledFolders(task: string) {
+    const { work, ...folders } = this.folders(task);
+    return { taskId: task, ...folders, ...(existsSync(work) ? { work } : {}) };
+  }
+
   /** Discard staging copies after their consumer has received them, never source evidence. */
   async discardCardCopies(task: string, files: string[]): Promise<void> {
     const dir = this.folders(task).cards;

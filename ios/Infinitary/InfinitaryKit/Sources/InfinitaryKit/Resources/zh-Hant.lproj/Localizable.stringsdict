@@ -941,6 +941,20 @@
       <string>%3$@：%2$@ 已連同 %1$ld 項變更合併，每項變更一個提交。</string>
     </dict>
   </dict>
+  <key>feedComputerCopiesKept</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%2$@：%1$ld 個已關閉的任務因工作未能先儲存而保留了工作副本：%3$@。</string>
+    </dict>
+  </dict>
   <key>feedRepairsCapped</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

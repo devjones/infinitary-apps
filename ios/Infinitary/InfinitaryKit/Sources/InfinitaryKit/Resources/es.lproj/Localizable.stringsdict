@@ -1209,6 +1209,24 @@
       <string>%3$@: se fusionó %2$@ con %1$ld cambios, una confirmación por cada uno.</string>
     </dict>
   </dict>
+  <key>feedComputerCopiesKept</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%2$@: %1$ld tarea cerrada conserva su copia de trabajo porque su trabajo no se pudo guardar antes: %3$@.</string>
+      <key>many</key>
+      <string>%2$@: %1$ld de tareas cerradas conservan sus copias de trabajo porque su trabajo no se pudo guardar antes: %3$@.</string>
+      <key>other</key>
+      <string>%2$@: %1$ld tareas cerradas conservan sus copias de trabajo porque su trabajo no se pudo guardar antes: %3$@.</string>
+    </dict>
+  </dict>
   <key>feedRepairsCapped</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

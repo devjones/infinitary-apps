@@ -49,7 +49,7 @@ import {
   tailscaleOrders,
   tailscaleTargetsOf,
 } from "@shared/tailscale";
-import { placedTaskFolders, worktreesDirOf } from "@shared/work";
+import { worktreesDirOf } from "@shared/work";
 import { browserOrders, isBrowserOrderChannel } from "@shared/workBrowsers";
 import {
   downloadOrders,
@@ -632,11 +632,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         { path: placedTasks.tasksDir, location: { kind: "task-area" } },
         { path: worktreesDirOf(dataDir), location: { kind: "work-area" } },
       ],
-      tasks: () =>
-        placedTasks.open().map((task) => ({
-          taskId: task,
-          ...placedTaskFolders(placedTasks.tasksDir, task),
-        })),
+      tasks: () => placedTasks.open().map((task) => placedTasks.sampledFolders(task)),
     },
     repeat: restClock.every,
     observed: (observation, processes, started, window, cpuWindow) =>

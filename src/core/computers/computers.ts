@@ -27,6 +27,7 @@ import type { ComputerSignIns, SignInPlace } from "@shared/signIns";
 import type { ContractChangeName } from "../connection/contractChanges";
 import type { AuthInteractionBridge } from "../pi/piAuth";
 import type { TaskRecord } from "../storage/taskRecords";
+import { TaskService } from "../tasks/taskService";
 import { copyKeeper } from "../workspace/copyKeeper";
 import { REMOTE_TIMEOUT_MS } from "../workspace/git";
 import type { WorkspacePaths, WorkspaceService } from "../workspace/workspaceService";
@@ -266,7 +267,10 @@ export function homeCopiesOf(
   tasks: { get: (taskId: string) => TaskRecord | undefined },
   workspace: HomeCopiesWorkspace & Pick<WorkspaceService, "workspaceAt">,
 ): ComputerCopiesSide {
-  return homeCopies(workspace, recordedCopy(tasks, workspace));
+  return homeCopies(workspace, recordedCopy(tasks, workspace), (taskId) => {
+    const record = tasks.get(taskId);
+    return record !== undefined && TaskService.isClosed(record);
+  });
 }
 
 /**

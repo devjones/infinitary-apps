@@ -994,12 +994,17 @@ The home's own working copies and each computer's that runs work go by the same 
 
 - **What a copy holds that never merged** has one reading (`unmergedWork`, `src/core/workspace/unmergedWork.ts`): its uncommitted edits, tracked or untracked, and the commits of its checkout and of its task branch that are on neither the main line nor in the commit its work was kept in.
   The home's close, a discard's warning, `inf:working-copy:status` and `retire`, the leftover rules and uninstalling a computer that runs work all read it there (`holdsUnmergedWork`).
-- **Removing a copy** at a task's close or in a leftover pass has one rule (`retireCopy`, `src/core/computers/copies.ts`), over the copies side of the computer port (`ComputerCopiesSide`: list, status, keep, take, retire): what never merged is saved as one commit where the copy is, that commit is brought to the home's repository, and only then is the copy removed, by a side that checks first it holds nothing beyond the kept commit (`refuseUnkeptWork`).
+- **A copy's shape** is one typed reading built by one function on every computer (`copyShapeOf`, `src/core/computers/copies.ts`) and read through the port's copies side (`shape`): its folder, null for a task branch left with no folder, what it holds unmerged, whether its task closed and it is still there, kept after a failed save, and that leftover branch.
+  A task branch whose folder a removal cut short left behind is a copy on every computer: the home's side reads its record's branch, and a computer that runs work finds such branches in its repositories each time it starts and lists them in its roster as working copies.
+- **Removing a copy** at a task's close or in a leftover pass has one rule (`retireCopy`, `src/core/computers/copies.ts`), over the copies side of the computer port (`ComputerCopiesSide`: list, status, shape, keep, take, retire, discard): what never merged is saved as one commit where the copy is, that commit is brought to the home's repository, and only then is the copy removed, by a side that checks first it holds nothing beyond the kept commit (`refuseUnkeptWork`).
   A save that fails, a copy holding work the save did not, or a kept commit with no repository at the home keeps the copy as it was.
   The home's side answers by direct calls (`homeCopies`, `src/core/computers/homeCopies.ts`); another computer's by orders over the connection (`PlacedCopies.copiesOn`).
-  The other removals keep their own owners and do not go through it: a person's discard, a start that failed before the task ran, a purge and a project's move.
-- **A closed task's copy** goes by that rule wherever it is, and the record follows the same way (`retireClosedCopy`, `src/core/computers/copyClose.ts`): removed with a quiet note naming what was saved first, or kept with a feed line at the home; a copy on another computer that is kept is tried again the next time that computer is back.
-  An answer task's work is saved first like any other task's.
+  A branch with no folder goes by the same rule, its branch deleted where the folder would have been removed.
+  A person's discard of a copy the rule kept goes through the side's `discard`, which removes it with what it holds; the other removals keep their own owners: a start that failed before the task ran, a purge and a project's move.
+- **A closed task's copy** goes by that rule wherever it is, and the record follows the same way (`retireClosedCopy`, `src/core/computers/copyClose.ts`): removed with a quiet note naming what was saved first, or kept with the same feed line on either computer, "working copy kept - its work could not be saved first; discard to remove it", said once at its close.
+  A kept copy is listed once in the feed at the next boot here, or, for one on a computer that runs work, at the first contact with that computer since this Mac started, and the person's drop of the closed task removes it on either computer.
+  A copy on another computer that is kept is tried again the next time that computer is back, and a save the link cut off is no failed save: nothing is said, and the next contact tries again.
+  An answer task's work is saved first like any other task's, and a superseded attempt's is saved even when all of it merged, so its stronger-model retry's brief names a kept ref that exists.
 - **An empty folder** a task left, such as one a failed `worktree add` leaves, holds nothing and is removed on either computer.
 - **The copy keeper** (`WorkspaceService`) is built on each computer by one function (`copyKeeper`, `src/core/workspace/copyKeeper.ts`) whose naming rule, known hosts, pool of warm copies and fetch timeout are each required.
   A computer that runs work states no naming rule: the naming runbook lives at the home, and a commit made there is a kept save the home reads, never a change it publishes.
@@ -1044,7 +1049,13 @@ The home's own working copies and each computer's that runs work go by the same 
   Once the task's conversation is closed for good, `inf:working-copy:keep` saves what the working copy holds that never merged - uncommitted edits, its checkout's commits and its branch's - as one commit on the task's kept ref, as the home saves its own.
   The task's branch is the one marked as the task's, or `fm/task-<task>`, wherever the checkout points, as a reviewer's checks out the version it reads.
   A keep reads the working copy each time it is asked, never from `orders.jsonl`, and a kept commit that already holds all of it is the answer again; once nothing is unmerged, a commit an earlier keep saved here is the answer, so the home takes it first.
+  With `always`, a keep saves a commit even when nothing is unmerged, as a superseded attempt's is.
   `inf:working-copy:retire` deletes the working copy only when the commit it names is the one kept here and holds every commit of the checkout and the branch that never merged, or, with none, when nothing is unmerged; the copy goes to the pool or the trash, and its branch, kept ref and bundles go with it.
+  With `discard`, the person's own discard, it deletes them with whatever they hold, refused while the conversation is open.
+  A task branch with no folder answers each of these as a working copy does: status names no folder and the branch as left over, and a retire deletes the branch.
+  `always`, `discard`, `folder`, `leftoverBranch` and `inf:working-copy:check-files` come with `working-copy-shape.md`, and the home sends them only to a computer that lists it; an older computer's copy is named by the roster's folder, saves only what is unmerged, and refuses a discard in words asking for its update.
+- **Checking a kept source's file.**
+  `inf:working-copy:check-files` checks each file a kept knowledge source names in the task's working copy here, by the one check the home makes of its own (`checkFile`, `src/core/knowledge/sources.ts`), and answers unknown with no copy here.
 - **An artifact.**
   `inf:working-copy:artifact` takes an artifact the home downloaded in pieces, outside the working copy, and once every byte is there and its digest matches writes it where the home writes one, with the same rules (`writeArtifact`, `src/core/workspace/artifacts.ts`): `.infinitary-artifacts/run-<run>/artifact-<id>.zip`, each folder refused when it is a link, never over a file already there.
   A computer on a contract before 8.4 writes it under `.firstmate-artifacts/`, and the home names that path to its crewmate.
@@ -1079,11 +1090,14 @@ The home's own working copies and each computer's that runs work go by the same 
   A crewmate there calls `read_workflow` as one here does (`inf:work:read-workflow`), and the home reads the run through the project's own forge: with `runId` alone the short read, whose run watch wakes the crewmate there (`docs/forge.md`, "The run watch"), and with `jobId` that job's log.
 - **Discarding.**
   A discard asks that computer what the working copy holds; while it is out of reach nobody can tell, so the discard asks for confirmation.
+  Dropping a closed task whose copy there was kept removes it there with what it holds (`PlacedCopies.discard`); while that computer is out of reach, or not yet updated, the drop is refused in words saying which, and the record keeps naming the copy.
 - **Closing.**
   When the record closes, the conversation there closes for good, then that computer keeps the task's unmerged work, the kept commit comes home as a bundle and is fetched into the task's kept ref here, and only then is the working copy deleted there, with this Mac's copy of the branch.
   The record's working copy is then removed, and its timeline says "working copy on Mac mini removed - its 1 commit not in yet and uncommitted edits saved here first".
   While that computer is out of reach the working copy waits there, and the next time it is back each closed task's working copy goes the same way; a step that fails is tried again then.
   Every placed task's work is kept, an answer task's included.
+  A stronger-model retry waits for its predecessor's copy there to be saved and its kept commit fetched here before it starts (`PlacedSessions.retireClosedCopy`), and its brief names that kept ref; while the predecessor's computer is out of reach the retry starts without waiting for that save.
+  A retry that itself runs on a computer that runs work gets that kept commit carried into its copy there first, as a part's starting work is, and its brief names the ref there (`CrewBrief.carryPreviousWork`); while the retry's own computer is out of reach, its start waits for that computer to be back.
 
 **Leftovers** (`PlacedCopies.retireLeftover`).
 A computer can hold a working copy and a task folder for a task this Mac no longer records there: a fresh start that failed after that computer made the working copy, a purge, or a task set to run elsewhere after a start there failed and before it ran.

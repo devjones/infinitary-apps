@@ -1209,6 +1209,24 @@
       <string>%3$@: %2$@ foi mesclado com %1$ld alterações, um commit para cada uma.</string>
     </dict>
   </dict>
+  <key>feedComputerCopiesKept</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%2$@: %1$ld tarefa fechada mantém sua cópia de trabalho porque o trabalho dela não pôde ser salvo antes: %3$@.</string>
+      <key>many</key>
+      <string>%2$@: %1$ld de tarefas fechadas mantêm suas cópias de trabalho porque o trabalho delas não pôde ser salvo antes: %3$@.</string>
+      <key>other</key>
+      <string>%2$@: %1$ld tarefas fechadas mantêm suas cópias de trabalho porque o trabalho delas não pôde ser salvo antes: %3$@.</string>
+    </dict>
+  </dict>
   <key>feedRepairsCapped</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

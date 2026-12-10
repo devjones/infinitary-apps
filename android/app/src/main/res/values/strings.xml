@@ -1973,6 +1973,10 @@
     <string name="feedClaudeBypassWithheld">a Claude Code policy leaves this crewmate neither permission bypass nor auto mode, so it cannot run commands or edit files</string>
     <string name="feedComputerControlOff">%1$s can no longer control your first mate.%2$s</string>
     <string name="feedComputerControlOn">%1$s can control your first mate now.%2$s</string>
+    <plurals name="feedComputerCopiesKept">
+        <item quantity="one">%2$s: %1$s closed task keeps its working copy because its work could not be saved first: %3$s.</item>
+        <item quantity="other">%2$s: %1$s closed tasks keep their working copies because their work could not be saved first: %3$s.</item>
+    </plurals>
     <string name="feedComputerJoinedControlOnly">%2$s joined. It can control your first mate and takes no work. Your first mate\'s tasks and conversation stay on %1$s.</string>
     <string name="feedComputerJoinedControlOnlyLocal">%2$s joined. It can control your first mate and takes no work. Your first mate\'s tasks and conversation stay on %1$s. It reached %1$s on this network.</string>
     <string name="feedComputerJoinedControlOnlyPrivate">%2$s joined. It can control your first mate and takes no work. Your first mate\'s tasks and conversation stay on %1$s. It reached %1$s on your private network.</string>

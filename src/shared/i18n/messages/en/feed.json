@@ -67,6 +67,11 @@
   "feedClaudeBypassWithheld": "a Claude Code policy leaves this crewmate neither permission bypass nor auto mode, so it cannot run commands or edit files",
   "feedComputerControlOff": "{name} can no longer control your first mate.{where}",
   "feedComputerControlOn": "{name} can control your first mate now.{where}",
+  "feedComputerCopiesKept": {
+    "plural": "count",
+    "one": "{name}: {count} closed task keeps its working copy because its work could not be saved first: {titles}.",
+    "other": "{name}: {count} closed tasks keep their working copies because their work could not be saved first: {titles}."
+  },
   "feedComputerJoinedControlOnly": "{name} joined. It can control your first mate and takes no work. Your first mate's tasks and conversation stay on {computer}.",
   "feedComputerJoinedControlOnlyLocal": "{name} joined. It can control your first mate and takes no work. Your first mate's tasks and conversation stay on {computer}. It reached {computer} on this network.",
   "feedComputerJoinedControlOnlyPrivate": "{name} joined. It can control your first mate and takes no work. Your first mate's tasks and conversation stay on {computer}. It reached {computer} on your private network.",

@@ -61762,6 +61762,118 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${name} can control your first mate now.${where}`;
   }
+  function feedComputerCopiesKept(input2) {
+    const count = formatNumber(input2.count);
+    const name = input2.name;
+    const titles = input2.titles;
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `${name}: ${count} مهمة مغلقة تحتفظ بنسخ عملها لأن عملها تعذّر حفظه أولًا: ${titles}.`;
+          case "one":
+            return `${name}: مهمة مغلقة واحدة تحتفظ بنسخة عملها لأن عملها تعذّر حفظه أولًا: ${titles}.`;
+          case "two":
+            return `${name}: مهمتان مغلقتان تحتفظان بنسختي عملهما لأن عملهما تعذّر حفظه أولًا: ${titles}.`;
+          case "few":
+            return `${name}: ${count} مهام مغلقة تحتفظ بنسخ عملها لأن عملها تعذّر حفظه أولًا: ${titles}.`;
+          case "many":
+            return `${name}: ${count} مهمة مغلقة تحتفظ بنسخ عملها لأن عملها تعذّر حفظه أولًا: ${titles}.`;
+          default:
+            return `${name}: ${count} مهمة مغلقة تحتفظ بنسخ عملها لأن عملها تعذّر حفظه أولًا: ${titles}.`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${name}: ${count} geschlossene Aufgabe behält ihre Arbeitskopie, weil ihre Arbeit nicht zuerst gesichert werden konnte: ${titles}.`;
+          default:
+            return `${name}: ${count} geschlossene Aufgaben behalten ihre Arbeitskopien, weil ihre Arbeit nicht zuerst gesichert werden konnte: ${titles}.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${name}: ${count} tarea cerrada conserva su copia de trabajo porque su trabajo no se pudo guardar antes: ${titles}.`;
+          case "many":
+            return `${name}: ${count} de tareas cerradas conservan sus copias de trabajo porque su trabajo no se pudo guardar antes: ${titles}.`;
+          default:
+            return `${name}: ${count} tareas cerradas conservan sus copias de trabajo porque su trabajo no se pudo guardar antes: ${titles}.`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${name} : ${count} tâche fermée garde sa copie de travail, car son travail n’a pas pu être enregistré d’abord : ${titles}.`;
+          case "many":
+            return `${name} : ${count} de tâches fermées gardent leurs copies de travail, car leur travail n’a pas pu être enregistré d’abord : ${titles}.`;
+          default:
+            return `${name} : ${count} tâches fermées gardent leurs copies de travail, car leur travail n’a pas pu être enregistré d’abord : ${titles}.`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${name}: 閉じたタスク ${count} 件は、作業を先に保存できなかったため作業コピーを残しています: ${titles}。`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${name}: 닫힌 작업 ${count}개는 작업을 먼저 저장할 수 없어서 작업 사본을 그대로 두고 있어요: ${titles}.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${name}: ${count} tarefa fechada mantém sua cópia de trabalho porque o trabalho dela não pôde ser salvo antes: ${titles}.`;
+          case "many":
+            return `${name}: ${count} de tarefas fechadas mantêm suas cópias de trabalho porque o trabalho delas não pôde ser salvo antes: ${titles}.`;
+          default:
+            return `${name}: ${count} tarefas fechadas mantêm suas cópias de trabalho porque o trabalho delas não pôde ser salvo antes: ${titles}.`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${name}: ${count} закрытая задача сохраняет рабочую копию, потому что её работу не удалось сначала сохранить: ${titles}.`;
+          case "few":
+            return `${name}: ${count} закрытые задачи сохраняют рабочие копии, потому что их работу не удалось сначала сохранить: ${titles}.`;
+          case "many":
+            return `${name}: ${count} закрытых задач сохраняют рабочие копии, потому что их работу не удалось сначала сохранить: ${titles}.`;
+          default:
+            return `${name}: ${count} закрытой задачи сохраняют рабочие копии, потому что их работу не удалось сначала сохранить: ${titles}.`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${name}: ${count} tác vụ đã đóng giữ lại bản sao làm việc vì công việc của chúng chưa lưu được trước: ${titles}.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${name}：${count} 个已关闭的任务因工作未能先保存而保留了工作副本：${titles}。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${name}：${count} 個已關閉的任務因工作未能先儲存而保留了工作副本：${titles}。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${name}: ${count} çļöšéð ţášķ ķééþš îţš ŵöŕķîñĝ çöþý ƀéçáûšé îţš ŵöŕķ çöûļð ñöţ ƀé šáṽéð ƒîŕšţ: ${titles}. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[${name}: ${count} çļöšéð ţášķš ķééþ ţĥéîŕ ŵöŕķîñĝ çöþîéš ƀéçáûšé ţĥéîŕ ŵöŕķ çöûļð ñöţ ƀé šáṽéð ƒîŕšţ: ${titles}. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${name}‮: ‬${count}‮ closed task keeps its working copy because its work could not be saved first: ‬${titles}‮.‬`;
+          default:
+            return `${name}‮: ‬${count}‮ closed tasks keep their working copies because their work could not be saved first: ‬${titles}‮.‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${name}: ${count} closed task keeps its working copy because its work could not be saved first: ${titles}.`;
+      default:
+        return `${name}: ${count} closed tasks keep their working copies because their work could not be saved first: ${titles}.`;
+    }
+  }
   function feedComputerJoinedControlOnly(input2) {
     const computer = input2.computer;
     const name = input2.name;
@@ -198730,6 +198842,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedClaudeBypassWithheld,
     feedComputerControlOff,
     feedComputerControlOn,
+    feedComputerCopiesKept,
     feedComputerJoinedControlOnly,
     feedComputerJoinedControlOnlyLocal,
     feedComputerJoinedControlOnlyPrivate,
@@ -204383,6 +204496,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedClaudeBypassWithheld": [],
     "feedComputerControlOff": ["name", "where"],
     "feedComputerControlOn": ["name", "where"],
+    "feedComputerCopiesKept": ["count", "name", "titles"],
     "feedComputerJoinedControlOnly": ["computer", "name"],
     "feedComputerJoinedControlOnlyLocal": ["computer", "name"],
     "feedComputerJoinedControlOnlyPrivate": ["computer", "name"],

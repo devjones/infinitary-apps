@@ -69,6 +69,12 @@
   "feedClaudeBypassWithheld": "uma política do Claude Code não deixa a este tripulante nem o bypass de permissões nem o modo automático, então ele não pode executar comandos nem editar arquivos",
   "feedComputerControlOff": "{name} não pode mais controlar seu imediato.{where}",
   "feedComputerControlOn": "{name} já pode controlar seu imediato.{where}",
+  "feedComputerCopiesKept": {
+    "plural": "count",
+    "one": "{name}: {count} tarefa fechada mantém sua cópia de trabalho porque o trabalho dela não pôde ser salvo antes: {titles}.",
+    "many": "{name}: {count} de tarefas fechadas mantêm suas cópias de trabalho porque o trabalho delas não pôde ser salvo antes: {titles}.",
+    "other": "{name}: {count} tarefas fechadas mantêm suas cópias de trabalho porque o trabalho delas não pôde ser salvo antes: {titles}."
+  },
   "feedComputerJoinedControlOnly": "{name} entrou. Ele pode controlar seu imediato e não aceita trabalho. As tarefas e a conversa do seu imediato ficam em {computer}.",
   "feedComputerJoinedControlOnlyLocal": "{name} entrou. Ele pode controlar seu imediato e não aceita trabalho. As tarefas e a conversa do seu imediato ficam em {computer}. Ele chegou a {computer} por esta rede.",
   "feedComputerJoinedControlOnlyPrivate": "{name} entrou. Ele pode controlar seu imediato e não aceita trabalho. As tarefas e a conversa do seu imediato ficam em {computer}. Ele chegou a {computer} pela sua rede privada.",

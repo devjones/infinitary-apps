@@ -49,7 +49,6 @@ export const PARTS = [
   "accounts-shape",
   "accounts-readers",
   "session-proxy",
-  "copy-shape",
   "policy-shape",
   "older-waits",
   "secrets-there",

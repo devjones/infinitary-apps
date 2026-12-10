@@ -127,6 +127,12 @@ export const PLACED_COPY_CHUNK_BYTES = 4 * 1024 * 1024;
  */
 export const SESSION_COPY_FROM_MAX = 1024;
 
+/**
+ * The most kept files one `inf:working-copy:check-files` order names; the
+ * home sends a read's files past it in the next order.
+ */
+export const CHECKED_FILES_MAX_PER_ORDER = 64;
+
 /** A card picture's or project font's bytes, base64: room for the card tool's 8 MiB cap. */
 const PICTURE_DATA_MAX_CHARS = 11_200_000;
 
@@ -1450,6 +1456,38 @@ export const workOrders = {
         .optional(),
     }),
   },
+  /**
+   * Kept knowledge sources that name a file, each checked against the file
+   * in the task's working copy there (`working-copy-shape.md`), in order.
+   */
+  "inf:working-copy:check-files": {
+    effect: "read",
+    request: z.tuple([
+      z.object({
+        task: placedTaskIdSchema,
+        files: z
+          .array(
+            z.object({
+              path: z.string().min(1).max(4096),
+              fileDigest: z.string().regex(/^[0-9a-f]{64}$/),
+              commit: z.string().min(1).max(64).nullable(),
+              dirty: z.boolean(),
+            }),
+          )
+          .max(CHECKED_FILES_MAX_PER_ORDER),
+      }),
+    ]),
+    response: z.object({
+      checks: z
+        .array(
+          z.object({
+            state: z.enum(["unchanged", "changed", "missing", "unknown"]),
+            detail: z.string().max(2000),
+          }),
+        )
+        .max(64),
+    }),
+  },
   /** Whether the working copy holds edits or commits that never merged. */
   "inf:working-copy:status": {
     effect: "read",
@@ -1470,6 +1508,14 @@ export const workOrders = {
       origin: z.string().max(4096).nullable().optional(),
       /** Its checkout; absent from a computer on an older contract, and when no copy is there. */
       checkedOut: checkedOutSchema.optional(),
+      /**
+       * The working copy's folder there; null when only its task branch is
+       * left (`leftoverBranch`). Absent from a computer on an older contract
+       * (`working-copy-shape.md`), and when no copy is there.
+       */
+      folder: z.string().min(1).max(4096).nullable().optional(),
+      /** The task branch left with no folder beside it, which a removal cut short. */
+      leftoverBranch: z.string().min(1).max(255).optional(),
       /**
        * The commits its checkout holds past `pushed`; absent when none are,
        * when `pushed` is not in the working copy or was not asked, and from
@@ -1525,17 +1571,23 @@ export const workOrders = {
    */
   "inf:working-copy:keep": {
     effect: "change",
-    request: ordered({}),
+    /**
+     * `always`: save one commit even when nothing is unmerged, as a
+     * stronger-model retry's brief names it (`working-copy-shape.md`).
+     */
+    request: ordered({ always: z.literal(true).optional() }),
     response: z.object({ kept: keptWorkSchema.nullable() }),
   },
   /**
    * Deletes the task's working copy there, once its kept work is at home:
    * `kept` names the commit the home holds, and must be the one the keep
-   * answered; with null, nothing may be unmerged.
+   * answered; with null, nothing may be unmerged. `discard`: the person's
+   * own discard of a kept copy, removed with whatever it holds
+   * (`working-copy-shape.md`).
    */
   "inf:working-copy:retire": {
     effect: "change",
-    request: ordered({ kept: commitSchema.nullable() }),
+    request: ordered({ kept: commitSchema.nullable(), discard: z.literal(true).optional() }),
     response: doneSchema,
   },
   /**

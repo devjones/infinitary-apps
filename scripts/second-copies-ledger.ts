@@ -47,7 +47,7 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/changePresentations.ts": [stands("owns", FILES_THERE, 1)],
     "src/core/orchestrator/changePublication.ts": [stands("one record", BRANCH_HOME, 5)],
     "src/core/orchestrator/checkedOutHead.ts": [stands("one record", BRANCH_HOME, 2)],
-    "src/core/orchestrator/crewBrief.ts": [stands("owns", "the brief names the folders and files of the computer that runs the task", 7)],
+    "src/core/orchestrator/crewBrief.ts": [stands("owns", "the brief names the folders and files of the computer that runs the task", 8)],
     "src/core/orchestrator/computerMoveEligibility.ts": [stands("link", MOVES, 7)],
     "src/core/orchestrator/crewFacts.ts": [
       stands("link", "a task on another computer is read from the copy the home keeps of its conversation, which that computer reports over the connection", 2),
@@ -82,6 +82,7 @@ export const LEDGER: Ledger = {
       stands("owns", TOOLS_THERE, 9),
       stands("older", "a computer takes knowledge tools and merge-card calls only where its contract lists the change that adds them", 2),
       stands("one record", "the first mate runs only at the home, so a policy met there names the first mate, and one met on another computer names that computer", 1),
+      stands("owns", FILES_THERE, 1),
     ],
     "src/core/orchestrator/crewTurns.ts": [
       stands("owns", "a computer that runs a task installs its dependencies in the working copy it holds", 1),
@@ -95,7 +96,9 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/crewWatch.ts": [
       stands("link", "a quiet turn on another computer asks that computer first, and its alert goes once that computer answers", 1),
     ],
-    "src/core/orchestrator/doneClose.ts": [merges("copy-shape", 1)],
+    "src/core/orchestrator/doneClose.ts": [
+      stands("owns", "a close reads the working copy on the computer the task's record names, wherever it holds one", 1),
+    ],
     "src/core/orchestrator/homeCrew.ts": [
       stands("link", "a computer's load line is confirmed from that computer over the connection, and this Mac's is keyed by null", 1),
       stands("older", "a computer reads its load line only when its contract has the load reading", 1),
@@ -354,6 +357,7 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/homeChangeDelivery.ts": [stands("one record", BRANCH_HOME, 10)],
     "src/core/orchestrator/homeCrew.ts": [stands("link", HANDS_IN_ADAPTER, 6)],
     "src/core/orchestrator/noticeWakes.ts": [stands("one record", NULL_IS_HOME, 1)],
+    "src/core/orchestrator/settleHost.ts": [stands("link", HANDS_IN_ADAPTER, 1)],
     "src/core/orchestrator/starts.ts": [stands("owns", "a task on a computer that runs work has its working copy prepared there by that computer", 9)],
     "src/core/orchestrator/workflowEvidence.ts": [stands("owns", FILES_THERE, 1)],
     "src/core/routing/homeRouting.ts": [merges("accounts-shape", 4)],
@@ -362,8 +366,11 @@ export const LEDGER: Ledger = {
     "src/core/services.ts": [stands("link", HANDS_IN_ADAPTER, 16)],
     "src/core/storage/askStore.ts": [stands("one record", NULL_IS_HOME, 1)],
     "src/core/storage/settingsStore.ts": [stands("one record", NULL_IS_HOME, 1)],
-    "src/core/tasks/closedTaskFiles.ts": [merges("copy-shape", 8)],
-    "src/core/tasks/homeTaskFiles.ts": [merges("copy-shape", 12)],
+    "src/core/tasks/closedTaskFiles.ts": [stands("owns", FILES_THERE, 8)],
+    "src/core/tasks/homeTaskFiles.ts": [
+      stands("link", HANDS_IN_ADAPTER, 3),
+      stands("link", "files a closed task kept on another computer are swept when that computer is back in reach", 9),
+    ],
     "src/core/tasks/taskStarts.ts": [stands("owns", "a task on a computer that runs work has its working copy there, none here", 1)],
     "src/renderer/src/character/crew/computers.ts": [stands("one record", "the crew drawing places each task at the computer its record names, and the home for none", 6)],
     "src/renderer/src/design/core/TaskResourceUse.tsx": [stands("one record", NULL_IS_HOME, 1)],
