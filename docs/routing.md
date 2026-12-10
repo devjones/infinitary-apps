@@ -262,10 +262,10 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   One predicate, `servesModels`, answers for every reader.
   A spent allowance is not withheld: its pushed `rejected` reading is a zero window until the reset, read like any other headroom.
   A task served from a weaker slot than it asked for says so in the feed (`downgradeLine` in `src/core/orchestrator/starts.ts`), and the line names the cause from typed facts.
-  `Router.preview` reruns the same ladder with the withheld accounts' models back in the pool (`AccountVault.withheldModels`); when that run serves the slot asked for from one of them, the route carries its provider and the account's reason (`RouteResult.withheld`, also a line in the routing reasons).
+  `Router.preview` reruns the same ladder with the withheld accounts' models back in the pool (`AccountVault.withheldModels` here, a computer's pool's own `withheld` list there), each with a catalog row of its own when its account read none; when that run serves the slot asked for from one of them, the route carries its provider and the account's reason (`RouteResult.withheld`, also a line in the routing reasons), and on a computer that runs work the computer's name.
   The line then says that provider's models in the slot are paused until you sign in again, while it refuses your sign-in, or because it cannot run on this computer.
   With no withheld cause, a task whose pictures that slot's models cannot read gets a line saying so (`RouteResult.picturesUnread`, "Pictures" above).
-  Otherwise, including when the withheld model's own allowance is spent, the line says that slot's models have used up their allowance; a computer's own pool carries no withheld cause.
+  Otherwise, including when the withheld model's own allowance is spent, the line says that slot's models have used up their allowance.
 - **A move leaves a provider out** (INF-849): `withoutProvider` removes one provider from what may serve - the available models, a computer's unlisted ones and the pins - with no fallback to it, unlike R9's `avoidProvider`, and adds a reason line naming it.
   A started task moving off the provider that failed it routes this way on its own shape, and finds nothing when only that provider serves (`docs/task-record.md`, "Moving a started task to another provider").
 - **Why this model** (FI3-427, captain's pick 2026-10-01): the task record says why its model was chosen, under its Why this model disclosure since INF-1714 (`docs/crew-orbits.md` "The summary").
