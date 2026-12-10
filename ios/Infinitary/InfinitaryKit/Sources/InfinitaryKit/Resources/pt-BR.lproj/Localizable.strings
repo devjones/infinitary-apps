@@ -507,7 +507,8 @@
 "batchesPanelTryAgain" = "Tentar de novo";
 "batchesPanelTryAgainEffect" = "Tentar de novo combina o lote novamente e roda todas as verificações outra vez.";
 "batchesPanelWaitingHeading" = "esperando";
-"batchesPanelWaitsAfter" = "Espera %1$@ ser mesclada primeiro";
+"batchesPanelWaitsAfter" = "Entra logo depois de %1$@, sobre a qual foi construída";
+"batchesPanelWaitsBase" = "Aguarda %1$@ antes de ser verificada para o próximo lote";
 "batchesPanelWaitsBatch" = "Entra no lote depois do #%1$@";
 "batchesPanelWaitsFits" = "Encaixa no próximo lote";
 "batchesPanelWaitsFitsAfter" = "Encaixa no próximo lote logo atrás de %1$@";

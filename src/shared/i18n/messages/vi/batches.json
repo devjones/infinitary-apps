@@ -117,6 +117,10 @@
     "plural": "count",
     "other": "{count} đang chờ sửa chữa"
   },
+  "batchesPanelPracticeWaitsFor": {
+    "plural": "count",
+    "other": "{count} đang chờ {key}"
+  },
   "batchesPanelRepairing": "đang sửa {duration}",
   "batchesPanelRerunPassed": "chạy lại đã đạt",
   "batchesPanelResume": "Tiếp tục",
@@ -148,7 +152,8 @@
     "other": "{count} đang chờ"
   },
   "batchesPanelWaitingHeading": "đang chờ",
-  "batchesPanelWaitsAfter": "Chờ {key} gộp trước",
+  "batchesPanelWaitsAfter": "Đi ngay sau {key}, thay đổi mà nó được xây dựng trên đó",
+  "batchesPanelWaitsBase": "Chờ {key} trước khi được kiểm tra cho lô tiếp theo",
   "batchesPanelWaitsBatch": "Vào lô sau #{number}",
   "batchesPanelWaitsFits": "Khớp với lô tiếp theo",
   "batchesPanelWaitsFitsAfter": "Khớp với lô tiếp theo ngay sau {key}",

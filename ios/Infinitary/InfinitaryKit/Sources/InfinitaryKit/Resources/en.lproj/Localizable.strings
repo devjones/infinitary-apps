@@ -507,7 +507,8 @@
 "batchesPanelTryAgain" = "Try again";
 "batchesPanelTryAgainEffect" = "Try again combines the batch again and runs every check over.";
 "batchesPanelWaitingHeading" = "waiting";
-"batchesPanelWaitsAfter" = "Waits for %1$@ to merge first";
+"batchesPanelWaitsAfter" = "Goes right behind %1$@, which it is built on";
+"batchesPanelWaitsBase" = "Waits for %1$@ before it is checked for the next batch";
 "batchesPanelWaitsBatch" = "Joins the batch after #%1$@";
 "batchesPanelWaitsFits" = "Fits for the next batch";
 "batchesPanelWaitsFitsAfter" = "Fits for the next batch right behind %1$@";

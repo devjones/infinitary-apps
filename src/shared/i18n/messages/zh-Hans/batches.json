@@ -117,6 +117,10 @@
     "plural": "count",
     "other": "{count} 项等待修复"
   },
+  "batchesPanelPracticeWaitsFor": {
+    "plural": "count",
+    "other": "{count} 项等待 {key}"
+  },
   "batchesPanelRepairing": "修复中 {duration}",
   "batchesPanelRerunPassed": "重新运行已通过",
   "batchesPanelResume": "恢复",
@@ -148,7 +152,8 @@
     "other": "{count} 个等待中"
   },
   "batchesPanelWaitingHeading": "等待中",
-  "batchesPanelWaitsAfter": "等 {key} 先合并",
+  "batchesPanelWaitsAfter": "紧跟在它所基于的 {key} 之后",
+  "batchesPanelWaitsBase": "等待 {key}，之后才会为下一批改动检查",
   "batchesPanelWaitsBatch": "加入 #{number} 之后的那一批",
   "batchesPanelWaitsFits": "可直接进入下一批次",
   "batchesPanelWaitsFitsAfter": "紧随 {key} 之后进入下一批次",

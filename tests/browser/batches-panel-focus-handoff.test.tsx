@@ -601,6 +601,18 @@ test("the waiting row counts every change once, so its parts add up to the chang
   });
   expect(counts()).toBe("1 fits · 1 waiting on repair · fix MTR-fix");
 
+  // The captain's Dec 9 picture read 9 fit · 1 not checked yet: the tenth was a part practice
+  // skipped because the change it is built on was out of line, then not yet brought onto that
+  // change's new version (INF-11415). It names that change instead.
+  await draw({
+    ...stopped(ago(30)),
+    line: [
+      ...many(9, "fits", "fits"),
+      { ...change("audit", ago(5)), afterKey: "MTR-pages", practiceWaitsKey: "MTR-pages" },
+    ],
+  });
+  expect(counts()).toBe("9 fit · 1 waits for MTR-pages");
+
   // Nothing waiting while paused: the row stays for Resume and shows no counts.
   await draw({ ...stopped(ago(30)), line: [] });
   expect(host.querySelector("[data-batches-line]")).not.toBeNull();

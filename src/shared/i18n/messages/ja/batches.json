@@ -117,6 +117,10 @@
     "plural": "count",
     "other": "{count} 件修復待ち"
   },
+  "batchesPanelPracticeWaitsFor": {
+    "plural": "count",
+    "other": "{count} 件が {key} を待機中"
+  },
   "batchesPanelRepairing": "修復中 {duration}",
   "batchesPanelRerunPassed": "再実行で合格",
   "batchesPanelResume": "再開",
@@ -148,7 +152,8 @@
     "other": "{count}件待機中"
   },
   "batchesPanelWaitingHeading": "待機中",
-  "batchesPanelWaitsAfter": "{key} が先にマージされるのを待っています",
+  "batchesPanelWaitsAfter": "土台の {key} のすぐ後ろに入ります",
+  "batchesPanelWaitsBase": "次の一括プルリクエスト向けに確認される前に {key} を待っています",
   "batchesPanelWaitsBatch": "#{number} の次の一括プルリクエストに入ります",
   "batchesPanelWaitsFits": "次のバッチに適合します",
   "batchesPanelWaitsFitsAfter": "{key} の直後で次のバッチに適合します",

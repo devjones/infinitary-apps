@@ -550,6 +550,9 @@
     <plurals name="batchesPanelPracticeWaitingRepair">
         <item quantity="other">%1$s đang chờ sửa chữa</item>
     </plurals>
+    <plurals name="batchesPanelPracticeWaitsFor">
+        <item quantity="other">%1$s đang chờ %2$s</item>
+    </plurals>
     <string name="batchesPanelRepairing">đang sửa %1$s</string>
     <string name="batchesPanelRerunPassed">chạy lại đã đạt</string>
     <string name="batchesPanelResume">Tiếp tục</string>
@@ -578,7 +581,8 @@
         <item quantity="other">%1$s đang chờ</item>
     </plurals>
     <string name="batchesPanelWaitingHeading">đang chờ</string>
-    <string name="batchesPanelWaitsAfter">Chờ %1$s gộp trước</string>
+    <string name="batchesPanelWaitsAfter">Đi ngay sau %1$s, thay đổi mà nó được xây dựng trên đó</string>
+    <string name="batchesPanelWaitsBase">Chờ %1$s trước khi được kiểm tra cho lô tiếp theo</string>
     <string name="batchesPanelWaitsBatch">Vào lô sau #%1$s</string>
     <string name="batchesPanelWaitsFits">Khớp với lô tiếp theo</string>
     <string name="batchesPanelWaitsFitsAfter">Khớp với lô tiếp theo ngay sau %1$s</string>
