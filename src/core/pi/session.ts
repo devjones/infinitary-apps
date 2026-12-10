@@ -683,7 +683,7 @@ class PiRollingSession implements ModelSession {
     });
     this.promptFinishes.add(promptFinished);
     try {
-      const summaryReserve = budgetCustomCompaction(
+      const reserve = budgetCustomCompaction(
         this.session,
         compactionNow(this.options.compaction),
         this.options.local ? LOCAL_CONTEXT_RESERVE : DEFAULT_COMPACTION_SETTINGS.reserveTokens,
@@ -710,7 +710,7 @@ class PiRollingSession implements ModelSession {
       }
       // Every Pi conversation is measured whole before sending (`fitsWindow`); a local
       // model keeps its own measure above.
-      const fits = this.options.local ? true : await this.fitsWindow(text, parts, summaryReserve);
+      const fits = this.options.local ? true : await this.fitsWindow(text, parts, reserve);
       if (this.disposed) throw new Error(ENDED_SESSION_TEXT);
       if (this.failure !== undefined) throw new Error(this.failure);
       // A safe stop came while the prompt was prepared: Pi never takes it,
@@ -771,12 +771,14 @@ class PiRollingSession implements ModelSession {
 
   /**
    * Whether the conversation and this prompt fit the model's context window
+   * less `reserve`, the session's compaction reserve (Pi's 16,384, or a
+   * custom connection's smaller one, `budgetCustomCompaction`)
    * (docs/inbox.md, "The honest retry"), shortened first by Pi's own
    * compactor when they do not. A conversation that alone already passes the
    * window is never compacted: the summary request would carry all of it,
    * as large as the request it replaces. A model with no known window is
    * not measured. A prompt that fits is still preceded by a summary when
-   * Pi's next summary would no longer have `summaryReserve` tokens to be
+   * Pi's next summary would no longer have `reserve` tokens to be
    * written in (`summaryCrowded`); that summary failing fails nothing, since
    * the prompt fits without it. True when it fits; otherwise the turn's
    * failure: the context limit, or the summary request's own error when the
@@ -785,11 +787,11 @@ class PiRollingSession implements ModelSession {
   private async fitsWindow(
     text: string,
     parts: PromptParts,
-    summaryReserve: number,
+    reserve: number,
   ): Promise<true | { error: string; contextOverflow?: true }> {
     const window = this.session.model?.contextWindow ?? 0;
     if (window <= 0) return true;
-    const room = window - DEFAULT_COMPACTION_SETTINGS.reserveTokens;
+    const room = window - reserve;
     const measure = async () => {
       const input = await this.nextInput(text, parts);
       const total = inputTokens(input);
@@ -799,7 +801,7 @@ class PiRollingSession implements ModelSession {
     const pastWindow = { error: PAST_WINDOW_TEXT, contextOverflow: true } as const;
     const first = await measure();
     if (first.total <= room) {
-      if (await summaryCrowded(this.session, summaryReserve)) {
+      if (await summaryCrowded(this.session, reserve)) {
         try {
           await this.session.compact();
         } catch {

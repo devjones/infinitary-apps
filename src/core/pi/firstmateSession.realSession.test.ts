@@ -36,7 +36,11 @@ const piMocks = vi.hoisted(() => {
     },
     settingsManager: {
       applyOverrides: vi.fn((_settings: { compaction?: { reserveTokens?: number } }) => {}),
+      getCompactionKeepRecentTokens: () => 20_000,
     },
+    // What the seat's size check reads before each prompt (`fitsWindow`).
+    systemPrompt: "",
+    agent: { convertToLlm: async (messages: unknown[]) => messages, state: { tools: [] } },
     subscribe: vi.fn((_listener: (event: unknown) => void) => () => {}),
     prompt: vi.fn(async () => {}),
     steer: vi.fn(async () => {}),
