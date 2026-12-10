@@ -991,7 +991,7 @@ The home's own working copies and each computer's that runs work go by the same 
   A person's discard of a copy the rule kept goes through the side's `discard`, which removes it with what it holds; the other removals keep their own owners: a start that failed before the task ran, a purge and a project's move.
 - **A closed task's copy** goes by that rule wherever it is, and the record follows the same way (`retireClosedCopy`, `src/core/computers/copyClose.ts`): removed with a quiet note naming what was saved first, or kept with the same feed line on either computer, "working copy kept - its work could not be saved first; discard to remove it", said once at its close.
   A kept copy is listed once in the feed at the next boot here, or, for one on a computer that runs work, at the first contact with that computer since this Mac started, and the person's drop of the closed task removes it on either computer.
-  A copy on another computer that is kept is tried again the next time that computer is back.
+  A copy on another computer that is kept is tried again the next time that computer is back, and a save the link cut off is no failed save: nothing is said, and the next contact tries again.
   An answer task's work is saved first like any other task's, and a superseded attempt's is saved even when all of it merged, so its stronger-model retry's brief names a kept ref that exists.
 - **An empty folder** a task left, such as one a failed `worktree add` leaves, holds nothing and is removed on either computer.
 - **The copy keeper** (`WorkspaceService`) is built on each computer by one function (`copyKeeper`, `src/core/workspace/copyKeeper.ts`) whose naming rule, known hosts, pool of warm copies and fetch timeout are each required.
@@ -1084,7 +1084,7 @@ The home's own working copies and each computer's that runs work go by the same 
   The record's working copy is then removed, and its timeline says "working copy on Mac mini removed - its 1 commit not in yet and uncommitted edits saved here first".
   While that computer is out of reach the working copy waits there, and the next time it is back each closed task's working copy goes the same way; a step that fails is tried again then.
   Every placed task's work is kept, an answer task's included.
-  A stronger-model retry waits for its predecessor's copy there to be saved and its kept commit fetched here before it starts (`PlacedSessions.retireClosedCopy`), and its brief names that kept ref; while that computer is out of reach it starts without waiting.
+  A stronger-model retry waits for its predecessor's copy there to be saved and its kept commit fetched here before it starts (`PlacedSessions.retireClosedCopy`), and its brief names that kept ref; a retry that itself runs on a computer that runs work gets that kept commit carried into its copy there first, as a part's starting work is, and its brief names the ref there (`CrewBrief.carryPreviousWork`); while that computer is out of reach it starts without waiting.
 
 **Leftovers** (`PlacedCopies.retireLeftover`).
 A computer can hold a working copy and a task folder for a task this Mac no longer records there: a fresh start that failed after that computer made the working copy, a purge, or a task set to run elsewhere after a start there failed and before it ran.

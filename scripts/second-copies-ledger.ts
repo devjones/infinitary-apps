@@ -47,7 +47,7 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/changePresentations.ts": [stands("owns", FILES_THERE, 1)],
     "src/core/orchestrator/changePublication.ts": [stands("one record", BRANCH_HOME, 5)],
     "src/core/orchestrator/checkedOutHead.ts": [stands("one record", BRANCH_HOME, 2)],
-    "src/core/orchestrator/crewBrief.ts": [stands("owns", "the brief names the folders and files of the computer that runs the task", 7)],
+    "src/core/orchestrator/crewBrief.ts": [stands("owns", "the brief names the folders and files of the computer that runs the task", 8)],
     "src/core/orchestrator/computerMoveEligibility.ts": [stands("link", MOVES, 7)],
     "src/core/orchestrator/crewFacts.ts": [
       stands("link", "a task on another computer is read from the copy the home keeps of its conversation, which that computer reports over the connection", 2),
@@ -82,6 +82,7 @@ export const LEDGER: Ledger = {
       stands("owns", TOOLS_THERE, 9),
       stands("older", "a computer takes knowledge tools and merge-card calls only where its contract lists the change that adds them", 2),
       stands("one record", "the first mate runs only at the home, so a policy met there names the first mate, and one met on another computer names that computer", 1),
+      stands("owns", FILES_THERE, 1),
     ],
     "src/core/orchestrator/crewTurns.ts": [
       stands("owns", "a computer that runs a task installs its dependencies in the working copy it holds", 1),

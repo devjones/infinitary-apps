@@ -470,16 +470,17 @@ export class DoneClose {
       const copies = this.host.copiesOf?.(record.deviceId ?? null);
       const work = await (async () =>
         copies
-          ? ((await copies.shape(record.id)).unmerged ?? { dirty: false, unlandedCommits: 0 })
+          ? ((await copies.shape(record.id)).unmerged ?? undefined)
           : record.deviceId
             ? ((await this.host.placed?.workStatus(record.id)) ?? null)
             : await this.host.workspace.taskWorkStatus(workspaceOf(record), {
                 strict: true,
               }))().catch(() => null);
       read.work = work;
-      if (!work)
+      // No copy there now (undefined) says nothing: no save, and no reading to call clean.
+      if (work === null)
         facts.push({ kind: "work", basis: "unread", text: "Its working copy could not be read" });
-      else if (work.dirty || work.unlandedCommits > 0) {
+      else if (work && (work.dirty || work.unlandedCommits > 0)) {
         const held = [
           work.unlandedCommits > 0
             ? `${count(work.unlandedCommits, "commit")} not on the main branch`
@@ -487,7 +488,7 @@ export class DoneClose {
           work.dirty ? "uncommitted edits" : "",
         ].filter(Boolean);
         facts.push({ kind: "work", basis: "checked", text: `${held.join(" and ")}, saved` });
-      } else
+      } else if (work)
         facts.push({ kind: "work", basis: "checked", text: "Its working copy holds no change" });
     }
     if (carrier)

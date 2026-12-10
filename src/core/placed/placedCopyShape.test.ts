@@ -3,17 +3,19 @@ import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
   adoptHere,
+  api,
   commit,
   feed,
   gitProject,
   model,
   placedWorldHooks,
+  said,
   world,
 } from "../../../tests/helpers/placedWorld";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { PlacedTasks } from "../helper/placedTasks";
 import { git } from "../workspace/git";
-import { KEPT_REF_PREFIX, keptRefFor } from "../workspace/workspaceService";
+import { KEPT_REF_PREFIX, keptRefFor, sourceRefFor } from "../workspace/workspaceService";
 
 /**
  * A task's working copy on a computer that runs work, as the one shape the
@@ -102,6 +104,32 @@ describe("a stronger-model retry of a task that ran on a computer that runs work
     const kept = await git(project.home, ["rev-parse", "--verify", keptRefFor("t-quiet")]);
     expect(kept).toMatch(/^[0-9a-f]{40}$/);
     expect(at.holds().workingCopies).not.toContain("t-quiet");
+  });
+
+  // Review INF-11437 finding F4, the captain's choice: carry the saved work
+  // to the retry's computer at its start.
+  it("carries the saved work into the retry's own copy there, and its brief names it there", async () => {
+    const { project, at, home, repo, tip } = await startedWithCommit("t-carry");
+    // The project runs its work on that computer, so the retry starts there too.
+    home.repos.setRunsOn(repo.id, at.deviceId);
+    const opening = api.requests.length;
+
+    const handle = await retry(home, "t-carry");
+    await handle.started;
+
+    expect(home.tasks.get(handle.taskId)?.deviceId).toBe(at.deviceId);
+    await expect
+      .poll(() => home.tasks.get(handle.taskId)?.activity, { timeout: 10_000 })
+      .toBe("idle");
+    const carried = sourceRefFor(handle.taskId, "t-carry", true);
+    expect(await git(at.folders(handle.taskId).work, ["rev-parse", carried])).toBe(
+      await git(project.home, ["rev-parse", keptRefFor("t-carry")]),
+    );
+    expect(await keptHere(project.home, "t-carry", tip)).toBe(true);
+    await expect.poll(() => api.requests.length).toBeGreaterThan(opening);
+    const brief = said(api.requests[opening]);
+    expect(brief).toContain(carried);
+    expect(brief).not.toContain(keptRefFor("t-carry"));
   });
 });
 

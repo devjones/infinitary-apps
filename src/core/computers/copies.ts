@@ -1,3 +1,4 @@
+import { DeviceOutOfReachError } from "../connection/connection";
 import { checkFile } from "../knowledge/sources";
 import { holdsUnmergedWork, type UnmergedWork } from "../workspace/unmergedWork";
 import type { KeptWork } from "../workspace/workspaceService";
@@ -45,7 +46,7 @@ export type CopyStatus =
 export type CopyShape = {
   /** Its folder there; null when no folder is there. */
   folder: string | null;
-  /** What it holds that never merged; null when it holds no copy, or nobody can read it now. */
+  /** What it holds that never merged; null when it holds no copy. A copy that cannot be read throws. */
   unmerged: UnmergedWork | null;
   /**
    * Its task closed and the copy is still there: the save before its
@@ -168,7 +169,7 @@ export type CopyRetirement =
  * guesses: a save that fails, or a copy holding work the save did not,
  * keeps the copy as it was; a kept commit with no repository at the home
  * keeps it too. A step that fails on the way, as over a link, throws, and
- * the copy stays until the next try.
+ * the copy stays until the next try, a save cut off by the link included.
  */
 export async function retireCopy(
   side: ComputerCopiesSide,
@@ -183,6 +184,8 @@ export async function retireCopy(
   try {
     kept = await side.keep(taskId, options.keepAlways ? { keepAlways: true } : {});
   } catch (caught) {
+    // A link that went proves nothing about the save: the next contact tries again.
+    if (caught instanceof DeviceOutOfReachError) throw caught;
     return { outcome: "kept", reason: messageOf(caught) };
   }
   if (kept) {
