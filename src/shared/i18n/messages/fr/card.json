@@ -249,6 +249,7 @@
   },
   "cardConsentUsesLine": "Utilise {integration} : {names}",
   "cardConsentUsesWhy": "Pourquoi, selon lui : « {why} »",
+  "cardCorrectionKeepWording": "Garder la nouvelle formulation",
   "cardCreditsKeepWaiting": "Continuer d'attendre",
   "cardCrewmateAddFiles": "Ajouter des fichiers pour l’équipier",
   "cardCrewmateLog": "La conversation de l’équipier",

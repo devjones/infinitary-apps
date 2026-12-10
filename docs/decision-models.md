@@ -246,6 +246,8 @@ Switching reply checks off stops new checks and aborts and withdraws queued ones
 Neither a receipt nor a draft offer is an active direction.
 
 `CorrectionCases` exposes bounded inspection, exact project offers, verified saving recovery and agent-declared affected-work guidance through `correction_case`.
+Inspect lists the kept directions that apply to the case's project, or every kept direction when the case names none, each with its id, revision, reach and wording, so the first mate can offer new wording for the one a correction changes instead of a second rule beside it; the first mate judges whether it does, and the host matches no words.
+A new instruction's offer names a project; an offer that replaces a kept direction keeps that direction's own reach, a project, First mate only or Everywhere, shows its current and proposed wording, and its keep button reads Keep new wording.
 Its ordinary first-mate card has its own operation row and never changes the original task's approval or merge controls.
 A keep choice resolves the card normally but leaves that operation pending until the existing direction writer's exact identifier, wording, scope, revision and heard mark read back successfully.
 The selected-case wake carries the recovery pointer across a quit before saving; readback also handles a quit after saving and before confirmation.
@@ -260,7 +262,7 @@ An unchosen offer is withdrawn when its project disappears; a chosen save failur
 A reply on an open offer's own card answers that offer and is never checked again as new input.
 The Settings purge removes every pending check and case, the first mate's asks about them and a chosen offer's card evidence, whose operation no longer names its card.
 
-Only verified saved wording reaches declared affected active tasks in the same project, once per direction revision and recipient through the durable task inbox.
+Only verified saved wording reaches declared affected active tasks in the same project, or in any project for an Everywhere direction and none for a First mate only one, once per direction revision and recipient through the durable task inbox.
 The owner rechecks the saved revision before each send; the first mate, not the host, decides which active work is affected and declares an explicit empty list when none is.
 Fresh, resumed and other-computer conversations continue to receive directions through the existing standing-direction owner, never draft case data.
 Existing private directions remain private, and explicit requests to keep directions retain their existing authority even when reply checks are off or fail.

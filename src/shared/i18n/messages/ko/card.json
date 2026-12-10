@@ -219,6 +219,7 @@
   },
   "cardConsentUsesLine": "{integration} 사용: {names}",
   "cardConsentUsesWhy": "이유(패널의 말): “{why}”",
+  "cardCorrectionKeepWording": "새 문구로 바꾸기",
   "cardCreditsKeepWaiting": "계속 기다리기",
   "cardCrewmateAddFiles": "선원에게 보낼 파일 추가",
   "cardCrewmateLog": "선원의 대화",

@@ -839,6 +839,7 @@
     </plurals>
     <string name="cardConsentUsesLine">%1$s 사용: %2$s</string>
     <string name="cardConsentUsesWhy">이유(패널의 말): “%1$s”</string>
+    <string name="cardCorrectionKeepWording">새 문구로 바꾸기</string>
     <string name="cardCreditsKeepWaiting">계속 기다리기</string>
     <string name="cardCrewmateAddFiles">선원에게 보낼 파일 추가</string>
     <string name="cardCrewmateLog">선원의 대화</string>

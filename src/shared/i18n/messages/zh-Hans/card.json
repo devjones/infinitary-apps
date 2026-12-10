@@ -219,6 +219,7 @@
   },
   "cardConsentUsesLine": "使用 {integration}：{names}",
   "cardConsentUsesWhy": "原因，用它自己的话说：“{why}”",
+  "cardCorrectionKeepWording": "采用新措辞",
   "cardCreditsKeepWaiting": "继续等待",
   "cardCrewmateAddFiles": "添加发给船员的文件",
   "cardCrewmateLog": "船员的笔记",

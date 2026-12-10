@@ -294,6 +294,7 @@
   },
   "cardConsentUsesLine": "يستخدم {integration}: {names}",
   "cardConsentUsesWhy": "السبب، بكلماتها: «{why}»",
+  "cardCorrectionKeepWording": "اعتمد الصياغة الجديدة",
   "cardCreditsKeepWaiting": "متابعة الانتظار",
   "cardCrewmateAddFiles": "إضافة ملفات لفرد الطاقم",
   "cardCrewmateLog": "محادثة فرد الطاقم",

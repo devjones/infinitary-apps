@@ -720,6 +720,7 @@
 "cardConsentUses" = "Sử dụng";
 "cardConsentUsesLine" = "Sử dụng %1$@: %2$@";
 "cardConsentUsesWhy" = "Lý do, theo lời mô tả: “%1$@”";
+"cardCorrectionKeepWording" = "Giữ cách diễn đạt mới";
 "cardCreditsKeepWaiting" = "Tiếp tục chờ";
 "cardCrewmateAddFiles" = "Thêm tệp cho thủy thủ";
 "cardCrewmateLog" = "Cuộc trò chuyện của thủy thủ";

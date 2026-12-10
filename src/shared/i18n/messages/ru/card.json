@@ -264,6 +264,7 @@
   },
   "cardConsentUsesLine": "Использует {integration}: {names}",
   "cardConsentUsesWhy": "Зачем, по собственным словам: «{why}»",
+  "cardCorrectionKeepWording": "Сохранить новую формулировку",
   "cardCreditsKeepWaiting": "Ждать дальше",
   "cardCrewmateAddFiles": "Добавить файлы для члена экипажа",
   "cardCrewmateLog": "Разговор члена экипажа",

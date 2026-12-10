@@ -1034,6 +1034,7 @@
     </plurals>
     <string name="cardConsentUsesLine">يستخدم %1$s: %2$s</string>
     <string name="cardConsentUsesWhy">السبب، بكلماتها: «%1$s»</string>
+    <string name="cardCorrectionKeepWording">اعتمد الصياغة الجديدة</string>
     <string name="cardCreditsKeepWaiting">متابعة الانتظار</string>
     <string name="cardCrewmateAddFiles">إضافة ملفات لفرد الطاقم</string>
     <string name="cardCrewmateLog">محادثة فرد الطاقم</string>

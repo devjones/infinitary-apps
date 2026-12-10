@@ -219,6 +219,7 @@
   },
   "cardConsentUsesLine": "Sử dụng {integration}: {names}",
   "cardConsentUsesWhy": "Lý do, theo lời mô tả: “{why}”",
+  "cardCorrectionKeepWording": "Giữ cách diễn đạt mới",
   "cardCreditsKeepWaiting": "Tiếp tục chờ",
   "cardCrewmateAddFiles": "Thêm tệp cho thủy thủ",
   "cardCrewmateLog": "Cuộc trò chuyện của thủy thủ",

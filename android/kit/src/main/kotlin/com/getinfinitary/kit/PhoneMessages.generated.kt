@@ -764,6 +764,7 @@ object PhoneMessages {
     fun `cardConsentUsesEvents`(`count`: Int, `integration`: String, `names`: String): String = PhoneWords.format("cardConsentUsesEvents", listOf(`count`, `integration`, `names`), count = `count`)
     fun `cardConsentUsesLine`(`integration`: String, `names`: String): String = PhoneWords.format("cardConsentUsesLine", listOf(`integration`, `names`))
     fun `cardConsentUsesWhy`(`why`: String): String = PhoneWords.format("cardConsentUsesWhy", listOf(`why`))
+    fun `cardCorrectionKeepWording`(): String = PhoneWords.format("cardCorrectionKeepWording", listOf())
     fun `cardCreditsKeepWaiting`(): String = PhoneWords.format("cardCreditsKeepWaiting", listOf())
     fun `cardCrewmateAddFiles`(): String = PhoneWords.format("cardCrewmateAddFiles", listOf())
     fun `cardCrewmateLog`(): String = PhoneWords.format("cardCrewmateLog", listOf())

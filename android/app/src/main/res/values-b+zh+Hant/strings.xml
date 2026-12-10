@@ -839,6 +839,7 @@
     </plurals>
     <string name="cardConsentUsesLine">使用 %1$s：%2$s</string>
     <string name="cardConsentUsesWhy">原因，用它自己的話說：「%1$s」</string>
+    <string name="cardCorrectionKeepWording">採用新措辭</string>
     <string name="cardCreditsKeepWaiting">繼續等待</string>
     <string name="cardCrewmateAddFiles">加入給船員的檔案</string>
     <string name="cardCrewmateLog">船員的對話</string>

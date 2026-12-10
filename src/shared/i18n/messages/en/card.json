@@ -234,6 +234,7 @@
   },
   "cardConsentUsesLine": "Uses {integration}: {names}",
   "cardConsentUsesWhy": "Why, in its words: “{why}”",
+  "cardCorrectionKeepWording": "Keep new wording",
   "cardCreditsKeepWaiting": "Keep waiting",
   "cardCrewmateAddFiles": "Add files for the crewmate",
   "cardCrewmateLog": "The crewmate's session",

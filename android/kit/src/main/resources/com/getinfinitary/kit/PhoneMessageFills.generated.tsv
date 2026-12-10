@@ -758,6 +758,7 @@ cardConsentUsesActions	count,integration,names	count
 cardConsentUsesEvents	count,integration,names	count
 cardConsentUsesLine	integration,names	
 cardConsentUsesWhy	why	
+cardCorrectionKeepWording		
 cardCreditsKeepWaiting		
 cardCrewmateAddFiles		
 cardCrewmateLog		

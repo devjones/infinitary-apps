@@ -878,6 +878,7 @@
     </plurals>
     <string name="cardConsentUsesLine">Uses %1$s: %2$s</string>
     <string name="cardConsentUsesWhy">Why, in its words: “%1$s”</string>
+    <string name="cardCorrectionKeepWording">Keep new wording</string>
     <string name="cardCreditsKeepWaiting">Keep waiting</string>
     <string name="cardCrewmateAddFiles">Add files for the crewmate</string>
     <string name="cardCrewmateLog">The crewmate\'s session</string>

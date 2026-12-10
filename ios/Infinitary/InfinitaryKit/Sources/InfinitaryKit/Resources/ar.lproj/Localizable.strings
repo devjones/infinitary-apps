@@ -720,6 +720,7 @@
 "cardConsentUses" = "يستخدم";
 "cardConsentUsesLine" = "يستخدم %1$@: %2$@";
 "cardConsentUsesWhy" = "السبب، بكلماتها: «%1$@»";
+"cardCorrectionKeepWording" = "اعتمد الصياغة الجديدة";
 "cardCreditsKeepWaiting" = "متابعة الانتظار";
 "cardCrewmateAddFiles" = "إضافة ملفات لفرد الطاقم";
 "cardCrewmateLog" = "محادثة فرد الطاقم";

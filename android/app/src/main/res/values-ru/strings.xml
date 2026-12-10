@@ -956,6 +956,7 @@
     </plurals>
     <string name="cardConsentUsesLine">Использует %1$s: %2$s</string>
     <string name="cardConsentUsesWhy">Зачем, по собственным словам: «%1$s»</string>
+    <string name="cardCorrectionKeepWording">Сохранить новую формулировку</string>
     <string name="cardCreditsKeepWaiting">Ждать дальше</string>
     <string name="cardCrewmateAddFiles">Добавить файлы для члена экипажа</string>
     <string name="cardCrewmateLog">Разговор члена экипажа</string>

@@ -234,6 +234,7 @@
   },
   "cardConsentUsesLine": "Nutzt {integration}: {names}",
   "cardConsentUsesWhy": "Warum, in seinen Worten: „{why}“",
+  "cardCorrectionKeepWording": "Neue Formulierung behalten",
   "cardCreditsKeepWaiting": "Weiter warten",
   "cardCrewmateAddFiles": "Dateien für das Crewmitglied hinzufügen",
   "cardCrewmateLog": "Die Notizen des Crewmitglieds",

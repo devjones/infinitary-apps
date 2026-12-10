@@ -61,6 +61,10 @@ async function fixture() {
       const read = knowledge.directions.read({ id: id.replace(/^d:/, "") });
       return read.state === "ready" ? read.direction : undefined;
     },
+    keptDirections: (projectId: string | undefined) =>
+      projectId
+        ? knowledge.directions.applying(projectId)
+        : knowledge.directions.standing({ kind: "firstmate", origin: "agent", canCreate: false }),
   };
   const cases = new CorrectionCases(options);
   h.supervisor.cards.setDirectionRetention((...args) => cases.retains(...args));
@@ -291,6 +295,114 @@ describe("independent correction offers", () => {
     h.cases.saved(existing.direction.id);
     expect(h.consumer.input(h.inputId)?.offer?.savedRevision).toBe(saved.direction.revision);
     expect(h.cardStore.messages(h.originalCard).at(-1)?.text).toContain(revised);
+  });
+
+  // INF-11502 finding 2: a correction to a First mate only rule was offered
+  // as a second rule beside it, because inspect named no kept rule and an
+  // offer could not replace one outside a project.
+  it("lists the case project's kept directions on inspect, never another project's", async () => {
+    const h = await fixture();
+    const project = h.knowledge.directions.change({
+      op: "add",
+      scope: h.offer.projectId,
+      text: "Ask before adding scope to a review.",
+      reason: "A kept project instruction.",
+    });
+    const firstmateOnly = h.knowledge.directions.change({
+      op: "add",
+      scope: "captain",
+      text: "Every crewmate that ships code changes, reviews included, runs on the build computer.",
+      reason: "A kept First mate only instruction.",
+    });
+    h.projects.push({ id: "another-project", name: "Another project", path: "/projects/other" });
+    h.knowledge.directions.change({
+      op: "add",
+      scope: "another-project",
+      text: "Another project's own rule.",
+      reason: "A kept instruction for another project.",
+    });
+    const inspected = (await h.cases.handle({ op: "inspect", inputId: h.inputId })) as {
+      keptDirections: unknown[];
+    };
+    expect(inspected.keptDirections).toEqual(
+      expect.arrayContaining([
+        {
+          directionId: `d:${project.direction.id}`,
+          revision: 1,
+          reach: "Sample project",
+          text: "Ask before adding scope to a review.",
+        },
+        {
+          directionId: `d:${firstmateOnly.direction.id}`,
+          revision: 1,
+          reach: "First mate only",
+          text: "Every crewmate that ships code changes, reviews included, runs on the build computer.",
+        },
+      ]),
+    );
+    expect(inspected.keptDirections).toHaveLength(2);
+  });
+
+  it("offers new wording for a First mate only rule on the same card and keeps its reach", async () => {
+    const h = await fixture();
+    const kept = h.knowledge.directions.change({
+      op: "add",
+      scope: "captain",
+      text: "Every crewmate that ships code changes, reviews included, runs on the build computer.",
+      reason: "A kept First mate only instruction.",
+    });
+    const reworded =
+      "Every crewmate that ships code changes runs on the build computer; reviews do not.";
+    await h.cases.handle({
+      op: "offer",
+      inputId: h.inputId,
+      directionId: `d:${kept.direction.id}`,
+      expectedRevision: kept.direction.revision,
+      text: reworded,
+    });
+    h.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
+    const offer = h.consumer.input(h.inputId)?.offer;
+    expect(offer).toMatchObject({
+      cardId: h.offer.cardId,
+      directionId: `d:${kept.direction.id}`,
+      projectId: "captain",
+      expectedRevision: 1,
+      text: reworded,
+    });
+    const card = h.cardStore.get(h.offer.cardId);
+    expect(card?.body).toContain("<strong>First mate only</strong>");
+    expect(card?.body).toContain(`<p>Current wording</p><blockquote>${kept.direction.text}`);
+    expect(card?.actions?.find((action) => action.id === h.offer.keepActionId)?.label).toBe(
+      "Keep new wording",
+    );
+    await expect(
+      h.cases.handle({
+        op: "offer",
+        inputId: h.inputId,
+        projectId: h.offer.projectId,
+        directionId: `d:${kept.direction.id}`,
+        expectedRevision: kept.direction.revision,
+        text: reworded,
+      }),
+    ).rejects.toThrow("keeps the existing project reach");
+    h.supervisor.cardActions.act(h.offer.cardId, h.offer.keepActionId, "chrome");
+    h.knowledge.directions.change({
+      op: "revise",
+      id: kept.direction.id,
+      expectedRevision: kept.direction.revision,
+      text: reworded,
+      reason: "The captain kept the new wording.",
+      heard: { from: "card", card: h.offer.cardId },
+    });
+    h.cases.saved(kept.direction.id);
+    expect(h.consumer.input(h.inputId)?.offer?.savedRevision).toBe(2);
+    expect(h.cardStore.messages(h.originalCard).at(-1)?.text).toBe(
+      `Kept for First mate only: ${reworded}`,
+    );
+    const live = h.knowledge.directions
+      .standing({ kind: "firstmate", origin: "agent", canCreate: false })
+      .map(({ scope, text }) => ({ scope, text }));
+    expect(live).toEqual([{ scope: "captain", text: reworded }]);
   });
 
   it("never confirms a newer revision against an older replacement choice", async () => {

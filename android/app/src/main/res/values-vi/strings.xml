@@ -839,6 +839,7 @@
     </plurals>
     <string name="cardConsentUsesLine">Sử dụng %1$s: %2$s</string>
     <string name="cardConsentUsesWhy">Lý do, theo lời mô tả: “%1$s”</string>
+    <string name="cardCorrectionKeepWording">Giữ cách diễn đạt mới</string>
     <string name="cardCreditsKeepWaiting">Tiếp tục chờ</string>
     <string name="cardCrewmateAddFiles">Thêm tệp cho thủy thủ</string>
     <string name="cardCrewmateLog">Cuộc trò chuyện của thủy thủ</string>

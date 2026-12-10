@@ -839,6 +839,7 @@
     </plurals>
     <string name="cardConsentUsesLine">%1$s を使用: %2$s</string>
     <string name="cardConsentUsesWhy">理由（パネル自身の言葉）:「%1$s」</string>
+    <string name="cardCorrectionKeepWording">新しい文言にする</string>
     <string name="cardCreditsKeepWaiting">このまま待つ</string>
     <string name="cardCrewmateAddFiles">乗組員へのファイルを追加</string>
     <string name="cardCrewmateLog">乗組員のノート</string>

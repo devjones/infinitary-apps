@@ -720,6 +720,7 @@
 "cardConsentUses" = "Использует";
 "cardConsentUsesLine" = "Использует %1$@: %2$@";
 "cardConsentUsesWhy" = "Зачем, по собственным словам: «%1$@»";
+"cardCorrectionKeepWording" = "Сохранить новую формулировку";
 "cardCreditsKeepWaiting" = "Ждать дальше";
 "cardCrewmateAddFiles" = "Добавить файлы для члена экипажа";
 "cardCrewmateLog" = "Разговор члена экипажа";

@@ -249,6 +249,7 @@
   },
   "cardConsentUsesLine": "Usa {integration}: {names}",
   "cardConsentUsesWhy": "Por qué, en sus palabras: “{why}”",
+  "cardCorrectionKeepWording": "Conservar la nueva redacción",
   "cardCreditsKeepWaiting": "Seguir esperando",
   "cardCrewmateAddFiles": "Agregar archivos para el tripulante",
   "cardCrewmateLog": "Las notas del tripulante",
