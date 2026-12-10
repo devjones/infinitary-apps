@@ -67,11 +67,11 @@ It also starts with the app uninstalled (`adb uninstall com.getinfinitary.app`):
   The scene draws on its own render thread, outside Compose's frames, which `FrameTimingMetric` never sees, so the renderer marks each frame with a `CrewScene#frame` trace section and the journey reads their average, longest and count with `TraceSectionMetric`.
   It starts the app cold each pass: an app process already running when the trace starts records those sections only some of the time.
 - `cardSwipe` raises three cards through `revised-scroll-card` and flings the card row, tagged `card-row`, with `FrameTimingMetric`.
-- A Tasks scroll joins them once the Tasks screen is on Android.
+- `tasksScroll` seeds 24 crewmates through `scene-drift-card`, answers its card, opens Tasks and flings its list, tagged `tasks-list`, with `FrameTimingMetric`.
 
 Macrobenchmark refuses emulators unless told otherwise, so the module passes `androidx.benchmark.suppressErrors=EMULATOR`.
 
 `./gradlew :app:generateBaselineProfile` with the same two arguments runs `BaselineProfileGenerator` on the connected emulator and writes `android/app/src/main/generated/baselineProfiles/baseline-prof.txt`, which the release build compiles in through `profileinstaller`.
 The app merges the profile into `src/main`, since the repository ignores every `release/` folder.
-Commit the regenerated file after a change to the paths it walks: the app's start, joining, Home's cards and the crew scene.
+Commit the regenerated file after a change to the paths it walks: the app's start, joining, Home's cards, the crew scene and scrolling Tasks.
 An emulator's timings catch regressions between two runs on the same emulator, never a real phone's frame budget (`docs/android.md`, "Quality without a phone of our own").

@@ -3197,6 +3197,7 @@
 "phoneSettingsGoogleSignedOut" = "Вход не выполнен";
 "phoneSettingsGoogleSummary" = "Google: %1$@";
 "phoneSettingsIntegrations" = "Интеграции";
+"phoneSettingsLanguageFollowsAndroid" = "Infinitary следует языку этого телефона. Компьютер %1$@ использует свой язык, и экипаж пишет на нём.";
 "phoneSettingsLanguageOpen" = "Изменить в Настройках";
 "phoneSettingsLanguageScope" = "Задаётся на странице Infinitary в Настройках этого %2$@. Компьютер %1$@ использует свой язык, и экипаж пишет на нём.";
 "phoneSettingsNotifications" = "Уведомления";
@@ -3214,6 +3215,7 @@
 "phoneSettingsSwipeToDecideScope" = "Смахните карточку в сторону основного варианта, чтобы выбрать его, или в другую сторону — для остальных вариантов. Действует только на этом %1$@.";
 "phoneSettingsTextSize" = "Размер текста";
 "phoneSettingsTextSizeScope" = "Infinitary следует настройке «Размер текста» на этом %1$@. Чтобы изменить размер только для Infinitary, используйте «Размер текста» в Пункте управления.";
+"phoneSettingsTextSizeScopeAndroid" = "Infinitary, включая карточки, следует размеру шрифта этого телефона; он задаётся в Настройках, в разделе «Экран».";
 "phoneSettingsTheme" = "Тема";
 "phoneSettingsThemeScope" = "Действует только на этом %2$@. У компьютера %1$@ своя тема.";
 "phoneSettingsThemeSummary" = "Тема: %1$@";

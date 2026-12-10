@@ -316,6 +316,30 @@ class PhoneSessionTest {
         assertEquals(PhoneError.Unavailable, picture.await().exceptionOrNull())
     }
 
+    /**
+     * The captain's cap on Android's photo set: a message longer than OkHttp sends would close the connection and be
+     * lost, so it is refused before anything is sent, the box gets its message back and the connection stays up.
+     */
+    @Test fun aMessageTooLongToSendIsRefusedBeforeSendingAndPutBack() = runTest {
+        val h = harness()
+        val computer = h.computer()
+        h.session.start()
+        runCurrent()
+        h.welcome(computer, 0, "reload")
+        h.answer(computer)
+        val sentBefore = computer.invokes.size
+        var restored = false
+        val words = "a".repeat(16 * 1024 * 1024)
+        val refused = runCatching {
+            h.session.change(PhoneIntent.Kind.Send(words, null), PhoneRequest.`converse`, listOf(JsonPrimitive(words)), restore = { restored = true })
+        }.exceptionOrNull()
+        assertTrue(refused is PhoneError.Refused)
+        assertEquals(sentBefore, computer.invokes.size)
+        assertTrue("The box gets its message back", restored)
+        assertEquals(PhoneMessages.`phoneComposerTooLong`(), h.session.changeNotice.value?.words)
+        assertEquals(PhoneReach.InReach, h.session.reach.value)
+    }
+
     @Test fun aChangeWhileOutOfReachIsRefusedWithTheReachWords() = runTest {
         val h = harness()
         h.session.start()

@@ -3577,6 +3577,7 @@
     <string name="phoneSettingsGoogleSignedOut">未登录</string>
     <string name="phoneSettingsGoogleSummary">Google：%1$s</string>
     <string name="phoneSettingsIntegrations">集成</string>
+    <string name="phoneSettingsLanguageFollowsAndroid">Infinitary 跟随这部手机的语言。%1$s 保留自己的语言，船员们用它来写。</string>
     <string name="phoneSettingsLanguageOpen">在设置中更改</string>
     <string name="phoneSettingsLanguageScope">在这台 %2$s 的“设置”里 Infinitary 的页面上设置。%1$s 保留自己的语言，船员们用它来写。</string>
     <string name="phoneSettingsNotifications">通知</string>
@@ -3594,6 +3595,7 @@
     <string name="phoneSettingsSwipeToDecideScope">将卡片向主选项一侧滑动即可选中，向另一侧滑动可处理其他选项。仅在这台 %1$s 上设置。</string>
     <string name="phoneSettingsTextSize">文字大小</string>
     <string name="phoneSettingsTextSizeScope">Infinitary 跟随这台 %1$s 的文字大小。若只调整 Infinitary，请使用控制中心里的“文字大小”。</string>
+    <string name="phoneSettingsTextSizeScopeAndroid">Infinitary（包括卡片）跟随这部手机的字体大小，可在“设置”的“显示”中调整。</string>
     <string name="phoneSettingsTheme">主题</string>
     <string name="phoneSettingsThemeScope">仅在这台 %2$s 上设置。%1$s 保留自己的设置。</string>
     <string name="phoneSettingsThemeSummary">主题：%1$s</string>

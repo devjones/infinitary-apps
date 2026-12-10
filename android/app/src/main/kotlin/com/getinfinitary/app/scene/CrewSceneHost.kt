@@ -44,6 +44,9 @@ class CrewSceneHost(context: Context, private val session: PhoneSession) {
         renderer.onKept = { level -> main.post { kept.value = level } }
     }
 
+    /** The keys of the surfaces the scene frosts under now. */
+    val frosting: Set<String> get() = regions.keys.toSet()
+
     /** Places or removes one frosted surface over the scene, in window pixels. */
     fun frost(key: String, region: FrostRegion?) {
         if (region == null) { if (regions.remove(key) == null) return } else { if (regions[key] == region) return; regions[key] = region }

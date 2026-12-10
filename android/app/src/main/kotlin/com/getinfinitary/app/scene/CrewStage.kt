@@ -44,18 +44,18 @@ import com.getinfinitary.kit.PhoneSession
  * up with this frame, so nothing cuts it at the stage's edge.
  */
 @Composable
-fun CrewStage(session: PhoneSession, host: CrewSceneHost, modifier: Modifier = Modifier) {
+fun CrewStage(session: PhoneSession, host: CrewSceneHost, focus: String?, modifier: Modifier = Modifier) {
     val palette = LocalPalette.current
     val dark = LocalDark.current
     val density = LocalDensity.current
-    val board by session.board.collectAsState()
+    val board by session.taskBoard.collectAsState()
     val computers by session.computers.collectAsState()
     val mac by session.mac.collectAsState()
     val reach by session.reach.collectAsState()
     val busy by session.firstmateBusy.collectAsState()
     val cache = remember(host) { PhoneSceneRoster.Cache() }
-    val read = remember(board) { SceneBoard.read(board) }
-    val roster = cache.read(read, computers, mac.name, reach == PhoneReach.InReach, generation = 0, revision = System.identityHashCode(board))
+    val read = remember(board) { SceneBoard.of(board) }
+    val roster = cache.read(read, computers, mac.name, reach == PhoneReach.InReach, generation = 0, revision = System.identityHashCode(board), focus = focus)
     val pan = remember(host) { PanReading() }
     var scale by remember(host) { mutableStateOf(1.0) }
     var size by remember { mutableStateOf(PenSize(0.0, 0.0)) }
@@ -93,6 +93,8 @@ fun CrewStage(session: PhoneSession, host: CrewSceneHost, modifier: Modifier = M
         offsetY = viewport.offset.height + with(density) { corner.y.toDp().value } - point.y,
         scale = viewport.scale,
         palette = characterPalette,
+        // The phone's project focus lights its project's crew and dims the rest, as on the iPhone.
+        lit = PhoneFocusLight.project(held = focus, rested = null),
     )
     LaunchedEffect(input) { host.painter.input = input; host.renderer.wake() }
 
