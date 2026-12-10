@@ -71,6 +71,13 @@ import com.getinfinitary.kit.PhoneOwnThemes
 import com.getinfinitary.kit.PhoneReach
 import com.getinfinitary.kit.PhoneRequest
 import com.getinfinitary.kit.PhoneSession
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.testTagsAsResourceId
+import com.getinfinitary.app.scene.CharacterReactions
+import com.getinfinitary.app.scene.CrewSceneHost
+import com.getinfinitary.app.scene.SceneRenderer
+import com.getinfinitary.app.scene.SceneSurface
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.CancellationException
@@ -118,7 +125,11 @@ fun PhoneWorkspace(home: PhoneHome, session: PhoneSession, appearance: PhoneAppe
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { CardSound.pause() }
     val bodies = remember { mutableStateMapOf<String, Int>() }
     val largest by produceState(PhoneGpu.PROMISED_TEXTURE) { value = withContext(Dispatchers.Default) { PhoneGpu.largestTexture } }
-    val frosted = rememberFrost() && PhoneGpu.bodiesFit(bodies.values, largest)
+    val context = LocalContext.current
+    val scene = remember(session) { CrewSceneHost(context, session) }
+    DisposableEffect(scene) { onDispose { scene.release() } }
+    // The captain's glass answer: frost while the scene keeps Full or Light, the solid panel at Lean.
+    val frosted = rememberFrost() && PhoneGpu.bodiesFit(bodies.values, largest) && scene.kept.value.frosts
     var tab by rememberSaveable { mutableStateOf(PhoneTab.Home) }
     var rail by rememberSaveable { mutableStateOf(PhoneTab.Tasks) }
     var record by rememberSaveable { mutableStateOf<String?>(null) }
@@ -143,6 +154,17 @@ fun PhoneWorkspace(home: PhoneHome, session: PhoneSession, appearance: PhoneAppe
             .onSuccess { appearance.heard(PhoneOwnThemes.answer(it), mac.pin) }
     }
     val stage = focus.cards(onStage(cards))
+    val stageIds = stage.map { it.id }
+    val lastStage = remember(session) { arrayOf(stageIds) }
+    LaunchedEffect(stageIds) {
+        // The last-card fidget: a stage this phone's own presses emptied has the crew scene it uncovers fidget once.
+        if (stageIds.isEmpty() && CharacterReactions.clearedByPress(lastStage[0])) CharacterReactions.fidgetOnNextSight()
+        lastStage[0] = stageIds
+    }
+    LaunchedEffect(palette.background) {
+        val color = palette.background
+        scene.renderer.setBackground(SceneRenderer.SceneBackground(color.red.toDouble(), color.green.toDouble(), color.blue.toDouble()))
+    }
 
     fun openTask(id: String) { record = id }
     // A card shown from a row or a line, or from the computer, is on Home: a compact window turns to it.
@@ -155,7 +177,7 @@ fun PhoneWorkspace(home: PhoneHome, session: PhoneSession, appearance: PhoneAppe
     }
 
     BoxWithConstraints(
-        Modifier.fillMaxSize().background(palette.background).onPreviewKeyEvent { event ->
+        Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }.onPreviewKeyEvent { event ->
             if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
             val command = event.isCtrlPressed || event.isMetaPressed
             when {
@@ -184,6 +206,12 @@ fun PhoneWorkspace(home: PhoneHome, session: PhoneSession, appearance: PhoneAppe
         val shown = if (wide) PhoneTab.Home else tab
         SideEffect { wideWindow = wide }
         val recordShown = record != null && (wide || tab != PhoneTab.Home)
+        // An empty stage on a shown Home draws the crew scene under the whole window, as on the iPhone; a card on stage,
+        // or another tab on a compact window, takes its place. A wide window's sidebar keeps its own panel over it.
+        val sceneShown = stage.isEmpty() && shown == PhoneTab.Home
+        fun over(key: String, radius: androidx.compose.ui.unit.Dp) = if (sceneShown) OverScene(scene, key, radius) else null
+        if (sceneShown) SceneSurface(scene.renderer, Modifier.fillMaxSize())
+        else Box(Modifier.fillMaxSize().background(palette.background))
         LaunchedEffect(tab, record, recordShown) { if (!recordShown) runCatching { keys.requestFocus() } }
 
         @Composable
@@ -228,10 +256,10 @@ fun PhoneWorkspace(home: PhoneHome, session: PhoneSession, appearance: PhoneAppe
                         }
                         side(rail, Modifier.weight(1f).fillMaxWidth())
                     }
-                    HomeColumn(session, draft, stage, bodies, haze, frosted, { sheet = PhoneSheet.Conversation }, Modifier.weight(1f))
+                    HomeColumn(session, draft, stage, bodies, scene, haze, frosted, over("message-box", 24.dp), { sheet = PhoneSheet.Conversation }, Modifier.weight(1f))
                 }
             } else when (shown) {
-                PhoneTab.Home -> HomeColumn(session, draft, stage, bodies, haze, frosted, { sheet = PhoneSheet.Conversation }, Modifier.weight(1f))
+                PhoneTab.Home -> HomeColumn(session, draft, stage, bodies, scene, haze, frosted, over("message-box", 24.dp), { sheet = PhoneSheet.Conversation }, Modifier.weight(1f))
                 else -> side(shown, Modifier.weight(1f).fillMaxWidth())
             }
         }
@@ -243,13 +271,13 @@ fun PhoneWorkspace(home: PhoneHome, session: PhoneSession, appearance: PhoneAppe
         ) {
             IconButton(
                 onClick = { sheet = PhoneSheet.Settings },
-                modifier = Modifier.size(48.dp).floating(haze, CircleShape, palette, frosted).testTag("settings-button")
+                modifier = Modifier.size(48.dp).floating(haze, CircleShape, palette, frosted, over("settings", 24.dp)).testTag("settings-button")
                     .semantics { contentDescription = PhoneMessages.`phoneCommonSettings`() },
             ) {
                 Icon(PhoneIcons.settings, contentDescription = null, tint = palette.text, modifier = Modifier.size(20.dp))
             }
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                if (!wide) TabStrip(tab, haze, frosted) { picked ->
+                if (!wide) TabStrip(tab, haze, frosted, over("tabs", 24.dp)) { picked ->
                     tab = picked
                     if (picked != PhoneTab.Home) rail = picked
                 }
@@ -257,7 +285,7 @@ fun PhoneWorkspace(home: PhoneHome, session: PhoneSession, appearance: PhoneAppe
             if (focus.offered) {
                 IconButton(
                     onClick = { sheet = PhoneSheet.Filter },
-                    modifier = Modifier.size(48.dp).floating(haze, CircleShape, palette, frosted).testTag("project-filter")
+                    modifier = Modifier.size(48.dp).floating(haze, CircleShape, palette, frosted, over("project-filter", 24.dp)).testTag("project-filter")
                         .semantics { contentDescription = PhoneMessages.`phoneFilterTitle`() },
                 ) {
                     Icon(PhoneIcons.filter, contentDescription = null, tint = if (focus.focus == null) palette.text else palette.accent, modifier = Modifier.size(20.dp))
@@ -273,7 +301,7 @@ fun PhoneWorkspace(home: PhoneHome, session: PhoneSession, appearance: PhoneAppe
             Box(
                 Modifier.safeDrawingPadding().padding(top = TOP_BAR + PhoneTheme.space2).align(Alignment.TopCenter)
                     .widthIn(max = 520.dp).padding(horizontal = PhoneTheme.space4)
-                    .floating(haze, RoundedCornerShape(22.dp), palette, frosted).padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space3)
+                    .floating(haze, RoundedCornerShape(22.dp), palette, frosted, over("notice", 22.dp)).padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space3)
                     .testTag("change-notice"),
             ) {
                 Text(change.words, style = PhoneFonts.callout, color = palette.text)
@@ -297,14 +325,16 @@ private fun HomeColumn(
     draft: MessageDraft,
     stage: List<com.getinfinitary.kit.PhoneCard>,
     bodies: MutableMap<String, Int>,
+    scene: CrewSceneHost,
     haze: HazeState,
     frosted: Boolean,
+    over: OverScene?,
     openConversation: () -> Unit,
     modifier: Modifier,
 ) {
     Column(modifier.fillMaxHeight().imePadding()) {
-        HomeStage(session, stage, bodies, Modifier.weight(1f))
-        MessageBox(session, draft, haze, frosted, openConversation)
+        HomeStage(session, stage, bodies, scene, Modifier.weight(1f))
+        MessageBox(session, draft, haze, frosted, over, openConversation)
     }
 }
 
@@ -314,10 +344,10 @@ private fun HomeColumn(
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun TabStrip(selected: PhoneTab, haze: HazeState, frosted: Boolean, pick: (PhoneTab) -> Unit) {
+private fun TabStrip(selected: PhoneTab, haze: HazeState, frosted: Boolean, over: OverScene?, pick: (PhoneTab) -> Unit) {
     val palette = LocalPalette.current
     Row(
-        Modifier.floating(haze, RoundedCornerShape(24.dp), palette, frosted).padding(4.dp).testTag("phone-tabs")
+        Modifier.floating(haze, RoundedCornerShape(24.dp), palette, frosted, over).padding(4.dp).testTag("phone-tabs")
             .semantics { contentDescription = PhoneMessages.`phoneWorkspaceTabs`() },
         horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
     ) {

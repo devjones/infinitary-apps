@@ -91,9 +91,6 @@ import dev.chrisbanes.haze.hazeSource
 import com.getinfinitary.app.scene.CharacterReactions
 import com.getinfinitary.app.scene.CrewSceneHost
 import com.getinfinitary.app.scene.CrewStage
-import com.getinfinitary.app.scene.SceneRenderer
-import com.getinfinitary.app.scene.SceneSurface
-import androidx.compose.ui.semantics.testTagsAsResourceId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -111,18 +108,19 @@ import java.util.concurrent.atomic.AtomicReference
 fun HomeScreen(home: PhoneHome, session: PhoneSession) = PhoneWorkspace(home, session, appearance = null)
 
 /**
- * Home's stage: the row of cards the stage's rule keeps. `bodies` holds each kept body's height in pixels, which the
+ * Home's stage: the row of cards the stage's rule keeps, or the crew when it keeps none. `bodies` holds each kept body's height in pixels, which the
  * workspace reads to keep the frost only while every one fits the GPU's largest texture (`PhoneGpu`).
  */
 @Composable
-fun HomeStage(session: PhoneSession, stage: List<PhoneCard>, bodies: MutableMap<String, Int>, modifier: Modifier) {
+fun HomeStage(session: PhoneSession, stage: List<PhoneCard>, bodies: MutableMap<String, Int>, scene: CrewSceneHost, modifier: Modifier) {
     val view = LocalView.current
     LaunchedEffect(session) {
         session.taps.collect {
             view.performHapticFeedback(if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.VIRTUAL_KEY)
         }
     }
-    CardRow(session, stage, bodies, modifier)
+    // An empty stage is the crew's: the scene draws under the whole window and this frame lines it up (`CrewStage`).
+    if (stage.isEmpty()) CrewStage(session, scene, modifier.fillMaxWidth()) else CardRow(session, stage, bodies, modifier)
 }
 
 /** The stage's rule: cards awaiting their author leave it unless sent back, and cards put aside wait on their task's row. */

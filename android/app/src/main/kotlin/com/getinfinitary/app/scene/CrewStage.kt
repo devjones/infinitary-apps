@@ -48,13 +48,13 @@ fun CrewStage(session: PhoneSession, host: CrewSceneHost, modifier: Modifier = M
     val palette = LocalPalette.current
     val dark = LocalDark.current
     val density = LocalDensity.current
-    val board by session.board.collectAsState()
+    val board by session.taskBoard.collectAsState()
     val computers by session.computers.collectAsState()
     val mac by session.mac.collectAsState()
     val reach by session.reach.collectAsState()
     val busy by session.firstmateBusy.collectAsState()
     val cache = remember(host) { PhoneSceneRoster.Cache() }
-    val read = remember(board) { SceneBoard.read(board) }
+    val read = remember(board) { SceneBoard.of(board) }
     val roster = cache.read(read, computers, mac.name, reach == PhoneReach.InReach, generation = 0, revision = System.identityHashCode(board))
     val pan = remember(host) { PanReading() }
     var scale by remember(host) { mutableStateOf(1.0) }

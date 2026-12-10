@@ -78,7 +78,7 @@ private const val READING_MS = 15_000L
  * Enter sends from a keyboard; dictation is the keyboard's own.
  */
 @Composable
-fun MessageBox(session: PhoneSession, draft: MessageDraft, haze: HazeState, frosted: Boolean, openConversation: () -> Unit) {
+fun MessageBox(session: PhoneSession, draft: MessageDraft, haze: HazeState, frosted: Boolean, over: OverScene?, openConversation: () -> Unit) {
     val palette = LocalPalette.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -149,7 +149,7 @@ fun MessageBox(session: PhoneSession, draft: MessageDraft, haze: HazeState, fros
     ) {
         LastRounds(turn, sending, busy, openConversation)
         Column(
-            Modifier.fillMaxWidth().floating(haze, RoundedCornerShape(24.dp), palette, frosted).padding(PhoneTheme.space2)
+            Modifier.fillMaxWidth().floating(haze, RoundedCornerShape(24.dp), palette, frosted, over).padding(PhoneTheme.space2)
                 .testTag("message-box"),
         ) {
             if (photos.isNotEmpty()) {

@@ -1,5 +1,6 @@
 package com.getinfinitary.app.scene
 
+import com.getinfinitary.kit.PhoneBoard
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneTaskGroup
 import com.getinfinitary.kit.bool
@@ -201,7 +202,30 @@ class SceneBoard(
     }
 
     companion object {
-        /** The board `PhoneSession.board` holds, or null when it is not one. */
+        /**
+         * The board `PhoneSession.taskBoard` holds, the one Tasks and Activity read: it carries every delta the computer
+         * sends, so the scene reads it rather than a raw board that only full reads would refresh.
+         */
+        fun of(board: PhoneBoard?): SceneBoard? {
+            board ?: return null
+            val tasks = board.tasks.map { t ->
+                SceneTask(
+                    id = t.id, key = t.key, projectId = t.projectId, parentId = t.parentId, kind = t.kind, title = t.title,
+                    status = t.status, createdAt = t.createdAt, activity = t.activity, tier = t.tier,
+                    executionDeviceId = t.executionDeviceId, reviewOf = t.reviewOf, program = t.program,
+                    workPosture = t.workPosture?.let { SceneTask.WorkPosture(it.state, it.reason, it.batch, it.maintainers) },
+                    place = t.place?.let { SceneTask.Place(it.where, it.name) },
+                    blockedBy = t.blockedBy, pinnedAt = t.pinnedAt, priority = t.priority, waitingCardId = t.waitingCardId,
+                    answerNoteId = t.answerNoteId, startAttemptPhase = t.startAttempt?.phase, startPolicy = t.startPolicy,
+                    requiredAction = t.requiredAction != null, backlogSince = t.backlogSince, firstmate = t.firstmate,
+                )
+            }
+            val projects = board.projects.map { Project(it.id, it.name, it.repo != null, it.repo?.kind) }
+            val links = board.links.orEmpty().map { Link(it.fromId, it.toId, it.type) }
+            return SceneBoard(board.seq, tasks, projects, links)
+        }
+
+        /** A board as the computer sends it, or null when it is not one. */
         fun read(json: JsonElement?): SceneBoard? {
             val seq = json["seq"].whole ?: return null
             val rows = json["tasks"] as? kotlinx.serialization.json.JsonArray ?: return null
