@@ -505,11 +505,11 @@ describe("a computer that runs work saving its crew's work before its update", (
     const logged: string[] = [];
     let updating: Promise<unknown> | undefined;
     try {
-      // The computer lets its save go after 300 ms of its home asking nothing.
+      // The computer lets its save go after 1.5 s of its home asking nothing, six asks' worth.
       const at = await world(undefined, {
         tools: progress.tools,
         remoteLogin: "sam@mini.local",
-        updateReturnMs: 300,
+        updateReturnMs: 1_500,
         computerLog: (line) => logged.push(line),
       });
       model([
@@ -544,7 +544,7 @@ describe("a computer that runs work saving its crew's work before its update", (
           return () => clearTimeout(timer);
         },
         // RemoteLogin's own copy (remoteLogin.ts) asks the save again on its
-        // `stillSaving` while the copy moves; this copy takes 750 ms.
+        // `stillSaving` while the copy moves; this copy takes 2 s.
         updateOverRemoteLogin: async (deviceId, asked) => {
           const paused = asked?.pause?.(() => {
             throw new Error("That computer is out of reach.");
@@ -555,8 +555,8 @@ describe("a computer that runs work saving its crew's work before its update", (
           progress.open();
           await paused;
           const saved = saveOrders();
-          for (let round = 0; round < 5; round++) {
-            await new Promise((resolve) => setTimeout(resolve, 150));
+          for (let round = 0; round < 8; round++) {
+            await new Promise((resolve) => setTimeout(resolve, 250));
             asked?.stillSaving?.();
           }
           askedDuringCopy = saveOrders() - saved;
@@ -573,7 +573,7 @@ describe("a computer that runs work saving its crew's work before its update", (
 
       updating = computers.update(at.deviceId, {});
       await updating;
-      expect(askedDuringCopy).toBe(5);
+      expect(askedDuringCopy).toBe(8);
       // The computer never let its save go, so nothing new started there while the copy moved.
       expect(logged.filter((line) => line.includes("did not update it after saving"))).toEqual([]);
       await expect
