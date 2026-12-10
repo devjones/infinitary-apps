@@ -18,7 +18,6 @@ import { isAllowedOpenExternalUrl } from "@core/openExternal";
 import { appPathsFor } from "@core/paths";
 import { createManagedPolicy } from "@core/policy/managedPolicy";
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "@core/policy/policyAddress";
-import { restClock } from "@core/restClock";
 import { readStandIns } from "@core/standIns";
 import { dataFolderRefusal } from "@core/storage/dataFolderRefusal";
 import { clearPrivateTemp, keepDataFolderPrivate } from "@core/storage/ownerOnly";

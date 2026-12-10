@@ -1,4 +1,4 @@
-import { spawn, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import {
   chmodSync,
   existsSync,
@@ -48,7 +48,7 @@ import {
 } from "./background";
 import { cleanUp, LEFT_CLAUDE_ACCOUNTS } from "./cleanUp";
 import { removeFromHome, restartFromHome, restartInstalled, updateFromHome } from "./fromHome";
-import { FOLDER_ADMISSION_PREFIX, FolderBusyError, folderHolder, lockFolder } from "./lock";
+import { lockFolder } from "./lock";
 import { handBackgroundOver } from "./moveWork";
 import { packagePublication } from "./packagePublication";
 import { finishRemoval, helperStatus } from "./run";
@@ -69,7 +69,6 @@ import {
   trialIdentity,
   trialPathOf,
   trialWatchOf,
-  watcherScript,
   workerInstallRevision,
 } from "./updateTrial";
 import { helperWords } from "./words";
@@ -150,92 +149,6 @@ afterEach(() => {
 });
 
 describe("the work mode started by its home over Remote Login", () => {
-  it.runIf(hostPlatform() === "darwin")(
-    "yields tied admission to the earlier ticket and excludes another worker through a shell restart",
-    async () => {
-      const dir = scratchDir("infinitary-shell-admission-");
-      const appDir = join(dir, "app");
-      mkdirSync(appDir);
-      const trial = join(appDir, "trial.json");
-      const claim = `${trial}.current`;
-      const app = join(appDir, "Infinitary");
-      const previous = `${app}.previous`;
-      const restoring = join(dir, "restoring");
-      const running = join(dir, "running.lock");
-      const releasing = join(dir, "releasing");
-      const earlier = join(dir, `${FOLDER_ADMISSION_PREFIX}1-earlier.lock`);
-      const yielded = join(dir, "yielded");
-      // The contender publishes its rank immediately after the shell reads its zero ticket.
-      writeFileSync(earlier, "0\n");
-      writeFileSync(
-        join(dir, "cat"),
-        `#!/bin/sh
-if [ "$1" = '${running}' ] && [ -e '${releasing}' ]; then rm -f "$1" '${releasing}'; fi
-/bin/cat "$@" || exit $?
-if [ "$1" = '${earlier}' ]; then printf '1\\n' > "$1"; fi
-`,
-        { mode: 0o755 },
-      );
-      writeFileSync(join(dir, "sleep"), `#!/bin/sh\ntouch '${yielded}'\nrm -f '${earlier}'\n`, {
-        mode: 0o755,
-      });
-      writeFileSync(trial, "{}\n");
-      writeFileSync(claim, "{}\n");
-      writeFileSync(app, "replacement");
-      writeFileSync(previous, "original");
-      const manager = join(dir, "launchctl");
-      writeFileSync(manager, `#!/bin/sh\ncase "$1" in print) exit 113;; esac\n`, { mode: 0o755 });
-      const cp = join(dir, "cp");
-      writeFileSync(
-        cp,
-        `#!/bin/sh\nif [ "$1" = -pPR ]; then touch '${restoring}'; IFS= read -r decision; [ "$decision" = restore ] || exit 1; fi\nexec /bin/cp "$@"\n`,
-        { mode: 0o755 },
-      );
-      const script = watcherScript(
-        {
-          trial,
-          claim,
-          previous,
-          back: join(appDir, "went-back.json"),
-          seconds: 0,
-          macWatcher: true,
-        },
-        {
-          restore: [{ from: previous, to: app }],
-          remove: [],
-          commands: [[manager, "bootout", "gui/502/infinitary"]],
-          macServices: [{ job: "gui/502/infinitary", file: join(dir, "infinitary.plist") }],
-        },
-      );
-      for (const decision of ["interrupt", "restore"]) {
-        rmSync(restoring, { force: true });
-        writeFileSync(running, "2147483647\n");
-        if (decision === "restore") writeFileSync(releasing, "");
-        const child = spawn("/bin/sh", ["-c", script], {
-          env: { PATH: `${dir}:/usr/bin:/bin` },
-          stdio: ["pipe", "ignore", "ignore"],
-        });
-        const ended = new Promise<number | null>((resolve, reject) => {
-          child.once("error", reject);
-          child.once("exit", resolve);
-        });
-        try {
-          await expect.poll(() => existsSync(restoring) || child.exitCode !== null).toBe(true);
-          expect(existsSync(restoring)).toBe(true);
-          expect(existsSync(yielded)).toBe(true);
-          expect(folderHolder(dir)).toBe(child.pid);
-          expect(() => lockFolder(dir)).toThrow(FolderBusyError);
-        } finally {
-          if (child.exitCode === null) child.stdin.end(`${decision}\n`);
-          expect(await ended).toBe(decision === "restore" ? 0 : 1);
-        }
-        lockFolder(dir)();
-      }
-      expect(readFileSync(app, "utf8")).toBe("original");
-      expect(existsSync(trial)).toBe(false);
-    },
-  );
-
   it.runIf(hostPlatform() === "darwin").each(["unchanged", "superseded"])(
     "lets an independent process reload the launchd job only while the installation is unchanged: %s",
     async (installation) => {

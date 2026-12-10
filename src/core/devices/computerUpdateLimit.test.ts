@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { type DeviceView, deviceLabel } from "@shared/devices";
 import { deviceUpdateCardId } from "@shared/deviceUpdateNudge";
 import * as m from "@shared/i18n/messages.generated";
+import { remoteLoginWords } from "@shared/remoteLogin";
 import { UPDATE_SAVE_LIMIT_MS } from "@shared/workUpdate";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { bundle, HOME_APP, stops, world } from "../../../tests/helpers/computerUpdateWorld";
@@ -417,5 +418,48 @@ describe("a computer that connects on an older version than the home's", () => {
       default: true,
       effect: { kind: "open", target: "devices", updateNow: at.deviceId },
     });
+  });
+});
+
+/**
+ * An administrator's lock at Stable on the computer (docs/managed-policy.md,
+ * "The update channel"): the home refuses to send it an alpha, says why, and
+ * touches nothing there; a computer nothing keeps on Stable is updated.
+ */
+describe("a computer its organization keeps on stable releases", () => {
+  const ALPHA = "0.1.30-alpha.2";
+
+  it("is refused this Mac's alpha up front, with the organization's reason, its crew never paused", async () => {
+    const asked: string[] = [];
+    const at = await world({
+      kept: true,
+      homeApp: ALPHA,
+      keepsStable: (deviceId) => {
+        asked.push(deviceId);
+        return true;
+      },
+    });
+    at.start({ appVersion: "0.1.20" });
+    await expect.poll(() => at.view()?.otherVersion?.updateBy).toBe("connection");
+    const builder = { name: "Mac mini", user: "builder", onThisMac: true };
+    await expect(at.computers.update(at.deviceId)).rejects.toThrow(
+      remoteLoginWords.policyStable(deviceLabel(builder), ALPHA).join(" "),
+    );
+    expect(asked).toEqual([at.deviceId]);
+    expect(at.kept()).toBe("the copy it kept");
+    expect(at.crew).toEqual([]);
+  });
+
+  it("gets this Mac's alpha when nothing keeps it on Stable", async () => {
+    const at = await world({ kept: true, homeApp: ALPHA, keepsStable: () => false });
+    const before = at.start({ appVersion: "0.1.20" });
+    await expect.poll(() => at.view()?.otherVersion?.updateBy).toBe("connection");
+    const updating = at.computers.update(at.deviceId);
+    expect(await before.ended).toBe("updated");
+    expect(at.kept()).toBe("the home's own copy");
+    at.start({ appVersion: ALPHA });
+    const updated = await updating;
+    if ("asks" in updated) throw new Error("Update asked for a password.");
+    expect(updated.otherVersion).toBeUndefined();
   });
 });
