@@ -14,6 +14,7 @@ import {
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
+import { arrangeMacUpdates } from "./macUpdateFixture";
 import { heroShot, regionShot } from "./pictures";
 import { settingRow, settingsSection } from "./settings";
 import { pressWindowKey } from "./windowKeys";
@@ -136,6 +137,9 @@ test("Policy address: a channel and a runbook it alone locks show the address as
   });
   try {
     const { page } = app;
+    // A copy with no updater of its own refuses every channel change before
+    // reading the policy; a Mac copy's updater reads the lock.
+    await arrangeMacUpdates(app, "0.5.1-alpha.9", { stable: "0.5.0" });
     await expect
       .poll(async () => (await page.evaluate(() => window.infinitary.policy.get())).effective)
       .toMatchObject({ updateChannel: "stable", runbooks: { lessons: false } });
