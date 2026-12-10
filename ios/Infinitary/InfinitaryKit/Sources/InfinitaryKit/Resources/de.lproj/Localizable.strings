@@ -746,6 +746,8 @@
 "cardFilesSavedAll" = "in „Downloads“ im Ordner %1$@ gesichert";
 "cardFilesShowAll" = "Alle anzeigen";
 "cardFilesShowFewer" = "Weniger anzeigen";
+"cardGateStripHeading" = "%1$@ lässt diesen gestoppten Aufruf einmal laufen";
+"cardGateStripNote" = "Vor deinem Klick läuft nichts. Derselbe Aufruf braucht beim nächsten Mal erneut ein Ja.";
 "cardHeadMoreProjects" = "+%1$@";
 "cardHeadProject" = "Projekt %1$@";
 "cardHeadingAfter" = "Nachher";

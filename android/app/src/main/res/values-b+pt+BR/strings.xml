@@ -953,6 +953,8 @@
     <string name="cardFilesSavedAll">salvo em Downloads na pasta %1$s</string>
     <string name="cardFilesShowAll">Mostrar tudo</string>
     <string name="cardFilesShowFewer">Mostrar menos</string>
+    <string name="cardGateStripHeading">%1$s deixa esta chamada interrompida rodar uma vez</string>
+    <string name="cardGateStripNote">Nada roda antes do seu clique. A mesma chamada de novo precisa de outro sim.</string>
     <string name="cardHeadMoreProjects">+%1$s</string>
     <plurals name="cardHeadMoreProjectsLabel">
         <item quantity="one">Mais %1$s projeto</item>

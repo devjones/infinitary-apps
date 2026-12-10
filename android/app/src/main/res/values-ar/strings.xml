@@ -1076,6 +1076,8 @@
     <string name="cardFilesSavedAll">حُفظ في التنزيلات في المجلد %1$s</string>
     <string name="cardFilesShowAll">عرض الكل</string>
     <string name="cardFilesShowFewer">عرض أقل</string>
+    <string name="cardGateStripHeading">%1$s يسمح بتشغيل هذا الاستدعاء الموقوف مرة واحدة</string>
+    <string name="cardGateStripNote">لا يعمل شيء قبل نقرتك. ويحتاج الاستدعاء نفسه مرة أخرى إلى موافقة أخرى.</string>
     <string name="cardHeadMoreProjects">+%1$s</string>
     <plurals name="cardHeadMoreProjectsLabel">
         <item quantity="zero">%1$s مشروع آخر</item>

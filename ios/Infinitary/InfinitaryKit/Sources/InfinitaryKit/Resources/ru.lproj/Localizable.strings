@@ -746,6 +746,8 @@
 "cardFilesSavedAll" = "сохранены в «Загрузках», в папке %1$@";
 "cardFilesShowAll" = "Показать все";
 "cardFilesShowFewer" = "Показать меньше";
+"cardGateStripHeading" = "«%1$@» разрешает один раз выполнить этот остановленный вызов";
+"cardGateStripNote" = "До вашего нажатия ничего не выполняется. Для повторного такого же вызова нужно новое согласие.";
 "cardHeadMoreProjects" = "+%1$@";
 "cardHeadProject" = "Проект %1$@";
 "cardHeadingAfter" = "После";

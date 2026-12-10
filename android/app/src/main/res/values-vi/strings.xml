@@ -871,6 +871,8 @@
     <string name="cardFilesSavedAll">đã lưu trong thư mục Downloads tại thư mục %1$s</string>
     <string name="cardFilesShowAll">Hiện tất cả</string>
     <string name="cardFilesShowFewer">Thu gọn</string>
+    <string name="cardGateStripHeading">%1$s cho lệnh gọi bị dừng này chạy một lần</string>
+    <string name="cardGateStripNote">Không có gì chạy trước khi bạn nhấp. Cùng lệnh gọi đó lần sau cần một lần đồng ý khác.</string>
     <string name="cardHeadMoreProjects">+%1$s</string>
     <plurals name="cardHeadMoreProjectsLabel">
         <item quantity="other">Thêm %1$s dự án</item>

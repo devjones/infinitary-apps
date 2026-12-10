@@ -912,6 +912,8 @@
     <string name="cardFilesSavedAll">saved in Downloads in the folder %1$s</string>
     <string name="cardFilesShowAll">Show all</string>
     <string name="cardFilesShowFewer">Show fewer</string>
+    <string name="cardGateStripHeading">%1$s lets this stopped call run once</string>
+    <string name="cardGateStripNote">Nothing runs before your click. The same call again needs another yes.</string>
     <string name="cardHeadMoreProjects">+%1$s</string>
     <plurals name="cardHeadMoreProjectsLabel">
         <item quantity="one">%1$s more project</item>

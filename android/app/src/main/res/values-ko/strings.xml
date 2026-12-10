@@ -871,6 +871,8 @@
     <string name="cardFilesSavedAll">다운로드의 %1$s 폴더에 저장됨</string>
     <string name="cardFilesShowAll">모두 보기</string>
     <string name="cardFilesShowFewer">적게 보기</string>
+    <string name="cardGateStripHeading">%1$s을(를) 누르면 멈춘 이 호출이 한 번 실행됩니다</string>
+    <string name="cardGateStripNote">클릭하기 전에는 아무것도 실행되지 않습니다. 같은 호출을 다시 하려면 다시 허락해야 합니다.</string>
     <string name="cardHeadMoreProjects">+%1$s</string>
     <plurals name="cardHeadMoreProjectsLabel">
         <item quantity="other">프로젝트 %1$s개 더</item>

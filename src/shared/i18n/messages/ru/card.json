@@ -304,6 +304,8 @@
   "cardFilesSavedAll": "сохранены в «Загрузках», в папке {folder}",
   "cardFilesShowAll": "Показать все",
   "cardFilesShowFewer": "Показать меньше",
+  "cardGateStripHeading": "«{label}» разрешает один раз выполнить этот остановленный вызов",
+  "cardGateStripNote": "До вашего нажатия ничего не выполняется. Для повторного такого же вызова нужно новое согласие.",
   "cardHeadMoreProjects": "+{count}",
   "cardHeadMoreProjectsLabel": {
     "plural": "count",

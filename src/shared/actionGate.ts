@@ -119,6 +119,12 @@ export type GateRecord = {
   review?: ReviewVerdict;
   /** The call was too long to review, so the reviewer was not asked. */
   cut?: true;
+  /**
+   * The stopped call's input as the gate carried it, kept only on a stop
+   * the captain's yes can lift, so a consent card naming its key shows the
+   * exact call that yes lets run.
+   */
+  input?: string;
   /** The reviewer's source and question version, when it answered. */
   source?: string;
   version?: string;

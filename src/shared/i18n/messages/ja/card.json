@@ -253,6 +253,8 @@
   "cardFilesSavedAll": "「ダウンロード」のフォルダ {folder} に保存しました",
   "cardFilesShowAll": "すべて表示",
   "cardFilesShowFewer": "表示を減らす",
+  "cardGateStripHeading": "{label} で、止められたこの呼び出しを一度だけ実行します",
+  "cardGateStripNote": "クリックするまで何も実行されません。同じ呼び出しをもう一度行うには、改めて許可が必要です。",
   "cardHeadMoreProjects": "+{count}",
   "cardHeadMoreProjectsLabel": {
     "plural": "count",

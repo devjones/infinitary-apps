@@ -994,6 +994,8 @@
     <string name="cardFilesSavedAll">сохранены в «Загрузках», в папке %1$s</string>
     <string name="cardFilesShowAll">Показать все</string>
     <string name="cardFilesShowFewer">Показать меньше</string>
+    <string name="cardGateStripHeading">«%1$s» разрешает один раз выполнить этот остановленный вызов</string>
+    <string name="cardGateStripNote">До вашего нажатия ничего не выполняется. Для повторного такого же вызова нужно новое согласие.</string>
     <string name="cardHeadMoreProjects">+%1$s</string>
     <plurals name="cardHeadMoreProjectsLabel">
         <item quantity="one">ещё %1$s проект</item>

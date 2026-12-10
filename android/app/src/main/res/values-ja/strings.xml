@@ -871,6 +871,8 @@
     <string name="cardFilesSavedAll">「ダウンロード」のフォルダ %1$s に保存しました</string>
     <string name="cardFilesShowAll">すべて表示</string>
     <string name="cardFilesShowFewer">表示を減らす</string>
+    <string name="cardGateStripHeading">%1$s で、止められたこの呼び出しを一度だけ実行します</string>
+    <string name="cardGateStripNote">クリックするまで何も実行されません。同じ呼び出しをもう一度行うには、改めて許可が必要です。</string>
     <string name="cardHeadMoreProjects">+%1$s</string>
     <plurals name="cardHeadMoreProjectsLabel">
         <item quantity="other">ほか%1$s件のプロジェクト</item>

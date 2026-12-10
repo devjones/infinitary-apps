@@ -912,6 +912,8 @@
     <string name="cardFilesSavedAll">in „Downloads“ im Ordner %1$s gesichert</string>
     <string name="cardFilesShowAll">Alle anzeigen</string>
     <string name="cardFilesShowFewer">Weniger anzeigen</string>
+    <string name="cardGateStripHeading">%1$s lässt diesen gestoppten Aufruf einmal laufen</string>
+    <string name="cardGateStripNote">Vor deinem Klick läuft nichts. Derselbe Aufruf braucht beim nächsten Mal erneut ein Ja.</string>
     <string name="cardHeadMoreProjects">+%1$s</string>
     <plurals name="cardHeadMoreProjectsLabel">
         <item quantity="one">%1$s weiteres Projekt</item>

@@ -8,12 +8,12 @@ What changed for the first mate:
 - The `crew-actions` catalog line no longer says only Claude models work under Automatic review or that crew work stops under Ask first: Automatic review has a reviewer decide each command, web request and outside edit, and Ask first holds each of those for the captain's yes on a consent card.
 - Routing no longer leaves every model but Claude's out outside Full access, and no task waits with words naming Crew actions.
 - A crewmate's turn no longer stops because Crew actions is Ask first: the `permission_mode:ask_first` refusal and its feed words are gone.
-- `emit_card`'s `allows` takes `gate`, the action key a stopped call's refusal gave: the captain's yes on that card lets that exact call run once. Its home is the `allows` parameter.
+- `emit_card`'s `allows` takes `gate`, the action key a stopped call's refusal gave: the app shows the captain that exact call, and their yes on that card lets it run once; a key the gate has not stopped on the task is refused. Its home is the `allows` parameter.
 
 - A crewmate's repeated stopped call reaches the first mate through the existing `possible-repetition` wake, with no new wake or counter: a stopped call's result is a failed completion that names its key.
 
 Homes: the catalog line in `src/shared/crewActionsActions.ts` and the `allows` parameter in `src/core/pi/cardTool.ts`.
-The fixed context grows by about 30 tokens (characters / 4): the `gate` sentence, less the shorter catalog line.
+The fixed context grows by about 45 tokens (characters / 4): the `gate` sentence, less the shorter catalog line.
 
 A crewmate's instructions, outside the first mate's contract, also change the line naming the mode when it is not Full access (`crewApprovalNote`): a stopped call is never worked around, and its consent card names the action key in `allows.gate`.
 A stopped call's tool result says the same, with the call's key (`blockedText`, `src/core/policy/actionOrder.ts`).

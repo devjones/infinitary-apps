@@ -746,6 +746,8 @@
 "cardFilesSavedAll" = "حُفظ في التنزيلات في المجلد %1$@";
 "cardFilesShowAll" = "عرض الكل";
 "cardFilesShowFewer" = "عرض أقل";
+"cardGateStripHeading" = "%1$@ يسمح بتشغيل هذا الاستدعاء الموقوف مرة واحدة";
+"cardGateStripNote" = "لا يعمل شيء قبل نقرتك. ويحتاج الاستدعاء نفسه مرة أخرى إلى موافقة أخرى.";
 "cardHeadMoreProjects" = "+%1$@";
 "cardHeadProject" = "مشروع %1$@";
 "cardHeadingAfter" = "بعد";

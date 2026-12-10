@@ -270,6 +270,8 @@
   "cardFilesSavedAll": "in „Downloads“ im Ordner {folder} gesichert",
   "cardFilesShowAll": "Alle anzeigen",
   "cardFilesShowFewer": "Weniger anzeigen",
+  "cardGateStripHeading": "{label} lässt diesen gestoppten Aufruf einmal laufen",
+  "cardGateStripNote": "Vor deinem Klick läuft nichts. Derselbe Aufruf braucht beim nächsten Mal erneut ein Ja.",
   "cardHeadMoreProjects": "+{count}",
   "cardHeadMoreProjectsLabel": {
     "plural": "count",

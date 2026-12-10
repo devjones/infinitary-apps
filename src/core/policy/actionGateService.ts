@@ -8,6 +8,7 @@ import {
   type ReviewAnswer,
   reviewAction,
 } from "../decisions/actionReview";
+import type { TaskEvent } from "../storage/taskEventStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { actionKey, gateOrder, recordsStep, verdictOf } from "./actionOrder";
 
@@ -92,6 +93,30 @@ export function verdictLine(record: GateRecord): string {
   return `Action gate: ${ran} ${record.tool} (${record.key}): ${why[record.step]}.`;
 }
 
+/** Whether the captain's yes can lift a stop: every stop but an administrator's refusal and a hard deny. */
+function liftable(record: Pick<GateRecord, "run" | "step" | "review">): boolean {
+  return !record.run && record.step !== "admin" && record.review !== "hard-deny";
+}
+
+/**
+ * The newest stopped call on a task's timeline whose key is `key` and that
+ * the captain's yes can lift, with the input it was stopped with, or
+ * undefined: a consent card's `allows.gate` must name one.
+ */
+export function stoppedCall(
+  events: readonly Pick<TaskEvent, "data">[],
+  key: string,
+): (GateRecord & { input: string }) | undefined {
+  for (let at = events.length - 1; at >= 0; at -= 1) {
+    const record = events[at]?.data?.actionGate as GateRecord | undefined;
+    if (record?.key !== key) continue;
+    return liftable(record) && typeof record.input === "string"
+      ? (record as GateRecord & { input: string })
+      : undefined;
+  }
+  return undefined;
+}
+
 export class ActionGate {
   constructor(private readonly options: ActionGateOptions) {}
 
@@ -145,6 +170,7 @@ export class ActionGate {
         ...(answer?.source ? { source: answer.source } : {}),
         ...(answer?.version ? { version: answer.version } : {}),
       };
+      if (liftable(record)) record.input = action.input;
       this.options.record(taskId, record, verdictLine(record));
     }
     return verdict;

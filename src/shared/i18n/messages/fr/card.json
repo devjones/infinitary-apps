@@ -287,6 +287,8 @@
   "cardFilesSavedAll": "enregistré dans Téléchargements, dans le dossier {folder}",
   "cardFilesShowAll": "Tout afficher",
   "cardFilesShowFewer": "Afficher moins",
+  "cardGateStripHeading": "{label} laisse cet appel arrêté s’exécuter une fois",
+  "cardGateStripNote": "Rien ne s’exécute avant votre clic. Le même appel une autre fois demande un autre oui.",
   "cardHeadMoreProjects": "+{count}",
   "cardHeadMoreProjectsLabel": {
     "plural": "count",

@@ -792,6 +792,8 @@ public enum PhoneMessages {
     public static func `cardFilesSavedAll`(`folder`: String) -> String { PhoneWords.format("cardFilesSavedAll", [`folder`]) }
     public static func `cardFilesShowAll`() -> String { PhoneWords.format("cardFilesShowAll", []) }
     public static func `cardFilesShowFewer`() -> String { PhoneWords.format("cardFilesShowFewer", []) }
+    public static func `cardGateStripHeading`(`label`: String) -> String { PhoneWords.format("cardGateStripHeading", [`label`]) }
+    public static func `cardGateStripNote`() -> String { PhoneWords.format("cardGateStripNote", []) }
     public static func `cardHeadMoreProjects`(`count`: String) -> String { PhoneWords.format("cardHeadMoreProjects", [`count`]) }
     public static func `cardHeadMoreProjectsLabel`(`count`: Int) -> String { PhoneWords.format("cardHeadMoreProjectsLabel", [`count`]) }
     public static func `cardHeadProject`(`key`: String) -> String { PhoneWords.format("cardHeadProject", [`key`]) }
@@ -7715,6 +7717,8 @@ extension PhoneWords {
         "cardFilesSavedAll": ["folder"],
         "cardFilesShowAll": [],
         "cardFilesShowFewer": [],
+        "cardGateStripHeading": ["label"],
+        "cardGateStripNote": [],
         "cardHeadMoreProjects": ["count"],
         "cardHeadMoreProjectsLabel": ["count"],
         "cardHeadProject": ["key"],

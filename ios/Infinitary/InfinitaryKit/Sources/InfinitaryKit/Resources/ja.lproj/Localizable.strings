@@ -746,6 +746,8 @@
 "cardFilesSavedAll" = "「ダウンロード」のフォルダ %1$@ に保存しました";
 "cardFilesShowAll" = "すべて表示";
 "cardFilesShowFewer" = "表示を減らす";
+"cardGateStripHeading" = "%1$@ で、止められたこの呼び出しを一度だけ実行します";
+"cardGateStripNote" = "クリックするまで何も実行されません。同じ呼び出しをもう一度行うには、改めて許可が必要です。";
 "cardHeadMoreProjects" = "+%1$@";
 "cardHeadProject" = "プロジェクト %1$@";
 "cardHeadingAfter" = "変更後";

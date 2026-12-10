@@ -746,6 +746,8 @@
 "cardFilesSavedAll" = "已保存到“下载”中的文件夹 %1$@";
 "cardFilesShowAll" = "显示全部";
 "cardFilesShowFewer" = "收起";
+"cardGateStripHeading" = "“%1$@”让这个被拦下的调用运行一次";
+"cardGateStripNote" = "点击之前不会运行任何内容。同一调用再次运行需要再次同意。";
 "cardHeadMoreProjects" = "+%1$@";
 "cardHeadProject" = "项目 %1$@";
 "cardHeadingAfter" = "之后";

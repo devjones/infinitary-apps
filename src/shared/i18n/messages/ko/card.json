@@ -253,6 +253,8 @@
   "cardFilesSavedAll": "다운로드의 {folder} 폴더에 저장됨",
   "cardFilesShowAll": "모두 보기",
   "cardFilesShowFewer": "적게 보기",
+  "cardGateStripHeading": "{label}을(를) 누르면 멈춘 이 호출이 한 번 실행됩니다",
+  "cardGateStripNote": "클릭하기 전에는 아무것도 실행되지 않습니다. 같은 호출을 다시 하려면 다시 허락해야 합니다.",
   "cardHeadMoreProjects": "+{count}",
   "cardHeadMoreProjectsLabel": {
     "plural": "count",

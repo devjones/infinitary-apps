@@ -792,6 +792,8 @@ object PhoneMessages {
     fun `cardFilesSavedAll`(`folder`: String): String = PhoneWords.format("cardFilesSavedAll", listOf(`folder`))
     fun `cardFilesShowAll`(): String = PhoneWords.format("cardFilesShowAll", listOf())
     fun `cardFilesShowFewer`(): String = PhoneWords.format("cardFilesShowFewer", listOf())
+    fun `cardGateStripHeading`(`label`: String): String = PhoneWords.format("cardGateStripHeading", listOf(`label`))
+    fun `cardGateStripNote`(): String = PhoneWords.format("cardGateStripNote", listOf())
     fun `cardHeadMoreProjects`(`count`: String): String = PhoneWords.format("cardHeadMoreProjects", listOf(`count`))
     fun `cardHeadMoreProjectsLabel`(`count`: Int): String = PhoneWords.format("cardHeadMoreProjectsLabel", listOf(`count`), count = `count`)
     fun `cardHeadProject`(`key`: String): String = PhoneWords.format("cardHeadProject", listOf(`key`))

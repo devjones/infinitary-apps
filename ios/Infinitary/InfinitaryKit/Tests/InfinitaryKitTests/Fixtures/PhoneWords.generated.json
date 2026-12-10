@@ -721,6 +721,8 @@
   {"said":{"m":"cardFilesSavedAll","a":{"folder":"‹folder›"}},"words":"saved in Downloads in the folder ‹folder›"},
   {"said":{"m":"cardFilesShowAll"},"words":"Show all"},
   {"said":{"m":"cardFilesShowFewer"},"words":"Show fewer"},
+  {"said":{"m":"cardGateStripHeading","a":{"label":"‹label›"}},"words":"‹label› lets this stopped call run once"},
+  {"said":{"m":"cardGateStripNote"},"words":"Nothing runs before your click. The same call again needs another yes."},
   {"said":{"m":"cardHeadMoreProjects","a":{"count":"‹count›"}},"words":"+‹count›"},
   {"said":{"m":"cardHeadMoreProjectsLabel","a":{"count":0}},"words":"0 more projects"},
   {"said":{"m":"cardHeadMoreProjectsLabel","a":{"count":1}},"words":"1 more project"},

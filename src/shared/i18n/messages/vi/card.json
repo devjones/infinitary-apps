@@ -253,6 +253,8 @@
   "cardFilesSavedAll": "đã lưu trong thư mục Downloads tại thư mục {folder}",
   "cardFilesShowAll": "Hiện tất cả",
   "cardFilesShowFewer": "Thu gọn",
+  "cardGateStripHeading": "{label} cho lệnh gọi bị dừng này chạy một lần",
+  "cardGateStripNote": "Không có gì chạy trước khi bạn nhấp. Cùng lệnh gọi đó lần sau cần một lần đồng ý khác.",
   "cardHeadMoreProjects": "+{count}",
   "cardHeadMoreProjectsLabel": {
     "plural": "count",

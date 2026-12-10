@@ -786,6 +786,8 @@ cardFilesSaveAll
 cardFilesSavedAll	folder	
 cardFilesShowAll		
 cardFilesShowFewer		
+cardGateStripHeading	label	
+cardGateStripNote		
 cardHeadMoreProjects	count	
 cardHeadMoreProjectsLabel	count	count
 cardHeadProject	key	

@@ -287,6 +287,8 @@
   "cardFilesSavedAll": "guardado en Descargas en la carpeta {folder}",
   "cardFilesShowAll": "Mostrar todo",
   "cardFilesShowFewer": "Mostrar menos",
+  "cardGateStripHeading": "{label} deja que esta llamada detenida se ejecute una vez",
+  "cardGateStripNote": "Nada se ejecuta antes de tu clic. La misma llamada otra vez necesita otro sí.",
   "cardHeadMoreProjects": "+{count}",
   "cardHeadMoreProjectsLabel": {
     "plural": "count",

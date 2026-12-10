@@ -270,6 +270,8 @@
   "cardFilesSavedAll": "saved in Downloads in the folder {folder}",
   "cardFilesShowAll": "Show all",
   "cardFilesShowFewer": "Show fewer",
+  "cardGateStripHeading": "{label} lets this stopped call run once",
+  "cardGateStripNote": "Nothing runs before your click. The same call again needs another yes.",
   "cardHeadMoreProjects": "+{count}",
   "cardHeadMoreProjectsLabel": {
     "plural": "count",

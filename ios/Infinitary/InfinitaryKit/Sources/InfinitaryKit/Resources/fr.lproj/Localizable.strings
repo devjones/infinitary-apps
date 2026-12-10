@@ -746,6 +746,8 @@
 "cardFilesSavedAll" = "enregistré dans Téléchargements, dans le dossier %1$@";
 "cardFilesShowAll" = "Tout afficher";
 "cardFilesShowFewer" = "Afficher moins";
+"cardGateStripHeading" = "%1$@ laisse cet appel arrêté s’exécuter une fois";
+"cardGateStripNote" = "Rien ne s’exécute avant votre clic. Le même appel une autre fois demande un autre oui.";
 "cardHeadMoreProjects" = "+%1$@";
 "cardHeadProject" = "Projet %1$@";
 "cardHeadingAfter" = "Après";

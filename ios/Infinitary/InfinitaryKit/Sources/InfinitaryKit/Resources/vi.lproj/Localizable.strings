@@ -746,6 +746,8 @@
 "cardFilesSavedAll" = "đã lưu trong thư mục Downloads tại thư mục %1$@";
 "cardFilesShowAll" = "Hiện tất cả";
 "cardFilesShowFewer" = "Thu gọn";
+"cardGateStripHeading" = "%1$@ cho lệnh gọi bị dừng này chạy một lần";
+"cardGateStripNote" = "Không có gì chạy trước khi bạn nhấp. Cùng lệnh gọi đó lần sau cần một lần đồng ý khác.";
 "cardHeadMoreProjects" = "+%1$@";
 "cardHeadProject" = "Dự án %1$@";
 "cardHeadingAfter" = "Sau";

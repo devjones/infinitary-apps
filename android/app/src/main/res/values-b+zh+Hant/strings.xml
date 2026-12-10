@@ -871,6 +871,8 @@
     <string name="cardFilesSavedAll">已儲存到「下載」中的檔案夾 %1$s</string>
     <string name="cardFilesShowAll">全部顯示</string>
     <string name="cardFilesShowFewer">顯示較少</string>
+    <string name="cardGateStripHeading">「%1$s」讓這個被攔下的呼叫執行一次</string>
+    <string name="cardGateStripNote">點擊之前不會執行任何內容。同一呼叫再次執行需要再次同意。</string>
     <string name="cardHeadMoreProjects">+%1$s</string>
     <plurals name="cardHeadMoreProjectsLabel">
         <item quantity="other">另外 %1$s 個專案</item>

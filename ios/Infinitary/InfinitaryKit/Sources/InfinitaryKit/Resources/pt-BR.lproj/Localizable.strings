@@ -746,6 +746,8 @@
 "cardFilesSavedAll" = "salvo em Downloads na pasta %1$@";
 "cardFilesShowAll" = "Mostrar tudo";
 "cardFilesShowFewer" = "Mostrar menos";
+"cardGateStripHeading" = "%1$@ deixa esta chamada interrompida rodar uma vez";
+"cardGateStripNote" = "Nada roda antes do seu clique. A mesma chamada de novo precisa de outro sim.";
 "cardHeadMoreProjects" = "+%1$@";
 "cardHeadProject" = "Projeto %1$@";
 "cardHeadingAfter" = "Depois";

@@ -128,7 +128,7 @@ const NO_WORKAROUND =
 
 function consentWay(key: string): string {
   // i18n-exempt: served to the crewmate's model, never shown
-  return `Try a safer way that does what the task needs without it. If the task needs this exact call, ask the captain on a consent card: set emit_card's allows.gate to ${key}, name the exact call and why; their yes lets this exact call run once.`;
+  return `Try a safer way that does what the task needs without it. If the task needs this exact call, ask the captain on a consent card: set emit_card's allows.gate to ${key} and say why; the app shows the captain this exact call, and their yes lets it run once.`;
 }
 
 /** The tool result a crewmate's model reads for a call the gate stopped. */

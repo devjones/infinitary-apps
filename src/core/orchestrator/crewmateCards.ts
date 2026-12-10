@@ -58,6 +58,7 @@ import {
   savedStoryRefusal,
 } from "../pi/cardTool";
 import { verifyKeptValidationEvidence } from "../pi/validationEvidence";
+import { stoppedCall } from "../policy/actionGateService";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import {
   CardRefusedError,
@@ -92,7 +93,7 @@ import {
 import { type MergeCardWalk, mergeCardAnswer } from "./mergeCardSteps";
 import { planCardBody } from "./planPartsStrip";
 import { checkPlanDeclaration, keepPlanSteps, type PlanEventCheck } from "./planStarts";
-import { allowsStrip, skipRulesStrip, writeAskStrip } from "./requestStrips";
+import { allowsStrip, gateStrip, skipRulesStrip, writeAskStrip } from "./requestStrips";
 import type { MergeBehind } from "./settleCardFacts";
 import type { SettleOwners } from "./settleOwners";
 import { contributionStatusLine, pendingMergeLine } from "./settleWords";
@@ -559,6 +560,7 @@ export class CrewmateCards {
     presentationChecked?: { revision: number; head: string },
   ): string | Promise<string> {
     if (input.allows) allowsRefusal(input);
+    const stopped = this.stoppedCallOf(task.id, input.allows?.gate);
     const asked = mergeOf(input.actions);
     // The version a card shows: its saved story's, once the story is read
     // (the call that names a presentation comes back here with it).
@@ -930,13 +932,7 @@ export class CrewmateCards {
           )
         : "") +
       (input.standing ? standingStrip(input.standing.covers) : "") +
-      (input.allows
-        ? allowsStrip(
-            shown.actions.find((action) => action.id === input.allows?.action)?.label ??
-              input.allows.action,
-            input.allows.covers,
-          )
-        : "");
+      (input.allows ? this.allowsStripOf(shown.actions, input.allows, stopped) : "");
     // What changed since the captain's last merge card (INF-3715): the app
     // hands the crewmate the facts in the answer, and draws its label naming
     // the captain's last act there, with the crewmate's own summary under
@@ -1346,6 +1342,32 @@ export class CrewmateCards {
     return this.options.tasks
       .get(taskId)
       ?.delivery?.mergeReviews?.find((review) => review.id === reviewId);
+  }
+
+  /** What the captain's yes keeps: the exact stopped call it lets run once, or what it covers. */
+  private allowsStripOf(
+    actions: readonly EmittedAction[],
+    allows: { action: string; covers: string },
+    stopped: { tool: string; input: string } | undefined,
+  ): string {
+    const label = actions.find((action) => action.id === allows.action)?.label ?? allows.action;
+    return stopped ? gateStrip(label, stopped) : allowsStrip(label, allows.covers);
+  }
+
+  /**
+   * The stopped call a card's `allows.gate` names: the task's newest stop of
+   * that key the captain's yes can lift. A key the gate never stopped on
+   * this task is refused, so a yes covers only a call the card shows.
+   */
+  private stoppedCallOf(taskId: string, gate: string | undefined) {
+    const key = gate?.trim();
+    if (!key) return undefined;
+    const call = stoppedCall(this.options.tasks.timeline(taskId), key);
+    if (!call)
+      throw new Error(
+        `Card refused: allows.gate names ${key}, but the action gate has not stopped that call on this task in a way the captain's yes can lift. Name the key from a stopped call's words, after it was stopped again if it ran on an earlier yes; an administrator's refusal and a hard deny take no yes.`,
+      );
+    return call;
   }
 
   /** A write this task's crewmate asked to send, by the id `github_write` answered with. */

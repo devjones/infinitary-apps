@@ -187,6 +187,21 @@ describe("Automatic review", () => {
   });
 });
 
+// The captain's choice on the review: "Show the exact stopped command; refuse keys never stopped".
+it("keeps a stopped call's input only where the captain's yes can lift the stop", async () => {
+  const asked = harness("ask");
+  await asked.gate.decide(TASK.id, "local", PUSH);
+  expect(asked.records[0]?.record.input).toBe(PUSH.input);
+  const denied = harness("auto", { value: "hard-deny" });
+  await denied.gate.decide(TASK.id, "local", PUSH);
+  expect(denied.records[0]?.record).toMatchObject({ run: false, review: "hard-deny" });
+  expect(denied.records[0]?.record.input).toBeUndefined();
+  const allowed = harness("auto");
+  await allowed.gate.decide(TASK.id, "local", PUSH);
+  expect(allowed.records[0]?.record).toMatchObject({ run: true });
+  expect(allowed.records[0]?.record.input).toBeUndefined();
+});
+
 it("stops a call from a task the home no longer knows", async () => {
   const { gate } = harness("full");
   expect(await gate.decide("gone", "local", PUSH)).toMatchObject({ run: false });

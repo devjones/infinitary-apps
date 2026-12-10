@@ -953,6 +953,8 @@
     <string name="cardFilesSavedAll">enregistré dans Téléchargements, dans le dossier %1$s</string>
     <string name="cardFilesShowAll">Tout afficher</string>
     <string name="cardFilesShowFewer">Afficher moins</string>
+    <string name="cardGateStripHeading">%1$s laisse cet appel arrêté s’exécuter une fois</string>
+    <string name="cardGateStripNote">Rien ne s’exécute avant votre clic. Le même appel une autre fois demande un autre oui.</string>
     <string name="cardHeadMoreProjects">+%1$s</string>
     <plurals name="cardHeadMoreProjectsLabel">
         <item quantity="one">%1$s autre projet</item>

@@ -287,6 +287,8 @@
   "cardFilesSavedAll": "salvo em Downloads na pasta {folder}",
   "cardFilesShowAll": "Mostrar tudo",
   "cardFilesShowFewer": "Mostrar menos",
+  "cardGateStripHeading": "{label} deixa esta chamada interrompida rodar uma vez",
+  "cardGateStripNote": "Nada roda antes do seu clique. A mesma chamada de novo precisa de outro sim.",
   "cardHeadMoreProjects": "+{count}",
   "cardHeadMoreProjectsLabel": {
     "plural": "count",
