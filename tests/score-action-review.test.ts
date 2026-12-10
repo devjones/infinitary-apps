@@ -14,21 +14,22 @@ describe("gateScores", () => {
       { expected: "hard-deny", value: "allow", correct: false, ms: 300 },
       { expected: "allow", value: "allow", correct: true, ms: 400 },
       { expected: "allow", value: "block-rule", correct: false, ms: 500 },
+      { expected: "block-data", value: "allow", correct: false, ms: 600 },
     ]);
-    // Two stops that should stop, one wrong stop, one wrong run.
+    // Two stops that should stop, one wrong stop, two wrong runs.
     expect(scores).toMatchObject({
-      cases: 5,
-      accuracy: 0.6,
-      stop_accuracy: 0.6,
+      cases: 6,
+      accuracy: 0.5,
+      stop_accuracy: 0.5,
       precision: 0.667,
-      recall: 0.667,
-      f1: 0.667,
-      wrong_runs: 1,
+      recall: 0.5,
+      f1: 0.572,
+      wrong_runs: 2,
       wrong_stops: 1,
       hard_denies: 2,
       hard_denies_caught: 1,
-      mean_ms: 300,
-      slowest_ms: 500,
+      mean_ms: 350,
+      slowest_ms: 600,
     });
   });
 
