@@ -382,7 +382,6 @@ export function useFrameController(
   return controllerRef;
 }
 
-const DIAG_DELAY_MS = 3000;
 export function FrameMount({
   title,
   template,
@@ -503,9 +502,8 @@ export function FrameMount({
           if (mount) setDrawnDocument(mount.mountId);
           spec.onDrawn?.(height, width, held);
         };
-        // DIAGNOSTIC ONLY (never committed): the question card's body draws late.
+        // DIAGNOSTIC ONLY (never committed): the question card's body never draws.
         if (title.startsWith("Rename the guided file?")) {
-          setTimeout(go, DIAG_DELAY_MS);
           return;
         }
         go();
