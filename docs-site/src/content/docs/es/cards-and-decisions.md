@@ -9,7 +9,7 @@ source:
   "#the-list":
     "67cce1561ba5ecb6"
   "#side-by-side-on-a-wide-window":
-    "087b2128119fb9d0"
+    "2de24cc20d9b6468"
   "#notes-and-decisions":
     "bf6b3aee1900440d"
   "#answering-a-decision":
@@ -22,6 +22,8 @@ source:
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
     "991e188c22a3d426"
+  "#maximizing-a-card":
+    "85b900b8ab9b6012"
   "#when-a-card-no-longer-fits":
     "7933ab3dbe226270"
   "#finding-words-in-a-card":
@@ -89,7 +91,7 @@ Con espacio para dos, la lista está junto a la tarjeta, y al abrir la conversac
 Solo una columna a la vez recibe ↑, ↓ y Enter, y su parte del selector aparece subrayada: ⌥⌘← y ⌥⌘→ pasan de una columna a otra, y ⇧⌘U (Ctrl+Shift+U en Linux y Windows) pasa entre la lista y la tarjeta.
 En la lista, ↑ y ↓ muestran cada tarjeta a su lado a medida que avanzas, y Enter pasa a la tarjeta.
 Esc vuelve a la columna de la que viniste; con dos columnas, Esc en la conversación la cierra y trae de vuelta la lista.
-Una tarjeta maximizada sigue ocupando toda la ventana, y Esc trae de vuelta las columnas.
+Una tarjeta maximizada sigue cubriendo las columnas, y Esc las trae de vuelta.
 Para ver una sola vista a la vez, desactiva **Mostrar las vistas lado a lado en ventanas anchas** en Configuración, Apariencia.
 
 ## Notas y decisiones {#notes-and-decisions}
@@ -194,6 +196,13 @@ En una decisión, el trabajo que espera esa decisión sigue detenido hasta que r
 - **Apartar todas las tarjetas o traerlas de vuelta**: ⌥⇧⌘M (Ctrl+Alt+Shift+M en Linux y Windows).
 
 Para traer de vuelta una tarjeta, haz clic en su tarea en Tareas.
+
+## Maximizar una tarjeta {#maximizing-a-card}
+
+**Maximizar la tarjeta**, las flechas justo antes del menos en la esquina de una tarjeta, le da a la tarjeta toda la altura de la ventana para una lectura larga; **Restaurar la tarjeta** o Esc le devuelve su tamaño habitual.
+El cuadro de mensaje se aparta mientras una tarjeta está maximizada.
+Tus paneles laterales abiertos se quedan junto a la tarjeta mientras entre ellos aún quepa una tarjeta de tamaño Completa, y F6 sigue llegando a ellos.
+En una ventana más estrecha se apartan y la tarjeta ocupa toda la ventana; pliega tus paneles para darle toda la ventana también en una ventana ancha.
 
 ## Cuando una tarjeta ya no encaja {#when-a-card-no-longer-fits}
 

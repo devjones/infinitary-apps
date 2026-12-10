@@ -9,7 +9,7 @@ source:
   "#the-list":
     "67cce1561ba5ecb6"
   "#side-by-side-on-a-wide-window":
-    "087b2128119fb9d0"
+    "2de24cc20d9b6468"
   "#notes-and-decisions":
     "bf6b3aee1900440d"
   "#answering-a-decision":
@@ -22,6 +22,8 @@ source:
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
     "991e188c22a3d426"
+  "#maximizing-a-card":
+    "85b900b8ab9b6012"
   "#when-a-card-no-longer-fits":
     "7933ab3dbe226270"
   "#finding-words-in-a-card":
@@ -89,7 +91,7 @@ Avec la place pour deux, la liste se tient à côté de la carte, et ouvrir la c
 Une seule colonne à la fois reçoit ↑, ↓ et Entrée, et sa partie du sélecteur est soulignée : ⌥⌘← et ⌥⌘→ passent d’une colonne à l’autre, et ⇧⌘U (Ctrl+Shift+U sous Linux et Windows) passe de la liste à la carte.
 Dans la liste, ↑ et ↓ affichent chaque carte à côté au fur et à mesure, et Entrée passe à la carte.
 Échap revient à la colonne d’où vous veniez ; avec deux colonnes, Échap dans la conversation la ferme et fait revenir la liste.
-Une carte agrandie remplit toujours la fenêtre, et Échap fait revenir les colonnes.
+Une carte agrandie couvre toujours les colonnes, et Échap les fait revenir.
 Pour garder une seule vue à la fois, désactivez **Afficher les vues côte à côte dans les fenêtres larges** dans Réglages, Apparence.
 
 ## Notes et décisions {#notes-and-decisions}
@@ -194,6 +196,13 @@ Sur une décision, le travail qui attend cette décision reste en suspens jusqu�
 - **Mettre toutes les cartes de côté ou les ramener** : ⌥⇧⌘M (Ctrl+Alt+Shift+M sous Linux et Windows).
 
 Pour ramener une carte, cliquez sur sa tâche dans Tâches.
+
+## Agrandir une carte {#maximizing-a-card}
+
+**Agrandir la carte**, les flèches juste avant le moins dans le coin d’une carte, donne à la carte toute la hauteur de la fenêtre pour une longue lecture ; **Restaurer la carte** ou Échap lui rend sa taille habituelle.
+La zone de message s’efface tant qu’une carte est agrandie.
+Vos panneaux latéraux ouverts restent à côté de la carte tant que l’espace entre eux contient encore une carte de taille Pleine, et F6 les atteint toujours.
+Dans une fenêtre plus étroite, ils s’effacent et la carte remplit la fenêtre ; repliez vos panneaux pour lui donner toute la fenêtre dans une fenêtre large aussi.
 
 ## Quand une carte ne convient plus {#when-a-card-no-longer-fits}
 

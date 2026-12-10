@@ -282,12 +282,11 @@ html[data-rails-folded]
   padding-bottom: calc(var(--prompt-floor) + var(--prompt-height) + 108px + var(--space-4));
   margin-bottom: var(--prompt-growth);
 }
-/* A maximized card (design skill ResponseCard, "Maximize") folds the rails
-   as above and puts them and the main message aside: hidden, so nothing in
-   them takes the pointer, a key or focus, while their panels keep running
-   and the main message keeps its words. Restore brings them back as they
-   were. */
-html[data-card-maximized] [data-rail],
+/* A maximized card (design skill ResponseCard, "Maximize") puts the main
+   message aside: hidden, so nothing in it takes the pointer, a key or
+   focus, while it keeps its words. The side panels stay beside the card,
+   or fold as above where its room between them is short. Restore brings
+   the main message back as it was. */
 html[data-card-maximized] [data-prompt-dock],
 html[data-card-maximized] [data-prompt-notices] {
   visibility: hidden;

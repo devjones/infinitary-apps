@@ -9,7 +9,7 @@ source:
   "#the-list":
     "67cce1561ba5ecb6"
   "#side-by-side-on-a-wide-window":
-    "087b2128119fb9d0"
+    "2de24cc20d9b6468"
   "#notes-and-decisions":
     "bf6b3aee1900440d"
   "#answering-a-decision":
@@ -22,6 +22,8 @@ source:
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
     "991e188c22a3d426"
+  "#maximizing-a-card":
+    "85b900b8ab9b6012"
   "#when-a-card-no-longer-fits":
     "7933ab3dbe226270"
   "#finding-words-in-a-card":
@@ -89,7 +91,7 @@ Ist Platz für zwei, steht die Liste neben der Karte, und wenn du die Unterhaltu
 Immer nur eine Spalte nimmt ↑, ↓ und Enter an, und ihr Teil des Umschalters ist unterstrichen: ⌥⌘← und ⌥⌘→ wechseln zwischen den Spalten, und ⇧⌘U (Ctrl+Shift+U unter Linux und Windows) wechselt zwischen der Liste und der Karte.
 In der Liste zeigen ↑ und ↓ jede Karte gleich daneben, und Enter wechselt zur Karte.
 Esc kehrt zu der Spalte zurück, aus der du kamst; bei zwei Spalten schließt Esc in der Unterhaltung diese und bringt die Liste zurück.
-Eine maximierte Karte füllt weiterhin das Fenster, und Esc bringt die Spalten zurück.
+Eine maximierte Karte überdeckt weiterhin die Spalten, und Esc bringt sie zurück.
 Um immer nur eine Ansicht zu sehen, schalte **Ansichten in breiten Fenstern nebeneinander zeigen** unter Einstellungen, Erscheinungsbild aus.
 
 ## Notizen und Entscheidungen {#notes-and-decisions}
@@ -194,6 +196,13 @@ Bei einer Entscheidung bleibt die Arbeit, die auf diese Entscheidung wartet, ang
 - **Alle Karten beiseitelegen oder zurückholen**: ⌥⇧⌘M (Ctrl+Alt+Shift+M unter Linux und Windows).
 
 Um eine Karte zurückzuholen, klick in „Aufgaben“ auf ihre Aufgabe.
+
+## Eine Karte maximieren {#maximizing-a-card}
+
+**Karte maximieren**, die Pfeile direkt vor dem Minus in der Ecke einer Karte, gibt der Karte die volle Höhe des Fensters für einen langen Text; **Karte wiederherstellen** oder Esc gibt ihr die gewohnte Größe zurück.
+Das Nachrichtenfeld tritt zur Seite, solange eine Karte maximiert ist.
+Deine geöffneten Seitenpanels bleiben neben der Karte, solange der Platz zwischen ihnen noch für eine Karte in der Größe Voll reicht, und F6 erreicht sie weiterhin.
+In einem schmaleren Fenster treten sie zur Seite, und die Karte füllt das Fenster; klapp deine Panels ein, um ihr auch in einem breiten Fenster das ganze Fenster zu geben.
 
 ## Wenn eine Karte nicht mehr passt {#when-a-card-no-longer-fits}
 

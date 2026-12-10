@@ -9,7 +9,7 @@ source:
   "#the-list":
     "67cce1561ba5ecb6"
   "#side-by-side-on-a-wide-window":
-    "087b2128119fb9d0"
+    "2de24cc20d9b6468"
   "#notes-and-decisions":
     "bf6b3aee1900440d"
   "#answering-a-decision":
@@ -22,6 +22,8 @@ source:
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
     "991e188c22a3d426"
+  "#maximizing-a-card":
+    "85b900b8ab9b6012"
   "#when-a-card-no-longer-fits":
     "7933ab3dbe226270"
   "#finding-words-in-a-card":
@@ -89,7 +91,7 @@ description: 你的大副和船員如何用卡片帶給你答案和決定，以�
 每次只有一欄接收 ↑、↓ 和 Enter，切換按鈕中對應的部分帶有底線：⌥⌘← 和 ⌥⌘→ 在欄之間移動，⇧⌘U（Linux 和 Windows 上為 Ctrl+Shift+U）在清單和卡片之間移動。
 在清單中，按 ↑ 和 ↓ 會立即在旁邊顯示每張卡片，按 Enter 則移到卡片。
 Esc 會回到你來自的那一欄；只有兩欄時，在對話中按 Esc 會關閉對話並讓清單回來。
-最大化的卡片仍會佔滿整個視窗，按 Esc 會讓各欄回來。
+最大化的卡片仍會覆蓋各欄，按 Esc 會讓各欄回來。
 如果想一次只顯示一個檢視，請在設定的外觀中關閉 **在寬視窗中並排顯示檢視**。
 
 ## 筆記與決定 {#notes-and-decisions}
@@ -194,6 +196,14 @@ Esc 會回到你來自的那一欄；只有兩欄時，在對話中按 Esc 會�
 - **把所有卡片放到一旁或拿回來**：⌥⇧⌘M（Linux 和 Windows 上是 Ctrl+Alt+Shift+M）。
 
 要把卡片拿回來，在「任務」裡點它的任務。
+
+## 放大卡片 {#maximizing-a-card}
+
+卡片角落中減號前面的箭頭「**放大卡片**」會讓卡片佔滿視窗的整個高度，方便閱讀長內容。
+按「**還原卡片**」或 Esc 可恢復它平常的大小。
+卡片放大時，訊息框會讓到一旁。
+只要開啟的側邊面板之間還放得下一張「全寬」卡片，它們就會留在卡片旁邊，F6 也仍能到達它們。
+在更窄的視窗中，面板會讓到一旁，卡片佔滿整個視窗；在寬視窗中也想讓卡片佔滿整個視窗時，把面板收合起來即可。
 
 ## 當卡片不再適用時 {#when-a-card-no-longer-fits}
 

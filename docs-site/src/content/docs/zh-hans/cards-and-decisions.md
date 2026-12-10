@@ -9,7 +9,7 @@ source:
   "#the-list":
     "67cce1561ba5ecb6"
   "#side-by-side-on-a-wide-window":
-    "087b2128119fb9d0"
+    "2de24cc20d9b6468"
   "#notes-and-decisions":
     "bf6b3aee1900440d"
   "#answering-a-decision":
@@ -22,6 +22,8 @@ source:
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
     "991e188c22a3d426"
+  "#maximizing-a-card":
+    "85b900b8ab9b6012"
   "#when-a-card-no-longer-fits":
     "7933ab3dbe226270"
   "#finding-words-in-a-card":
@@ -89,7 +91,7 @@ description: 你的大副和船员们如何以卡片的形式给你带来回答�
 每次只有一列接收 ↑、↓ 和 Enter，切换按钮中对应的部分带下划线：⌥⌘← 和 ⌥⌘→ 在列之间移动，⇧⌘U（Linux 和 Windows 上为 Ctrl+Shift+U）在列表和卡片之间移动。
 在列表中，按 ↑ 和 ↓ 会立即在旁边显示每张卡片，按 Enter 则移到卡片。
 Esc 会回到你来自的那一列；只有两列时，在对话中按 Esc 会关闭对话并让列表回来。
-最大化的卡片仍会占满整个窗口，按 Esc 会让各列回来。
+最大化的卡片仍会覆盖各列，按 Esc 会让各列回来。
 如果想一次只显示一个视图，请在设置的外观中关闭 “**在宽窗口中并排显示视图**”。
 
 ## 便笺和决定 {#notes-and-decisions}
@@ -194,6 +196,14 @@ Esc 会回到你来自的那一列；只有两列时，在对话中按 Esc 会�
 - **把所有卡片放到一边或拿回来**：⌥⇧⌘M（Linux 和 Windows 上为 Ctrl+Alt+Shift+M）。
 
 要把卡片拿回来，请在“任务”中点击它的任务。
+
+## 最大化卡片 {#maximizing-a-card}
+
+卡片角落里减号前面的箭头“**最大化卡片**”会让卡片占满窗口的整个高度，方便阅读长内容。
+按“**还原卡片**”或 Esc 可恢复它平时的大小。
+卡片最大化时，消息框会让到一边。
+只要打开的侧边面板之间还放得下一张“全宽”卡片，它们就会留在卡片旁边，F6 也仍能到达它们。
+在更窄的窗口里，面板会让到一边，卡片占满整个窗口；在宽窗口里也想让卡片占满整个窗口时，把面板折叠起来即可。
 
 ## 当卡片不再适用时 {#when-a-card-no-longer-fits}
 

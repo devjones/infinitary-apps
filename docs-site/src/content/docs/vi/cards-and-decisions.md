@@ -9,7 +9,7 @@ source:
   "#the-list":
     "67cce1561ba5ecb6"
   "#side-by-side-on-a-wide-window":
-    "087b2128119fb9d0"
+    "2de24cc20d9b6468"
   "#notes-and-decisions":
     "bf6b3aee1900440d"
   "#answering-a-decision":
@@ -22,6 +22,8 @@ source:
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
     "991e188c22a3d426"
+  "#maximizing-a-card":
+    "85b900b8ab9b6012"
   "#when-a-card-no-longer-fits":
     "7933ab3dbe226270"
   "#finding-words-in-a-card":
@@ -89,7 +91,7 @@ Khi đủ chỗ cho hai cột, danh sách nằm cạnh thẻ, và khi mở cuộ
 Mỗi lúc chỉ một cột nhận ↑, ↓ và Enter, và phần của cột đó trên nút chuyển được gạch chân: ⌥⌘← và ⌥⌘→ chuyển giữa các cột, còn ⇧⌘U (Ctrl+Shift+U trên Linux và Windows) chuyển giữa danh sách và thẻ.
 Trong danh sách, ↑ và ↓ hiện ngay từng thẻ bên cạnh, và Enter chuyển sang thẻ.
 Esc quay lại cột bạn vừa rời; khi có hai cột, Esc trong cuộc trò chuyện sẽ đóng nó và đưa danh sách trở lại.
-Một thẻ phóng to vẫn chiếm cả cửa sổ, và Esc đưa các cột trở lại.
+Một thẻ phóng to vẫn che các cột, và Esc đưa các cột trở lại.
 Để chỉ xem một chế độ mỗi lúc, hãy tắt **Hiển thị các chế độ xem cạnh nhau trên cửa sổ rộng** trong Cài đặt, Giao diện.
 
 ## Ghi chú và quyết định {#notes-and-decisions}
@@ -194,6 +196,13 @@ Với một quyết định, công việc đang chờ quyết định đó vẫn
 - **Đặt mọi thẻ sang một bên hoặc đưa chúng trở lại**: ⌥⇧⌘M (Ctrl+Alt+Shift+M trên Linux và Windows).
 
 Để đưa một thẻ trở lại, hãy nhấp vào tác vụ của nó trong Tác vụ.
+
+## Phóng to một thẻ {#maximizing-a-card}
+
+**Phóng to thẻ**, mũi tên ngay trước dấu trừ ở góc thẻ, cho thẻ toàn bộ chiều cao của cửa sổ để đọc nội dung dài; **Khôi phục kích thước thẻ** hoặc Esc trả thẻ về kích thước thường.
+Ô tin nhắn lùi sang một bên khi một thẻ đang phóng to.
+Các bảng bên đang mở vẫn ở cạnh thẻ chừng nào khoảng trống giữa chúng còn vừa một thẻ cỡ Đầy đủ, và F6 vẫn tới được chúng.
+Trong cửa sổ hẹp hơn, các bảng lùi sang một bên và thẻ chiếm cả cửa sổ; hãy thu gọn các bảng để thẻ chiếm cả cửa sổ trên cửa sổ rộng.
 
 ## Khi một thẻ không còn phù hợp {#when-a-card-no-longer-fits}
 

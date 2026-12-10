@@ -9,7 +9,7 @@ source:
   "#the-list":
     "67cce1561ba5ecb6"
   "#side-by-side-on-a-wide-window":
-    "087b2128119fb9d0"
+    "2de24cc20d9b6468"
   "#notes-and-decisions":
     "bf6b3aee1900440d"
   "#answering-a-decision":
@@ -22,6 +22,8 @@ source:
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
     "991e188c22a3d426"
+  "#maximizing-a-card":
+    "85b900b8ab9b6012"
   "#when-a-card-no-longer-fits":
     "7933ab3dbe226270"
   "#finding-words-in-a-card":
@@ -89,7 +91,7 @@ Com espaço para duas, a lista fica ao lado do cartão, e abrir a conversa a mos
 Só uma coluna por vez recebe ↑, ↓ e Enter, e a parte dela no seletor fica sublinhada: ⌥⌘← e ⌥⌘→ passam de uma coluna para outra, e ⇧⌘U (Ctrl+Shift+U no Linux e no Windows) passa entre a lista e o cartão.
 Na lista, ↑ e ↓ mostram cada cartão ao lado conforme você avança, e Enter passa para o cartão.
 Esc volta para a coluna de onde você veio; com duas colunas, Esc na conversa a fecha e traz a lista de volta.
-Um cartão maximizado continua ocupando a janela, e Esc traz as colunas de volta.
+Um cartão maximizado continua cobrindo as colunas, e Esc traz as colunas de volta.
 Para ver uma visualização por vez, desative **Mostrar as visualizações lado a lado em janelas largas** em Ajustes, Aparência.
 
 ## Notas e decisões {#notes-and-decisions}
@@ -194,6 +196,13 @@ Em uma decisão, o trabalho que aguarda essa decisão continua parado até você
 - **Deixar todos os cartões de lado ou trazê-los de volta**: ⌥⇧⌘M (Ctrl+Alt+Shift+M no Linux e no Windows).
 
 Para trazer um cartão de volta, clique na tarefa dele em Tarefas.
+
+## Maximizar um cartão {#maximizing-a-card}
+
+**Maximizar o cartão**, as setas logo antes do menos no canto de um cartão, dá ao cartão toda a altura da janela para uma leitura longa; **Restaurar o cartão** ou Esc devolve o tamanho habitual.
+A caixa de mensagem sai do caminho enquanto um cartão está maximizado.
+Seus painéis laterais abertos ficam ao lado do cartão enquanto o espaço entre eles ainda comporta um cartão Completo, e F6 continua chegando até eles.
+Numa janela mais estreita, eles saem do caminho e o cartão ocupa a janela; recolha seus painéis para dar a janela inteira a ele também numa janela larga.
 
 ## Quando um cartão não faz mais sentido {#when-a-card-no-longer-fits}
 

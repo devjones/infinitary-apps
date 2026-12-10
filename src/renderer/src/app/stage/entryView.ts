@@ -147,15 +147,14 @@ export function entryView(
     };
   }
   if (maximized) {
-    // The docks give up their width while it is maximized: the window is the stage.
-    const at = maximizedPlacement(windowWidth, threadOpen);
+    const at = maximizedPlacement(windowWidth, railsWidth, threadOpen);
     return {
       replyable,
       threadOpen,
       collapsed,
       ...(chatFirst ? { chatFirst } : {}),
       home: at.home,
-      folded: false,
+      folded: at.folded,
       card: at.card,
       thread: at.thread,
       width: at.card + at.thread,

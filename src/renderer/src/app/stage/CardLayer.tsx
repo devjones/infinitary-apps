@@ -413,8 +413,8 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   }
   // The resting list is never maximized; the card keeps its size for when it opens.
   const maximized = !listing && isMaximized(sizeChoice.at, cardId, focusRequest);
-  // The views on screen side by side; a maximized card still takes the whole
-  // window, and Esc that restores it brings the columns back.
+  // The views on screen side by side; a maximized card still covers them,
+  // and Esc that restores it brings the columns back.
   const columnViews = columnsOnScreen({
     band,
     count: shown.length,
@@ -450,13 +450,14 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   // that folded them still reads true and the pair cannot oscillate. A
   // wide card folds them the same way, and they unfold when it leaves,
   // unless the main message still needs them folded (`foldRails`). A
-  // maximized card folds them too, and hides them and the main message
-  // with their state untouched until it is restored.
+  // maximized card folds them only where its room between them is short
+  // (`maximizedStage`), and puts the main message aside with its state
+  // untouched until it is restored.
   useLayoutEffect(() => {
     const root = document.documentElement;
     if (cardId) root.setAttribute("data-card-stack-open", "");
     else root.removeAttribute("data-card-stack-open");
-    foldRails("card", folded || maximized);
+    foldRails("card", folded);
     if (maximized) root.setAttribute("data-card-maximized", "");
     else root.removeAttribute("data-card-maximized");
     return () => {
@@ -465,6 +466,19 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
       root.removeAttribute("data-card-maximized");
     };
   }, [folded, cardId, maximized]);
+  // What focus left last, read by the maximized Tab round's guards
+  // (`FocusEdge`): `relatedTarget` names no element when focus leaves a
+  // frame, such as a side panel's or the card's own body, and the element
+  // a frame's focus leaves is its frame element, which `focusout` names.
+  const focusLeft = useRef<EventTarget | null>(null);
+  useEffect(() => {
+    if (!maximized) return;
+    const note = (event: FocusEvent) => {
+      focusLeft.current = event.target;
+    };
+    document.addEventListener("focusout", note, true);
+    return () => document.removeEventListener("focusout", note, true);
+  }, [maximized]);
   const [dragging, setDragging] = useState(false);
 
   // The successor a close would bring up - the stack's own rule, never the
@@ -1386,16 +1400,21 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
             transition: DEPTH_EASE,
           }
         : { position: "relative", scale: "1", opacity: 1, transition: DEPTH_EASE };
-  // While maximized, Tab and ⇧Tab go round the card and its pager (`FocusEdge`).
-  const focusRound = (to: "first" | "last") => {
+  // While maximized, Tab and ⇧Tab go round the card and its pager (`FocusEdge`):
+  // a guard reached from inside the layer passes focus to the card's far end,
+  // and one reached from a side panel beside it to its own near end.
+  const focusRound = (edge: "head" | "foot") => {
     const layer = shellRef.current?.closest<HTMLElement>("[data-card-layer]");
     const stack = layer?.querySelector<HTMLElement>(":scope > [data-card-envelope]");
+    const from = focusLeft.current;
+    const inside = from instanceof Node && (layer?.contains(from) ?? false);
+    const to = (edge === "head") === inside ? "last" : "first";
     const stop = stack ? (to === "first" ? firstTabbable(stack) : lastTabbable(stack)) : null;
     if (stop) focusWithRing(stop);
   };
   return (
     <>
-      {folded && view && cardId && (view.threadOpen || canRestoreLonePanels) && (
+      {folded && !maximized && view && cardId && (view.threadOpen || canRestoreLonePanels) && (
         <FoldedRailTabs
           left={layout.left > 0}
           right={layout.right > 0}
@@ -1477,7 +1496,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
           } as CSSProperties
         }
       >
-        {maximized && <FocusEdge onFocus={() => focusRound("last")} />}
+        {maximized && <FocusEdge onFocus={() => focusRound("head")} />}
         <CardStack
           index={index}
           count={shown.length}
@@ -1677,7 +1696,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
             />
           )}
         </CardStack>
-        {maximized && <FocusEdge onFocus={() => focusRound("first")} />}
+        {maximized && <FocusEdge onFocus={() => focusRound("foot")} />}
       </div>
       {conversationPlace && (
         <div

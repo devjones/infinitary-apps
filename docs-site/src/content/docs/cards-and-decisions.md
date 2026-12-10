@@ -54,7 +54,7 @@ With room for two, the list stands beside the card, and opening the conversation
 One column at a time takes ↑, ↓ and Enter, and its part of the switch is underlined: ⌥⌘← and ⌥⌘→ move between the columns, and ⇧⌘U (Ctrl+Shift+U on Linux and Windows) moves between the list and the card.
 In the list, ↑ and ↓ show each card beside it as you go, and Enter moves to the card.
 Esc goes back to the column you came from; with two columns, Esc in the conversation closes it and brings the list back.
-A maximized card still fills the window, and Esc brings the columns back.
+A maximized card still covers the columns, and Esc brings them back.
 To keep one view at a time, turn off **Show views side by side on wide windows** in Settings, Appearance.
 
 ## Notes and decisions
@@ -159,6 +159,13 @@ On a decision, the work waiting on that decision stays held until you answer or 
 - **Put every card aside or bring them back**: ⌥⇧⌘M (Ctrl+Alt+Shift+M on Linux and Windows).
 
 To bring a card back, click its task in Tasks.
+
+## Maximizing a card
+
+**Maximize card**, the arrows just before the minus in a card's corner, gives the card the window's full height for a long read; press **Restore card** or Esc to give it its usual size.
+The message box steps aside while a card is maximized.
+Your open side panels stay beside the card while the room between them still fits a Full card, and F6 still reaches them.
+In a narrower window they step aside and the card fills the window; collapse your panels to give it the whole window on a wide one too.
 
 ## When a card no longer fits
 
