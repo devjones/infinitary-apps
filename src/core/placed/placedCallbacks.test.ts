@@ -1357,7 +1357,8 @@ describe("a task that runs on a computer that runs work", () => {
     expect(kept.map((line) => JSON.parse(line).channel)).toEqual(["inf:work:browser-event"]);
     // An audit event, a crewmate's shell command there, is heard each time it
     // is said and never kept: the call ledger holds no line for it (INF-10843
-    // review, shell-cross-ledger), and a collector drops a repeat by its id.
+    // review, shell-cross-ledger); a repeat keeps its audit id, by which a
+    // collector can drop it (docs/audit-stream.md).
     const audit = {
       kind: "audit" as const,
       event: {
