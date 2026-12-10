@@ -82,6 +82,18 @@ export function saveThereFor(
 }
 
 /**
+ * Asks a computer's save there again while its update's copy moves, so its
+ * wait for the update starts over (`WORK_SAVE_ORDER`: a second ask joins the
+ * first). Nothing is asked of one that does not save its own work, and an
+ * ask that fails leaves it to let the save go by itself.
+ */
+export function askSaveAgain(work: SaveLink, deviceId: string): void {
+  if (!work.inReach(deviceId) || !listsChange(work.version(deviceId)?.changes, WORK_UPDATE_SAVING))
+    return;
+  void work.ask(deviceId, WORK_SAVE_ORDER, []).catch(() => undefined);
+}
+
+/**
  * Resolves once the computer is in reach again; rejects after `returnMs`, or
  * once `signal` aborts. One that still reads in reach is asked again after
  * `ASK_AGAIN_MS`, never at once, so the save never spins before its

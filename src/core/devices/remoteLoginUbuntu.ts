@@ -29,6 +29,13 @@ import { sshRefusal } from "./sshRefusal";
 export type BeforeUpdateSteps = {
   pause?: (lost: () => never) => Promise<void>;
   stillNeeded?: () => void;
+  /**
+   * Asks the computer's saved work there again, so its wait for the update
+   * starts over and nothing new starts there while the copy moves.
+   */
+  stillSaving?: () => void;
+  /** Ends this Mac's connection there, just before anything there is replaced. */
+  replacing?: () => Promise<void>;
 };
 
 import { STAGE_KEPT_LINE } from "../update/rootInstall";
@@ -150,6 +157,8 @@ export class RemoteLoginUbuntu {
       beforeInstall?: () => Promise<void>;
       /** Runs before the package is sent and again before it is installed; throws to let the install go. */
       beforeRunning?: () => void;
+      /** Runs once the package is there, before it is installed. */
+      beforeReplacing?: () => Promise<void>;
     },
   ): Promise<RemoteLoginAddAnswer | UbuntuReady> {
     const need = ubuntuInstallNeed(look, this.host.options.version ?? "");
@@ -241,6 +250,7 @@ export class RemoteLoginUbuntu {
       stage: RemoteLoginStage;
       deviceId?: string;
       beforeRunning?: () => void;
+      beforeReplacing?: () => Promise<void>;
     },
   ): Promise<StagedOutcome> {
     // The size sent is the size of the file read, from one opening of it.
@@ -316,8 +326,10 @@ export class RemoteLoginUbuntu {
         } finally {
           await file.close().catch(() => {});
         }
+        if (sent < size || !(await received.said)) return;
+        await at.beforeReplacing?.();
         // Nothing is awaited between the last check and the install line.
-        if (sent < size || !(await received.said) || !stillNeeded()) return;
+        if (!stillNeeded()) return;
         at.step.say(stage, remoteLoginWords.installing(at.name), named);
         installing = true;
         activity.end();
@@ -382,6 +394,7 @@ export class RemoteLoginUbuntu {
         deviceId: device.id,
         beforeInstall: save,
         ...(options.stillNeeded ? { beforeRunning: options.stillNeeded } : {}),
+        ...(options.replacing ? { beforeReplacing: options.replacing } : {}),
       });
       if (installed !== "ready" && installed !== "linger-off") {
         if ("asks" in installed && installed.asks === "password") return installed;
@@ -409,6 +422,7 @@ export class RemoteLoginUbuntu {
           copy: { state: "starting" },
         });
       }
+      await options.replacing?.();
       const onHomeMac = onHomeMacWord(device);
       const ran = await runSsh({
         ...this.host.sshFor(address),
