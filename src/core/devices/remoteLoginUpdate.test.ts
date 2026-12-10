@@ -110,12 +110,11 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding a Mac by its address over Remote Lo
     );
   });
 
-  // INF-11233: a Mac's tar stops at the archive's end, so it can say it
-  // starts the update before this Mac hears its own packing end. The count
-  // said after that put the row back to "Sending…" for as long as the update
-  // ran there. Here it says so a second before it reads the copy, which is
-  // bigger than SSH holds in flight, so this Mac is still sending when it
-  // hears it. Only a Mac's copy is counted.
+  // INF-11233: a count said after Starting put the row back to "Sending…"
+  // for as long as the update ran there. Here that Mac says it starts a
+  // second before it reads the copy, which is bigger than SSH holds in
+  // flight, so this Mac is still sending when it hears it. Only a Mac's copy
+  // is counted.
   it.runIf(process.platform === "darwin")(
     "says Starting after the copy's last count, even when that Mac starts before this Mac's copy ends",
     async () => {
@@ -124,10 +123,10 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding a Mac by its address over Remote Lo
       const record = join(scratchDir("infinitary-remote-record-"), "started");
       const bundle = standInBundle(record);
       addStandInPayload(bundle, randomBytes(4_000_000));
-      const unpack = 'tar -xzf - -C "$T" || exit 4';
+      const kept = 'F="$T/.firstmate.tgz"';
       const ssh = sshd.ssh({
         remote: them.env,
-        programs: { [unpack]: `printf "${UPDATE_STARTING}\\n"; sleep 1; ${unpack}` },
+        programs: { [kept]: `printf "${UPDATE_STARTING}\\n"; sleep 1; ${kept}` },
       });
       const at = await home({ ssh, bundle });
       const device = await addChecked(at.remote, sshd.address);
@@ -179,9 +178,8 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding a Mac by its address over Remote Lo
     // That computer checks and unpacks the copy it got for longer than the limit.
     // It reads the copy to its end first: this Mac ends the copy only once
     // the copy's two minutes with nothing moving have handed over to the time
-    // limit. Its tar can be done before that end, and a loaded Mac hears its
-    // own packing end a moment later, so a step reached before the end let
-    // the fake clock's jump stop the update for nothing moving instead.
+    // limit, so a step reached before the end would let the fake clock's jump
+    // stop the update for nothing moving instead.
     const marker = `printf "${UPDATE_STARTING}`;
     const ssh = sshd.ssh({
       remote: them.env,

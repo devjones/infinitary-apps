@@ -680,11 +680,9 @@ export class RemoteLogin {
                     run,
                   });
               }, this.options.copyEveryMs ?? COPY_EVERY_MS);
-              // That computer's tar stops at the archive's end, so it can start
-              // the update before this Mac hears its own packing end, most often
-              // on a loaded Mac. Starting waits for the copy's last count: a
-              // count said after it put the row back to sending while the
-              // update ran there (INF-11233).
+              // Starting waits for the copy's last count, whenever that computer
+              // says it: a count said after it would put the row back to sending
+              // while the update ran there (INF-11233).
               let counted = false;
               ran = await runSsh({
                 ...this.sshFor(address),
