@@ -115,7 +115,12 @@ enum class PhoneSheet { None, Settings, Computer, Filter, Conversation }
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun PhoneWorkspace(home: PhoneHome, session: PhoneSession, appearance: PhoneAppearance?) {
+fun PhoneWorkspace(
+    home: PhoneHome,
+    session: PhoneSession,
+    appearance: PhoneAppearance?,
+    scene: CrewSceneHost = LocalContext.current.let { context -> remember(session) { CrewSceneHost(context, session) } },
+) {
     val palette = LocalPalette.current
     val reach by session.reach.collectAsState()
     val cards by session.cards.collectAsState()
@@ -125,8 +130,6 @@ fun PhoneWorkspace(home: PhoneHome, session: PhoneSession, appearance: PhoneAppe
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { CardSound.pause() }
     val bodies = remember { mutableStateMapOf<String, Int>() }
     val largest by produceState(PhoneGpu.PROMISED_TEXTURE) { value = withContext(Dispatchers.Default) { PhoneGpu.largestTexture } }
-    val context = LocalContext.current
-    val scene = remember(session) { CrewSceneHost(context, session) }
     DisposableEffect(scene) { onDispose { scene.release() } }
     // The captain's glass answer: frost while the scene keeps Full or Light, the solid panel at Lean.
     val frosted = rememberFrost() && PhoneGpu.bodiesFit(bodies.values, largest) && scene.kept.value.frosts

@@ -59,6 +59,7 @@ import org.junit.Before
 import org.junit.Rule
 import com.getinfinitary.app.scene.CrewSceneHost
 import com.getinfinitary.app.scene.CrewStage
+import com.getinfinitary.app.scene.SceneLevel
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -113,11 +114,16 @@ class PhoneScreensTest {
         cards: JsonElement = StandInComputer.home,
         appearance: PhoneAppearance? = null,
         now: () -> Long = { System.nanoTime() / 1_000_000 },
+        scene: ((PhoneSession) -> CrewSceneHost)? = null,
     ): PhoneSession {
         val session = PhoneSession(mac, { computer }, scope, "1.0.0", now = now)
+        val host = scene?.invoke(session)
         // Home is on screen first: the test's main looper runs the session only while Compose has content to idle.
         compose.setContent {
-            PhoneLook(dark = dark, appearance = appearance) { PhoneWorkspace(PhoneHome(context, scope, "1.0.0"), session, appearance) }
+            PhoneLook(dark = dark, appearance = appearance) {
+                val home = PhoneHome(context, scope, "1.0.0")
+                if (host == null) PhoneWorkspace(home, session, appearance) else PhoneWorkspace(home, session, appearance, host)
+            }
         }
         session.start()
         until { computer.sent.isNotEmpty() }
@@ -531,6 +537,24 @@ class PhoneScreensTest {
         compose.runOnIdle { focus = null }
         until { host.painter.input != null && host.painter.input?.lit == null }
         compose.runOnIdle { host.release() }
+    }
+
+    /**
+     * Over an empty Home the scene itself frosts under the top bar's tabs, settings and project filter and under the
+     * message box, while the scene keeps Full or Light and window blur is on (the captain's glass answer: frosted where
+     * the phone keeps up); at Lean none is frosted and each draws the solid panel.
+     */
+    @Test @Config(shadows = [BlurOnWindows::class]) fun theSceneFrostsUnderHomesFloatingSurfacesUntilLean() {
+        lateinit var host: CrewSceneHost
+        inReach(
+            StandInComputer(mapOf(PhoneRequest.`board`.raw to projectFocus["board"]!!)),
+            cards = JsonArray(emptyList()),
+            scene = { session -> CrewSceneHost(context, session).also { host = it } },
+        )
+        compose.runOnIdle { host.kept.value = SceneLevel.FULL }
+        until { host.frosting == setOf("settings", "tabs", "project-filter", "message-box") }
+        compose.runOnIdle { host.kept.value = SceneLevel.LEAN }
+        until { host.frosting.isEmpty() }
     }
 
     /**
