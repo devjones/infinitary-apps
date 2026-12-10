@@ -96,3 +96,15 @@ export function approvalModelRefusal(backend: string, own: EffectivePolicy): Err
     "This computer's administrator policy keeps its crew outside Full access, and only a Claude model works under that, so this crewmate opens here on a Claude model.",
   );
 }
+
+/**
+ * Throws the refusal for a session this computer's own policy keeps out at
+ * its open: a runbook kept off or left unnamed, then a model that cannot
+ * enforce the mode (`sessionPolicy`, `approvalModelRefusal`).
+ */
+export function refuseOpen(backend: string, sent: SentSession, own: EffectivePolicy): void {
+  const { refusal } = sessionPolicy(sent, own);
+  if (refusal) throw new SessionPolicyRefusal(refusal);
+  const refused = approvalModelRefusal(backend, own);
+  if (refused) throw refused;
+}

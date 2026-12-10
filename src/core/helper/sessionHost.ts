@@ -61,7 +61,7 @@ import {
   crewmateResumeToken,
 } from "../orchestrator/crewSession";
 import { crewmateToolsFor } from "../pi/crewmateTaskTools";
-import { approvalModelRefusal, SessionPolicyRefusal, sessionPolicy } from "../policy/sessionPolicy";
+import { approvalModelRefusal, refuseOpen, sessionPolicy } from "../policy/sessionPolicy";
 import { sourceContext } from "../selfSource/resolve";
 import { serveAnswerFiles } from "../session/answerFiles";
 import { SESSION_COMPACTION } from "../session/compaction";
@@ -792,18 +792,10 @@ export class SessionHost {
       // This computer's own policy holds what the home sent, the strictest
       // winning, before anything is bound (docs/managed-policy.md, "On every computer").
       const own = this.options.policy?.() ?? NO_POLICY;
-      const shaped = sessionPolicy(
-        {
-          approval: held.approval,
-          runbooks:
-            spec.runbooks ??
-            (listsChange(this.options.homeChanges?.(), SESSION_POLICY) ? [] : undefined),
-        },
-        own,
-      );
-      if (shaped.refusal) throw new SessionPolicyRefusal(shaped.refusal);
-      const refused = approvalModelRefusal(spec.binding.backend, own);
-      if (refused) throw refused;
+      const runbooks =
+        spec.runbooks ??
+        (listsChange(this.options.homeChanges?.(), SESSION_POLICY) ? [] : undefined);
+      refuseOpen(spec.binding.backend, { approval: held.approval, runbooks }, own);
       const binding = await this.options.bind(spec.binding, spec.model);
       const factory = this.options.factories[binding.backend];
       if (!factory) throw new Error(`This computer holds no ${binding.backend} conversations.`);
@@ -978,7 +970,9 @@ export class SessionHost {
         },
         bounds: { request: { retries: spec.retries ?? CREWMATE_RETRIES } },
         compaction: () => held.compaction ?? SESSION_COMPACTION,
-        approval: () => this.approvalOf(held),
+        // The approval the home sent, held to this computer's own policy as it is now.
+        approval: () =>
+          sessionPolicy({ approval: held.approval }, this.options.policy?.() ?? NO_POLICY).approval,
       };
       let session: ModelSession;
       try {
@@ -1074,12 +1068,6 @@ export class SessionHost {
       held.opening = null;
     }
     return state as PlacedState;
-  }
-
-  /** The approval the home sent, held to this computer's own policy as it is now (`sessionPolicy`). */
-  private approvalOf(held: Held): CrewApproval {
-    return sessionPolicy({ approval: held.approval }, this.options.policy?.() ?? NO_POLICY)
-      .approval;
   }
 
   /**
