@@ -23,9 +23,10 @@ fakeClockEachTest();
  * click gives its own choice's authority to an action naming it, or to one
  * left to a turn that holds it alone; an answer-closed wake (the app's
  * automatic choice among them), a crewmate report, an automation run, a
- * notice and a message from an earlier turn give none. An action left to a
- * turn whose sources carry different authority is refused; one answering
- * none of the captain's messages (ask_id "") takes the least they give.
+ * notice give none, and an action naming only a message from an earlier
+ * turn is decided as one naming no message. An action left to a turn whose
+ * sources carry different authority is refused; one answering none of the
+ * captain's messages (ask_id "") takes the least they give.
  *
  * Bounded check, first part: how the captain's words joined the turn
  * (idle, steered, parked) x the wake beside them (an automation run, a
@@ -35,10 +36,12 @@ fakeClockEachTest();
  * Antigravity reads a steer at the turn's end). Second part: every turn
  * that holds one source or two other than that pair - their messages
  * alone, a click, an answer-closed wake by the captain or by the app, a
- * relayed report alone or beside a notice, a run the captain asked for, and
- * a notice after an earlier turn's message - x each naming that turn admits. Each case runs two consent checks on the real agent:
- * schedule_prompt (enabled or draft) and update_task cost_limit (set only
- * on the captain's words).
+ * relayed report alone or beside a notice, a run the captain asked for, a
+ * notice after an earlier turn's message, and their messages or a relayed
+ * report beside a notice after an earlier one, named alone or beside an
+ * origin - x each naming that turn admits. Each case runs two consent
+ * checks on the real agent: schedule_prompt (enabled or draft) and
+ * update_task cost_limit (set only on the captain's words).
  */
 
 type Start = "idle" | "steered" | "parked";
@@ -163,8 +166,18 @@ type Source =
   | "relayed report"
   | "relayed report and notice"
   | "asked-for run"
-  | "earlier message";
-type SourceNaming = "omitted" | "empty" | "message" | "click" | "answer" | "report";
+  | "earlier message"
+  | "messages after an earlier one"
+  | "relayed report and notice after an earlier one";
+type SourceNaming =
+  | "omitted"
+  | "empty"
+  | "message"
+  | "click"
+  | "answer"
+  | "report"
+  | "earlier"
+  | "earlier and report";
 
 const CAPTAINS = { schedule: "enabled", costLimit: "set" };
 const NONE = { schedule: "draft", costLimit: "not the captain's" };
@@ -189,7 +202,12 @@ const SOURCE_CASES: [Source, SourceNaming, typeof CAPTAINS][] = [
   ["asked-for run", "omitted", NONE],
   ["earlier message", "omitted", NONE],
   ["earlier message", "message", NONE],
+  ["messages after an earlier one", "earlier", CAPTAINS],
+  ["relayed report and notice after an earlier one", "earlier", REFUSED],
+  ["relayed report and notice after an earlier one", "earlier and report", NONE],
 ];
+
+const EARLIER = "keep the release notes in step with the tag";
 
 /** An answer task's close the first mate hears of, with the choice that closed it. */
 function answerClosed(automatic: boolean) {
@@ -219,7 +237,22 @@ describe("each source a turn holds keeps its own authority", () => {
       await tick();
     };
     let click: string | undefined;
-    if (source === "messages") await f.agent.converse(WORDS);
+    const afterEarlier = source.endsWith("after an earlier one");
+    if (afterEarlier) {
+      // An earlier turn's message stays open while the work it filed runs.
+      await f.agent.converse(EARLIER);
+      await f.tool("create_task").run({
+        title: "Keep the release notes in step",
+        goal: "The release notes match each tag.",
+        user_words: EARLIER,
+        ask_id: f.tasks.capture.listAsks().find((entry) => entry.text === EARLIER)?.id,
+      });
+      f.session.emitTurnEnd("Filed it.");
+      f.session.resolveNextPrompt();
+      await tick();
+    }
+    if (source === "messages" || source === "messages after an earlier one")
+      await f.agent.converse(WORDS);
     if (source === "earlier message") {
       await f.agent.converse(WORDS);
       const earlier = f.tasks.capture.listAsks().find((entry) => entry.text === WORDS)?.id;
@@ -254,7 +287,8 @@ describe("each source a turn holds keeps its own authority", () => {
       });
       f.supervisor.cardActions.act(click, "watch");
     }
-    if (source === "relayed report" || source === "relayed report and notice")
+    const relayed = source.startsWith("relayed report");
+    if (relayed)
       inbox.enqueueWake(
         FIRSTMATE_RECIPIENT,
         {
@@ -271,7 +305,7 @@ describe("each source a turn holds keeps its own authority", () => {
         "crewmate-report",
         "t1",
       );
-    if (source === "relayed report and notice")
+    if (relayed && source !== "relayed report")
       inbox.enqueueWake(FIRSTMATE_RECIPIENT, "[fm-op] the nightly sweep found nothing", "agent");
     if (source === "asked-for run")
       inbox.enqueueWake(
@@ -281,24 +315,30 @@ describe("each source a turn holds keeps its own authority", () => {
         } as never,
         "scheduled",
       );
-    if (source !== "messages" && source !== "earlier message") await drain();
+    if (!source.startsWith("messages") && source !== "earlier message") await drain();
+    if (afterEarlier) expect(f.session.prompts.at(-1)).not.toContain(EARLIER);
     expect(f.session.prompts.length).toBeGreaterThan(0);
     const ask = f.tasks.capture.listAsks().find((entry) => entry.text === WORDS);
+    const earlier = f.tasks.capture.listAsks().find((entry) => entry.text === EARLIER)?.id;
     const named =
-      naming === "omitted"
-        ? {}
-        : naming === "empty"
-          ? { ask_id: "" }
-          : naming === "message"
-            ? { ask_id: ask?.id }
-            : {
-                origin:
-                  naming === "click"
-                    ? click
-                    : naming === "answer"
-                      ? "card-plan"
-                      : f.tasks.get("t1")?.key,
-              };
+      naming === "earlier"
+        ? { ask_id: earlier }
+        : naming === "earlier and report"
+          ? { ask_id: earlier, origin: f.tasks.get("t1")?.key }
+          : naming === "omitted"
+            ? {}
+            : naming === "empty"
+              ? { ask_id: "" }
+              : naming === "message"
+                ? { ask_id: ask?.id }
+                : {
+                    origin:
+                      naming === "click"
+                        ? click
+                        : naming === "answer"
+                          ? "card-plan"
+                          : f.tasks.get("t1")?.key,
+                  };
     const scheduled = await outcome(() =>
       f.tool("schedule_prompt").run({
         prompt: "check for a stable tag",

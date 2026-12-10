@@ -139,8 +139,8 @@ export function unnamedAuthority(
  * The least any held source other than a message gives: none of the
  * captain's authority, the knowledge stamp they share or the agent's, and
  * kept words citable only when every one may cite them. It is what an action
- * gets that answers none of the captain's messages (`ask_id ""`), or names
- * one this turn does not hold, among sources that disagree.
+ * gets that answers none of the captain's messages (`ask_id ""`) among
+ * sources that disagree.
  */
 export function leastAuthority(reads: readonly HeldRead[]): ActionAuthority {
   const authorities = reads.map((read) => sourceAuthority(read.source));

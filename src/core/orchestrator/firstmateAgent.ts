@@ -1040,12 +1040,12 @@ export class FirstmateAgent {
    * The running action's authority: its named source's, never the turn's
    * (INF-11307, "Per action"). Messages this turn holds, named with ask_id,
    * give the captain's full authority with their words; a named run, click or
-   * report its own. An action that names neither takes the turn's latest
-   * message when the turn holds only the captain's messages, and otherwise
-   * what the other sources agree on (`unnamedAuthority`). Where the host
-   * would have to pick, an action is refused with the names it may give,
-   * unless it answers none of the captain's messages (`ask_id ""`) or names
-   * one the turn does not hold, which takes the least the sources give;
+   * report its own. An action that names neither, or names only messages the
+   * turn does not hold, takes the turn's latest message when the turn holds
+   * only the captain's messages, and otherwise what the other sources agree
+   * on (`unnamedAuthority`). Where the host would have to pick, an action is
+   * refused with the names it may give, unless it answers none of the
+   * captain's messages (`ask_id ""`), which takes the least the sources give;
    * outside an action, as a tool that names no source reads it, the pick is
    * no authority.
    */
@@ -1053,20 +1053,17 @@ export class FirstmateAgent {
     const named = this.asks.actionSource();
     const reads = this.turn.sourcesRead;
     const messages = this.heldMessages();
-    if (named && named.messages.length > 0) {
-      // A message only this turn holds gives the captain's authority: an
-      // earlier one names what the work answers, never who asked it now.
-      const held = named.messages.filter((id) => messages.includes(id));
-      if (held.length > 0) return messageAuthority(this.wordsOf(held));
-      const unnamed = unnamedAuthority(reads);
-      return "refused" in unnamed ? leastAuthority(reads) : unnamed;
-    }
+    // A message only this turn holds gives the captain's authority: an
+    // earlier one names what the work answers, never who asked it now, so an
+    // action naming only earlier ones resolves as one naming no message.
+    const held = named?.messages.filter((id) => messages.includes(id)) ?? [];
+    if (held.length > 0) return messageAuthority(this.wordsOf(held));
     if (named?.origin) {
       const read = reads.find((entry) => entry.turnOrigin === named.origin);
       return read ? sourceAuthority(read.source) : NO_AUTHORITY;
     }
     const others = reads;
-    const omitted = !named || named.omitted;
+    const omitted = !named || named.omitted || named.messages.length > 0;
     if (omitted && messages.length > 0) {
       if (others.length > 0) {
         if (lenient || !named) return NO_AUTHORITY;
@@ -1078,7 +1075,7 @@ export class FirstmateAgent {
     }
     const unnamed = unnamedAuthority(others);
     if (!("refused" in unnamed)) return unnamed;
-    if (named && !named.omitted) return leastAuthority(others);
+    if (!omitted) return leastAuthority(others);
     if (lenient || !named) return NO_AUTHORITY;
     throw new Error(unnamed.refused);
   }
