@@ -2761,6 +2761,7 @@
     <string name="nowPanelCloseSearch">검색 닫기</string>
     <string name="nowPanelFilterLabel">작업 필터</string>
     <string name="nowPanelFilterPlaceholder">키 또는 제목</string>
+    <string name="nowPanelGroupByPriority">우선순위별</string>
     <string name="nowPanelGroupByStatus">상태별</string>
     <string name="nowPanelGroupByTag">태그별</string>
     <string name="nowPanelGroupEarlier">이전</string>
@@ -7173,6 +7174,7 @@
     <string name="uiTaskFactsTask">작업</string>
     <string name="uiTaskPriorityHigh">높음</string>
     <string name="uiTaskPriorityLow">낮음</string>
+    <string name="uiTaskPriorityNormal">보통</string>
     <string name="uiTaskPriorityUrgent">긴급</string>
     <string name="uiTaskResourceRun">실행</string>
     <plurals name="uiTaskResourceRunFree">

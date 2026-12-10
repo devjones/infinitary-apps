@@ -135,6 +135,7 @@
   "uiTaskFactsTask": "Tác vụ",
   "uiTaskPriorityHigh": "Cao",
   "uiTaskPriorityLow": "Thấp",
+  "uiTaskPriorityNormal": "Bình thường",
   "uiTaskPriorityUrgent": "Khẩn cấp",
   "uiTaskResourceRun": "Lượt chạy",
   "uiTaskResourceRunFree": {

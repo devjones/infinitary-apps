@@ -5,7 +5,7 @@ source:
   "#where-a-task-stands":
     "efaed21c967abc09"
   "#the-mark-beside-each-task":
-    "f0596348a17fd7f0"
+    "b439081ad954bb46"
   "#the-task-board":
     "3e251e34b174a872"
   "#a-tasks-card":
@@ -13,7 +13,7 @@ source:
   "#a-task-split-into-parts":
     "426aecd18febc4fa"
   "#tags":
-    "98285e6f6a3a52b1"
+    "6bed00f97966b8f6"
   "#steering-a-crewmate":
     "1d3f51a22bed8474"
   "#rigor":
@@ -92,6 +92,8 @@ description: タスクとは何か、バックログから完了までどう進�
 タスクが未着手か作業中のあいだ、優先度が緊急・高・低なら状態マークの横に印が付きます: <svg class="task-mark task-mark-hot" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.5 8 4.5 12 8.5 M4 12.5 8 8.5 12 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **緊急**、<svg class="task-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10 8 6 12 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **高**、<svg class="task-mark task-mark-dim" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6 8 10 12 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **低**。
 優先度が通常のタスクには付きません。
 ボードのタイルとカードにも同じ印が付き、記録には優先度が載ります。印にポインタを置くとその言葉が出ます。
+「タスク」の各グループでは、優先度の高いタスクが先に並びます。
+「タスク」の見出しにある **タスクをグループ化** では、タスクを **優先度別** にも一覧表示できます。優先度ごとに 1 つのグループになり、緊急と高は開いた状態、通常と低は開くまで折りたたまれています。
 
 タスクの状況とその理由を言葉で読むには、行にポインターを置くか、キーボードでその行に移動します。
 
@@ -164,7 +166,7 @@ description: タスクとは何か、バックログから完了までどう進�
   タグを押すとそのタグが付いたタスクだけが、**タグなし** を押すとタグが 1 つも付いていないタスクだけが一覧表示され、**すべてのタグ** を押すとすべてのタスクに戻ります。
 - その横にある **タスクをグループ化** では、タスクを **状態別** ではなく **タグ別** に一覧表示できます。
   タグごとに 1 つのグループになり、開くまでは折りたたまれています。
-  **あなた待ち** のタスクは、付いている各タグのグループの先頭に並び、グループを折りたたんでいても表示されたままです。
+  各グループでは優先度の高いタスクが先に並び、**あなた待ち** のタスクはグループを折りたたんでいても表示されたままです。
 - タスクボードにもタグが並んだ行があり、**タグ別** の表示では、各タグのタスクの数が状況ごとに表示されます。
 
 タグが表示されるのは一度に 1 つのプロジェクトの分だけで、絞り込んでいるプロジェクトか、タグのあるプロジェクトが 1 つだけならそのプロジェクトのタグが表示されます。

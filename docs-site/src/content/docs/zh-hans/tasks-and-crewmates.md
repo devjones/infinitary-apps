@@ -5,7 +5,7 @@ source:
   "#where-a-task-stands":
     "efaed21c967abc09"
   "#the-mark-beside-each-task":
-    "f0596348a17fd7f0"
+    "b439081ad954bb46"
   "#the-task-board":
     "3e251e34b174a872"
   "#a-tasks-card":
@@ -13,7 +13,7 @@ source:
   "#a-task-split-into-parts":
     "426aecd18febc4fa"
   "#tags":
-    "98285e6f6a3a52b1"
+    "6bed00f97966b8f6"
   "#steering-a-crewmate":
     "1d3f51a22bed8474"
   "#rigor":
@@ -91,6 +91,8 @@ description: 什么是任务，它如何从待办列表走到完成，在哪里�
 任务未开始或进行中时，紧急、高或低优先级会在状态标记旁加一个标记：<svg class="task-mark task-mark-hot" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.5 8 4.5 12 8.5 M4 12.5 8 8.5 12 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **紧急**、<svg class="task-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10 8 6 12 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **高**、<svg class="task-mark task-mark-dim" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6 8 10 12 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **低**。
 普通优先级的任务不显示标记。
 它在看板上的卡片和它的卡片显示同样的标记，它的记录写明优先级，指针停在标记上会显示对应的词。
+“任务”的每一组里，更紧急的任务排在前面。
+“任务”标题栏里的“**任务分组**”也可以把你的任务“**按优先级**”列出：每个优先级一组，紧急和高默认展开，普通和低在你展开之前保持收起。
 
 要用文字读取任务的状态及其原因，请把指针停在它那一行上，或用键盘移到该行。
 
@@ -163,7 +165,7 @@ description: 什么是任务，它如何从待办列表走到完成，在哪里�
   点击一个标签，只列出带有它的任务；点击“**无标签**”，列出不带任何标签的任务；点击“**所有标签**”，则重新列出全部任务。
 - 它旁边的“**任务分组**”可以把你的任务改为“**按标签**”列出，而不是“**按状态**”。
   每个标签是一组，在你展开之前保持收起。
-  “**等你处理**”的任务会排在它所带每个标签那一组的最前面，即使那一组收起也照样列出。
+  每一组里，更紧急的任务排在前面；“**等你处理**”的任务即使所在的组收起也照样列出。
 - 任务看板有自己的一排标签，它的“**按标签**”视图会按任务所处的状态，统计每个标签下各有多少个任务。
 
 标签一次只显示一个项目的：处于聚焦状态的项目，或者你唯一有标签的那个项目。

@@ -2471,6 +2471,7 @@
 "nowPanelCloseSearch" = "Đóng tìm kiếm";
 "nowPanelFilterLabel" = "Lọc tác vụ";
 "nowPanelFilterPlaceholder" = "mã hoặc tiêu đề";
+"nowPanelGroupByPriority" = "Theo mức ưu tiên";
 "nowPanelGroupByStatus" = "Theo trạng thái";
 "nowPanelGroupByTag" = "Theo nhãn";
 "nowPanelGroupEarlier" = "cũ hơn";
@@ -6481,6 +6482,7 @@
 "uiTaskFactsTask" = "Tác vụ";
 "uiTaskPriorityHigh" = "Cao";
 "uiTaskPriorityLow" = "Thấp";
+"uiTaskPriorityNormal" = "Bình thường";
 "uiTaskPriorityUrgent" = "Khẩn cấp";
 "uiTaskResourceRun" = "Lượt chạy";
 "uiTaskResourceRunHigh" = "ưu tiên cao";

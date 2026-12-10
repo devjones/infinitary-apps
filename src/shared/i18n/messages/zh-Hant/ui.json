@@ -135,6 +135,7 @@
   "uiTaskFactsTask": "任務",
   "uiTaskPriorityHigh": "高",
   "uiTaskPriorityLow": "低",
+  "uiTaskPriorityNormal": "普通",
   "uiTaskPriorityUrgent": "緊急",
   "uiTaskResourceRun": "執行",
   "uiTaskResourceRunFree": {

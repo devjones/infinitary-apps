@@ -3049,6 +3049,7 @@
     <string name="nowPanelCloseSearch">Закрыть поиск</string>
     <string name="nowPanelFilterLabel">Фильтр задач</string>
     <string name="nowPanelFilterPlaceholder">номер или название</string>
+    <string name="nowPanelGroupByPriority">По приоритету</string>
     <string name="nowPanelGroupByStatus">По состоянию</string>
     <string name="nowPanelGroupByTag">По метке</string>
     <string name="nowPanelGroupEarlier">ранее</string>
@@ -7863,6 +7864,7 @@
     <string name="uiTaskFactsTask">Задача</string>
     <string name="uiTaskPriorityHigh">Высокий</string>
     <string name="uiTaskPriorityLow">Низкий</string>
+    <string name="uiTaskPriorityNormal">Обычный</string>
     <string name="uiTaskPriorityUrgent">Срочно</string>
     <string name="uiTaskResourceRun">Запуск</string>
     <plurals name="uiTaskResourceRunFree">

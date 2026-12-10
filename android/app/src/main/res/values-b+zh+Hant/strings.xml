@@ -2761,6 +2761,7 @@
     <string name="nowPanelCloseSearch">關閉搜尋</string>
     <string name="nowPanelFilterLabel">篩選任務</string>
     <string name="nowPanelFilterPlaceholder">編號或標題</string>
+    <string name="nowPanelGroupByPriority">依優先順序</string>
     <string name="nowPanelGroupByStatus">依狀態</string>
     <string name="nowPanelGroupByTag">依標籤</string>
     <string name="nowPanelGroupEarlier">較早</string>
@@ -7173,6 +7174,7 @@
     <string name="uiTaskFactsTask">任務</string>
     <string name="uiTaskPriorityHigh">高</string>
     <string name="uiTaskPriorityLow">低</string>
+    <string name="uiTaskPriorityNormal">普通</string>
     <string name="uiTaskPriorityUrgent">緊急</string>
     <string name="uiTaskResourceRun">執行</string>
     <plurals name="uiTaskResourceRunFree">

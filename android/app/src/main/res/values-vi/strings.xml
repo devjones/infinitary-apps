@@ -2761,6 +2761,7 @@
     <string name="nowPanelCloseSearch">Đóng tìm kiếm</string>
     <string name="nowPanelFilterLabel">Lọc tác vụ</string>
     <string name="nowPanelFilterPlaceholder">mã hoặc tiêu đề</string>
+    <string name="nowPanelGroupByPriority">Theo mức ưu tiên</string>
     <string name="nowPanelGroupByStatus">Theo trạng thái</string>
     <string name="nowPanelGroupByTag">Theo nhãn</string>
     <string name="nowPanelGroupEarlier">cũ hơn</string>
@@ -7173,6 +7174,7 @@
     <string name="uiTaskFactsTask">Tác vụ</string>
     <string name="uiTaskPriorityHigh">Cao</string>
     <string name="uiTaskPriorityLow">Thấp</string>
+    <string name="uiTaskPriorityNormal">Bình thường</string>
     <string name="uiTaskPriorityUrgent">Khẩn cấp</string>
     <string name="uiTaskResourceRun">Lượt chạy</string>
     <plurals name="uiTaskResourceRunFree">

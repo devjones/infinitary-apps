@@ -5,7 +5,7 @@ source:
   "#where-a-task-stands":
     "efaed21c967abc09"
   "#the-mark-beside-each-task":
-    "f0596348a17fd7f0"
+    "b439081ad954bb46"
   "#the-task-board":
     "3e251e34b174a872"
   "#a-tasks-card":
@@ -13,7 +13,7 @@ source:
   "#a-task-split-into-parts":
     "426aecd18febc4fa"
   "#tags":
-    "98285e6f6a3a52b1"
+    "6bed00f97966b8f6"
   "#steering-a-crewmate":
     "1d3f51a22bed8474"
   "#rigor":
@@ -91,6 +91,8 @@ Una tarea en cola conserva ahí la marca de En cola, mientras que una tarea de P
 Mientras una tarea está abierta o en curso, una prioridad urgente, alta o baja añade una marca junto a su marca de estado: <svg class="task-mark task-mark-hot" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.5 8 4.5 12 8.5 M4 12.5 8 8.5 12 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Urgente**, <svg class="task-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10 8 6 12 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Alta**, <svg class="task-mark task-mark-dim" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6 8 10 12 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Baja**.
 Una tarea con prioridad normal no muestra ninguna.
 Su ficha en el tablero y sus tarjetas muestran la misma marca, su registro nombra su prioridad, y al dejar el puntero sobre la marca se ve su palabra.
+En cada grupo de Tareas, las tareas más urgentes aparecen primero.
+**Agrupar tareas**, en la cabecera de Tareas, también puede enumerar tus tareas **Por prioridad**: un grupo por cada prioridad, con Urgente y Alta abiertos y Normal y Baja contraídos hasta que los abras.
 
 Para leer en palabras el estado de una tarea y su motivo, deja el puntero sobre su fila, o ve a la fila con el teclado.
 
@@ -163,7 +165,7 @@ Puedes encontrar tareas por etiqueta en tres lugares:
   Presiona una etiqueta para ver solo las tareas que la llevan, **Sin etiqueta** para las tareas que no llevan ninguna, o **Todas las etiquetas** para volver a ver todas las tareas.
 - **Agrupar tareas**, a su lado, enumera tus tareas **Por etiqueta** en lugar de **Por estado**.
   Cada etiqueta es un grupo, contraído hasta que lo abres.
-  Una tarea **Esperándote** aparece primero en el grupo de cada etiqueta que lleva, y sigue a la vista aunque ese grupo esté contraído.
+  En cada grupo, las tareas más urgentes aparecen primero; una tarea **Esperándote** sigue a la vista aunque su grupo esté contraído.
 - El tablero de tareas tiene su propia fila de etiquetas, y su vista **Por etiqueta** cuenta las tareas de cada etiqueta según en qué punto están.
 
 Las etiquetas se muestran para un proyecto a la vez: el proyecto que está en el centro, o tu único proyecto con etiquetas.

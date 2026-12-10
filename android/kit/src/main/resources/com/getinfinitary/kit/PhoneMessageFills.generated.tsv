@@ -2566,6 +2566,7 @@ nowPanelBoardWaitingNote
 nowPanelCloseSearch		
 nowPanelFilterLabel		
 nowPanelFilterPlaceholder		
+nowPanelGroupByPriority		
 nowPanelGroupByStatus		
 nowPanelGroupByTag		
 nowPanelGroupEarlier		
@@ -6710,6 +6711,7 @@ uiTaskFactsSkipped
 uiTaskFactsTask		
 uiTaskPriorityHigh		
 uiTaskPriorityLow		
+uiTaskPriorityNormal		
 uiTaskPriorityUrgent		
 uiTaskResourceRun		
 uiTaskResourceRunFree	memory,processors	processors

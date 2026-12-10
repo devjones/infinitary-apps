@@ -5,7 +5,7 @@ source:
   "#where-a-task-stands":
     "efaed21c967abc09"
   "#the-mark-beside-each-task":
-    "f0596348a17fd7f0"
+    "b439081ad954bb46"
   "#the-task-board":
     "3e251e34b174a872"
   "#a-tasks-card":
@@ -13,7 +13,7 @@ source:
   "#a-task-split-into-parts":
     "426aecd18febc4fa"
   "#tags":
-    "98285e6f6a3a52b1"
+    "6bed00f97966b8f6"
   "#steering-a-crewmate":
     "1d3f51a22bed8474"
   "#rigor":
@@ -91,6 +91,8 @@ description: 任務是什麼、它如何從待辦清單走到完成、在哪裡�
 任務尚未開始或進行中時，緊急、高或低優先順序會在狀態標記旁加上一個標記：<svg class="task-mark task-mark-hot" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.5 8 4.5 12 8.5 M4 12.5 8 8.5 12 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **緊急**、<svg class="task-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10 8 6 12 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **高**、<svg class="task-mark task-mark-dim" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6 8 10 12 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **低**。
 普通優先順序的任務不顯示標記。
 它在看板上的方塊和它的卡片顯示同樣的標記，它的紀錄寫明優先順序，指標停在標記上會顯示對應的詞。
+「任務」的每一組裡，較緊急的任務排在前面。
+「任務」標題列裡的 **任務分組** 也可以讓你的任務 **依優先順序** 列出：每個優先順序一組，緊急和高預設展開，普通和低在你展開之前都是收合的。
 
 想用文字讀到任務的狀態和原因，把指標停在它那一列上，或用鍵盤移到那一列。
 
@@ -163,7 +165,7 @@ description: 任務是什麼、它如何從待辦清單走到完成、在哪裡�
   按一個標籤，就只列出帶有它的任務；按 **無標籤** 會列出沒有任何標籤的任務，按 **所有標籤** 則會再次列出所有任務。
 - 它旁邊的 **任務分組** 可以讓你的任務 **依標籤** 列出，而不是 **依狀態**。
   每個標籤自成一組，在你展開之前都是收合的。
-  **等你處理** 的任務會排在它所帶每個標籤那一組的最前面，即使那一組收合也照樣列出。
+  每一組裡，較緊急的任務排在前面；**等你處理** 的任務即使所在的組收合也照樣列出。
 - 任務看板有它自己的一排標籤，它的 **依標籤** 檢視會依任務目前的狀態，計算每個標籤各有幾項任務。
 
 標籤一次只顯示一個專案的：目前聚焦的專案，或你唯一有標籤的專案。

@@ -2857,6 +2857,7 @@
     <string name="nowPanelCloseSearch">Close search</string>
     <string name="nowPanelFilterLabel">Filter tasks</string>
     <string name="nowPanelFilterPlaceholder">key or title</string>
+    <string name="nowPanelGroupByPriority">By priority</string>
     <string name="nowPanelGroupByStatus">By status</string>
     <string name="nowPanelGroupByTag">By tag</string>
     <string name="nowPanelGroupEarlier">earlier</string>
@@ -7403,6 +7404,7 @@
     <string name="uiTaskFactsTask">Task</string>
     <string name="uiTaskPriorityHigh">High</string>
     <string name="uiTaskPriorityLow">Low</string>
+    <string name="uiTaskPriorityNormal">Normal</string>
     <string name="uiTaskPriorityUrgent">Urgent</string>
     <string name="uiTaskResourceRun">Run</string>
     <plurals name="uiTaskResourceRunFree">
