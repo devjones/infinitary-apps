@@ -130,6 +130,30 @@ const APPROVAL_PROFILE = `<?xml version="1.0" encoding="UTF-8"?>
 </plist>
 `;
 
+/**
+ * The approved policy-locked-values part's keys as a profile writes them: the
+ * update channel as a string, with the spaces an administrator may leave,
+ * and runbooks as a dict of booleans by runbook id, one id not a runbook's.
+ */
+const VALUES_PROFILE = `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>updateChannel</key>
+	<string> alpha </string>
+	<key>runbooks</key>
+	<dict>
+		<key>lessons</key>
+		<false/>
+		<key>formal-verification</key>
+		<true/>
+		<key>Not An Id</key>
+		<true/>
+	</dict>
+</dict>
+</plist>
+`;
+
 /** Review rules where a dictionary of arrays belongs: an array of strings. */
 const FLAT_REVIEW_PROFILE = `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -139,6 +163,20 @@ const FLAT_REVIEW_PROFILE = `<?xml version="1.0" encoding="UTF-8"?>
 	<array>
 		<string>Never push to a release branch</string>
 	</array>
+</dict>
+</plist>
+`;
+
+/** Runbooks whose lock is an integer, where only booleans belong. */
+const NUMBERED_LOCKS_PROFILE = `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>runbooks</key>
+	<dict>
+		<key>lessons</key>
+		<integer>0</integer>
+	</dict>
 </dict>
 </plist>
 `;
@@ -158,8 +196,8 @@ describe.runIf(process.platform === "darwin")("a Mac configuration profile", () 
         kind: "mac-profile",
         location: join(folder, FILE),
         state: "read",
-        values: { disableBrowser: true, disableRemoteAccess: false },
-        unknownKeys: ["updateChannel"],
+        values: { disableBrowser: true, disableRemoteAccess: false, updateChannel: "stable" },
+        unknownKeys: [],
         unknownValues: [],
       },
       {
@@ -196,8 +234,9 @@ describe.runIf(process.platform === "darwin")("a Mac configuration profile", () 
           disableRemoteAccess: false,
           disableDiagnostics: true,
           disableUsageConnection: false,
+          updateChannel: "stable",
         },
-        unknownKeys: ["updateChannel"],
+        unknownKeys: [],
         unknownValues: [],
       },
     ]);
@@ -306,6 +345,37 @@ describe.runIf(process.platform === "darwin")("a Mac configuration profile", () 
           systemPolicyIo(),
           LIST_RULES,
         )
+      ).map((source) => source.state),
+    ).toEqual(["unreadable"]);
+  });
+
+  it("reads a profile's string as a choice and its dict of booleans as locks", async () => {
+    const folder = scratchDir("policy-values-profile-");
+    writeFileSync(join(folder, FILE), VALUES_PROFILE);
+    execFileSync("/usr/bin/plutil", ["-convert", "binary1", join(folder, FILE)]);
+    expect(
+      await readPolicySources({ profiles: { folder, user: "nobody-here" } }, systemPolicyIo()),
+    ).toEqual([
+      {
+        kind: "mac-profile",
+        location: join(folder, FILE),
+        state: "read",
+        values: {
+          updateChannel: "alpha",
+          runbooks: { lessons: false, "formal-verification": true },
+        },
+        unknownKeys: [],
+        unknownValues: [{ key: "runbooks", value: "Not An Id" }],
+      },
+    ]);
+  });
+
+  it("reads a profile whose runbook lock is an integer as unreadable", async () => {
+    const folder = scratchDir("policy-values-profile-");
+    writeFileSync(join(folder, FILE), NUMBERED_LOCKS_PROFILE);
+    expect(
+      (
+        await readPolicySources({ profiles: { folder, user: "nobody-here" } }, systemPolicyIo())
       ).map((source) => source.state),
     ).toEqual(["unreadable"]);
   });

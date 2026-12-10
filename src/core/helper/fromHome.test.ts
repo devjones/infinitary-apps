@@ -121,6 +121,64 @@ describe("the work mode started by its home over Remote Login", () => {
     expect(new JoinedHome(at.dataDir, () => {}).read()?.grant.deviceId).toBe("mini");
   });
 
+  // An administrator's lock at Stable (docs/managed-policy.md, "The update
+  // channel"): a work computer kept on Stable refuses to follow its home to
+  // an alpha and says why; a policy it cannot read keeps it on Stable too.
+  it("refuses an alpha copy under a Stable lock, or an unreadable policy, before touching anything", async () => {
+    const at = await joined();
+    const sent = bundleAt(scratchDir("infinitary-from-home-sent-"), "the home's version");
+    for (const keepsStable of [
+      async () => true,
+      async (): Promise<boolean> => {
+        throw new Error("The policy could not be read.");
+      },
+    ]) {
+      expect(
+        await updateFromHome(
+          {
+            dataDir: at.dataDir,
+            background: at.background,
+            backgroundEnv: {},
+            expected: EXPECTED,
+            version: "0.9.1-alpha.3",
+            keepsStable,
+          },
+          sent,
+        ),
+      ).toEqual({ firstmate: "refused", reason: "policy-stable" });
+    }
+    expect(at.asked).toEqual([]);
+    expect(readFileSync(join(at.kept, "Contents", "MacOS", "Firstmate 3000"), "utf8")).toContain(
+      "the old version",
+    );
+  });
+
+  it("updates to a stable copy under a Stable lock, and to an alpha where nothing keeps it on Stable", async () => {
+    for (const [version, keepsStable] of [
+      ["0.9.0", true],
+      ["0.9.1-alpha.3", false],
+    ] as const) {
+      const at = await joined();
+      const sent = bundleAt(scratchDir("infinitary-from-home-sent-"), "the home's version");
+      expect(
+        await updateFromHome(
+          {
+            dataDir: at.dataDir,
+            background: at.background,
+            backgroundEnv: {},
+            expected: EXPECTED,
+            version,
+            keepsStable: async () => keepsStable,
+          },
+          sent,
+        ),
+      ).toEqual({ firstmate: "updated", background: "running" });
+      expect(readFileSync(join(at.kept, "Contents", "MacOS", "Firstmate 3000"), "utf8")).toContain(
+        "the home's version",
+      );
+    }
+  });
+
   // Restart (docs/helper.md, "Restarted by its home"; the captain's ask on INF-7554).
   it("restarts its run through launchd from the agent as it is, changing nothing here", async () => {
     const at = await joined();

@@ -1,7 +1,8 @@
 import { rmSync } from "node:fs";
 import { join } from "node:path";
 import type { DeviceGrant } from "@shared/devices";
-import type { WorkOutcome } from "@shared/remoteLogin";
+import { POLICY_STABLE, type WorkOutcome } from "@shared/remoteLogin";
+import { isStableVersion } from "@shared/semver";
 import type { ExpectedHome } from "@shared/sshConnection";
 import { JoinedHome } from "../devices/joinedHome";
 import {
@@ -69,6 +70,14 @@ export type FromHomeContext = {
   lockWaitMs?: number;
   /** How long a copy kept on trial has to reach the home; the update's wait unless a test says. */
   trialSeconds?: number;
+  /** The version this command runs, the copy the home sent on an update. */
+  version?: string;
+  /**
+   * Whether this computer's administrator policy keeps it on stable
+   * releases (docs/managed-policy.md, "The update channel"): an update to
+   * an alpha is then refused (`policy-stable`) before anything is touched.
+   */
+  keepsStable?: () => Promise<boolean>;
 };
 
 /**
@@ -89,6 +98,13 @@ export async function updateFromHome(
   if (!joined) return { firstmate: "refused", reason: "not-joined" };
   if (!expectedHere(joined.grant, context.expected))
     return { firstmate: "refused", reason: "other-home" };
+  // A policy that cannot be read keeps the computer on Stable, as it locks the channel there.
+  if (
+    context.version &&
+    !isStableVersion(context.version) &&
+    (await (context.keepsStable?.() ?? Promise.resolve(false)).catch(() => true))
+  )
+    return { firstmate: "refused", reason: POLICY_STABLE };
   const before = readInstalled(dataDir);
   const release = await takeFolder(context, before.service);
   if (!release) return { firstmate: "refused", reason: "busy" };

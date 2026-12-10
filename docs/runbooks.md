@@ -27,6 +27,7 @@ Make your own gives short examples of what to ask the first mate, not a hand-wri
 The first mate reads the same list and changes it through `app_state` and `app_change runbook`, an asked catalog action.
 The dispatcher owns the attributed feed line, named from the manifest rather than an internal identifier, and does not report unchanged writes as changes.
 The manifest may declare a replacement; enabling it turns the named runbook off in the same saved update.
+An organization's policy can lock a runbook on or off by its id (`runbooks`, `docs/managed-policy.md`, "The runbooks key"): it serves as locked whatever its saved switch says, its row shows On or Off and the sources that set it in place of its switch, and `Runbooks.set` refuses it for Settings, the first mate's `app_change runbook` and every other caller.
 Adding a runbook from elsewhere uses the existing installer; personal copies use the same guidance reader and switches.
 
 Enabled first-mate sections are guides the first mate reads when their moment comes, never text every request carries (`Runbooks.firstmate`, INF-10098).
@@ -129,7 +130,7 @@ The built-in stays available and unchanged; to restore it, turn the copy off and
 Turning the copy off does not automatically restore the built-in, and turning the built-in on does not turn other runbooks off.
 An invalid personal folder supplies no guidance until repaired; the saved switches remain as they were.
 
-Under an administrator's `disablePersonalResources` key, personal runbooks, copies included, serve nothing: each one's row says why and offers no switch, turning one on and copying a built-in are refused, and a built-in that a turned-on copy replaced serves in its place while the saved switches stay as they were (`docs/managed-policy.md`, "The skill and personal-resource keys").
+Under an administrator's `disablePersonalResources` key, personal runbooks, copies included, serve nothing: each one's row says why and offers no switch, turning one on and copying a built-in are refused, and a built-in that a turned-on copy replaced serves in its place, unless a runbook the policy locks on replaces it too, while the saved switches stay as they were (`docs/managed-policy.md`, "The skill and personal-resource keys").
 A task whose computer's own policy sets the key is served the same way, through `Runbooks.crew`'s `personal` option.
 
 ## Card sections

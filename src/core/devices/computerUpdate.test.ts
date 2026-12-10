@@ -719,6 +719,49 @@ describe("a computer that runs work on another version of Firstmate", () => {
 });
 
 /**
+ * An administrator's lock at Stable on the computer (docs/managed-policy.md,
+ * "The update channel"): the home refuses to send it an alpha, says why, and
+ * touches nothing there; a computer nothing keeps on Stable is updated.
+ */
+describe("a computer its organization keeps on stable releases", () => {
+  const ALPHA = "0.1.30-alpha.2";
+
+  it("is refused this Mac's alpha up front, with the organization's reason, its crew never paused", async () => {
+    const asked: string[] = [];
+    const at = await world({
+      kept: true,
+      homeApp: ALPHA,
+      keepsStable: (deviceId) => {
+        asked.push(deviceId);
+        return true;
+      },
+    });
+    at.start({ appVersion: "0.1.20" });
+    await expect.poll(() => at.view()?.otherVersion?.updateBy).toBe("connection");
+    const builder = { name: "Mac mini", user: "builder", onThisMac: true };
+    await expect(at.computers.update(at.deviceId)).rejects.toThrow(
+      remoteLoginWords.policyStable(deviceLabel(builder), ALPHA).join(" "),
+    );
+    expect(asked).toEqual([at.deviceId]);
+    expect(at.kept()).toBe("the copy it kept");
+    expect(at.crew).toEqual([]);
+  });
+
+  it("gets this Mac's alpha when nothing keeps it on Stable", async () => {
+    const at = await world({ kept: true, homeApp: ALPHA, keepsStable: () => false });
+    const before = at.start({ appVersion: "0.1.20" });
+    await expect.poll(() => at.view()?.otherVersion?.updateBy).toBe("connection");
+    const updating = at.computers.update(at.deviceId);
+    expect(await before.ended).toBe("updated");
+    expect(at.kept()).toBe("the home's own copy");
+    at.start({ appVersion: ALPHA });
+    const updated = await updating;
+    if ("asks" in updated) throw new Error("Update asked for a password.");
+    expect(updated.otherVersion).toBeUndefined();
+  });
+});
+
+/**
  * The captain's ask on INF-2115: "The work computer installs the update the
  * home installed on its own, with no card to click" (docs/devices.md,
  * "Updating by itself"). The home's nudge, wired as the home wires it, over

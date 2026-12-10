@@ -59,6 +59,25 @@ function setLists(key: string): void {
   setValue(`${key}\\blockedSites`, "1", "REG_SZ", " ads.example.com ");
 }
 
+/**
+ * The approved policy-locked-values part's keys as an administrator writes
+ * them: the update channel as a REG_SZ with spaces around it, and runbooks
+ * as REG_DWORD 0 or 1 values named for each runbook under the key's own
+ * subkey.
+ */
+function setValuesAndLocks(key: string): void {
+  setValue(key, "updateChannel", "REG_SZ", " alpha ");
+  setValue(`${key}\\runbooks`, "lessons", "REG_DWORD", "0");
+  setValue(`${key}\\runbooks`, "formal-verification", "REG_DWORD", "1");
+}
+
+const VALUES_READ = {
+  state: "read",
+  values: { updateChannel: "alpha", runbooks: { lessons: false, "formal-verification": true } },
+  unknownKeys: [],
+  unknownValues: [],
+} as const;
+
 /** What `setLists` reads as. */
 const LISTS_READ = {
   state: "read",
@@ -213,6 +232,14 @@ describe.runIf(process.platform === "win32")("a Windows policy key", () => {
     ]);
   });
 
+  it("reads a REG_SZ as a choice and a subkey of REG_DWORD values as locks", async () => {
+    const { key, location } = throwawayKey();
+    setValuesAndLocks(key);
+    expect(await readPolicySources(placesFor(key), systemPolicyIo())).toEqual([
+      { kind: "windows-user", location, ...VALUES_READ },
+    ]);
+  });
+
   it("reads a list subkey with a value that is not numbered as unreadable", async () => {
     const { key } = throwawayKey();
     setValue(`${key}\\allowRemoteAccess`, "first", "REG_SZ", "phones");
@@ -290,6 +317,14 @@ describe.runIf(process.platform === "win32")("a Windows policy key", () => {
         setApproval(key);
         expect(await readPolicySources(placesFor(key), regRefusedIo(mode))).toEqual([
           { kind: "windows-user", location, ...APPROVAL_READ },
+        ]);
+      });
+
+      it("reads a REG_SZ as a choice and a subkey of REG_DWORD values as locks", async () => {
+        const { key, location } = throwawayKey();
+        setValuesAndLocks(key);
+        expect(await readPolicySources(placesFor(key), regRefusedIo(mode))).toEqual([
+          { kind: "windows-user", location, ...VALUES_READ },
         ]);
       });
 

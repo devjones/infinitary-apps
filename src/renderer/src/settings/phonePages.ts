@@ -30,7 +30,7 @@ import { catalogEntry, isOneActiveProvider, type ProviderView } from "@shared/pr
 import type { AccountSpend, QuotaSnapshotView } from "@shared/quota";
 import { hostTakesBatches, projectDeliveryChoices, type RepoView } from "@shared/repos";
 import type { RunbookView } from "@shared/runbooks";
-import { runbooksSummary } from "@shared/runbookWords";
+import { runbookName, runbooksSummary } from "@shared/runbookWords";
 import { type DeviceSignIns, signInPlace, wordedPlace } from "@shared/signIns";
 import type { ProjectView } from "@shared/tasks";
 import {
@@ -1098,6 +1098,16 @@ export function runbooksPage(input: { books: RunbookView[]; home: string }): Pho
     ...(book.error ? { error: book.error } : {}),
     // The phone's row has one line beside a runbook it cannot switch: the policy's words ride it.
     ...(book.policyOff && !book.error ? { error: m.settingsRunbooksPersonalPolicy() } : {}),
+    ...(book.policyLocked && !book.error
+      ? {
+          error: m.settingsPolicyRefused({
+            setting: m.settingsPolicyRunbook({ name: runbookName(book) }),
+          }),
+        }
+      : {}),
+    ...(book.policyReplacedBy && !book.error
+      ? { error: m.settingsRunbooksReplacedByPolicy({ name: book.policyReplacedBy }) }
+      : {}),
   });
   const builtin = books.filter((book) => book.source === "builtin");
   const yours = books.filter((book) => book.source !== "builtin");

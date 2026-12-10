@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { type ManagedPolicy, PolicyLocked, policyOf, UNMANAGED } from "@shared/managedPolicy";
 import type { UpdateChannel } from "@shared/update";
 import {
   UPDATE_LATER,
@@ -11,6 +12,7 @@ import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { thisDeviceSystem } from "../platform";
 import { ACTIVE_MARK_HEADER } from "./activeMark";
+import { type ChannelPolicy, channelPolicyOf } from "./channelLock";
 import { type LinuxInstallPlan, PACKAGE_TYPE_FILE } from "./linuxInstall";
 import type { MacUpdateDriver } from "./macUpdates";
 import { BUILDS_URL } from "./releaseBuilds";
@@ -19,6 +21,7 @@ import {
   buildDownloadUrl,
   buildUpdateTarget,
   FIRSTMATE_TAP,
+  INFINITARY_TAP,
   targetsUrlOf,
   UPDATE_CHANNEL_MARKER,
   type UpdateTarget,
@@ -1255,5 +1258,204 @@ describe("choosing Stable or Alpha outside a Mac", () => {
     );
     finishSecond();
     expect(await second).toEqual({ ok: true });
+  });
+});
+
+// Locked values: update channel and runbooks (docs/managed-policy.md, "The update channel"):
+// the channel the administrator's policy locks is the one every kind of copy reads; a Homebrew
+// copy names its cask, a Linux recipe copy shows its command, and a locked Stable waits for the
+// next stable rather than offering an older one.
+describe("a copy whose organization locks the update channel", () => {
+  const POLICY_FILE = "/etc/infinitary/managed-policy.json";
+  const lockedTo = (channel: UpdateChannel): ChannelPolicy => {
+    const policy: ManagedPolicy = policyOf([
+      {
+        kind: "file",
+        location: POLICY_FILE,
+        state: "read",
+        values: { updateChannel: channel },
+        unknownKeys: [],
+        unknownValues: [],
+      },
+    ]);
+    return channelPolicyOf({ current: () => policy, subscribe: () => () => {} });
+  };
+  const FROM_POLICY_FILE = { sources: [{ kind: "file", location: POLICY_FILE }] };
+
+  describe("a Homebrew copy on the alpha cask, kept on Stable", () => {
+    const homebrew = (stable: string) =>
+      createInstalledUpdateChecker({
+        app: { version: "0.6.2-alpha.3", packaged: true, userDataDir: scratchDir("inf-mac-data-") },
+        openExternal: () => {},
+        env: {},
+        policy: lockedTo("stable"),
+        macDriver: {
+          installation: { kind: "homebrew", channel: "alpha", tap: INFINITARY_TAP },
+          check: async () => null,
+          download: async () => {},
+          install: async () => {},
+        },
+        fetchImpl: (async () =>
+          Response.json(
+            targets({ stable: target(stable), alpha: target("0.6.2-alpha.4") }).body,
+          )) as typeof fetch,
+      });
+
+    it("names its cask and offers no command while the stable is older", async () => {
+      expect(await homebrew("0.6.1").getStatus()).toMatchObject({
+        channel: "stable",
+        latestVersion: "0.6.1",
+        updateAvailable: false,
+        upgradeCommand: "",
+        channelLock: { ...FROM_POLICY_FILE, cask: "infinitary-labs/tap/infinitary@alpha" },
+      });
+    });
+
+    it("offers the move to the stable cask once that stable is newer", async () => {
+      expect(await homebrew("0.6.2").getStatus()).toMatchObject({
+        channel: "stable",
+        latestVersion: "0.6.2",
+        updateAvailable: true,
+        upgradeCommand:
+          "brew update && brew uninstall --cask infinitary-labs/tap/infinitary@alpha && brew install --cask infinitary-labs/tap/infinitary",
+      });
+    });
+  });
+
+  describe("a Linux copy", () => {
+    const linuxChip = thisDeviceSystem("linux").chip ?? process.arch;
+    const pkgbuildOf = (version: string) => ({
+      url: buildDownloadUrl(version, `infinitary-${version}-linux-x64.PKGBUILD`),
+      sha256: "e".repeat(64),
+    });
+    const debOf = (version: string) => ({
+      url: buildDownloadUrl(version, `infinitary-${version}-linux-amd64.deb`),
+      sha256: "b".repeat(64),
+    });
+    function published(entries: Record<UpdateChannel, string>) {
+      const channels: Record<string, unknown> = {};
+      for (const [channel, version] of Object.entries(entries)) {
+        const release = target(version);
+        channels[channel] = {
+          version,
+          releaseUrl: release.releaseUrl,
+          sourceCommit: release.sourceCommit,
+          systems: { linux: { [linuxChip]: { arch: pkgbuildOf(version), deb: debOf(version) } } },
+        };
+      }
+      return (async () => Response.json({ schemaVersion: 1, channels })) as typeof fetch;
+    }
+    const packagedAs = (kind: string) => {
+      const resourcesDir = scratchDir("infinitary-update-resources-");
+      writeFileSync(join(resourcesDir, PACKAGE_TYPE_FILE), kind);
+      return resourcesDir;
+    };
+    const copy = (kind: string, stable: string) =>
+      createInstalledUpdateChecker({
+        app: {
+          version: "0.8.14-alpha.100",
+          packaged: true,
+          userDataDir: scratchDir("infinitary-update-root-"),
+          platform: "linux",
+          resourcesDir: packagedAs(kind),
+        },
+        openExternal: () => {},
+        env: {},
+        policy: lockedTo("stable"),
+        fetchImpl: published({ stable, alpha: "0.8.14-alpha.106" }),
+      });
+
+    it("shows an Arch recipe copy the lock and no command while the stable is older", async () => {
+      const status = await copy("arch", "0.8.13").getStatus();
+      expect(status).toMatchObject({
+        channel: "stable",
+        channelLock: FROM_POLICY_FILE,
+        latestVersion: "0.8.13",
+        updateAvailable: false,
+        upgradeCommand: "",
+      });
+      expect(status.channelChoice).toBeUndefined();
+    });
+
+    it("shows an Arch recipe copy the next stable's command", async () => {
+      const recipe = pkgbuildOf("0.8.15");
+      expect(await copy("arch", "0.8.15").getStatus()).toMatchObject({
+        channel: "stable",
+        channelLock: FROM_POLICY_FILE,
+        latestVersion: "0.8.15",
+        updateAvailable: true,
+        upgradeCommand: `cd "$(mktemp -d)" && curl -fL -o PKGBUILD ${recipe.url} && printf '%s  %s\\n' ${"e".repeat(64)} PKGBUILD | sha256sum -c && makepkg -si`,
+      });
+    });
+
+    // A policy change lets go of the cached status, so a lock added or lifted
+    // on the channel already read shows on the next read.
+    it("shows a lock added or lifted on the channel already read at once", async () => {
+      let policy: ManagedPolicy | null = UNMANAGED;
+      const listeners = new Set<() => void>();
+      const change = (next: ManagedPolicy) => {
+        policy = next;
+        for (const listener of listeners) listener();
+      };
+      const updates = createInstalledUpdateChecker({
+        app: {
+          version: "0.8.13",
+          packaged: true,
+          userDataDir: scratchDir("infinitary-update-root-"),
+          platform: "linux",
+          resourcesDir: packagedAs("deb"),
+        },
+        openExternal: () => {},
+        env: {},
+        policy: {
+          current: () => policy,
+          ready: Promise.resolve(),
+          subscribe: (listener) => {
+            listeners.add(listener);
+            return () => listeners.delete(listener);
+          },
+        },
+        fetchImpl: published({ stable: "0.8.15", alpha: "0.8.16-alpha.2" }),
+      });
+      const first = await updates.getStatus();
+      expect(first).toMatchObject({ channel: "stable", latestVersion: "0.8.15" });
+      expect(first.channelLock).toBeUndefined();
+      const stable = lockedTo("stable").current();
+      if (!stable) throw new Error("the stand-in policy reads at once");
+      change(stable);
+      expect(await updates.getStatus()).toMatchObject({
+        channel: "stable",
+        channelLock: FROM_POLICY_FILE,
+      });
+      change(UNMANAGED);
+      expect((await updates.getStatus()).channelLock).toBeUndefined();
+    });
+
+    it("refuses a deb copy's channel change", async () => {
+      const updates = copy("deb", "0.8.13");
+      expect(await updates.getStatus()).toMatchObject({ channel: "stable", channelChoice: true });
+      await expect(updates.setChannel?.("alpha")).rejects.toBeInstanceOf(PolicyLocked);
+      expect((await updates.getStatus()).channel).toBe("stable");
+    });
+  });
+
+  it("shows the lock on a copy whose installation is unknown", async () => {
+    const updates = createInstalledUpdateChecker({
+      app: { version: "0.6.2-alpha.3", packaged: true, userDataDir: scratchDir("inf-mac-data-") },
+      openExternal: () => {},
+      env: {},
+      policy: lockedTo("stable"),
+      macDriver: {
+        installation: { kind: "unknown" },
+        check: async () => null,
+        download: async () => {},
+        install: async () => {},
+      },
+    });
+    expect(await updates.getStatus()).toMatchObject({
+      channel: "stable",
+      channelLock: FROM_POLICY_FILE,
+      problem: UPDATE_PROBLEMS.unknownInstallation,
+    });
   });
 });

@@ -861,3 +861,182 @@ describe("the crew's approval modes and review rules", () => {
     expect((await readPolicySources(REGISTRY, io))[0]?.state).toBe("unreadable");
   });
 });
+
+// The approved policy-locked-values part's reader (docs/managed-policy.md,
+// "How each source holds a value"): `updateChannel` is a choice, read from a
+// string without the spaces around it, and `runbooks` is a map of locks,
+// read from an object of booleans by runbook id. A choice the key does not
+// know is listed and counts as the strictest, Stable; a runbook id that is
+// not one is listed and locks nothing; any other shape makes the source
+// unreadable.
+describe("a policy choice and a map of locks", () => {
+  const fileSource = async (value: unknown) => {
+    const folder = scratchDir("policy-values-");
+    writeFileSync(join(folder, "managed-policy.json"), JSON.stringify(value));
+    return (await readPolicySources({ folders: [folder] }, systemPolicyIo()))[0];
+  };
+
+  it("reads a string choice and an object of locks from the policy file", async () => {
+    expect(
+      await fileSource({
+        updateChannel: "alpha",
+        runbooks: { lessons: false, "formal-verification": true },
+      }),
+    ).toMatchObject({
+      state: "read",
+      values: {
+        updateChannel: "alpha",
+        runbooks: { lessons: false, "formal-verification": true },
+      },
+      unknownKeys: [],
+      unknownValues: [],
+    });
+  });
+
+  it("reads a choice without the spaces around it", async () => {
+    expect((await fileSource({ updateChannel: " alpha " }))?.values).toEqual({
+      updateChannel: "alpha",
+    });
+  });
+
+  it("lists a choice the key does not know and reads it as the strictest", async () => {
+    expect(await fileSource({ updateChannel: "beta" })).toMatchObject({
+      state: "read",
+      values: { updateChannel: "stable" },
+      unknownValues: [{ key: "updateChannel", value: "beta" }],
+    });
+  });
+
+  it("lists a runbook id that is not one and locks nothing for it", async () => {
+    expect(await fileSource({ runbooks: { lessons: true, "Not An Id!": false } })).toMatchObject({
+      state: "read",
+      values: { runbooks: { lessons: true } },
+      unknownValues: [{ key: "runbooks", value: "Not An Id!" }],
+    });
+  });
+
+  it("reads an empty array as no locks", async () => {
+    expect((await fileSource({ runbooks: [] }))?.values).toEqual({ runbooks: {} });
+  });
+
+  it.each([
+    ["a switch where a choice belongs", { updateChannel: true }],
+    ["a list where a choice belongs", { updateChannel: ["stable"] }],
+    ["a list where locks belong", { runbooks: ["lessons"] }],
+    ["a string lock", { runbooks: { lessons: "false" } }],
+    ["a number lock", { runbooks: { lessons: 0 } }],
+  ])("reads %s as unreadable", async (_, value) => {
+    expect(await fileSource(value)).toMatchObject({ state: "unreadable", values: {} });
+  });
+
+  it("reads a REG_SZ choice and a subkey of REG_DWORD 0 or 1 as locks", async () => {
+    const io = registryIo({
+      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Infinitary"),
+      [USER_POLICIES]: policies("HKEY_CURRENT_USER", "Infinitary"),
+      [MACHINE]: {
+        code: 0,
+        stdout: [
+          "",
+          MACHINE,
+          "    updateChannel    REG_SZ    stable ",
+          "",
+          `${MACHINE}\\runbooks`,
+          "    lessons    REG_DWORD    0x0",
+          "    formal-verification    REG_DWORD    0x1",
+          "",
+        ].join("\r\n"),
+      },
+      [USER]: {
+        code: 0,
+        stdout: ["", USER, "    updateChannel    REG_EXPAND_SZ    beta", ""].join("\r\n"),
+      },
+    });
+    expect(await readPolicySources(REGISTRY, io)).toEqual([
+      {
+        kind: "windows-machine",
+        location: MACHINE,
+        state: "read",
+        values: {
+          updateChannel: "stable",
+          runbooks: { lessons: false, "formal-verification": true },
+        },
+        unknownKeys: [],
+        unknownValues: [],
+      },
+      {
+        kind: "windows-user",
+        location: USER,
+        state: "read",
+        values: { updateChannel: "stable" },
+        unknownKeys: [],
+        unknownValues: [{ key: "updateChannel", value: "beta" }],
+      },
+    ]);
+  });
+
+  it.each([
+    ["a lock that is not 0 or 1", ["    lessons    REG_DWORD    0x2"]],
+    ["locks and list items together", ["    lessons    REG_DWORD    0x0", "    1    REG_SZ    a"]],
+  ])("reads a locks subkey with %s as unreadable", async (_, lines) => {
+    const io = registryIo({
+      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Infinitary"),
+      [USER_POLICIES]: policies("HKEY_CURRENT_USER"),
+      [MACHINE]: {
+        code: 0,
+        stdout: ["", MACHINE, "", `${MACHINE}\\runbooks`, ...lines, ""].join("\r\n"),
+      },
+    });
+    expect((await readPolicySources(REGISTRY, io))[0]?.state).toBe("unreadable");
+  });
+
+  it("reads a REG_DWORD where the choice belongs as unreadable", async () => {
+    const io = registryIo({
+      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Infinitary"),
+      [USER_POLICIES]: policies("HKEY_CURRENT_USER"),
+      [MACHINE]: {
+        code: 0,
+        stdout: ["", MACHINE, "    updateChannel    REG_DWORD    0x1", ""].join("\r\n"),
+      },
+    });
+    expect((await readPolicySources(REGISTRY, io))[0]?.state).toBe("unreadable");
+  });
+
+  it("reads the same choice and locks through PowerShell where reg is blocked", async () => {
+    const io = registryIo(
+      { [MACHINE_POLICIES]: BLOCKED, [USER_POLICIES]: BLOCKED },
+      {
+        code: 0,
+        stdout: JSON.stringify({
+          HKLM: {
+            state: "read",
+            values: { updateChannel: { kind: "String", value: " stable" } },
+            lists: {
+              runbooks: {
+                lessons: { kind: "DWord", value: "0" },
+                "formal-verification": { kind: "DWord", value: "1" },
+              },
+            },
+          },
+          HKCU: {
+            state: "read",
+            values: {},
+            lists: { runbooks: { lessons: { kind: "DWord", value: "2" } } },
+          },
+        }),
+      },
+    );
+    const sources = await readPolicySources(REGISTRY, io);
+    expect(sources[0]).toEqual({
+      kind: "windows-machine",
+      location: MACHINE,
+      state: "read",
+      values: {
+        updateChannel: "stable",
+        runbooks: { lessons: false, "formal-verification": true },
+      },
+      unknownKeys: [],
+      unknownValues: [],
+    });
+    expect(sources[1]?.state).toBe("unreadable");
+  });
+});

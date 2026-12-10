@@ -101,6 +101,26 @@ export const updateStatusSchema = z.object({
    * (`home-update.md`): the notice says so, beside Update later.
    */
   askedFrom: z.string().optional(),
+  /**
+   * The channel is set by this computer's administrator policy
+   * (`updateChannel`, docs/managed-policy.md; `policy-locked-values.md`):
+   * `channel` is the policy's, no choice changes it, and `sources` are the
+   * policy's sources that set it, each by its kind and where it lives, its
+   * policy addresses among them.
+   * `cask` is the Homebrew cask a Homebrew copy follows. Absent with no
+   * such policy, and from an older core.
+   */
+  channelLock: z
+    .object({
+      sources: z
+        .array(z.object({ kind: z.string().max(64), location: z.string().max(4096) }))
+        // POLICY_SOURCES_MAX plus POLICY_ADDRESSES_MAX, typed here because
+        // importing ./managedPolicy carries its runbook schemas into the
+        // phone's bundles; channelLock.test.ts holds the two equal.
+        .max(144),
+      cask: z.string().max(256).optional(),
+    })
+    .optional(),
 });
 export type UpdateStatus = z.infer<typeof updateStatusSchema>;
 

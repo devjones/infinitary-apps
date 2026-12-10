@@ -195,6 +195,8 @@ const isolatedUnit = [
   "src/renderer/src/plugins/point/linePeek.test.ts",
   "src/renderer/src/plugins/railStore.test.ts",
   "src/renderer/src/plugins/reads/appExecutor.test.ts",
+  // Its useUpdateState mock must reach UpdateChannelRow, which other files load unmocked.
+  "src/renderer/src/settings/UpdateChannelRow.test.tsx",
   "src/renderer/src/voice/micRecorder.test.ts",
   "src/renderer/src/voice/prepareClip.test.ts",
   "src/renderer/src/voice/voiceController.test.ts",

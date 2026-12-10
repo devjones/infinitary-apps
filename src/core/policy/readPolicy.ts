@@ -20,6 +20,7 @@ import {
   POLICY_SIGNING_KEYS_MAX,
   POLICY_UNKNOWN_KEYS_MAX,
   POLICY_UNKNOWN_VALUES_MAX,
+  type PolicyLocks,
   type PolicyRules,
   type PolicySourceKind,
   type PolicySourceOf,
@@ -321,14 +322,17 @@ export function addressNamedBy(source: object): PolicyAddressConfig | undefined 
 
 /**
  * One source's keys from a parsed object, each by its kind in the key
- * table: a switch must be a boolean and a list an array of strings within
- * the caps, and any other value makes the whole source unreadable rather
- * than guessed at. A list item the key does not know is listed and allows
- * or blocks nothing; an unknown key is listed and does nothing. A Mac
- * profile's own `Payload…` keys are the profile's, not the policy's. On a
- * source on the computer (`local`), the policy address keys name an address
- * (`addressNamedBy`); in a policy address's own answer they are unknown
- * keys, so an answer can never name another address or its own keys.
+ * table: a switch must be a boolean, a list an array of strings within the
+ * caps, a choice a string and a map of locks an object of booleans within
+ * the same caps, and any other value makes the whole source unreadable
+ * rather than guessed at. A list or map item the key does not know is
+ * listed and allows, blocks or locks nothing; a choice the key does not know
+ * is listed and counts as its strictest; an unknown key is listed and does
+ * nothing. A Mac profile's own `Payload…` keys are the profile's, not the
+ * policy's. On a source on the computer (`local`), the policy address keys
+ * name an address (`addressNamedBy`); in a policy address's own answer they
+ * are unknown keys, so an answer can never name another address or its own
+ * keys.
  */
 export function sourceOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
   kind: PolicySourceKind,
@@ -346,10 +350,22 @@ export function sourceOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
     unknownValues: [],
   };
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return unreadable;
-  const values: Record<string, boolean | string[] | Record<string, string[]>> = {};
+  const values: Record<
+    string,
+    boolean | string | string[] | Record<string, string[]> | PolicyLocks
+  > = {};
   const unknownKeys: string[] = [];
   const unknownValues: PolicyUnknownValue[] = [];
   const localValues: Record<string, unknown> = {};
+  /** Lists an item, list name or choice this version does not know; it allows and adds nothing. */
+  const unknown = (key: string, value: string): false => {
+    if (unknownValues.length < POLICY_UNKNOWN_VALUES_MAX)
+      unknownValues.push({
+        key: key.slice(0, POLICY_KEY_LENGTH_MAX),
+        value: value.slice(0, POLICY_KEY_LENGTH_MAX),
+      });
+    return false;
+  };
   for (const [key, value] of Object.entries(parsed)) {
     if (local && POLICY_LOCAL_KEYS.includes(key)) {
       localValues[key] = value;
@@ -366,15 +382,6 @@ export function sourceOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
       values[key] = value;
       continue;
     }
-    /** Lists an item or list name this version does not know; it allows and adds nothing. */
-    const unknown = (item: string): false => {
-      if (unknownValues.length < POLICY_UNKNOWN_VALUES_MAX)
-        unknownValues.push({
-          key: key.slice(0, POLICY_KEY_LENGTH_MAX),
-          value: item.slice(0, POLICY_KEY_LENGTH_MAX),
-        });
-      return false;
-    };
     if (rule.kind === "lists") {
       // Named lists: an object (a profile's dictionary, a registry subkey of
       // multi-strings) whose every list is read as any list is.
@@ -384,17 +391,40 @@ export function sourceOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
         const items = listItems(list);
         if (!items) return unreadable;
         if (!rule.lists.includes(name)) {
-          unknown(name);
+          unknown(key, name);
           continue;
         }
-        lists[name] = items.filter((item) => rule.item.safeParse(item).success || unknown(item));
+        lists[name] = items.filter(
+          (item) => rule.item.safeParse(item).success || unknown(key, item),
+        );
       }
       values[key] = lists;
       continue;
     }
+    if (rule.kind === "choice") {
+      if (typeof value !== "string" || value.length > POLICY_LIST_ITEM_LENGTH_MAX)
+        return unreadable;
+      const choice = value.trim();
+      if (rule.choices.includes(choice)) values[key] = choice;
+      else {
+        unknown(key, choice);
+        values[key] = rule.choices[0];
+      }
+      continue;
+    }
+    if (rule.kind === "locks") {
+      const locks = lockEntries(value);
+      if (!locks) return unreadable;
+      const known: PolicyLocks = {};
+      for (const [item, on] of locks)
+        if (rule.item.safeParse(item).success) known[item] = on;
+        else unknown(key, item);
+      values[key] = known;
+      continue;
+    }
     const items = listItems(value);
     if (!items) return unreadable;
-    values[key] = items.filter((item) => rule.item.safeParse(item).success || unknown(item));
+    values[key] = items.filter((item) => rule.item.safeParse(item).success || unknown(key, item));
   }
   const address = addressConfigOf(localValues);
   if (address === "unreadable") return unreadable;
@@ -426,6 +456,21 @@ function listItems(value: unknown): string[] | null {
   )
     return null;
   return [...new Set(value)];
+}
+
+/**
+ * A map of locks' entries, or null when the value is not one within the
+ * caps. An empty list is an empty map too, since a Windows subkey with no
+ * values reads as one and holds no lock either way.
+ */
+function lockEntries(value: unknown): [string, boolean][] | null {
+  if (Array.isArray(value)) return value.length === 0 ? [] : null;
+  if (typeof value !== "object" || value === null) return null;
+  const entries = Object.entries(value);
+  if (entries.length > POLICY_LIST_ITEMS_MAX) return null;
+  for (const [item, on] of entries)
+    if (item.length > POLICY_LIST_ITEM_LENGTH_MAX || typeof on !== "boolean") return null;
+  return entries as [string, boolean][];
 }
 
 /** A JSON file's source, or null when the file is not there. */
@@ -494,11 +539,13 @@ const LIST_ENTRY = /^[1-9][0-9]*$/;
 
 /**
  * A registry key's values as the policy reads them: a REG_DWORD of 0 or 1
- * is a switch, a REG_MULTI_SZ a list, and a subkey named for a key whose
- * values are all REG_SZ or REG_EXPAND_SZ named 1, 2, 3... is a list in
- * their order, as Chrome's policies write one; a subkey whose values are all
- * REG_MULTI_SZ is named lists (`autoReview`), each value one list by its
- * name. Each item is trimmed, as `reg`
+ * is a switch, a REG_SZ or REG_EXPAND_SZ a choice, a REG_MULTI_SZ a list, a
+ * subkey named for a key whose values are all REG_SZ or REG_EXPAND_SZ named
+ * 1, 2, 3... is a list in their order, as Chrome's policies write one, a
+ * subkey whose values are all REG_MULTI_SZ is named lists (`autoReview`),
+ * each value one list by its name, and a subkey whose values are all
+ * REG_DWORD of 0 or 1 is a map of locks by value name. Each item is
+ * trimmed, as `reg`
  * prints it, so both readers give the same list; PowerShell reports an
  * expandable string as a string, and Constrained Language Mode cannot tell
  * the two apart, so `reg` reads either as one too. Anything else - another type, a subkey with
@@ -514,14 +561,19 @@ export function registryPolicyObject(read: RegistryKeyRead): Record<string, unkn
       object[name] = value.type === "string" ? value.data.trim() : Number(value.data);
     else if (value.type === "dword" && (value.data === "0" || value.data === "1"))
       object[name] = value.data === "1";
+    else if (value.type === "string") object[name] = value.data.trim();
     else if (value.type === "multi") object[name] = value.data.map((item) => item.trim());
     else object[name] = `${value.type === "other" ? value.label : value.type} ${value.data}`;
   }
   for (const [name, entries] of read.subkeys) {
+    if (Object.hasOwn(object, name)) {
+      object[name] = "subkey";
+      continue;
+    }
     const multi = [...entries].filter(([, value]) => value.type === "multi");
     if (multi.length > 0) {
       object[name] =
-        Object.hasOwn(object, name) || multi.length !== entries.size
+        multi.length !== entries.size
           ? "subkey"
           : Object.fromEntries(
               multi.map(([list, value]) => [
@@ -532,14 +584,16 @@ export function registryPolicyObject(read: RegistryKeyRead): Record<string, unkn
       continue;
     }
     const items: [number, string][] = [];
+    const locks: Record<string, boolean> = {};
     for (const [entry, value] of entries)
       if (LIST_ENTRY.test(entry) && value.type === "string")
         items.push([Number(entry), value.data.trim()]);
-    if (Object.hasOwn(object, name) || items.length !== entries.size) {
-      object[name] = "subkey";
-      continue;
-    }
-    object[name] = items.sort(([a], [b]) => a - b).map(([, item]) => item);
+      else if (value.type === "dword" && (value.data === "0" || value.data === "1"))
+        locks[entry] = value.data === "1";
+    if (entries.size > 0 && Object.keys(locks).length === entries.size) object[name] = locks;
+    else if (items.length === entries.size)
+      object[name] = items.sort(([a], [b]) => a - b).map(([, item]) => item);
+    else object[name] = "subkey";
   }
   return object;
 }

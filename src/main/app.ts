@@ -17,6 +17,9 @@ import { hostPath } from "@core/hostEnv";
 import { type Core, startCore } from "@core/index";
 import { isAllowedOpenExternalUrl } from "@core/openExternal";
 import { appPathsFor } from "@core/paths";
+import { createManagedPolicy } from "@core/policy/managedPolicy";
+import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "@core/policy/policyAddress";
+import { readStandIns } from "@core/standIns";
 import { dataFolderRefusal } from "@core/storage/dataFolderRefusal";
 import { clearPrivateTemp, keepDataFolderPrivate } from "@core/storage/ownerOnly";
 import {
@@ -26,6 +29,7 @@ import {
 import { keepRecordBeforeSourceRun } from "@core/storage/sourceRunCopy";
 import { viewTailscale } from "@core/tailscale/privateNetwork";
 import { computerTrustSettled, trustComputerRootsInBackground } from "@core/trustedRoots";
+import { type ChannelPolicy, laterChannelPolicy } from "@core/update/channelLock";
 import { DEV_STARTER_SETTING, markStarted } from "@core/update/devStarter";
 import { createInstalledUpdateChecker } from "@core/update/updateChecker";
 import { crewWorkHeldThere } from "@core/update/updateHold";
@@ -177,6 +181,37 @@ function carryStartAtLogin(move: FolderMove): void {
   if (isDev) return;
   startAtLoginFor(basename(move.to)).set(true);
   forgetAutostart(basename(move.from));
+}
+
+/**
+ * The policy a view's own copy updates by (docs/managed-policy.md, "The
+ * update channel"): a view runs no core, so its main process reads this
+ * computer's policy itself, beside its window, and follows it until quit.
+ */
+function viewChannelPolicy(): ChannelPolicy {
+  // A view runs no core and no work run writes its profile, so this reader
+  // alone keeps its addresses' last good copies there. An address read builds
+  // its certificate list from the computer's, so it waits for the background
+  // read of that list rather than reading it on the main thread at launch.
+  const standIns = readStandIns(app.isPackaged, process.env);
+  const owner = computerTrustSettled().then(() =>
+    createManagedPolicy({
+      standIns,
+      address: {
+        folder: join(app.getPath("userData"), POLICY_ADDRESS_FOLDER),
+        userAgent: policyUserAgent(app.getVersion()),
+      },
+    }),
+  );
+  app.once(
+    "will-quit",
+    () =>
+      void owner.then(
+        (read) => read.stop(),
+        () => {},
+      ),
+  );
+  return laterChannelPolicy(owner);
 }
 
 // This desktop's conventions (design skill readme, "Linux desktop
@@ -1191,6 +1226,9 @@ export async function startApp(
                 work: crewWorkHeldThere((...args) => shell.dispatch("inf:update:hold", args)),
               }
             : {}),
+          // This computer's own policy locks the channel this copy reads
+          // (docs/managed-policy.md, "The update channel").
+          policy: viewChannelPolicy(),
         }),
       });
       if (besideRun && starter)

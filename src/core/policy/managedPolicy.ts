@@ -39,6 +39,8 @@ type Listener = (policy: ManagedPolicy) => void;
 export type PolicyAddressOptions = {
   /** The app data folder where each address's last good copy is kept; none keeps nothing. */
   folder?: string;
+  /** Loads each kept copy from `folder` and never writes it, for a reader beside its one writer. */
+  loadOnly?: boolean;
   /** The User-Agent each read sends: the app and its version. */
   userAgent: string;
   fetch?: AddressFetch;
@@ -265,4 +267,28 @@ export async function createManagedPolicy(
   owner.recompute();
   owner.start();
   return owner;
+}
+
+/**
+ * Whether this computer's policy, the policy addresses its sources name
+ * included, locks the update channel at Stable, read once and let go: for a
+ * command that lives only as long as one update. It loads the last good
+ * copies the long-running reader keeps in `folder` and never writes them, so
+ * that reader stays their one writer; an address with no answer applies its
+ * kept copy until it expires, as that reader's does, and with none reads as
+ * unreadable, which locks Stable.
+ */
+export async function keepsStableNow(
+  options: Omit<ManagedPolicyOptions, "address"> & { userAgent: string; folder?: string },
+): Promise<boolean> {
+  const { userAgent, folder, ...rest } = options;
+  const owner = await createManagedPolicy({
+    ...rest,
+    address: { userAgent, ...(folder ? { folder } : {}), loadOnly: true },
+  });
+  try {
+    return owner.current().effective.updateChannel === "stable";
+  } finally {
+    owner.stop();
+  }
 }

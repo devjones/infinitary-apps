@@ -192,6 +192,8 @@ export async function startHomeDevices(options: {
     "userData" | "devicesDir" | "phoneDoorDir" | "crewmatesDir" | "worktreesDir"
   >;
   standIns: StandIns;
+  /** Whether a computer's said policy keeps it on stable releases (`ComputersOptions.keepsStable`). */
+  keepsStable?: (deviceId: string) => boolean;
   /** Whether an enabled runbook offers the file change service watch (`FSEVENTSD_WATCH_OFFER`). */
   fseventsdWatched?: () => boolean;
   tasks: TaskService;
@@ -759,6 +761,7 @@ export async function startHomeDevices(options: {
           // A run `pnpm dev`'s starter started is matched by its commit (docs/devices.md, "Matching the home's build").
           ...(options.homeBuild ? { build: options.homeBuild } : {}),
         },
+        keepsStable: (deviceId) => options.keepsStable?.(deviceId) ?? false,
         updateOverRemoteLogin: (deviceId, update) => remoteLogin.update(deviceId, update),
         // Whether this computer has a Firstmate for that computer's system, and
         // that one got and checked before it is asked to update.

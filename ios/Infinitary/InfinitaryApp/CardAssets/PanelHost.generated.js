@@ -51211,6 +51211,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `A package manager installed it there, so update it there with that package manager.`;
   }
+  function devicesAppWhyPolicy() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تُبقيه مؤسسته على الإصدارات المستقرة، لذا ينتظر الإصدار المستقر التالي.`;
+      case "de":
+        return `Seine Organisation hält ihn auf stabilen Versionen – er wartet also auf die nächste stabile Version.`;
+      case "es":
+        return `Su organización la mantiene en versiones estables, así que espera a la siguiente versión estable.`;
+      case "fr":
+        return `Son organisation le maintient sur les versions stables : il attend donc la prochaine version stable.`;
+      case "ja":
+        return `組織が安定版に固定しているため、次の安定版を待ちます。`;
+      case "ko":
+        return `조직이 안정 버전으로 유지하고 있어서, 다음 안정 버전을 기다려요.`;
+      case "pt-BR":
+        return `A organização dele o mantém em versões estáveis, então ele espera a próxima versão estável.`;
+      case "ru":
+        return `Организация держит его на стабильных версиях, поэтому он ждёт следующую стабильную версию.`;
+      case "vi":
+        return `Tổ chức của máy đó giữ nó ở các bản ổn định, nên nó chờ bản ổn định tiếp theo.`;
+      case "zh-Hans":
+        return `它的组织让它保持在稳定版，所以它会等待下一个稳定版。`;
+      case "zh-Hant":
+        return `它的組織讓它保持在穩定版，所以它會等待下一個穩定版。`;
+      case "en-XA":
+        return `[Îţš öŕĝáñîžáţîöñ ķééþš îţ öñ šţáƀļé ŕéļéášéš, šö îţ ŵáîţš ƒöŕ ţĥé ñéẋţ šţáƀļé ŕéļéášé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its organization keeps it on stable releases, so it waits for the next stable release.‬`;
+    }
+    return `Its organization keeps it on stable releases, so it waits for the next stable release.`;
+  }
   function devicesAppWhyUnpublished(input2) {
     const version2 = input2.version;
     switch (currentLanguage()) {
@@ -56270,6 +56301,70 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮A phone's own Tailscale is said only by that paired phone.‬`;
     }
     return `A phone's own Tailscale is said only by that paired phone.`;
+  }
+  function devicesPolicyStable(input2) {
+    const device = input2.device;
+    const version2 = input2.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تُبقي المؤسسة التي تدير ${device} الجهاز على الإصدارات المستقرة، وInfinitary ${version2} إصدار مبكر.`;
+      case "de":
+        return `Die Organisation, die ${device} verwaltet, hält ihn auf stabilen Versionen, und Infinitary ${version2} ist eine frühe Version.`;
+      case "es":
+        return `La organización que administra ${device} la mantiene en versiones estables, e Infinitary ${version2} es una versión temprana.`;
+      case "fr":
+        return `L’organisation qui gère ${device} le maintient sur les versions stables, et Infinitary ${version2} est une version précoce.`;
+      case "ja":
+        return `${device} を管理する組織が安定版に固定しており、Infinitary ${version2} は早期リリースです。`;
+      case "ko":
+        return `${device}을(를) 관리하는 조직이 안정 버전으로 유지하고 있는데, Infinitary ${version2}은(는) 초기 버전이에요.`;
+      case "pt-BR":
+        return `A organização que gerencia ${device} o mantém em versões estáveis, e o Infinitary ${version2} é uma versão inicial.`;
+      case "ru":
+        return `Организация, которая управляет ${device}, держит его на стабильных версиях, а Infinitary ${version2} — ранняя версия.`;
+      case "vi":
+        return `Tổ chức quản lý ${device} giữ nó ở các bản ổn định, còn Infinitary ${version2} là bản phát hành sớm.`;
+      case "zh-Hans":
+        return `管理 ${device} 的组织让它保持在稳定版，而 Infinitary ${version2} 是早期版本。`;
+      case "zh-Hant":
+        return `管理 ${device} 的組織讓它保持在穩定版，而 Infinitary ${version2} 是早期版本。`;
+      case "en-XA":
+        return `[Ţĥé öŕĝáñîžáţîöñ ţĥáţ ɱáñáĝéš ${device} ķééþš îţ öñ šţáƀļé ŕéļéášéš, áñð Îñƒîñîţáŕý ${version2} îš áñ éáŕļý ŕéļéášé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The organization that manages ‬${device}‮ keeps it on stable releases, and Infinitary ‬${version2}‮ is an early release.‬`;
+    }
+    return `The organization that manages ${device} keeps it on stable releases, and Infinitary ${version2} is an early release.`;
+  }
+  function devicesPolicyStableNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يُحدَّث حين يشغّل هذا الحاسوب إصدارًا مستقرًا.`;
+      case "de":
+        return `Er wird aktualisiert, sobald dieser Computer eine stabile Version ausführt.`;
+      case "es":
+        return `Se actualiza cuando esta computadora ejecute una versión estable.`;
+      case "fr":
+        return `Il se met à jour dès que cet ordinateur exécute une version stable.`;
+      case "ja":
+        return `このコンピューターが安定版を実行するとアップデートされます。`;
+      case "ko":
+        return `이 컴퓨터가 안정 버전을 실행하면 업데이트돼요.`;
+      case "pt-BR":
+        return `Ele atualiza quando este computador rodar uma versão estável.`;
+      case "ru":
+        return `Он обновится, когда этот компьютер будет работать на стабильной версии.`;
+      case "vi":
+        return `Máy đó sẽ cập nhật khi máy tính này chạy một bản ổn định.`;
+      case "zh-Hans":
+        return `等这台电脑运行稳定版后，它就会更新。`;
+      case "zh-Hant":
+        return `等這台電腦執行穩定版後，它就會更新。`;
+      case "en-XA":
+        return `[Îţ ûþðáţéš öñçé ţĥîš çöɱþûţéŕ ŕûñš á šţáƀļé ŕéļéášé. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It updates once this computer runs a stable release.‬`;
+    }
+    return `It updates once this computer runs a stable release.`;
   }
   function devicesReachAskAgain() {
     switch (currentLanguage()) {
@@ -142086,6 +142181,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Set by your organization, from ${sources}`;
   }
+  function settingsPolicyLockedOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مفعّل`;
+      case "de":
+        return `An`;
+      case "es":
+        return `Activado`;
+      case "fr":
+        return `Activé`;
+      case "ja":
+        return `オン`;
+      case "ko":
+        return `켜짐`;
+      case "pt-BR":
+        return `Ativado`;
+      case "ru":
+        return `Включено`;
+      case "vi":
+        return `Bật`;
+      case "zh-Hans":
+        return `开启`;
+      case "zh-Hant":
+        return `開啟`;
+      case "en-XA":
+        return `[Öñ ~]`;
+      case "ar-XB":
+        return `‮On‬`;
+    }
+    return `On`;
+  }
   function settingsPolicyLoopbackMcp() {
     switch (currentLanguage()) {
       case "ar":
@@ -142585,6 +142711,165 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Off. Crewmates get no skills from a project's own folders. Its AGENTS.md or CLAUDE.md still loads.`;
   }
+  function settingsPolicyRunbook(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `دليل التشغيل ${name}`;
+      case "de":
+        return `der Leitfaden ${name}`;
+      case "es":
+        return `el manual ${name}`;
+      case "fr":
+        return `la procédure ${name}`;
+      case "ja":
+        return `ランブック「${name}」`;
+      case "ko":
+        return `${name} 런북`;
+      case "pt-BR":
+        return `o manual ${name}`;
+      case "ru":
+        return `руководство «${name}»`;
+      case "vi":
+        return `quy trình ${name}`;
+      case "zh-Hans":
+        return `操作手册“${name}”`;
+      case "zh-Hant":
+        return `作業手冊「${name}」`;
+      case "en-XA":
+        return `[ţĥé ${name} ŕûñƀööķ ~~~~]`;
+      case "ar-XB":
+        return `‮the ‬${name}‮ runbook‬`;
+    }
+    return `the ${name} runbook`;
+  }
+  function settingsPolicyRunbooks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أدلة التشغيل`;
+      case "de":
+        return `Leitfäden`;
+      case "es":
+        return `Manuales`;
+      case "fr":
+        return `Procédures`;
+      case "ja":
+        return `ランブック`;
+      case "ko":
+        return `런북`;
+      case "pt-BR":
+        return `Manuais`;
+      case "ru":
+        return `Руководства`;
+      case "vi":
+        return `Quy trình`;
+      case "zh-Hans":
+        return `操作手册`;
+      case "zh-Hant":
+        return `作業手冊`;
+      case "en-XA":
+        return `[Ŕûñƀööķš ~~~]`;
+      case "ar-XB":
+        return `‮Runbooks‬`;
+    }
+    return `Runbooks`;
+  }
+  function settingsPolicyRunbooksMissing(input2) {
+    const items = input2.items;
+    switch (currentLanguage()) {
+      case "ar":
+        return `غير مثبّتة هنا: ${items}.`;
+      case "de":
+        return `Hier nicht installiert: ${items}.`;
+      case "es":
+        return `No instalados aquí: ${items}.`;
+      case "fr":
+        return `Non installées ici : ${items}.`;
+      case "ja":
+        return `ここにはインストールされていません: ${items}。`;
+      case "ko":
+        return `여기에 설치되지 않음: ${items}.`;
+      case "pt-BR":
+        return `Não instalados aqui: ${items}.`;
+      case "ru":
+        return `Не установлены здесь: ${items}.`;
+      case "vi":
+        return `Chưa cài đặt ở đây: ${items}.`;
+      case "zh-Hans":
+        return `未在这里安装：${items}。`;
+      case "zh-Hant":
+        return `未在這裡安裝：${items}。`;
+      case "en-XA":
+        return `[Ñöţ îñšţáļļéð ĥéŕé: ${items}. ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Not installed here: ‬${items}‮.‬`;
+    }
+    return `Not installed here: ${items}.`;
+  }
+  function settingsPolicyRunbooksOff(input2) {
+    const items = input2.items;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تبقى متوقفة: ${items}.`;
+      case "de":
+        return `Bleibt aus: ${items}.`;
+      case "es":
+        return `Siempre desactivados: ${items}.`;
+      case "fr":
+        return `Toujours désactivées : ${items}.`;
+      case "ja":
+        return `常にオフ: ${items}。`;
+      case "ko":
+        return `항상 꺼짐: ${items}.`;
+      case "pt-BR":
+        return `Sempre desativados: ${items}.`;
+      case "ru":
+        return `Всегда отключены: ${items}.`;
+      case "vi":
+        return `Luôn tắt: ${items}.`;
+      case "zh-Hans":
+        return `保持关闭：${items}。`;
+      case "zh-Hant":
+        return `保持關閉：${items}。`;
+      case "en-XA":
+        return `[Ķéþţ öƒƒ: ${items}. ~~~~]`;
+      case "ar-XB":
+        return `‮Kept off: ‬${items}‮.‬`;
+    }
+    return `Kept off: ${items}.`;
+  }
+  function settingsPolicyRunbooksOn(input2) {
+    const items = input2.items;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تبقى مفعّلة: ${items}.`;
+      case "de":
+        return `Bleibt an: ${items}.`;
+      case "es":
+        return `Siempre activados: ${items}.`;
+      case "fr":
+        return `Toujours activées : ${items}.`;
+      case "ja":
+        return `常にオン: ${items}。`;
+      case "ko":
+        return `항상 켜짐: ${items}.`;
+      case "pt-BR":
+        return `Sempre ativados: ${items}.`;
+      case "ru":
+        return `Всегда включены: ${items}.`;
+      case "vi":
+        return `Luôn bật: ${items}.`;
+      case "zh-Hans":
+        return `保持开启：${items}。`;
+      case "zh-Hant":
+        return `保持開啟：${items}。`;
+      case "en-XA":
+        return `[Ķéþţ öñ: ${items}. ~~~~]`;
+      case "ar-XB":
+        return `‮Kept on: ‬${items}‮.‬`;
+    }
+    return `Kept on: ${items}.`;
+  }
   function settingsPolicySourceProfile() {
     switch (currentLanguage()) {
       case "ar":
@@ -142740,6 +143025,69 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Settings this version does not apply`;
   }
+  function settingsPolicyUnknownChoices() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `خيارات لا يعرفها هذا الإصدار`;
+      case "de":
+        return `Auswahlwerte, die diese Version nicht kennt`;
+      case "es":
+        return `Opciones que esta versión no conoce`;
+      case "fr":
+        return `Choix que cette version ne connaît pas`;
+      case "ja":
+        return `このバージョンが認識しない選択肢`;
+      case "ko":
+        return `이 버전이 알지 못하는 선택 값`;
+      case "pt-BR":
+        return `Opções que esta versão não conhece`;
+      case "ru":
+        return `Варианты, которые эта версия не знает`;
+      case "vi":
+        return `Lựa chọn mà phiên bản này không biết`;
+      case "zh-Hans":
+        return `此版本不认识的选项`;
+      case "zh-Hant":
+        return `此版本不認識的選項`;
+      case "en-XA":
+        return `[Çĥöîçéš ţĥîš ṽéŕšîöñ ðöéš ñöţ ķñöŵ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Choices this version does not know‬`;
+    }
+    return `Choices this version does not know`;
+  }
+  function settingsPolicyUnknownChoicesDescription(input2) {
+    const values = input2.values;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${values}. يقرأ هذا الإصدار من Infinitary كل خيار منها على أنه أشد خيارات إعداده صرامة.`;
+      case "de":
+        return `${values}. Diese Version von Infinitary liest jeden als die strengste Auswahl seiner Einstellung.`;
+      case "es":
+        return `${values}. Esta versión de Infinitary lee cada una como la opción más estricta de su ajuste.`;
+      case "fr":
+        return `${values}. Cette version d'Infinitary lit chacun comme le choix le plus strict de son réglage.`;
+      case "ja":
+        return `${values}。このバージョンの Infinitary は、それぞれをその設定で最も厳しい選択肢として扱います。`;
+      case "ko":
+        return `${values}. 이 버전의 Infinitary는 각각을 해당 설정의 가장 엄격한 선택으로 읽습니다.`;
+      case "pt-BR":
+        return `${values}. Esta versão do Infinitary lê cada uma como a opção mais restrita da sua configuração.`;
+      case "ru":
+        return `${values}. Эта версия Infinitary считает каждый из них самым строгим вариантом своей настройки.`;
+      case "vi":
+        return `${values}. Phiên bản Infinitary này đọc mỗi lựa chọn như lựa chọn nghiêm ngặt nhất của cài đặt đó.`;
+      case "zh-Hans":
+        return `${values}。此版本的 Infinitary 会把每一项当作该设置中最严格的选项。`;
+      case "zh-Hant":
+        return `${values}。此版本的 Infinitary 會把每一項當作該設定中最嚴格的選項。`;
+      case "en-XA":
+        return `[${values}. Ţĥîš ṽéŕšîöñ öƒ Îñƒîñîţáŕý ŕéáðš éáçĥ áš îţš šéţţîñĝ'š šţŕîçţéšţ çĥöîçé. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${values}‮. This version of Infinitary reads each as its setting's strictest choice.‬`;
+    }
+    return `${values}. This version of Infinitary reads each as its setting's strictest choice.`;
+  }
   function settingsPolicyUnknownDescription(input2) {
     const keys = input2.keys;
     switch (currentLanguage()) {
@@ -142869,33 +143217,126 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsPolicyUnreadableDescription() {
     switch (currentLanguage()) {
       case "ar":
-        return `تعذّر على Infinitary قراءتها، لذا يبقى كل إعداد آخر أعلاه متوقفًا، وتبقى خوادم MCP على هذا الحاسوب مقيّدة، ولا يعمل الطاقم إلا وفق «السؤال أولًا»، حتى يتمكن من قراءتها.`;
+        return `تعذّر على Infinitary قراءتها، لذا يبقى كل إعداد آخر أعلاه متوقفًا، وتبقى خوادم MCP على هذا الحاسوب مقيّدة، ولا يعمل الطاقم إلا وفق «السؤال أولًا»، وتبقى التحديثات على الإصدارات المستقرة، حتى يتمكن من قراءتها.`;
       case "de":
-        return `Infinitary konnte sie nicht lesen. Deshalb bleibt jede andere Einstellung oben aus, MCP-Server auf diesem Computer bleiben eingeschränkt und die Crew arbeitet nur unter „Vorher fragen“, bis es sie lesen kann.`;
+        return `Infinitary konnte sie nicht lesen. Deshalb bleibt jede andere Einstellung oben aus, MCP-Server auf diesem Computer bleiben eingeschränkt, die Crew arbeitet nur unter „Vorher fragen“ und Updates bleiben bei stabilen Versionen, bis es sie lesen kann.`;
       case "es":
-        return `Infinitary no pudo leerla, así que cada otro ajuste de arriba sigue desactivado, los servidores MCP en esta computadora siguen limitados y la tripulación solo trabaja en «Preguntar antes», hasta que pueda.`;
+        return `Infinitary no pudo leerla, así que cada otro ajuste de arriba sigue desactivado, los servidores MCP en esta computadora siguen limitados, la tripulación solo trabaja en «Preguntar antes» y las actualizaciones siguen en versiones estables, hasta que pueda.`;
       case "fr":
-        return `Infinitary n’a pas pu la lire : chaque autre réglage ci-dessus reste désactivé, les serveurs MCP sur cet ordinateur restent limités et l’équipage ne travaille qu’en « Demander d’abord », jusqu’à ce qu’il y parvienne.`;
+        return `Infinitary n’a pas pu la lire : chaque autre réglage ci-dessus reste désactivé, les serveurs MCP sur cet ordinateur restent limités, l’équipage ne travaille qu’en « Demander d’abord » et les mises à jour restent sur les versions stables, jusqu’à ce qu’il y parvienne.`;
       case "ja":
-        return `Infinitary はこれを読み取れませんでした。読み取れるようになるまで、上のほかの設定はすべてオフのまま、このコンピューター上の MCP サーバーは制限されたまま、乗組員は「先に確認」でのみ動きます。`;
+        return `Infinitary はこれを読み取れませんでした。読み取れるようになるまで、上のほかの設定はすべてオフのまま、このコンピューター上の MCP サーバーは制限されたまま、乗組員は「先に確認」でのみ動き、アップデートは安定版に限られたままです。`;
       case "ko":
-        return `Infinitary가 이것을 읽지 못해서, 읽을 수 있을 때까지 위의 다른 모든 설정은 꺼진 채로, 이 컴퓨터의 MCP 서버는 제한된 채로 있고, 선원들은 ‘먼저 묻기’로만 일해요.`;
+        return `Infinitary가 이것을 읽지 못해서, 읽을 수 있을 때까지 위의 다른 모든 설정은 꺼진 채로, 이 컴퓨터의 MCP 서버는 제한된 채로 있고, 선원들은 ‘먼저 묻기’로만 일하며, 업데이트는 안정 버전에 머물러요.`;
       case "pt-BR":
-        return `O Infinitary não conseguiu lê-la, então cada outro ajuste acima fica desativado, os servidores MCP neste computador ficam limitados e a tripulação só trabalha em “Perguntar antes”, até que consiga.`;
+        return `O Infinitary não conseguiu lê-la, então cada outro ajuste acima fica desativado, os servidores MCP neste computador ficam limitados, a tripulação só trabalha em “Perguntar antes” e as atualizações ficam nas versões estáveis, até que consiga.`;
       case "ru":
-        return `Infinitary не удалось прочитать политику. Пока она недоступна, все остальные настройки выше отключены, MCP-серверы на этом компьютере ограничены, а экипаж работает только в режиме «Сначала спрашивать».`;
+        return `Infinitary не удалось прочитать политику. Пока она недоступна, все остальные настройки выше отключены, MCP-серверы на этом компьютере ограничены, экипаж работает только в режиме «Сначала спрашивать», а обновления остаются на стабильных версиях.`;
       case "vi":
-        return `Infinitary không đọc được nó, nên mọi cài đặt khác ở trên vẫn tắt, máy chủ MCP trên máy tính này vẫn bị giới hạn, và thủy thủ đoàn chỉ làm việc ở chế độ “Hỏi trước”, cho đến khi đọc được.`;
+        return `Infinitary không đọc được nó, nên mọi cài đặt khác ở trên vẫn tắt, máy chủ MCP trên máy tính này vẫn bị giới hạn, thủy thủ đoàn chỉ làm việc ở chế độ “Hỏi trước”, và bản cập nhật vẫn chỉ ở các bản ổn định, cho đến khi đọc được.`;
       case "zh-Hans":
-        return `Infinitary 无法读取它，所以在能读取之前，上面的其他每项设置都保持关闭，这台电脑上的 MCP 服务器保持受限，船员只在“先询问”下工作。`;
+        return `Infinitary 无法读取它，所以在能读取之前，上面的其他每项设置都保持关闭，这台电脑上的 MCP 服务器保持受限，船员只在“先询问”下工作，更新保持在稳定版。`;
       case "zh-Hant":
-        return `Infinitary 無法讀取它，所以在能讀取之前，上面的其他每項設定都保持關閉，這台電腦上的 MCP 伺服器保持受限，船員只在「先問過你」下工作。`;
+        return `Infinitary 無法讀取它，所以在能讀取之前，上面的其他每項設定都保持關閉，這台電腦上的 MCP 伺服器保持受限，船員只在「先問過你」下工作，更新保持在穩定版。`;
       case "en-XA":
-        return `[Îñƒîñîţáŕý çöûļð ñöţ ŕéáð îţ, šö éṽéŕý öţĥéŕ šéţţîñĝ áƀöṽé šţáýš öƒƒ, ṀÇÞ šéŕṽéŕš öñ ţĥîš çöɱþûţéŕ šţáý ļîɱîţéð, áñð ţĥé çŕéŵ ŵöŕķš öñļý ûñðéŕ Åšķ ƒîŕšţ, ûñţîļ îţ çáñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Îñƒîñîţáŕý çöûļð ñöţ ŕéáð îţ, šö éṽéŕý öţĥéŕ šéţţîñĝ áƀöṽé šţáýš öƒƒ, ṀÇÞ šéŕṽéŕš öñ ţĥîš çöɱþûţéŕ šţáý ļîɱîţéð, ţĥé çŕéŵ ŵöŕķš öñļý ûñðéŕ Åšķ ƒîŕšţ, áñð ûþðáţéš šţáý öñ šţáƀļé ŕéļéášéš, ûñţîļ îţ çáñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Infinitary could not read it, so every other setting above stays off, MCP servers on this computer stay limited, and the crew works only under Ask first, until it can.‬`;
+        return `‮Infinitary could not read it, so every other setting above stays off, MCP servers on this computer stay limited, the crew works only under Ask first, and updates stay on stable releases, until it can.‬`;
     }
-    return `Infinitary could not read it, so every other setting above stays off, MCP servers on this computer stay limited, and the crew works only under Ask first, until it can.`;
+    return `Infinitary could not read it, so every other setting above stays off, MCP servers on this computer stay limited, the crew works only under Ask first, and updates stay on stable releases, until it can.`;
+  }
+  function settingsPolicyUpdateChannel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قناة التحديث`;
+      case "de":
+        return `Update-Kanal`;
+      case "es":
+        return `Canal de actualizaciones`;
+      case "fr":
+        return `Canal de mise à jour`;
+      case "ja":
+        return `アップデートチャンネル`;
+      case "ko":
+        return `업데이트 채널`;
+      case "pt-BR":
+        return `Canal de atualização`;
+      case "ru":
+        return `Канал обновлений`;
+      case "vi":
+        return `Kênh cập nhật`;
+      case "zh-Hans":
+        return `更新渠道`;
+      case "zh-Hant":
+        return `更新管道`;
+      case "en-XA":
+        return `[Ûþðáţé çĥáññéļ ~~~~~]`;
+      case "ar-XB":
+        return `‮Update channel‬`;
+    }
+    return `Update channel`;
+  }
+  function settingsPolicyUpdateChannelAlpha() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يُحدَّث هذا الحاسوب إلى الإصدارات المبكرة أيضًا.`;
+      case "de":
+        return `Dieser Computer aktualisiert auch auf frühe Versionen.`;
+      case "es":
+        return `Esta computadora también se actualiza a versiones tempranas.`;
+      case "fr":
+        return `Cet ordinateur se met aussi à jour vers les versions précoces.`;
+      case "ja":
+        return `このコンピューターは早期リリースにもアップデートします。`;
+      case "ko":
+        return `이 컴퓨터는 초기 버전으로도 업데이트해요.`;
+      case "pt-BR":
+        return `Este computador também atualiza para versões iniciais.`;
+      case "ru":
+        return `Этот компьютер обновляется и до ранних версий.`;
+      case "vi":
+        return `Máy tính này cũng cập nhật lên các bản phát hành sớm.`;
+      case "zh-Hans":
+        return `这台电脑也会更新到早期版本。`;
+      case "zh-Hant":
+        return `這台電腦也會更新到早期版本。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ áļšö ûþðáţéš ţö éáŕļý ŕéļéášéš. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer also updates to early releases.‬`;
+    }
+    return `This computer also updates to early releases.`;
+  }
+  function settingsPolicyUpdateChannelStable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يُحدَّث هذا الحاسوب إلا إلى الإصدارات المستقرة، وينتظر الإصدار التالي بدل العودة إلى إصدار أقدم.`;
+      case "de":
+        return `Dieser Computer aktualisiert nur auf stabile Versionen und wartet auf die nächste, statt zu einer älteren Version zurückzukehren.`;
+      case "es":
+        return `Esta computadora solo se actualiza a versiones estables, y espera a la siguiente en lugar de volver a una versión anterior.`;
+      case "fr":
+        return `Cet ordinateur ne se met à jour que vers des versions stables, et attend la suivante plutôt que de revenir à une version plus ancienne.`;
+      case "ja":
+        return `このコンピューターは安定版にのみアップデートし、古いバージョンに戻らず次の安定版を待ちます。`;
+      case "ko":
+        return `이 컴퓨터는 안정 버전으로만 업데이트하고, 이전 버전으로 돌아가지 않고 다음 안정 버전을 기다려요.`;
+      case "pt-BR":
+        return `Este computador só atualiza para versões estáveis e espera a próxima em vez de voltar para uma versão mais antiga.`;
+      case "ru":
+        return `Этот компьютер обновляется только до стабильных версий и ждёт следующую, а не возвращается к более старой.`;
+      case "vi":
+        return `Máy tính này chỉ cập nhật lên các bản ổn định, và chờ bản tiếp theo thay vì quay về phiên bản cũ hơn.`;
+      case "zh-Hans":
+        return `这台电脑只更新到稳定版，并等待下一个稳定版，而不会退回到更旧的版本。`;
+      case "zh-Hant":
+        return `這台電腦只更新到穩定版，並等待下一個穩定版，而不會退回到更舊的版本。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ûþðáţéš öñļý ţö šţáƀļé ŕéļéášéš, áñð ŵáîţš ƒöŕ ţĥé ñéẋţ öñé ŕáţĥéŕ ţĥáñ ĝöîñĝ ƀáçķ ţö áñ öļðéŕ ṽéŕšîöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer updates only to stable releases, and waits for the next one rather than going back to an older version.‬`;
+    }
+    return `This computer updates only to stable releases, and waits for the next one rather than going back to an older version.`;
   }
   function settingsPolicyUsageConnection() {
     switch (currentLanguage()) {
@@ -153330,6 +153771,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Not used: your organization turned off your own runbooks, your copies of built-in runbooks included. A built-in runbook your copy replaced is used in its place.‬`;
     }
     return `Not used: your organization turned off your own runbooks, your copies of built-in runbooks included. A built-in runbook your copy replaced is used in its place.`;
+  }
+  function settingsRunbooksReplacedByPolicy(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `متوقف: تُبقي مؤسستك دليل التشغيل ${name} قيد التشغيل مكانه. لا يمكن تغيير ذلك هنا.`;
+      case "de":
+        return `Aus: Deine Organisation hält stattdessen den Leitfaden ${name} eingeschaltet. Das lässt sich hier nicht ändern.`;
+      case "es":
+        return `Desactivado: tu organización mantiene activado el manual ${name} en su lugar. No se puede cambiar aquí.`;
+      case "fr":
+        return `Désactivée : votre organisation garde la procédure ${name} activée à sa place. Cela ne peut pas être modifié ici.`;
+      case "ja":
+        return `オフ: 組織が代わりにランブック「${name}」をオンにしています。ここでは変更できません。`;
+      case "ko":
+        return `꺼짐: 조직이 대신 ${name} 런북을 켜 두었어요. 여기서는 바꿀 수 없어요.`;
+      case "pt-BR":
+        return `Desativado: sua organização mantém o manual ${name} ativado no lugar dele. Não é possível alterar isso aqui.`;
+      case "ru":
+        return `Выключено: ваша организация держит включённым руководство «${name}» вместо него. Здесь это изменить нельзя.`;
+      case "vi":
+        return `Tắt: tổ chức của bạn giữ quy trình ${name} bật thay cho nó. Không thể thay đổi ở đây.`;
+      case "zh-Hans":
+        return `已关闭：你的组织保持“${name}”操作手册开启以代替它。无法在此更改。`;
+      case "zh-Hant":
+        return `已關閉：你的組織保持「${name}」作業手冊開啟以取代它。無法在此變更。`;
+      case "en-XA":
+        return `[Öƒƒ: ýöûŕ öŕĝáñîžáţîöñ ķééþš ţĥé ${name} ŕûñƀööķ öñ îñ îţš þļáçé. Îţ çáññöţ ƀé çĥáñĝéð ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Off: your organization keeps the ‬${name}‮ runbook on in its place. It cannot be changed here.‬`;
+    }
+    return `Off: your organization keeps the ${name} runbook on in its place. It cannot be changed here.`;
   }
   function settingsRunbooksView() {
     switch (currentLanguage()) {
@@ -165746,6 +166219,69 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮This Mac stays with ‬${name}‮. Keep one in Settings → Devices on either of them; the other then stops running your first mate and keeps a copy.‬`;
     }
     return `This Mac stays with ${name}. Keep one in Settings → Devices on either of them; the other then stops running your first mate and keeps a copy.`;
+  }
+  function settingsUpdateChannelCask(input2) {
+    const cask = input2.cask;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تتبع هذه النسخة حزمة Homebrew ${cask}.`;
+      case "de":
+        return `Diese Kopie folgt dem Homebrew-Cask ${cask}.`;
+      case "es":
+        return `Esta copia sigue el cask de Homebrew ${cask}.`;
+      case "fr":
+        return `Cette copie suit le cask Homebrew ${cask}.`;
+      case "ja":
+        return `このコピーは Homebrew の cask ${cask} に従います。`;
+      case "ko":
+        return `이 사본은 Homebrew cask ${cask}을(를) 따라요.`;
+      case "pt-BR":
+        return `Esta cópia segue o cask do Homebrew ${cask}.`;
+      case "ru":
+        return `Эта копия следует cask Homebrew ${cask}.`;
+      case "vi":
+        return `Bản này theo cask Homebrew ${cask}.`;
+      case "zh-Hans":
+        return `这份副本跟随 Homebrew cask ${cask}。`;
+      case "zh-Hant":
+        return `這份副本跟隨 Homebrew cask ${cask}。`;
+      case "en-XA":
+        return `[Ţĥîš çöþý ƒöļļöŵš ţĥé Ĥöɱéƀŕéŵ çášķ ${cask}. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This copy follows the Homebrew cask ‬${cask}‮.‬`;
+    }
+    return `This copy follows the Homebrew cask ${cask}.`;
+  }
+  function settingsUpdateChannelCommand() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لتحديث هذه النسخة، شغّل`;
+      case "de":
+        return `Um diese Kopie zu aktualisieren, führe aus:`;
+      case "es":
+        return `Para actualizar esta copia, ejecuta`;
+      case "fr":
+        return `Pour mettre à jour cette copie, exécute`;
+      case "ja":
+        return `このコピーをアップデートするには、次を実行します:`;
+      case "ko":
+        return `이 사본을 업데이트하려면 다음을 실행하세요:`;
+      case "pt-BR":
+        return `Para atualizar esta cópia, execute`;
+      case "ru":
+        return `Чтобы обновить эту копию, выполните`;
+      case "vi":
+        return `Để cập nhật bản này, hãy chạy`;
+      case "zh-Hans":
+        return `要更新这份副本，请运行`;
+      case "zh-Hant":
+        return `要更新這份副本，請執行`;
+      case "en-XA":
+        return `[Ţö ûþðáţé ţĥîš çöþý, ŕûñ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮To update this copy, run‬`;
+    }
+    return `To update this copy, run`;
   }
   function settingsUsageAttributionRecorded() {
     switch (currentLanguage()) {
@@ -198100,6 +198636,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesAppWhyInstallation,
     devicesAppWhyOwnWindow,
     devicesAppWhyPackageManager,
+    devicesAppWhyPolicy,
     devicesAppWhyUnpublished,
     devicesAwayRestarting,
     devicesAwayUpdating,
@@ -198253,6 +198790,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesPackageOrderCard,
     devicesPackageOrderMatch,
     devicesPhoneTailscaleOnlyPhone,
+    devicesPolicyStable,
+    devicesPolicyStableNext,
     devicesReachAskAgain,
     devicesReachCheck,
     devicesReachCheckNoKey,
@@ -200791,6 +201330,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPolicyListBlocked,
     settingsPolicyListBlockedNone,
     settingsPolicyLockedFrom,
+    settingsPolicyLockedOn,
     settingsPolicyLoopbackMcp,
     settingsPolicyLoopbackMcpLimited,
     settingsPolicyOff,
@@ -200807,16 +201347,26 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPolicyRepositorySkills,
     settingsPolicyRepositorySkillsBehind,
     settingsPolicyRepositorySkillsOff,
+    settingsPolicyRunbook,
+    settingsPolicyRunbooks,
+    settingsPolicyRunbooksMissing,
+    settingsPolicyRunbooksOff,
+    settingsPolicyRunbooksOn,
     settingsPolicySourceProfile,
     settingsPolicySourceProfileUser,
     settingsPolicySourceWindowsMachine,
     settingsPolicySourceWindowsUser,
     settingsPolicyUnknown,
+    settingsPolicyUnknownChoices,
+    settingsPolicyUnknownChoicesDescription,
     settingsPolicyUnknownDescription,
     settingsPolicyUnknownValues,
     settingsPolicyUnknownValuesDescription,
     settingsPolicyUnreadable,
     settingsPolicyUnreadableDescription,
+    settingsPolicyUpdateChannel,
+    settingsPolicyUpdateChannelAlpha,
+    settingsPolicyUpdateChannelStable,
     settingsPolicyUsageConnection,
     settingsPolicyUsageConnectionOff,
     settingsPrivateSitesEmpty,
@@ -201118,6 +201668,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsRunbooksOpenFolder,
     settingsRunbooksPanels,
     settingsRunbooksPersonalPolicy,
+    settingsRunbooksReplacedByPolicy,
     settingsRunbooksView,
     settingsRunbooksViewLabel,
     settingsRunbooksYours,
@@ -201502,6 +202053,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsTwoHomes,
     settingsTwoHomesNamed,
     settingsTwoHomesStay,
+    settingsUpdateChannelCask,
+    settingsUpdateChannelCommand,
     settingsUsageAttributionRecorded,
     settingsUsageAttributionRequested,
     settingsUsageAttributionServed,
@@ -203736,6 +204289,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesAppWhyInstallation": ["version"],
     "devicesAppWhyOwnWindow": [],
     "devicesAppWhyPackageManager": [],
+    "devicesAppWhyPolicy": [],
     "devicesAppWhyUnpublished": ["version"],
     "devicesAwayRestarting": [],
     "devicesAwayUpdating": [],
@@ -203889,6 +204443,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesPackageOrderCard": [],
     "devicesPackageOrderMatch": [],
     "devicesPhoneTailscaleOnlyPhone": [],
+    "devicesPolicyStable": ["device", "version"],
+    "devicesPolicyStableNext": [],
     "devicesReachAskAgain": [],
     "devicesReachCheck": [],
     "devicesReachCheckNoKey": ["port"],
@@ -206427,6 +206983,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPolicyListBlocked": ["items"],
     "settingsPolicyListBlockedNone": [],
     "settingsPolicyLockedFrom": ["sources"],
+    "settingsPolicyLockedOn": [],
     "settingsPolicyLoopbackMcp": [],
     "settingsPolicyLoopbackMcpLimited": [],
     "settingsPolicyOff": [],
@@ -206443,16 +207000,26 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPolicyRepositorySkills": [],
     "settingsPolicyRepositorySkillsBehind": ["computer"],
     "settingsPolicyRepositorySkillsOff": [],
+    "settingsPolicyRunbook": ["name"],
+    "settingsPolicyRunbooks": [],
+    "settingsPolicyRunbooksMissing": ["items"],
+    "settingsPolicyRunbooksOff": ["items"],
+    "settingsPolicyRunbooksOn": ["items"],
     "settingsPolicySourceProfile": [],
     "settingsPolicySourceProfileUser": [],
     "settingsPolicySourceWindowsMachine": [],
     "settingsPolicySourceWindowsUser": [],
     "settingsPolicyUnknown": [],
+    "settingsPolicyUnknownChoices": [],
+    "settingsPolicyUnknownChoicesDescription": ["values"],
     "settingsPolicyUnknownDescription": ["keys"],
     "settingsPolicyUnknownValues": [],
     "settingsPolicyUnknownValuesDescription": ["values"],
     "settingsPolicyUnreadable": [],
     "settingsPolicyUnreadableDescription": [],
+    "settingsPolicyUpdateChannel": [],
+    "settingsPolicyUpdateChannelAlpha": [],
+    "settingsPolicyUpdateChannelStable": [],
     "settingsPolicyUsageConnection": [],
     "settingsPolicyUsageConnectionOff": [],
     "settingsPrivateSitesEmpty": [],
@@ -206754,6 +207321,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsRunbooksOpenFolder": [],
     "settingsRunbooksPanels": ["panels"],
     "settingsRunbooksPersonalPolicy": [],
+    "settingsRunbooksReplacedByPolicy": ["name"],
     "settingsRunbooksView": [],
     "settingsRunbooksViewLabel": ["name"],
     "settingsRunbooksYours": [],
@@ -207138,6 +207706,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsTwoHomes": [],
     "settingsTwoHomesNamed": ["other"],
     "settingsTwoHomesStay": ["name"],
+    "settingsUpdateChannelCask": ["cask"],
+    "settingsUpdateChannelCommand": [],
     "settingsUsageAttributionRecorded": [],
     "settingsUsageAttributionRequested": [],
     "settingsUsageAttributionServed": [],
@@ -217303,7 +217873,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     "package-manager",
     "own-window",
     "installation",
-    "unpublished"
+    "unpublished",
+    "policy"
   ]);
   const appFollowReportSchema = strictObject({
     version: string().min(1).max(64),
@@ -217463,7 +218034,20 @@ ${FRAME_KEYBOARD_SCRIPT}
      * The paired phone or Mac, by its name, that started the update under way
      * (`home-update.md`): the notice says so, beside Update later.
      */
-    askedFrom: string().optional()
+    askedFrom: string().optional(),
+    /**
+     * The channel is set by this computer's administrator policy
+     * (`updateChannel`, docs/managed-policy.md; `policy-locked-values.md`):
+     * `channel` is the policy's, no choice changes it, and `sources` are the
+     * policy's sources that set it, each by its kind and where it lives, its
+     * policy addresses among them.
+     * `cask` is the Homebrew cask a Homebrew copy follows. Absent with no
+     * such policy, and from an older core.
+     */
+    channelLock: object({
+      sources: array(object({ kind: string().max(64), location: string().max(4096) })).max(144),
+      cask: string().max(256).optional()
+    }).optional()
   });
   union([
     object({ ok: literal(true) }),

@@ -6,6 +6,7 @@ import { NO_POLICY } from "../../src/shared/managedPolicy";
 import { scratchDir } from "../helpers/scratchDirs";
 import { personalResourcesHome } from "./homeFixtures";
 import { launchApp } from "./launch";
+import { arrangeMacUpdates } from "./macUpdateFixture";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { seedRunbookCopy } from "./personalFixtures";
 import { heroShot, regionShot } from "./pictures";
@@ -283,6 +284,132 @@ test("Administrator policy: turning off personal resources holds the switch, the
       const toggle = settingRow(page, "personal-resources").getByRole("switch");
       await expect(toggle).toBeChecked();
       await expect(toggle).toBeEnabled();
+    });
+  } finally {
+    await app.close();
+  }
+});
+
+// The approved enterprise controls plan's locked values (docs/managed-policy.md,
+// "The update channel" and "The runbooks key"): a policy that sets the update
+// channel shows it in place of the choice, with where it comes from, and the
+// app refuses to change it; a policy that turns runbooks on or off shows each
+// as read-only, refuses its switch with the organization's reason, and lists
+// a runbook it names that is not installed; lifting the policy brings back
+// both choices without a restart.
+test("Administrator policy: a locked update channel and locked runbooks show their value and sources and refuse a change", async () => {
+  const policyDir = scratchDir("infinitary-policy-values-");
+  const app = await launchApp({ env: { INFINITARY_MANAGED_POLICY_DIR: policyDir } });
+  try {
+    const { page, userDataDir } = app;
+    await arrangeMacUpdates(app, "0.5.1-alpha.9", { stable: "0.5.0" });
+    seedRunbookCopy(userDataDir, "sequences", "my-workflows", "My workflows");
+    const file = join(policyDir, "managed-policy.json");
+    const runbooks = {
+      lessons: false,
+      "formal-verification": true,
+      "studio-workflows": false,
+      "my-workflows": true,
+    };
+    writePolicy(policyDir, "managed-policy.json", { updateChannel: "stable", runbooks });
+    await expect
+      .poll(async () => (await page.evaluate(() => window.infinitary.policy.get())).effective)
+      .toMatchObject({ updateChannel: "stable", runbooks });
+    await pressWindowKey(app.app, ",", ["meta"]);
+    await expect(settingsSection(page, "general")).toBeVisible();
+
+    await test.step("the Update channel row reads Stable from the policy file, with no choice", async () => {
+      const row = settingRow(page, "update-channel");
+      await expect(row.locator("[data-policy-locked-value]")).toHaveText("Stable");
+      await expect(row).toContainText(m.settingsPolicyUpdateChannelStable());
+      await expect(row.locator('[data-policy-locked="updateChannel"]')).toHaveText(
+        m.settingsPolicyLockedFrom({ sources: file }),
+      );
+      await expect(row.getByRole("radio")).toHaveCount(0);
+      await expect(
+        page.evaluate(() => window.infinitary.update.setChannel("alpha")),
+      ).rejects.toThrow(m.settingsPolicyRefused({ setting: m.settingsPolicyUpdateChannel() }));
+      // The copy is an alpha ahead of the newest stable: it waits, never downgrading.
+      await page.evaluate(() => window.infinitary.update.check());
+      const status = await page.evaluate(() => window.infinitary.update.status());
+      expect({ channel: status.channel, updateAvailable: status.updateAvailable }).toEqual({
+        channel: "stable",
+        updateAvailable: false,
+      });
+      await regionShot(row, test.info().outputPath("update-channel-locked.png"));
+    });
+
+    await test.step("Set by your organization lists the channel and every named runbook, the missing one too", async () => {
+      const channel = settingRow(page, "policy-updateChannel");
+      await expect(channel.locator("[data-policy-value]")).toHaveAttribute(
+        "data-policy-value",
+        "stable",
+      );
+      const runbooks = settingRow(page, "policy-runbooks");
+      await expect(runbooks).toContainText(
+        m.settingsPolicyRunbooksMissing({ items: "studio-workflows" }),
+      );
+      await expect(runbooks.locator("[data-policy-source]")).toHaveText(
+        m.settingsPolicyFrom({ sources: file }),
+      );
+      await regionShot(section(page), test.info().outputPath("organization-values.png"));
+    });
+
+    await test.step("Settings > Runbooks shows each locked runbook's value in place of its switch and refuses a change", async () => {
+      await page.getByRole("tab", { name: "Runbooks", exact: true }).click();
+      const lessons = settingRow(page, "runbook-lessons");
+      await expect(lessons.locator("[data-policy-locked-value]")).toHaveText(m.settingsPolicyOff());
+      await expect(lessons.getByRole("switch")).toHaveCount(0);
+      await expect(
+        settingRow(page, "runbook-formal-verification").locator("[data-policy-locked-value]"),
+      ).toHaveText(m.settingsPolicyLockedOn());
+      await expect(
+        page.evaluate(() => window.infinitary.settings.setRunbook("lessons", true)),
+      ).rejects.toThrow(
+        m.settingsPolicyRefused({ setting: m.settingsPolicyRunbook({ name: "Lessons" }) }),
+      );
+      const served = await page.evaluate(() => window.infinitary.settings.getRunbooks());
+      expect(
+        served
+          .filter((book) => ["lessons", "formal-verification"].includes(book.id))
+          .map(({ id, enabled, policyLocked }) => ({ id, enabled, policyLocked })),
+      ).toEqual(
+        expect.arrayContaining([
+          { id: "lessons", enabled: false, policyLocked: true },
+          { id: "formal-verification", enabled: true, policyLocked: true },
+        ]),
+      );
+    });
+
+    await test.step("the built-in a locked-on copy replaces shows Off, names that copy and refuses a change", async () => {
+      const builtin = settingRow(page, "runbook-sequences");
+      await expect(builtin.locator("[data-policy-locked-value]")).toHaveText(m.settingsPolicyOff());
+      await expect(builtin.locator("[data-policy-line]")).toHaveText(
+        m.settingsRunbooksReplacedByPolicy({ name: "My workflows" }),
+      );
+      await expect(builtin.getByRole("switch")).toHaveCount(0);
+      await expect(
+        page.evaluate(() => window.infinitary.settings.setRunbook("sequences", true)),
+      ).rejects.toThrow(m.settingsRunbooksReplacedByPolicy({ name: "My workflows" }));
+      const served = await page.evaluate(() => window.infinitary.settings.getRunbooks());
+      expect(
+        served
+          .filter((book) => ["sequences", "my-workflows"].includes(book.id))
+          .map(({ id, enabled }) => ({ id, enabled })),
+      ).toEqual(
+        expect.arrayContaining([
+          { id: "sequences", enabled: false },
+          { id: "my-workflows", enabled: true },
+        ]),
+      );
+      await regionShot(builtin, test.info().outputPath("runbook-replaced-by-lock.png"));
+    });
+
+    await test.step("lifting the policy brings back the channel choice and the runbook switches", async () => {
+      rmSync(file);
+      await expect(settingRow(page, "runbook-lessons").getByRole("switch")).toHaveCount(1);
+      await page.getByRole("tab", { name: "General", exact: true }).click();
+      await expect(settingRow(page, "update-channel").getByRole("radio")).toHaveCount(2);
     });
   } finally {
     await app.close();

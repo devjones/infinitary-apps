@@ -34,7 +34,7 @@ import {
   remoteLoginWords,
 } from "@shared/remoteLogin";
 import { type RepoView, RUNS_ON_THIS_MAC } from "@shared/repos";
-import { compareSemver } from "@shared/semver";
+import { compareSemver, isStableVersion } from "@shared/semver";
 import { devicePlace } from "@shared/signIns";
 import {
   type DeviceWorkSetup,
@@ -405,6 +405,9 @@ export class Computers {
     if (this.removing.has(deviceId)) throw new Error(`${deviceLabel(device)} is being removed.`);
     // No home sends a Windows PC a build: a newer Infinitary is installed there.
     if (installedThere(device)) throw new Error(installItThereWords(deviceLabel(device)));
+    const homeApp = this.options.home?.app;
+    if (homeApp && !isStableVersion(homeApp) && this.options.keepsStable?.(deviceId))
+      throw new Error(remoteLoginWords.policyStable(deviceLabel(device), homeApp).join(" "));
     if (this.failedHere(deviceId))
       throw new Error(
         sourceCommitOf(this.options.home?.build)

@@ -118,6 +118,10 @@ export async function world(
      */
     /** The deb this Mac sends, and the line that updates each kind of package there by hand. */
     deb?: { bytes: Buffer; lines?: Partial<Record<SystemPackageKind, string>>; named?: string };
+    /** This Mac's version, in place of `HOME_APP`, such as an alpha. */
+    homeApp?: string;
+    /** Whether the computer's administrator policy keeps it on stable releases, as the home heard it. */
+    keepsStable?: (deviceId: string) => boolean;
   } = {},
 ) {
   const userData = scratchDir("infinitary-update-home-");
@@ -206,7 +210,8 @@ export async function world(
     resumeTasks: (deviceId) => {
       crew.push(`resumed ${deviceId}`);
     },
-    home: { app: HOME_APP, contract: PROTOCOL_VERSION },
+    home: { app: options.homeApp ?? HOME_APP, contract: PROTOCOL_VERSION },
+    ...(options.keepsStable ? { keepsStable: options.keepsStable } : {}),
     canSend: () => homeApp !== null,
     download: async () =>
       typeof options.download === "function" ? options.download() : (options.download ?? null),

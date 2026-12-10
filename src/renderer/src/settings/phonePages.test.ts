@@ -5,10 +5,11 @@ import { inLanguage } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
 import { quotaSnapshotViewSchema } from "@shared/quota";
 import { repoViewSchema } from "@shared/repos";
+import { runbookViewSchema } from "@shared/runbooks";
 import { deviceSignInsSchema } from "@shared/signIns";
 import { projectViewSchema } from "@shared/tasks";
 import { describe, expect, it } from "vitest";
-import { automationRulePage, intelligencePage, projectsPage } from "./phonePages";
+import { automationRulePage, intelligencePage, projectsPage, runbooksPage } from "./phonePages";
 
 /**
  * INF-3563's Intelligence page groups accounts by the computer they are on
@@ -489,5 +490,55 @@ describe("the phone's pages once an account's Use on limits it to some projects"
         home: "Studio",
       }).projects[0]?.notes,
     ).toEqual([{ text: m.settingsProjectsAccountsNone(), warn: true }]);
+  });
+});
+
+// The runbooks key (docs/managed-policy.md, "The runbooks key", the approved
+// enterprise plan's locked values part): the phone keeps its row's switch,
+// which the home refuses, so the row's one line says the organization sets it.
+describe("the phone's Runbooks page under a policy that locks a runbook", () => {
+  it("says on a locked runbook's row that the organization sets it, and on no other", () => {
+    const books = [
+      {
+        id: "lessons",
+        name: "lessons",
+        description: "",
+        enabled: false,
+        source: "builtin",
+        policyLocked: true,
+      },
+      { id: "sequences", name: "sequences", description: "", enabled: true, source: "builtin" },
+    ].map((book) => runbookViewSchema.parse(book));
+    const rows = runbooksPage({ books, home: "Studio Mac" }).groups[0]?.books;
+    expect(rows?.map((row) => [row.id, row.enabled, row.error])).toEqual([
+      [
+        "lessons",
+        false,
+        "Set by your organization on this computer: the Lessons runbook. It cannot be changed here.",
+      ],
+      ["sequences", true, undefined],
+    ]);
+  });
+  // The captain's answer on this change's review: a built-in kept off because
+  // a runbook the policy keeps on replaces it names that runbook.
+  it("names the runbook kept on in a built-in's place on that built-in's row", () => {
+    const books = [
+      {
+        id: "sequences",
+        name: "sequences",
+        description: "",
+        enabled: false,
+        source: "builtin",
+        policyReplacedBy: "My workflows",
+      },
+    ].map((book) => runbookViewSchema.parse(book));
+    const rows = runbooksPage({ books, home: "Studio Mac" }).groups[0]?.books;
+    expect(rows?.map((row) => [row.id, row.enabled, row.error])).toEqual([
+      [
+        "sequences",
+        false,
+        "Off: your organization keeps the My workflows runbook on in its place. It cannot be changed here.",
+      ],
+    ]);
   });
 });

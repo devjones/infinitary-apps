@@ -9,6 +9,7 @@ import {
 import {
   type EffectiveOf,
   type EffectivePolicy,
+  lockSetBy,
   type ManagedPolicyKey,
   type ManagedPolicyValues,
   NO_POLICY,
@@ -18,6 +19,7 @@ import {
   type PolicySourceOf,
   type PolicyValuesOf,
   policyOf,
+  setBy,
   strictestOf,
   strictestPolicy,
 } from "./managedPolicy";
@@ -225,12 +227,16 @@ describe("a task reads the strictest of its home's and its computer's policy", (
       disableClaudePluginSkills: false,
       disableRepositorySkills: false,
       disableBuiltInBrowserEngine: true,
+      updateChannel: "alpha",
+      runbooks: { lessons: true, "formal-verification": true },
     };
     const remote: EffectivePolicy = {
       ...NO_POLICY,
       disableRemoteAccess: true,
       restrictLoopbackMcp: true,
       disableDiagnostics: true,
+      updateChannel: "stable",
+      runbooks: { "formal-verification": false },
     };
     expect(strictestPolicy([off, remote])).toEqual({
       ...NO_POLICY,
@@ -243,6 +249,8 @@ describe("a task reads the strictest of its home's and its computer's policy", (
       disableClaudePluginSkills: false,
       disableRepositorySkills: false,
       disableBuiltInBrowserEngine: true,
+      updateChannel: "stable",
+      runbooks: { "formal-verification": false, lessons: true },
     });
     expect(strictestPolicy([null, null])).toEqual(NO_POLICY);
   });
@@ -552,3 +560,198 @@ describe("the crew's approval modes and review rules", () => {
       }
   });
 });
+
+/**
+ * The approved policy-locked-values part's two keys, by the rules
+ * docs/managed-policy.md, "The strictest value wins", writes for them:
+ *
+ * - The update channel comes to Stable whenever any source sets Stable, or a
+ *   channel this version does not know, and to Alpha only when every source
+ *   that names a channel names Alpha; no source naming one leaves it unset.
+ * - A source that cannot be read locks the update channel at Stable.
+ * - A runbook is kept off when any source turns it off, and kept on only
+ *   when every source that names it turns it on; one no source names is not
+ *   locked either way.
+ * - A source that cannot be read locks no runbook either way.
+ * - The sources named behind the channel are every unreadable one and each
+ *   that names the channel it came to; behind a runbook's lock, each that
+ *   locks it the way it came to.
+ *
+ * A bounded check on the real merge and the shipped key table: every list
+ * of up to three sources in every order, each unreadable or read with the
+ * channel absent, Stable, Alpha or one this version does not know, and
+ * runbooks absent or two ids each unnamed, on or off. The expected answer
+ * is worked out here from those sentences, never from the merge.
+ */
+describe("the update channel's choice and the runbooks' locks", () => {
+  const IDS = ["lessons", "formal-verification"] as const;
+  const CHANNELS: readonly (string | undefined)[] = [undefined, "stable", "alpha", "beta"];
+  const LOCKS: (Record<string, boolean> | undefined)[] = [undefined];
+  for (const first of [undefined, true, false])
+    for (const second of [undefined, true, false])
+      LOCKS.push({
+        ...(first === undefined ? {} : { [IDS[0]]: first }),
+        ...(second === undefined ? {} : { [IDS[1]]: second }),
+      });
+  const base = {
+    kind: "file",
+    location: "/policy",
+    unknownKeys: [],
+    unknownValues: [],
+  } satisfies Partial<PolicySource>;
+  // Each source's own location, so the sources named behind a value are
+  // told apart by place in the list.
+  const SOURCES: PolicySource[] = [{ ...base, state: "unreadable", values: {} }];
+  for (const updateChannel of CHANNELS)
+    for (const runbooks of LOCKS)
+      SOURCES.push({
+        ...base,
+        state: "read",
+        values: {
+          ...(updateChannel === undefined ? {} : { updateChannel }),
+          ...(runbooks === undefined ? {} : { runbooks }),
+        } as ManagedPolicyValues,
+      });
+
+  type Want = {
+    updateChannel: string | null;
+    runbooks: Record<string, boolean>;
+    channelBy: number[];
+    lockBy: Record<string, number[]>;
+  };
+
+  /** The rule's sentences, worked out from the list. */
+  function want(list: readonly PolicySource[]): Want {
+    const unreadable = list.some((source) => source.state === "unreadable");
+    const named = list
+      .filter((source) => source.state === "read" && source.values.updateChannel !== undefined)
+      .map((source) => source.values.updateChannel as string);
+    const updateChannel = unreadable
+      ? "stable"
+      : named.length === 0
+        ? null
+        : named.every((channel) => channel === "alpha")
+          ? "alpha"
+          : "stable";
+    const runbooks: Record<string, boolean> = {};
+    const lockBy: Record<string, number[]> = {};
+    for (const id of IDS) {
+      const says = list.flatMap((source) =>
+        source.state === "read" && source.values.runbooks?.[id] !== undefined
+          ? [source.values.runbooks[id] as boolean]
+          : [],
+      );
+      if (says.length === 0) continue;
+      runbooks[id] = says.every((on) => on);
+      lockBy[id] = list.flatMap((source, at) =>
+        source.state === "read" && source.values.runbooks?.[id] === runbooks[id] ? [at] : [],
+      );
+    }
+    const channelBy = list.flatMap((source, at) => {
+      if (source.state === "unreadable") return [at];
+      const channel = source.values.updateChannel;
+      if (channel === undefined) return [];
+      return (channel === "alpha" ? "alpha" : "stable") === updateChannel ? [at] : [];
+    });
+    return { updateChannel, runbooks, channelBy, lockBy };
+  }
+
+  function got(list: readonly PolicySource[]): Want {
+    // A list's sources are the same objects many times over; their place in
+    // the list is what tells them apart.
+    const placed = list.map((source, at) => ({ ...source, location: `/policy/${at}` }));
+    const policy = policyOf(placed);
+    const at = (sources: readonly { location: string }[]) =>
+      sources.map((source) => Number(source.location.slice("/policy/".length)));
+    const lockBy: Record<string, number[]> = {};
+    for (const id of IDS)
+      if (Object.hasOwn(policy.effective.runbooks, id))
+        lockBy[id] = at(lockSetBy(policy, "runbooks", id));
+    return {
+      updateChannel: policy.effective.updateChannel,
+      runbooks: { ...policy.effective.runbooks },
+      channelBy: at(setBy(policy, "updateChannel")),
+      lockBy,
+    };
+  }
+
+  it("checks keys the shipped table applies as a choice and as locks", () => {
+    expect(POLICY_KEY_RULES.updateChannel).toEqual({
+      kind: "choice",
+      choices: ["stable", "alpha"],
+    });
+    expect(POLICY_KEY_RULES.runbooks.kind).toBe("locks");
+  });
+
+  it("for every list of up to three sources, in every order", () => {
+    let cases = 0;
+    const wrong: string[] = [];
+    const check = (list: PolicySource[]) => {
+      const expected = want(list);
+      const actual = got(list);
+      // Over seventy thousand lists: each is compared by hand and only a
+      // wrong answer reaches expect, which would take minutes on every one.
+      if (JSON.stringify(sorted(actual)) !== JSON.stringify(sorted(expected)) && wrong.length < 5)
+        wrong.push(JSON.stringify({ list: list.map((s) => s.values), expected, actual }));
+      cases++;
+    };
+    check([]);
+    let lists: PolicySource[][] = [[]];
+    for (let length = 1; length <= 3; length++) {
+      lists = lists.flatMap((list) => SOURCES.map((source) => [...list, source]));
+      for (const list of lists) check(list);
+    }
+    expect(wrong).toEqual([]);
+    // Four channels by ten runbook maps, and the unreadable source.
+    const sources = CHANNELS.length * LOCKS.length + 1;
+    expect(sources).toBe(41);
+    expect(cases).toBe(1 + sources + sources ** 2 + sources ** 3);
+  });
+
+  it("a task's two policies, for every pair either way round", () => {
+    const every: (EffectivePolicy | null)[] = [null];
+    for (const updateChannel of [null, "stable", "alpha", "beta"])
+      for (const runbooks of LOCKS)
+        every.push({
+          ...NO_POLICY,
+          updateChannel,
+          runbooks: runbooks ?? {},
+        } as EffectivePolicy);
+    for (const home of every)
+      for (const computer of every) {
+        const channels = [home, computer].flatMap((policy) =>
+          policy?.updateChannel ? [policy.updateChannel] : [],
+        );
+        const runbooks: Record<string, boolean> = {};
+        for (const id of IDS) {
+          const says = [home, computer].flatMap((policy) =>
+            policy && Object.hasOwn(policy.runbooks, id) ? [policy.runbooks[id] as boolean] : [],
+          );
+          if (says.length > 0) runbooks[id] = says.every((on) => on);
+        }
+        const wanted = {
+          ...NO_POLICY,
+          updateChannel:
+            channels.length === 0
+              ? null
+              : channels.every((channel) => channel === "alpha")
+                ? "alpha"
+                : "stable",
+          runbooks,
+        };
+        expect(strictestPolicy([home, computer])).toEqual(wanted);
+        expect(strictestPolicy([computer, home])).toEqual(wanted);
+      }
+  });
+});
+
+/** A value with every object's keys in one order, so two answers compare as text. */
+function sorted(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sorted);
+  if (typeof value !== "object" || value === null) return value;
+  return Object.fromEntries(
+    Object.entries(value)
+      .sort(([a], [b]) => (a < b ? -1 : 1))
+      .map(([key, item]) => [key, sorted(item)]),
+  );
+}

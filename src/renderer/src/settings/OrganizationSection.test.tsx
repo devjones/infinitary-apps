@@ -2,13 +2,16 @@ import * as m from "@shared/i18n/messages.generated";
 import {
   type ManagedPolicy,
   NO_POLICY,
+  POLICY_KEY_RULES,
+  type PolicySource,
   type PolicySourceOf,
   policyOf,
 } from "@shared/managedPolicy";
+import type { RunbookView } from "@shared/runbooks";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { LIST_RULES } from "../../../../tests/fixtures/policyListRules";
-import { OrganizationRows, PolicyKeyRows, PolicySourceRows } from "./OrganizationSection";
+import { keyWords, OrganizationRows, PolicyKeyRows, PolicySourceRows } from "./OrganizationSection";
 
 /**
  * Settings' rows Set by your organization for list keys (docs/managed-policy.md,
@@ -47,7 +50,7 @@ function render(sources: Source[]) {
   return renderToStaticMarkup(
     <>
       <PolicyKeyRows policy={policy} rules={LIST_RULES} words={WORDS} />
-      <PolicySourceRows policy={policy} />
+      <PolicySourceRows policy={policy} rules={LIST_RULES} />
     </>,
   );
 }
@@ -218,5 +221,118 @@ describe("Settings > General's rows set by your organization", () => {
       markupOf({ policy: { sources: [], effective: NO_POLICY }, reporting: { host: HOST } }),
     ).toBe("");
     expect(markupOf({ policy: null, reporting: null })).toBe("");
+  });
+});
+
+/**
+ * The shipped choice and locks keys (docs/managed-policy.md, "The update
+ * channel" and "The runbooks key", from the approved enterprise plan's
+ * locked values part): the Update channel row shows the channel it locks,
+ * what that means and its source, and the Runbooks row names what the policy
+ * keeps on and off and the runbooks it names that are not installed here.
+ */
+describe("the rows Set by your organization for the update channel and runbooks", () => {
+  const PROFILE = "/Library/Managed Preferences/com.getinfinitary.infinitary.plist";
+  const installed: RunbookView[] = [
+    {
+      id: "formal-verification",
+      name: "formal-verification",
+      description: "",
+      enabled: true,
+      source: "builtin",
+    },
+    { id: "lessons", name: "lessons", description: "", enabled: false, source: "builtin" },
+  ];
+  function shipped(values: PolicySource["values"], books: RunbookView[] | null) {
+    const policy = policyOf([
+      {
+        kind: "mac-profile",
+        location: PROFILE,
+        state: "read",
+        values,
+        unknownKeys: [],
+        unknownValues: [],
+      },
+    ]);
+    return rows(
+      renderToStaticMarkup(
+        <PolicyKeyRows policy={policy} rules={POLICY_KEY_RULES} words={keyWords(books)} />,
+      ),
+    );
+  }
+
+  it("draws the locked channel with what it means, its source and its value", () => {
+    expect(shipped({ updateChannel: "stable" }, null)).toEqual([
+      [
+        "policy-updateChannel",
+        `Update channel${m.settingsPolicyUpdateChannelStable()}${m.settingsPolicyFrom({ sources: m.settingsPolicySourceProfile() })}Stable`,
+      ],
+    ]);
+    expect(shipped({ updateChannel: "alpha" }, null)).toEqual([
+      [
+        "policy-updateChannel",
+        `Update channel${m.settingsPolicyUpdateChannelAlpha()}${m.settingsPolicyFrom({ sources: m.settingsPolicySourceProfile() })}Alpha`,
+      ],
+    ]);
+  });
+
+  it("names the runbooks kept on and off by name, and the ones not installed here by id", () => {
+    expect(
+      shipped(
+        { runbooks: { lessons: false, "formal-verification": true, "studio-workflows": false } },
+        installed,
+      ),
+    ).toEqual([
+      [
+        "policy-runbooks",
+        `Runbooks${m.settingsPolicyRunbooksOn({ items: "Formal verification" })} ${m.settingsPolicyRunbooksOff({ items: "Lessons" })} ${m.settingsPolicyRunbooksMissing({ items: "studio-workflows" })}${m.settingsPolicyFrom({ sources: m.settingsPolicySourceProfile() })}`,
+      ],
+    ]);
+  });
+  // A personal runbook the policy locks on is off while the policy also keeps
+  // out the person's own resources, as its own row says (docs/managed-policy.md).
+  it("names a personal runbook kept out with the person's own resources as kept off", () => {
+    const personal: RunbookView = {
+      id: "my-workflows",
+      name: "My workflows",
+      description: "",
+      enabled: false,
+      source: "personal",
+      policyOff: true,
+    };
+    expect(
+      shipped({ runbooks: { "my-workflows": true, "formal-verification": true } }, [
+        ...installed,
+        personal,
+      ]),
+    ).toEqual([
+      [
+        "policy-runbooks",
+        `Runbooks${m.settingsPolicyRunbooksOn({ items: "Formal verification" })} ${m.settingsPolicyRunbooksOff({ items: "My workflows" })}${m.settingsPolicyFrom({ sources: m.settingsPolicySourceProfile() })}`,
+      ],
+    ]);
+  });
+
+  // A channel this version does not know counts as Stable, so its row says it
+  // reads as the strictest choice, not that it allows and blocks nothing.
+  it("says a channel this version does not know reads as the strictest choice", () => {
+    const policy = policyOf([
+      {
+        kind: "mac-profile",
+        location: PROFILE,
+        state: "read",
+        values: { updateChannel: "stable" },
+        unknownKeys: [],
+        unknownValues: [{ key: "updateChannel", value: "beta" }],
+      },
+    ]);
+    expect(
+      rows(renderToStaticMarkup(<PolicySourceRows policy={policy} rules={POLICY_KEY_RULES} />)),
+    ).toEqual([
+      [
+        "policy-unknown-choices",
+        `Choices this version does not know${m.settingsPolicyUnknownChoicesDescription({ values: "updateChannel: beta" })}${PROFILE}`,
+      ],
+    ]);
   });
 });

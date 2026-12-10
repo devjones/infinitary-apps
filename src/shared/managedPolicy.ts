@@ -1,5 +1,6 @@
 import { z } from "zod";
 import * as m from "./i18n/messages.generated";
+import { runbookIdSchema } from "./runbooks";
 
 /**
  * An administrator's policy for Infinitary on one computer
@@ -15,19 +16,28 @@ import * as m from "./i18n/messages.generated";
  *   names the key lists, with no limit while no source names it;
  * - `block`: a list of what is blocked, holding what any source lists;
  * - `lists`: named lists of rules a reviewer reads, each holding what any
- *   source lists in it, as a block list does.
- * `item` is what this version knows a list's item as; an item it refuses is
- * listed on its source and allows or blocks nothing. A `lists` key's list
- * name this version does not know is listed the same way.
+ *   source lists in it, as a block list does;
+ * - `choice`: one of `choices`, strictest first, holding the strictest any
+ *   source names, and locked at the first while any source is unreadable;
+ * - `locks`: a map of item to on or off, each item locked off once any
+ *   source turns it off and locked on while sources only turn it on; an
+ *   unreadable source locks no item, since locking one either way could
+ *   loosen what its own setting holds.
+ * `item` is what this version knows a list's or a map's item as; an item it
+ * refuses is listed on its source and allows, blocks or locks nothing. A
+ * `lists` key's list name this version does not know is listed the same
+ * way. A choice this version does not know is listed and counts as the
+ * strictest.
  */
 export type PolicyKeyRule =
   | { readonly kind: "switch" }
-  | { readonly kind: "allow" | "block"; readonly item: z.ZodType<string> }
+  | { readonly kind: "allow" | "block" | "locks"; readonly item: z.ZodType<string> }
   | {
       readonly kind: "lists";
       readonly lists: readonly string[];
       readonly item: z.ZodType<string>;
-    };
+    }
+  | { readonly kind: "choice"; readonly choices: readonly [string, ...string[]] };
 export type PolicyRules = Readonly<Record<string, PolicyKeyRule>>;
 
 /**
@@ -51,6 +61,8 @@ export const POLICY_KEY_RULES = {
     lists: ["environment", "allow", "soft_deny", "hard_deny"],
     item: z.string().trim().min(1),
   },
+  updateChannel: { kind: "choice", choices: ["stable", "alpha"] },
+  runbooks: { kind: "locks", item: runbookIdSchema },
 } as const satisfies PolicyRules;
 export type ManagedPolicyKey = keyof typeof POLICY_KEY_RULES;
 
@@ -70,6 +82,9 @@ export const POLICY_SOURCES_MAX = 128;
 export const POLICY_LIST_ITEMS_MAX = 256;
 export const POLICY_LIST_ITEM_LENGTH_MAX = 2048;
 
+/** An item locked on (true) or off (false), as a `locks` key holds them. */
+export type PolicyLocks = Record<string, boolean>;
+
 type ListsOf<R> = R extends { kind: "lists"; lists: readonly (infer N extends string)[] }
   ? N
   : never;
@@ -77,21 +92,29 @@ type ValueOf<R extends PolicyKeyRule> = R extends { kind: "switch" }
   ? boolean
   : R extends { kind: "lists" }
     ? { [N in ListsOf<R>]?: string[] }
-    : string[];
+    : R extends { kind: "choice"; choices: readonly (infer C)[] }
+      ? C
+      : R extends { kind: "locks" }
+        ? PolicyLocks
+        : string[];
 type EffectiveValueOf<R extends PolicyKeyRule> = R extends { kind: "switch" }
   ? boolean
   : R extends { kind: "allow" }
     ? string[] | null
     : R extends { kind: "lists" }
       ? { [N in ListsOf<R>]: string[] }
-      : string[];
-
-/** Any key's value as a source or the merge holds it. */
-type AnyValue = boolean | string[] | null | Record<string, string[]>;
+      : R extends { kind: "choice"; choices: readonly (infer C)[] }
+        ? C | null
+        : R extends { kind: "locks" }
+          ? PolicyLocks
+          : string[];
 
 /** A key's value as one source sets it; a key a source leaves out is absent. */
 export type PolicyValuesOf<T extends PolicyRules> = { -readonly [K in keyof T]?: ValueOf<T[K]> };
-/** What each key comes to: a switch on, an allow list (null: no limit) or a block list. */
+/**
+ * What each key comes to: a switch on, an allow list (null: no limit), a
+ * block list, a choice (null: none made) or the items locked on or off.
+ */
 export type EffectiveOf<T extends PolicyRules> = {
   -readonly [K in keyof T]: EffectiveValueOf<T[K]>;
 };
@@ -121,8 +144,9 @@ export type PolicyUnknownValue = z.infer<typeof policyUnknownValueSchema>;
 /**
  * One source that is present. `unreadable` is a source that is there but
  * could not be read whole - not its format, a known key of the wrong type or
- * a list past its caps - and it turns every switch on and empties every
- * allow list (the captain's answer "unreadable", fail closed), naming itself
+ * a list past its caps - and it turns every switch on, empties every allow
+ * list and locks the update channel at Stable (the captain's answer
+ * "unreadable", fail closed), naming itself
  * so Settings can say which.
  */
 export type PolicySourceOf<T extends PolicyRules> = {
@@ -176,7 +200,8 @@ export type PolicyAddressProblem = z.infer<typeof policyAddressProblemSchema>;
 /**
  * A policy address as one more source: its keys are those of the last copy
  * accepted from it, while that copy holds, and it is unreadable - every
- * switch on, every allow list empty - with no copy, or when its answer or its
+ * switch on, every allow list empty, the update channel locked at Stable -
+ * with no copy, or when its answer or its
  * copy is refused. `serial` is the last accepted copy's, which an unreadable address still names, `answeredAt` when the
  * address last answered at all (ISO time), each null before either.
  */
@@ -200,13 +225,18 @@ export type ManagedPolicyOf<T extends PolicyRules> = {
 };
 
 const listItem = z.string().max(POLICY_LIST_ITEM_LENGTH_MAX);
+const lockMap = z
+  .record(listItem, z.boolean())
+  .refine((locks) => Object.keys(locks).length <= POLICY_LIST_ITEMS_MAX);
 
 /**
  * The shapes a key table reads and reports in. List items are plain strings
  * here, never the table's own item, so a home reads a newer computer's item
  * it does not know. A key a report leaves out, as an older computer's does
  * for a key added after it (`restrictLoopbackMcp`, `restrict-loopback-mcp.md`),
- * reads as off, no limit and nothing blocked: that computer applies none.
+ * reads as off, no limit, nothing blocked, no choice and nothing locked:
+ * that computer applies none. A choice is a plain string here for the same
+ * reason, and the merge counts one it does not know as the strictest.
  */
 export function policySchemasFor<T extends PolicyRules>(rules: T) {
   const values: Record<string, z.ZodType> = {};
@@ -225,6 +255,12 @@ export function policySchemasFor<T extends PolicyRules>(rules: T) {
       effective[key] = z
         .object(Object.fromEntries(rule.lists.map((name) => [name, z.array(listItem).default([])])))
         .default(empty as never);
+    } else if (rule.kind === "choice") {
+      values[key] = listItem.optional();
+      effective[key] = listItem.nullable().default(null);
+    } else if (rule.kind === "locks") {
+      values[key] = lockMap.optional();
+      effective[key] = lockMap.default({});
     } else {
       values[key] = z.array(listItem).max(POLICY_LIST_ITEMS_MAX).optional();
       effective[key] =
@@ -293,51 +329,82 @@ export type PolicyAddressSource = PolicyAddressSourceOf<typeof POLICY_KEY_RULES>
 export const managedPolicySchema = SCHEMAS.policy;
 export type ManagedPolicy = ManagedPolicyOf<typeof POLICY_KEY_RULES>;
 
-/** Each key with nothing set: switches off, no allow limit, nothing blocked. */
+/** Each key with nothing set: switches off, no allow limit, nothing blocked, chosen or locked. */
 export function noPolicyFor<T extends PolicyRules>(rules: T): EffectiveOf<T> {
-  const effective: Record<string, AnyValue> = {};
+  const effective: Record<string, Value> = {};
   for (const [key, rule] of Object.entries(rules))
     effective[key] =
       rule.kind === "switch"
         ? false
-        : rule.kind === "allow"
+        : rule.kind === "allow" || rule.kind === "choice"
           ? null
           : rule.kind === "lists"
             ? Object.fromEntries(rule.lists.map((name) => [name, []]))
-            : [];
+            : rule.kind === "locks"
+              ? {}
+              : [];
   return effective as EffectiveOf<T>;
 }
+
+/** Any key's value, as a source sets it or as the merge gives it. */
+type Value = boolean | string | string[] | PolicyLocks | Record<string, string[]> | null;
 
 export const NO_POLICY: EffectivePolicy = noPolicyFor(POLICY_KEY_RULES);
 
 /** A list as the merge gives it: each item once, in one order whatever order sources came in. */
 const settled = (items: Iterable<string>) => [...new Set(items)].sort();
 
+/** A source that could not be read, apart from every value a key may hold, a choice's text included. */
+const UNREADABLE = Symbol("unreadable");
+
+const isLocks = (value: unknown): value is PolicyLocks =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** A choice's place among its rule's, strictest first; one this version does not know is the strictest. */
+const choiceRank = (choices: readonly string[], value: string) =>
+  Math.max(0, choices.indexOf(value));
+
 /**
- * Several values of one key brought together by its rule: `unreadable` is
- * a value that could not be read, which turns a switch on, allows nothing
- * and blocks nothing more; `undefined` is a value left unset.
+ * Several values of one key brought together by its rule: `UNREADABLE` is
+ * a value that could not be read, which turns a switch on, allows nothing,
+ * blocks nothing more, makes the strictest choice and locks nothing;
+ * `undefined` is a value left unset.
  */
 function strictestValue(
   rule: PolicyKeyRule,
-  values: readonly (AnyValue | undefined | "unreadable")[],
-): AnyValue {
+  values: readonly (Value | undefined | typeof UNREADABLE)[],
+): Value {
   if (rule.kind === "lists")
     return Object.fromEntries(
       rule.lists.map((name) => [
         name,
         settled(
           values.flatMap((value) =>
-            value && typeof value === "object" && !Array.isArray(value) ? (value[name] ?? []) : [],
+            typeof value === "object" && value !== null && !Array.isArray(value)
+              ? ((value as Record<string, string[] | undefined>)[name] ?? [])
+              : [],
           ),
         ),
       ]),
     );
-  if (rule.kind === "switch")
-    return values.some((value) => value === "unreadable" || value === true);
+  if (rule.kind === "switch") return values.some((value) => value === UNREADABLE || value === true);
+  if (rule.kind === "choice") {
+    if (values.includes(UNREADABLE)) return rule.choices[0];
+    const named = values.filter((value): value is string => typeof value === "string");
+    if (named.length === 0) return null;
+    return rule.choices[Math.min(...named.map((value) => choiceRank(rule.choices, value)))] ?? null;
+  }
+  if (rule.kind === "locks") {
+    const locks: PolicyLocks = {};
+    for (const value of values) {
+      if (!isLocks(value)) continue;
+      for (const [item, on] of Object.entries(value)) locks[item] = (locks[item] ?? true) && on;
+    }
+    return Object.fromEntries(Object.entries(locks).sort(([a], [b]) => (a < b ? -1 : 1)));
+  }
   if (rule.kind === "block")
     return settled(values.flatMap((value) => (Array.isArray(value) ? value : [])));
-  if (values.includes("unreadable")) return [];
+  if (values.includes(UNREADABLE)) return [];
   let allowed: string[] | null = null;
   for (const value of values) {
     if (!Array.isArray(value)) continue;
@@ -356,14 +423,14 @@ export function strictestOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
   sources: readonly Pick<PolicySourceOf<NoInfer<T>>, "state" | "values">[],
   rules: T = POLICY_KEY_RULES as unknown as T,
 ): EffectiveOf<T> {
-  const effective: Record<string, AnyValue> = {};
+  const effective: Record<string, Value> = {};
   for (const [key, rule] of Object.entries(rules))
     effective[key] = strictestValue(
       rule,
       sources.map((source) =>
         source.state === "unreadable"
-          ? "unreadable"
-          : (source.values as Record<string, AnyValue | undefined>)[key],
+          ? UNREADABLE
+          : (source.values as Record<string, Value | undefined>)[key],
       ),
     );
   return effective as EffectiveOf<T>;
@@ -377,11 +444,11 @@ export function strictestPolicy<T extends PolicyRules = typeof POLICY_KEY_RULES>
   policies: readonly (EffectiveOf<NoInfer<T>> | null)[],
   rules: T = POLICY_KEY_RULES as unknown as T,
 ): EffectiveOf<T> {
-  const effective: Record<string, AnyValue> = {};
+  const effective: Record<string, Value> = {};
   for (const [key, rule] of Object.entries(rules))
     effective[key] = strictestValue(
       rule,
-      policies.map((policy) => (policy as Record<string, AnyValue> | null)?.[key] ?? undefined),
+      policies.map((policy) => (policy as Record<string, Value> | null)?.[key] ?? undefined),
     );
   return effective as EffectiveOf<T>;
 }
@@ -416,8 +483,11 @@ export const UNMANAGED: ManagedPolicy = { sources: [], effective: NO_POLICY };
 
 /**
  * The sources behind what a key comes to: every unreadable one, since it
- * turns a switch on and empties an allow list, and each that sets the key -
- * a switch only where it sets it on, a list wherever it names it.
+ * turns a switch on, empties an allow list and makes the strictest choice,
+ * and each that sets the key - a switch only where it sets it on, a choice
+ * only where it names the choice that won (one it does not know counts as
+ * the strictest), any other kind wherever it names it. An unreadable source
+ * is behind no block list and no lock, since it adds to neither.
  */
 export function setBy<T extends PolicyRules = typeof POLICY_KEY_RULES>(
   policy: ManagedPolicyOf<T>,
@@ -425,11 +495,36 @@ export function setBy<T extends PolicyRules = typeof POLICY_KEY_RULES>(
   rules: T = POLICY_KEY_RULES as unknown as T,
 ): (PolicySourceOf<T> | PolicyAddressSourceOf<T>)[] {
   const rule = rules[key];
+  const won = (policy.effective as Record<string, Value>)[key];
   return allSources(policy).filter((source) => {
-    const value = (source.values as Record<string, AnyValue | undefined>)[key];
-    // An unreadable source empties an allow list and adds nothing to a list that blocks or reviews.
-    if (source.state === "unreadable") return rule?.kind === "switch" || rule?.kind === "allow";
+    const value = (source.values as Record<string, Value | undefined>)[key];
+    // An unreadable source empties an allow list, makes the strictest choice
+    // and adds nothing to a list that blocks or reviews, or to a lock.
+    if (source.state === "unreadable")
+      return rule?.kind === "switch" || rule?.kind === "allow" || rule?.kind === "choice";
+    if (rule?.kind === "choice")
+      return typeof value === "string" && rule.choices[choiceRank(rule.choices, value)] === won;
     return rule?.kind === "switch" ? value === true : value !== undefined;
+  });
+}
+
+/** The sources behind one item a `locks` key locks: each that locks it the way it is locked. */
+export function lockSetBy<T extends PolicyRules = typeof POLICY_KEY_RULES>(
+  policy: ManagedPolicyOf<T>,
+  key: keyof T & string,
+  item: string,
+): (PolicySourceOf<T> | PolicyAddressSourceOf<T>)[] {
+  const won = (policy.effective as Record<string, Value>)[key];
+  const locked = isLocks(won) && Object.hasOwn(won, item) ? won[item] : undefined;
+  if (locked === undefined) return [];
+  return allSources(policy).filter((source) => {
+    const value = (source.values as Record<string, Value | undefined>)[key];
+    return (
+      source.state === "read" &&
+      isLocks(value) &&
+      Object.hasOwn(value, item) &&
+      value[item] === locked
+    );
   });
 }
 
@@ -481,16 +576,20 @@ export function policyKeyTitle(key: ManagedPolicyKey): string {
       return m.settingsCrewActions();
     case "autoReview":
       return m.settingsPolicyAutoReview();
+    case "updateChannel":
+      return m.settingsPolicyUpdateChannel();
+    case "runbooks":
+      return m.settingsPolicyRunbooks();
   }
 }
 
 /**
  * A change refused because the computer's administrator policy turns its
- * part off (docs/managed-policy.md, "A refused change"): every writer of a
- * part a key turns off throws this, so a window, the first mate and the
- * person read the same reason, naming the organization and the setting.
- * `message` replaces the general reason where the refusal says more, such
- * as what still runs.
+ * part off or locks it (docs/managed-policy.md, "A refused change"): every
+ * writer of a part a key turns off or locks throws this, so a window, the
+ * first mate and the person read the same reason, naming the organization
+ * and the setting. `message` replaces the general reason where the refusal
+ * says more, such as what still runs or which one runbook it locks.
  */
 export class PolicyLocked extends Error {
   constructor(

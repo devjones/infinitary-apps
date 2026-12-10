@@ -1,5 +1,6 @@
 import type { AppFollowReason, AppFollowResult } from "@shared/appFollow";
 import { settingFrom } from "@shared/envSettings";
+import { PolicyLocked } from "@shared/managedPolicy";
 import { isAlphaVersion, isNewerVersion, isStableVersion, parseSemver } from "@shared/semver";
 import type {
   UpdateChannel,
@@ -12,6 +13,7 @@ import type { HostAppInfo } from "../host";
 import { hostEnv } from "../hostEnv";
 import { thisDeviceSystem } from "../platform";
 import { ACTIVE_MARK_HEADER, type ActiveMarks, createActiveMarks } from "./activeMark";
+import { type ChannelPolicy, lockedChannel } from "./channelLock";
 import { DEV_STARTER_SETTING, readStarterSession } from "./devStarter";
 import {
   createLinuxInstaller,
@@ -32,6 +34,7 @@ import {
 import { PUBLIC_RELEASE_NAMES, publicBuildsUrl, releaseSource } from "./releaseSource";
 import { createSourceUpdateChecker } from "./sourceUpdates";
 import {
+  caskSwitchCommand,
   parseUpdateTargets,
   releasesPageFor,
   resolveUpdateChannel,
@@ -194,6 +197,18 @@ export type CreateUpdateCheckerOptions = {
    * file carries (`src/core/update/activeMark.ts`); absent, none.
    */
   activeMarks?: ActiveMarks;
+  /**
+   * This computer's administrator policy (docs/managed-policy.md, "The
+   * update channel"): a channel it locks wins over `channel` and over any
+   * choice, and no check reads before its first read is done.
+   */
+  policy?: ChannelPolicy;
+  /**
+   * The channel of the Homebrew cask this copy was installed from, which
+   * only Homebrew changes: under a policy that locks another channel, the
+   * command offered moves the copy to that channel's cask.
+   */
+  caskChannel?: UpdateChannel;
 };
 
 type Offer = { version: string; url: string | null; download?: BuildDownload | null };
@@ -265,16 +280,48 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
   let installing = false;
   let handOverProblem = options.windowsHandOverProblem;
 
+  const locked = () => lockedChannel(options.policy?.current() ?? null);
+  /** The channel read now: the policy's when it locks one, else the installation's or the person's. */
+  const channelNow = (): UpdateChannel => locked()?.channel ?? options.channel();
+  const { caskChannel } = options;
+  // A cached status carries the lock, and the command, as they stood when it
+  // was read: a policy change lets go of every one, as a channel change does,
+  // so the rows show the new lock at once. An install under way keeps its offer.
+  options.policy?.subscribe(() => {
+    if (installing) return;
+    lastGood.clear();
+    attemptedAt.clear();
+    lastOffer.clear();
+  });
+
   const statusFor = (channel: UpdateChannel, tap: TapNames, offer: Offer | null): UpdateStatus => {
     const updateAvailable = offer ? isNewerVersion(offer.version, options.currentVersion) : false;
+    const lock = locked();
     const status: UpdateStatus = {
       currentVersion: options.currentVersion,
       channel,
       latestVersion: offer?.version ?? null,
       updateAvailable,
       releaseUrl: offer?.url ?? null,
-      upgradeCommand: readsBuilds ? "" : upgradeCommandFor(channel, tap),
+      // A cask that follows another channel than the locked one moves to the
+      // locked one's cask only once that cask is newer: the copy never goes
+      // back to an older version, and upgrading its own cask would leave the lock.
+      upgradeCommand: readsBuilds
+        ? ""
+        : caskChannel && caskChannel !== channel
+          ? updateAvailable
+            ? caskSwitchCommand(caskChannel, channel, tap)
+            : ""
+          : upgradeCommandFor(channel, tap),
       ...(options.saveChannel ? { channelChoice: true } : {}),
+      ...(lock
+        ? {
+            channelLock: {
+              ...lock.lock,
+              ...(caskChannel ? { cask: `${tap.tap}/${tap.caskTokens[caskChannel]}` } : {}),
+            },
+          }
+        : {}),
     };
     if (windows) {
       // One click: the installer runs with no question and starts the new copy.
@@ -287,7 +334,10 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
     const inApp = linux.package ? INSTALLS_IN_APP[linux.package] : undefined;
     return {
       ...status,
-      upgradeCommand: linuxUpdateCommand(linux, offer.download) ?? "",
+      // A locked channel can name a version older than this copy, whose
+      // command would install it: a locked Stable waits for the next one.
+      upgradeCommand:
+        lock && !updateAvailable ? "" : (linuxUpdateCommand(linux, offer.download) ?? ""),
       ...(inApp && updateAvailable && options.installLinux
         ? { install: { asksPassword: inApp.asksPassword } }
         : {}),
@@ -425,7 +475,8 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
   }
 
   async function getStatus(): Promise<UpdateStatus> {
-    const channel = options.channel();
+    await options.policy?.ready;
+    const channel = channelNow();
     // Linux and Windows have no casks: an installation there always reads this build's own tap.
     const tap = readsBuilds ? TAP : tapNow();
     const fake = simulated(channel, tap);
@@ -446,7 +497,8 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
   }
 
   async function checkNow(): Promise<UpdateStatus> {
-    const channel = options.channel();
+    await options.policy?.ready;
+    const channel = channelNow();
     const tap = readsBuilds ? TAP : tapNow();
     const fake = simulated(channel, tap);
     if (fake) return fake;
@@ -478,7 +530,8 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
    * newest version, or the version already offered when that read fails.
    */
   async function readBeforeInstall(): Promise<UpdateStatus> {
-    const channel = options.channel();
+    await options.policy?.ready;
+    const channel = channelNow();
     const tap = readsBuilds ? TAP : tapNow();
     if (simulated(channel, tap) || !fetchImpl) return getStatus();
     try {
@@ -578,6 +631,8 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
     if (installing || inFlight)
       throw new Error("The update is installing. Change channels after Infinitary restarts.");
     if (!saveChannel) throw new Error("This installation's channel belongs to its installer.");
+    await options.policy?.ready;
+    if (locked()) throw new PolicyLocked("updateChannel");
     await saveChannel(next);
     for (const channel of ["stable", "alpha"] as const) {
       lastGood.delete(keyOf(channel, TAP));
@@ -630,6 +685,12 @@ export type InstalledUpdateCheckerOptions = {
    * crew of its own has none.
    */
   work?: CrewWorkForUpdate;
+  /**
+   * This computer's administrator policy, whose `updateChannel` locks the
+   * channel every kind of copy reads (docs/managed-policy.md, "The update
+   * channel"); absent, nothing locks it.
+   */
+  policy?: ChannelPolicy;
 };
 
 /**
@@ -670,6 +731,8 @@ export function createInstalledUpdateChecker(
         windowsInstaller: settingFrom(env, "UPDATE_WINDOWS_INSTALLER")?.trim() === "1",
       };
   const currentVersion = overrides.currentVersion ?? app.version;
+  const { policy } = options;
+  const policyChannel = () => lockedChannel(policy?.current() ?? null)?.channel;
   // A copy run by `pnpm dev`'s starter updates from source (./sourceUpdates.ts,
   // docs/alpha.md "Updates from source"); a test may still ask for the made-up offer.
   const starterDir = app.packaged ? undefined : settingFrom(env, DEV_STARTER_SETTING)?.trim();
@@ -678,7 +741,7 @@ export function createInstalledUpdateChecker(
     return createSourceUpdateChecker({
       starterDir,
       session: starter,
-      channel: () => resolveUpdateChannel(app.userDataDir, currentVersion),
+      channel: () => policyChannel() ?? resolveUpdateChannel(app.userDataDir, currentVersion),
       saving: createUpdateSaving(options.work),
       // The app ends and its starter starts it again.
       ...(options.endForInstaller ? { end: options.endForInstaller } : {}),
@@ -688,18 +751,23 @@ export function createInstalledUpdateChecker(
   const cannotUpdate =
     installation?.kind === "unknown" ? UPDATE_PROBLEMS.unknownInstallation : null;
   if (cannotUpdate) {
-    const status: UpdateStatus = {
-      currentVersion,
-      channel: resolveUpdateChannel(app.userDataDir, currentVersion),
-      latestVersion: null,
-      updateAvailable: false,
-      releaseUrl: releaseSource.releasesUrl,
-      upgradeCommand: "",
-      problem: cannotUpdate,
+    const status = async (): Promise<UpdateStatus> => {
+      await policy?.ready;
+      const lock = lockedChannel(policy?.current() ?? null);
+      return {
+        currentVersion,
+        channel: lock?.channel ?? resolveUpdateChannel(app.userDataDir, currentVersion),
+        latestVersion: null,
+        updateAvailable: false,
+        releaseUrl: releaseSource.releasesUrl,
+        upgradeCommand: "",
+        problem: cannotUpdate,
+        ...(lock ? { channelLock: lock.lock } : {}),
+      };
     };
     return {
-      getStatus: async () => status,
-      checkNow: async () => status,
+      getStatus: status,
+      checkNow: status,
       openReleasePage: async () => {
         await options.openExternal(releaseSource.releasesUrl);
       },
@@ -717,6 +785,7 @@ export function createInstalledUpdateChecker(
       releasesUrl: releaseSource.releasesUrl,
       openExternal: options.openExternal,
       saving,
+      ...(policy ? { policy } : {}),
       // An installed copy marks its feed reads; a development or source run sends nothing new.
       ...(app.packaged ? { activeMarks: createActiveMarks(app.userDataDir) } : {}),
     });
@@ -776,6 +845,8 @@ export function createInstalledUpdateChecker(
         : resolveUpdateTap(app.userDataDir, currentVersion),
     ...(overrides.targetsUrl ? { targetsUrl: overrides.targetsUrl } : {}),
     ...(overrides.releasesUrl ? { releasesUrl: overrides.releasesUrl } : {}),
+    ...(policy ? { policy } : {}),
+    ...(installation?.kind === "homebrew" ? { caskChannel: installation.channel } : {}),
     ...(linux ? { linux } : {}),
     ...(windows ? { windows } : {}),
     ...(windowsHandOver ? { windowsHandOverProblem: windowsHandOverProblem(windowsHandOver) } : {}),

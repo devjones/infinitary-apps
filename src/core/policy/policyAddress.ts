@@ -187,6 +187,8 @@ export type PolicyAddressReaderOptions = {
   config: PolicyAddressConfig;
   /** The app data folder each address's last good copy is kept in; none keeps nothing. */
   folder?: string;
+  /** Loads the kept copy from `folder` and never writes it, for a reader beside its one writer. */
+  loadOnly?: boolean;
   userAgent: string;
   fetch?: AddressFetch;
   now?: () => number;
@@ -347,7 +349,7 @@ export class PolicyAddressReader<T extends PolicyRules = typeof POLICY_KEY_RULES
   /** Writes the last good copy, and when the address last answered, beside the app's data. */
   private async keep(): Promise<void> {
     const folder = this.options.folder;
-    if (!folder || !this.held) return;
+    if (!folder || !this.held || this.options.loadOnly) return;
     const path = keptCopyPath(folder, this.config.address);
     const kept: z.infer<typeof keptSchema> = {
       address: this.config.address,

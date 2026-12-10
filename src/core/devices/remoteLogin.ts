@@ -9,6 +9,7 @@ import {
   LINUX_INSTALLERS,
   type LinuxInstaller,
   type LinuxInstalls,
+  POLICY_STABLE,
   parseRemoteLoginAddress,
   REMOTE_LOGIN_TIME_LIMIT_MS,
   type RemoteLoginAddAnswer,
@@ -706,6 +707,8 @@ export class RemoteLogin {
             step.caution(remoteLoginWords.notInBackground(device, "update"), { deviceId });
           return this.device(deviceId);
         }
+        if (outcome?.firstmate === "refused" && outcome.reason === POLICY_STABLE)
+          return step.policyStable(name, this.options.version ?? "");
         if (outcome?.firstmate === "refused")
           return step.refuse(
             outcome.reason === "not-joined"
@@ -1415,6 +1418,12 @@ export class RemoteLogin {
       },
       installing: () => {
         installing = true;
+      },
+      policyStable: (name: string, version: string): never => {
+        unneeded();
+        const said = remoteLoginWords.policyStable(name, version);
+        for (const line of said) emit("refused", line, "warn", { name });
+        throw new RemoteLoginRefusedError("failed", said);
       },
       packageAddressRefused: (): never => {
         unneeded();

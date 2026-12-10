@@ -13,7 +13,8 @@ import {
 } from "../../../tests/helpers/policyAddressStandIn";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { useSystemRootsForTests } from "../trustedRoots";
-import { createManagedPolicy, type ManagedPolicyOwner } from "./managedPolicy";
+import { laterChannelPolicy, lockedChannel } from "../update/channelLock";
+import { createManagedPolicy, keepsStableNow, type ManagedPolicyOwner } from "./managedPolicy";
 import { policyForHome } from "./reportPolicy";
 
 /**
@@ -24,7 +25,8 @@ import { policyForHome } from "./reportPolicy";
  * redirects refused; it accepts a copy only when a
  * pinned key signed it, its serial is not below the last one accepted and it
  * has not expired, keeps the last good copy in the app's data, and otherwise
- * names the address as unreadable, which turns every switch on.
+ * names the address as unreadable, which turns every switch on and locks
+ * the update channel at Stable.
  *
  * The address is a real local HTTPS server on certificates OpenSSL made for
  * the run, under an authority only this test's trusted list holds, and the
@@ -97,6 +99,8 @@ const ALL_ON = {
   // An unreadable address leaves only the ask approval mode and adds no review rule.
   allowedApprovalModes: [],
   autoReview: { environment: [], allow: [], soft_deny: [], hard_deny: [] },
+  updateChannel: "stable",
+  runbooks: {},
 };
 
 /** The one address source of a policy. */
@@ -306,6 +310,82 @@ describe("a policy address", () => {
     expect(older.addresses).toBeUndefined();
     expect(older.effective.disableBrowser).toBe(true);
     expect(policyForHome(["managed-policy-lists"], owner.current()).addresses).toHaveLength(1);
+  });
+});
+
+/**
+ * docs/managed-policy.md, "The update channel": a computer that runs work
+ * checks its own Stable lock again when an update arrives, for a home that
+ * did not, and a policy address counts there as one more source.
+ */
+describe("a computer's own Stable lock, checked as an update arrives", () => {
+  it("counts a lock only a policy address sets, and an address that cannot be read, writing no copy", async () => {
+    const server = await address();
+    const key = signingKey();
+    const at = world();
+    namePolicyAddress(at.policyDir, server.url, [key.publicKey]);
+    const check = () =>
+      keepsStableNow({
+        standIns: { policyDir: at.policyDir },
+        userAgent: VERSION,
+        folder: at.kept,
+      });
+
+    serves(server, key, { serial: 1, updateChannel: "stable" });
+    expect(await check()).toBe(true);
+    serves(server, key, { serial: 2, updateChannel: "alpha" });
+    expect(await check()).toBe(false);
+    serves(server, key, { serial: 3 });
+    expect(await check()).toBe(false);
+    server.answer((_, response) => {
+      response.statusCode = 302;
+      response.setHeader("location", "https://127.0.0.1/elsewhere.json");
+      response.end();
+    });
+    expect(await check()).toBe(true);
+
+    expect(server.seen.map((seen) => seen.headers["user-agent"])).toEqual(Array(4).fill(VERSION));
+    expect(readdirSync(at.kept)).toEqual([]);
+  });
+
+  it("applies the copy the long-running reader keeps while the address gives no answer, and leaves it as it was", async () => {
+    const server = await address();
+    const key = signingKey();
+    serves(server, key, { serial: 5, updateChannel: "alpha" });
+    const at = world();
+    namePolicyAddress(at.policyDir, server.url, [key.publicKey]);
+    (await start(at)).stop();
+    const files = readdirSync(at.kept);
+    expect(files).toHaveLength(1);
+    const path = join(at.kept, files[0] as string);
+    const kept = readFileSync(path, "utf8");
+    await server.close();
+
+    expect(
+      await keepsStableNow({
+        standIns: { policyDir: at.policyDir },
+        userAgent: VERSION,
+        folder: at.kept,
+      }),
+    ).toBe(false);
+    expect(readdirSync(at.kept)).toEqual(files);
+    expect(readFileSync(path, "utf8")).toBe(kept);
+  });
+
+  it("locks an app open on another computer at Stable from the address alone, naming it as the source", async () => {
+    const server = await address();
+    const key = signingKey();
+    serves(server, key, { serial: 1, updateChannel: "stable" });
+    const at = world();
+    namePolicyAddress(at.policyDir, server.url, [key.publicKey]);
+    // As the view's main process builds it: an owner still being read.
+    const reading = start(at);
+    const policy = laterChannelPolicy(reading);
+    await policy.ready;
+    expect(lockedChannel(policy.current())).toEqual({
+      channel: "stable",
+      lock: { sources: [{ kind: "address", location: server.url }] },
+    });
   });
 });
 

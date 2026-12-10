@@ -19,17 +19,23 @@ The shape and the merge are `src/shared/managedPolicy.ts`; the reader is `src/co
 | `disableBuiltInBrowserEngine` | switch | `true` turns off the crew's browser's built-in engine: it opens only in an installed Chrome or Edge, each browser in a fresh profile, under that browser's own managed policy (`docs/task-browser.md`, "Installed browser engines"). `disableBrowser` wins when both are set. |
 | `allowedApprovalModes` | allow list of `full`, `auto` and `ask` | The crew's approval modes a person may pick in Settings > General, Crew actions ("Approval modes", below). |
 | `autoReview` | named lists `environment`, `allow`, `soft_deny` and `hard_deny` | The rules Claude's reviewer decides each crew action by under Automatic review, in Claude Code's `autoMode` shape: each list holds rules in prose ("Approval modes", below). |
+| `updateChannel` | choice of `stable` or `alpha` | Locks the update channel of the computer that updates ("The update channel" below, `docs/alpha.md`). |
+| `runbooks` | locks by runbook id | `true` keeps a runbook on and `false` keeps it off, with no switch to change it ("The runbooks key" below, `docs/runbooks.md`). |
 
 Each key declares its kind beside its schema in one table, `POLICY_KEY_RULES`, and a key is added there only with the part it limits.
-A key is one of four kinds:
+A key is one of six kinds:
 
 - A switch is a boolean; a source that leaves it out, or sets it to `false`, turns nothing off.
 - An allow list names the only things that stay allowed; while no source names it, nothing is limited.
 - A block list names things that are blocked; while no source names it, nothing is.
 - Named lists are an object of lists, each of rules in prose; while no source names the key, every list is empty.
+- A choice is one of the values its key lists, strictest first; while no source names it, the person chooses.
+- Locks map each item to `true`, kept on, or `false`, kept off; an item no source names stays the person's to switch.
 
 A list's item is one of the values its key knows, such as a mode; a list item the key does not know is listed in Settings with its source and allows or blocks nothing.
 A named list's item is any text that is not blank; a list name the key does not know is listed the same way and adds nothing.
+A choice the key does not know is listed in a row of its own, which says it counts as the strictest choice, so a later version's stricter value is never read as a looser one.
+A locked item is a runbook's id; an id no runbook here has is listed in the key's row in Settings, and locks nothing until such a runbook is installed.
 Every other key a source names is listed in Settings and does nothing, so a policy written for a later version of the app is never half-applied by an earlier one.
 A Mac profile's own `Payload…` keys belong to the profile and are not listed.
 
@@ -56,17 +62,18 @@ A source on the computer may also name a policy address, which is read and merge
 
 ## How each source holds a value
 
-| Source | A switch | A list | Named lists |
-| --- | --- | --- | --- |
-| Mac profile | `<true/>` or `<false/>` | An `<array>` of `<string>` items | A `<dict>` whose keys are the list names, each an `<array>` of `<string>` items |
-| Windows key | A `REG_DWORD` of 0 or 1 | A `REG_MULTI_SZ`, or a subkey named for the key holding `REG_SZ` or `REG_EXPAND_SZ` values named `1`, `2`, `3`... in their number order, as Chrome's policies write one | A subkey named for the key holding one `REG_MULTI_SZ` value per list, named for the list |
-| JSON file or drop-in | `true` or `false` | An array of strings | An object whose keys are the list names, each an array of strings |
+| Source | A switch | A list | Named lists | A choice | Locks |
+| --- | --- | --- | --- | --- | --- |
+| Mac profile | `<true/>` or `<false/>` | An `<array>` of `<string>` items | A `<dict>` whose keys are the list names, each an `<array>` of `<string>` items | A `<string>` | A `<dict>` of `<true/>` or `<false/>` by item |
+| Windows key | A `REG_DWORD` of 0 or 1 | A `REG_MULTI_SZ`, or a subkey named for the key holding `REG_SZ` or `REG_EXPAND_SZ` values named `1`, `2`, `3`... in their number order, as Chrome's policies write one | A subkey named for the key holding one `REG_MULTI_SZ` value per list, named for the list | A `REG_SZ` or `REG_EXPAND_SZ` | A subkey named for the key holding a `REG_DWORD` of 0 or 1 named for each item |
+| JSON file or drop-in | `true` or `false` | An array of strings | An object whose keys are the list names, each an array of strings | A string | An object of `true` or `false` by item; an empty array is no locks |
 
-A list holds at most 256 items of at most 2,048 characters each; a longer list is not cut, since a shorter block list would loosen it, so the source is unreadable.
+A list, and a key's locks, hold at most 256 items of at most 2,048 characters each, as does a choice; a longer list is not cut, since a shorter block list would loosen it, so the source is unreadable.
 An item a list repeats counts once.
 A Windows list item is read without the spaces around it, through `reg` and PowerShell alike; PowerShell expands an expandable string's `%NAME%` variables where `reg` keeps them as written, so a list item holds none.
+A choice is read without the spaces around it.
 A Windows subkey whose values are all `REG_MULTI_SZ` is read as named lists, each value's items without the spaces around them.
-Any other subkey with a value not numbered or not a `REG_SZ` or `REG_EXPAND_SZ`, or a key set both as a value and as a subkey, is not a list; deeper subkeys are not part of the policy, and a key's default value is never read.
+Any other subkey whose values are neither all numbered `REG_SZ` or `REG_EXPAND_SZ` nor all `REG_DWORD` of 0 or 1, or a key set both as a value and as a subkey, is neither a list nor locks; deeper subkeys are not part of the policy, and a key's default value is never read.
 
 ## Reading each source
 
@@ -91,11 +98,13 @@ Each key comes to the strictest value of every source, by its kind (`strictestOf
 - An allow list holds only what every source that names it lists, and nothing when any source is unreadable.
 - A block list holds what any source lists; an unreadable source adds nothing to it.
 - Named lists hold, list by list, every rule any source names; an unreadable source adds nothing to them.
+- A choice comes to the strictest value any source sets, the first its key lists, and to that first value when any source is unreadable; `stable` wins over `alpha`.
+- An item of a key's locks is off when any source sets it `false`, and on when every source that names it sets it `true`; an unreadable source locks nothing.
 
-So adding a source never loosens any key, and no order of sources can turn back on, allow again or unblock what another source set.
+So adding a source never loosens any key, and no order of sources can turn back on, allow again, unblock, choose a looser value or unlock what another source set.
 
 A source is unreadable when it is present but could not be read whole: a file that is not JSON or not an object, a known key whose value is not of its kind (a registry value other than the forms above), a list past its caps or holding an item that is not a string, named lists that are not an object of lists, a profile `plutil` cannot convert, a file or folder the app may not open, or a registry key neither `reg` nor PowerShell may read.
-An unreadable source turns every switch on, empties every allow list and is named in Settings, so the administrator sees which source to fix.
+An unreadable source turns every switch on, empties every allow list, locks the update channel at Stable and is named in Settings, so the administrator sees which source to fix.
 A source that is not there is not a source; a computer with no source at all is unmanaged.
 
 A report carries at most 128 sources, and 64 unknown keys and 64 unknown list items per source; what the keys come to is worked out from every source before the list is cut.
@@ -141,7 +150,7 @@ While it has no good copy and gets no answer, it is tried again each minute.
 
 A copy is accepted only when a pinned key verifies its signature, its serial is not below the last one accepted and it has not expired; it is then applied, and kept as the last good copy in the app's data, in `policy-address/` under the app's folder, one file per address, which the address's reader alone writes.
 With no answer - no connection, a certificate the computer does not trust, a timeout or a status other than 200 or a redirect - the last good copy applies until its `expires`.
-With no good copy, or an answer with a bad signature, an older serial, an expired copy, a redirect or a body that is not a signed policy, the address is unreadable: every switch on, every allow list empty, named in Settings with why.
+With no good copy, or an answer with a bad signature, an older serial, an expired copy, a redirect or a body that is not a signed policy, the address is unreadable: every switch on, every allow list empty, the update channel locked at Stable, named in Settings with why.
 At its expiry a held copy turns unreadable at once, without waiting for a read.
 A kept copy is checked again against the keys pinned now each time it is read, so a copy no pinned key signed, or one edited in place, is not applied; deleting it leaves the address unreadable until it answers, which only tightens.
 A person who keeps an older signed copy can put it back in place of a newer one, so `expires` bounds how long an older copy can apply.
@@ -208,7 +217,7 @@ A conversation already open keeps what it read until it opens again.
 - `disablePersonalResources`: `crewSessions.ts` opens every crew session without personal resources, and a computer that runs work reads neither the home's kept copy nor its own home folder when its own policy sets the key (`sessionHost.ts`).
   `PersonalSync` sends a computer nothing while the key holds for it.
   Global instructions and skills in Settings > Intelligence is a locked row (see "In Settings"); turning it on, from Settings or the first mate's `personal-resources` action, is refused with `PolicyLocked`.
-  The person's own runbooks stop serving: each one's row in Settings > Runbooks is a locked row that also says a built-in its copy replaced is used, and a built-in that a turned-on copy replaced serves in its place (`Runbooks`).
+  The person's own runbooks stop serving: each one's row in Settings > Runbooks is a locked row that also says a built-in its copy replaced is used, and a built-in that a turned-on copy replaced serves in its place, unless a runbook the policy locks on replaces it too (`Runbooks`).
   Copying a built-in is refused.
 - `disableClaudePluginSkills`: `personalPluginSource` serves no plugin, so `personalSet` sends no plugin files and no session reads a kept plugin.
   A computer too old to leave plugin skills out is asked for no personal resources at all (`askedSpec`).
@@ -220,20 +229,48 @@ A conversation already open keeps what it read until it opens again.
 
 A computer that says its policy from an earlier version names none of these keys, which read as `false` for it; its home's own policy still holds for work it sends there.
 
+## The update channel
+
+`updateChannel` locks the channel of the computer whose copy updates, read from that computer's own policy (`lockedChannel`, `src/core/update/channelLock.ts`); the person's saved choice stays saved for when no policy locks it.
+
+- A direct Mac copy, a Windows PC and a Linux copy read only the locked channel's releases, and the Update channel row in Settings > General shows its value and sources in place of Stable and Alpha.
+  Changing the channel, from Settings or the first mate's settings actions, is refused with `PolicyLocked`.
+  A copy on an alpha locked to Stable is offered nothing older: it waits for the next stable newer than itself.
+  A lock that changes lets go of what the last channel found, as a person's change would, unless an update is already being installed.
+- A Homebrew copy follows its cask, and its row names that cask; under a lock to the other channel it is offered the commands that move it to the locked channel's cask once that cask's release is newer than the copy.
+- A Linux copy from a package recipe shows the lock with the command that updates it from the locked channel.
+- An app open on another computer reads that computer's own policy beside its window: locked to Stable, it does not follow a home on an alpha, and tells the home why (`policy`, `docs/view.md`, "Following the home's version").
+  A home built before `policy-locked-values` hears `installation` with the policy's words as the problem.
+- A computer that runs work refuses an update to an alpha while its policy keeps it on Stable (`policy-stable`, `fromHome.ts`), and the home's Update says why: the home checks the policy that computer said before it sends anything (`Computers.update`), and the computer checks its own again when the update arrives, for a home that did not.
+  A computer on Ubuntu's package reads no reason and is told nothing by an older home.
+
+A policy that cannot be read locks the channel at Stable everywhere this section names, as an unreadable source does.
+
+## The runbooks key
+
+`runbooks` locks runbooks by id on the home, where they serve from (`Runbooks`, `src/core/runbooks/runbooks.ts`); a computer that runs work reads the runbooks its home serves, so its own policy's `runbooks` does not change them.
+A runbook locked on serves whatever its switch says; one locked off serves nowhere.
+A locked runbook's switch is refused with `PolicyLocked` naming that runbook, from Settings, the first mate's `runbook` action and every other caller of `Runbooks.set`; installing a runbook from a plugin leaves a locked one's switch as it is.
+A runbook locked on turns off a built-in it replaces that no lock names; that built-in's row names the runbook kept on in its place, with no switch, and `Runbooks.set` refuses it with the same words.
+`disablePersonalResources` wins over a lock that keeps a person's own runbook on: the runbook serves nowhere, and its row says the organization turned the person's own runbooks off.
+A built-in locked off can still be copied into the person's own runbooks, through the first mate's runbook copy action (`Runbooks.copy`), and the copy is the person's own runbook with the same guidance; only `disablePersonalResources` keeps such a copy from serving, so a policy that keeps a built-in off sets both keys.
+The Set by your organization row lists such a personal runbook as kept off while `disablePersonalResources` holds, as its own row reads.
+
 ## In Settings
 
 Settings > General shows a Set by your organization section only on a computer some source manages, with one read-only row per key a source names: what a switch turns off or limits, what a list allows only or blocks, or how many review rules each named list holds, and the sources behind it.
 While `disableBrowser` is on too, the Built-in browser engine row says the crew opens no browser at all, since that key wins, so it never offers an installed Chrome or Edge beside a Task browsers row that reads Off.
-An unreadable source, a source with unknown keys and a source with unknown list items each get a row naming the source.
+An unreadable source, a source with unknown keys, a source with unknown list items and a source with unknown choices each get a row naming the source.
 Where the organization's managed Claude Code settings name a collector the app can send to, the section shows on that computer too, with a row naming its host as where usage and error reports go (`usage.reporting`'s `managed`; `docs/usage-report.md`, "Errors, the heartbeat and kept batches").
 Each policy address gets a row naming the address, the serial of the last copy accepted and when it last answered, marked Applied or Unreadable, and while it is unreadable, why.
 The rows have no switch; nothing a person does in the app changes them.
+The Update channel row names the channel and what it means, and the Runbooks row names the runbooks kept on and off, and those not installed here by their ids.
 The window reads the policy over `inf:policy:get` and follows the `inf:policy` push.
 
 A setting a key locks also changes where it lives: its row shows its value, such as Off, in place of its control, with a line under it naming the sources that set it, as a value a repository's own settings file sets does (`docs/project-files.md`, "In Settings and on the phone").
 The pieces are `useManagedPolicy`, `PolicyLockedValue` and `PolicyLockedLine` (`src/renderer/src/settings/policyLock.tsx`), so every locked row reads alike.
-Settings > General's Diagnostics row, Settings > Intelligence's Usage reporting and Global instructions and skills rows, and each personal runbook's row in Settings > Runbooks use them; the reporting row keeps Remove beside its value while a connection is saved, the one button Tab reaches there, and offers no Add or Edit.
-No phone page shows Diagnostics or Usage reporting, and the phones' Settings shows no Global instructions and skills row; the phone's Runbooks page carries the personal runbook's policy words on that row's line (`phonePages.ts`).
+Settings > General's Diagnostics and Update channel rows, Settings > Intelligence's Usage reporting and Global instructions and skills rows, and each personal or locked runbook's row in Settings > Runbooks use them, the Update channel row with the sources its update status carries (`PolicySourcesLine`); the reporting row keeps Remove beside its value while a connection is saved, the one button Tab reaches there, and offers no Add or Edit.
+No phone page shows Diagnostics, Usage reporting or the update channel, and the phones' Settings shows no Global instructions and skills row; the phone's Runbooks page carries the personal runbook's policy words on that row's line, and keeps a locked runbook's switch with the organization's words under it while the home refuses its change (`phonePages.ts`).
 Settings > General's Crew actions row offers the three modes in a select, with a mode the policy does not allow shown but not pickable, a line naming the mode the crew runs in when the pick is not allowed, and the sources behind the limit; setting a mode the policy does not allow is refused with `PolicyLocked`, from the window and the first mate's `crew-actions` action alike.
 
 ## In a journey

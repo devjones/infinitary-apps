@@ -34,12 +34,15 @@ export type AppFollowStep = z.infer<typeof appFollowStepSchema>;
  * - `installation`: the copy there cannot be replaced from its own updater,
  *   such as a Windows PC's, one not in Applications, or a run from source;
  * - `unpublished`: the home's version is not a published one.
+ * - `policy`: its organization keeps it on stable releases and the home's
+ *   version is not one (`policy-locked-values`).
  */
 export const appFollowReasonSchema = z.enum([
   "package-manager",
   "own-window",
   "installation",
   "unpublished",
+  "policy",
 ]);
 export type AppFollowReason = z.infer<typeof appFollowReasonSchema>;
 
@@ -96,6 +99,8 @@ export function appFollowWhy(reason: AppFollowReason, version: string): string {
       return m.devicesAppWhyInstallation({ version });
     case "unpublished":
       return m.devicesAppWhyUnpublished({ version });
+    case "policy":
+      return m.devicesAppWhyPolicy();
   }
 }
 

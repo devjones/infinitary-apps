@@ -88,8 +88,11 @@ export const runbookSectionSchema = z.strictObject({
   asks: z.array(cardSectionAskSchema).max(8).optional(),
 });
 export type RunbookSection = z.infer<typeof runbookSectionSchema>;
+/** A runbook's id: its folder's name in lower-case words joined by hyphens. */
+export const runbookIdSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+
 export const runbookManifestSchema = z.strictObject({
-  id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  id: runbookIdSchema,
   name: z.string().min(1),
   description: z.string(),
   author: z.string().min(1).optional(),
@@ -140,6 +143,17 @@ export const runbookViewSchema = z.strictObject({
    * one shows why, quietly, with no switch.
    */
   policyOff: z.literal(true).optional(),
+  /**
+   * The organization's policy locks this runbook on or off (`runbooks`,
+   * docs/managed-policy.md): it shows its state and who set it, with no switch.
+   */
+  policyLocked: z.literal(true).optional(),
+  /**
+   * The name of the runbook the policy keeps on in this built-in's place
+   * (`runbooks`, docs/managed-policy.md): the built-in is kept off, and its
+   * row says which runbook replaces it, with no switch.
+   */
+  policyReplacedBy: z.string().optional(),
   /**
    * The panels it shows on the rail while it is on (docs/runbooks.md,
    * "Panels"), each by its panel id and title; absent when it lists none.

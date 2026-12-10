@@ -14,6 +14,7 @@ import {
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
+import { arrangeMacUpdates } from "./macUpdateFixture";
 import { heroShot, regionShot } from "./pictures";
 import { settingRow, settingsSection } from "./settings";
 import { pressWindowKey } from "./windowKeys";
@@ -113,6 +114,67 @@ test("Policy address: a signed policy applies as a source Settings names, and a 
           join(evidence, "policy-address-refused.png"),
         );
       }
+    });
+  } finally {
+    await app.close();
+    await server.close();
+  }
+});
+
+// docs/managed-policy.md, "The update channel" and "The runbooks key": a
+// policy address is one more source, so a channel or runbook lock it alone
+// sets shows on the same rows as one from a file on the computer, names the
+// address as its source, and refuses a change.
+test("Policy address: a channel and a runbook it alone locks show the address as their source and refuse a change", async () => {
+  const tls = collectorTlsFixture(scratchDir("infinitary-policy-address-tls-"));
+  const server = await policyServer(tls);
+  const key = signingKey();
+  serve(server, key, { serial: 1, updateChannel: "stable", runbooks: { lessons: false } });
+  const policyDir = scratchDir("infinitary-policy-");
+  namePolicyAddress(policyDir, server.url, [key.publicKey]);
+  const app = await launchApp({
+    env: { INFINITARY_MANAGED_POLICY_DIR: policyDir, NODE_EXTRA_CA_CERTS: tls.caPath },
+  });
+  try {
+    const { page } = app;
+    // A copy with no updater of its own refuses every channel change before
+    // reading the policy; a Mac copy's updater reads the lock.
+    await arrangeMacUpdates(app, "0.5.1-alpha.9", { stable: "0.5.0" });
+    await expect
+      .poll(async () => (await page.evaluate(() => window.infinitary.policy.get())).effective)
+      .toMatchObject({ updateChannel: "stable", runbooks: { lessons: false } });
+    await resizeWindow(app.app, page, { width: 1280, height: 1000 });
+    await pressWindowKey(app.app, ",", ["meta"]);
+    await expect(settingsSection(page, "general")).toBeVisible();
+    const evidence = process.env.INFINITARY_TASK_EVIDENCE_DIR;
+
+    await test.step("the Update channel row reads Stable from the address, with no choice", async () => {
+      const row = settingRow(page, "update-channel");
+      await expect(row.locator("[data-policy-locked-value]")).toHaveText("Stable");
+      await expect(row.locator('[data-policy-locked="updateChannel"]')).toHaveText(
+        m.settingsPolicyLockedFrom({ sources: server.url }),
+      );
+      await expect(row.getByRole("radio")).toHaveCount(0);
+      await expect(
+        page.evaluate(() => window.infinitary.update.setChannel("alpha")),
+      ).rejects.toThrow(m.settingsPolicyRefused({ setting: m.settingsPolicyUpdateChannel() }));
+      if (evidence) await regionShot(row, join(evidence, "policy-address-channel.png"));
+    });
+
+    await test.step("the Lessons runbook reads Off from the address, with no switch", async () => {
+      await page.getByRole("tab", { name: "Runbooks", exact: true }).click();
+      const lessons = settingRow(page, "runbook-lessons");
+      await expect(lessons.locator("[data-policy-locked-value]")).toHaveText(m.settingsPolicyOff());
+      await expect(lessons.locator('[data-policy-locked="runbooks"]')).toHaveText(
+        m.settingsPolicyLockedFrom({ sources: server.url }),
+      );
+      await expect(lessons.getByRole("switch")).toHaveCount(0);
+      await expect(
+        page.evaluate(() => window.infinitary.settings.setRunbook("lessons", true)),
+      ).rejects.toThrow(
+        m.settingsPolicyRefused({ setting: m.settingsPolicyRunbook({ name: "Lessons" }) }),
+      );
+      if (evidence) await regionShot(lessons, join(evidence, "policy-address-runbook.png"));
     });
   } finally {
     await app.close();
