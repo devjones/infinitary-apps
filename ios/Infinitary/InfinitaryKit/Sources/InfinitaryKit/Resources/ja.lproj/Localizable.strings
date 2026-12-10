@@ -507,7 +507,8 @@
 "batchesPanelTryAgain" = "再試行";
 "batchesPanelTryAgainEffect" = "再試行するとバッチを組み直し、すべてのチェックをやり直します。";
 "batchesPanelWaitingHeading" = "待機中";
-"batchesPanelWaitsAfter" = "%1$@ が先にマージされるのを待っています";
+"batchesPanelWaitsAfter" = "土台の %1$@ のすぐ後ろに入ります";
+"batchesPanelWaitsBase" = "次の一括プルリクエスト向けに確認される前に %1$@ を待っています";
 "batchesPanelWaitsBatch" = "#%1$@ の次の一括プルリクエストに入ります";
 "batchesPanelWaitsFits" = "次のバッチに適合します";
 "batchesPanelWaitsFitsAfter" = "%1$@ の直後で次のバッチに適合します";

@@ -117,6 +117,10 @@
     "plural": "count",
     "other": "{count}개 복구 대기"
   },
+  "batchesPanelPracticeWaitsFor": {
+    "plural": "count",
+    "other": "{count}개 {key} 대기"
+  },
   "batchesPanelRepairing": "복구 중 {duration}",
   "batchesPanelRerunPassed": "다시 실행해서 통과",
   "batchesPanelResume": "재개",
@@ -148,7 +152,8 @@
     "other": "{count}개 대기 중"
   },
   "batchesPanelWaitingHeading": "대기 중",
-  "batchesPanelWaitsAfter": "{key}의 병합을 먼저 기다려요",
+  "batchesPanelWaitsAfter": "기반인 {key} 바로 뒤에 들어가요",
+  "batchesPanelWaitsBase": "다음 일괄 끌어오기 요청용으로 확인하기 전에 {key}을(를) 기다려요",
   "batchesPanelWaitsBatch": "#{number} 다음 일괄 끌어오기 요청에 들어가요",
   "batchesPanelWaitsFits": "다음 배치에 적합합니다",
   "batchesPanelWaitsFitsAfter": "{key} 바로 뒤에서 다음 배치에 적합합니다",

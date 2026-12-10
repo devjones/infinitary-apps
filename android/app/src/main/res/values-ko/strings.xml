@@ -550,6 +550,9 @@
     <plurals name="batchesPanelPracticeWaitingRepair">
         <item quantity="other">%1$s개 복구 대기</item>
     </plurals>
+    <plurals name="batchesPanelPracticeWaitsFor">
+        <item quantity="other">%1$s개 %2$s 대기</item>
+    </plurals>
     <string name="batchesPanelRepairing">복구 중 %1$s</string>
     <string name="batchesPanelRerunPassed">다시 실행해서 통과</string>
     <string name="batchesPanelResume">재개</string>
@@ -578,7 +581,8 @@
         <item quantity="other">%1$s개 대기 중</item>
     </plurals>
     <string name="batchesPanelWaitingHeading">대기 중</string>
-    <string name="batchesPanelWaitsAfter">%1$s의 병합을 먼저 기다려요</string>
+    <string name="batchesPanelWaitsAfter">기반인 %1$s 바로 뒤에 들어가요</string>
+    <string name="batchesPanelWaitsBase">다음 일괄 끌어오기 요청용으로 확인하기 전에 %1$s을(를) 기다려요</string>
     <string name="batchesPanelWaitsBatch">#%1$s 다음 일괄 끌어오기 요청에 들어가요</string>
     <string name="batchesPanelWaitsFits">다음 배치에 적합합니다</string>
     <string name="batchesPanelWaitsFitsAfter">%1$s 바로 뒤에서 다음 배치에 적합합니다</string>

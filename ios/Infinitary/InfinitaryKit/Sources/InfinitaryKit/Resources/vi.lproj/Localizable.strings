@@ -507,7 +507,8 @@
 "batchesPanelTryAgain" = "Thử lại";
 "batchesPanelTryAgainEffect" = "Thử lại sẽ kết hợp lại lô và chạy lại mọi kiểm tra.";
 "batchesPanelWaitingHeading" = "đang chờ";
-"batchesPanelWaitsAfter" = "Chờ %1$@ gộp trước";
+"batchesPanelWaitsAfter" = "Đi ngay sau %1$@, thay đổi mà nó được xây dựng trên đó";
+"batchesPanelWaitsBase" = "Chờ %1$@ trước khi được kiểm tra cho lô tiếp theo";
 "batchesPanelWaitsBatch" = "Vào lô sau #%1$@";
 "batchesPanelWaitsFits" = "Khớp với lô tiếp theo";
 "batchesPanelWaitsFitsAfter" = "Khớp với lô tiếp theo ngay sau %1$@";

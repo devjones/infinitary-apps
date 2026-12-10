@@ -610,6 +610,12 @@
         <item quantity="many">%1$s ждут починки</item>
         <item quantity="other">%1$s ждут починки</item>
     </plurals>
+    <plurals name="batchesPanelPracticeWaitsFor">
+        <item quantity="one">%1$s ждёт %2$s</item>
+        <item quantity="few">%1$s ждут %2$s</item>
+        <item quantity="many">%1$s ждут %2$s</item>
+        <item quantity="other">%1$s ждут %2$s</item>
+    </plurals>
     <string name="batchesPanelRepairing">чинится %1$s</string>
     <string name="batchesPanelRerunPassed">повторный запуск пройден</string>
     <string name="batchesPanelResume">Возобновить</string>
@@ -647,7 +653,8 @@
         <item quantity="other">%1$s ждут</item>
     </plurals>
     <string name="batchesPanelWaitingHeading">ожидают</string>
-    <string name="batchesPanelWaitsAfter">Ждёт, пока сначала будет слита задача %1$s</string>
+    <string name="batchesPanelWaitsAfter">Идёт сразу за %1$s, на которой построена</string>
+    <string name="batchesPanelWaitsBase">Ждёт %1$s, прежде чем пройти проверку для следующего пакета</string>
     <string name="batchesPanelWaitsBatch">Войдёт в пакет, следующий за #%1$s</string>
     <string name="batchesPanelWaitsFits">Подходит для следующего пакета</string>
     <string name="batchesPanelWaitsFitsAfter">Подходит для следующего пакета сразу после %1$s</string>

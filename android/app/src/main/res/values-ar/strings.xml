@@ -650,6 +650,14 @@
         <item quantity="many">%1$s بانتظار إصلاح</item>
         <item quantity="other">%1$s بانتظار إصلاح</item>
     </plurals>
+    <plurals name="batchesPanelPracticeWaitsFor">
+        <item quantity="zero">%1$s بانتظار %2$s</item>
+        <item quantity="one">%1$s ينتظر %2$s</item>
+        <item quantity="two">%1$s ينتظران %2$s</item>
+        <item quantity="few">%1$s تنتظر %2$s</item>
+        <item quantity="many">%1$s ينتظر %2$s</item>
+        <item quantity="other">%1$s تنتظر %2$s</item>
+    </plurals>
     <string name="batchesPanelRepairing">قيد الإصلاح منذ %1$s</string>
     <string name="batchesPanelRerunPassed">نجحت إعادة التشغيل</string>
     <string name="batchesPanelResume">استئناف</string>
@@ -693,7 +701,8 @@
         <item quantity="other">المنتظرة: %1$s</item>
     </plurals>
     <string name="batchesPanelWaitingHeading">منتظرة</string>
-    <string name="batchesPanelWaitsAfter">ينتظر دمج %1$s أولًا</string>
+    <string name="batchesPanelWaitsAfter">يأتي مباشرةً بعد %1$s الذي بُني عليه</string>
+    <string name="batchesPanelWaitsBase">ينتظر %1$s قبل أن يُفحص للدفعة التالية</string>
     <string name="batchesPanelWaitsBatch">ينضم إلى الدفعة التي بعد #%1$s</string>
     <string name="batchesPanelWaitsFits">جاهز للدفعة التالية</string>
     <string name="batchesPanelWaitsFitsAfter">جاهز للدفعة التالية مباشرة بعد %1$s</string>

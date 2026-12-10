@@ -590,6 +590,11 @@
         <item quantity="many">%1$s aguardando reparo</item>
         <item quantity="other">%1$s aguardando reparo</item>
     </plurals>
+    <plurals name="batchesPanelPracticeWaitsFor">
+        <item quantity="one">%1$s aguarda %2$s</item>
+        <item quantity="many">%1$s aguardam %2$s</item>
+        <item quantity="other">%1$s aguardam %2$s</item>
+    </plurals>
     <string name="batchesPanelRepairing">em reparo há %1$s</string>
     <string name="batchesPanelRerunPassed">passou ao rodar de novo</string>
     <string name="batchesPanelResume">Retomar</string>
@@ -624,7 +629,8 @@
         <item quantity="other">%1$s esperando</item>
     </plurals>
     <string name="batchesPanelWaitingHeading">esperando</string>
-    <string name="batchesPanelWaitsAfter">Espera %1$s ser mesclada primeiro</string>
+    <string name="batchesPanelWaitsAfter">Entra logo depois de %1$s, sobre a qual foi construída</string>
+    <string name="batchesPanelWaitsBase">Aguarda %1$s antes de ser verificada para o próximo lote</string>
     <string name="batchesPanelWaitsBatch">Entra no lote depois do #%1$s</string>
     <string name="batchesPanelWaitsFits">Encaixa no próximo lote</string>
     <string name="batchesPanelWaitsFitsAfter">Encaixa no próximo lote logo atrás de %1$s</string>

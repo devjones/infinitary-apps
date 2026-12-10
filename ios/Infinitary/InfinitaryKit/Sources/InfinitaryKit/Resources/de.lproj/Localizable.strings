@@ -507,7 +507,8 @@
 "batchesPanelTryAgain" = "Erneut versuchen";
 "batchesPanelTryAgainEffect" = "Erneut versuchen setzt das Bündel neu zusammen und führt alle Überprüfungen noch einmal aus.";
 "batchesPanelWaitingHeading" = "wartend";
-"batchesPanelWaitsAfter" = "Wartet, bis %1$@ zuerst zusammengeführt ist";
+"batchesPanelWaitsAfter" = "Kommt direkt hinter %1$@, auf dem es aufbaut";
+"batchesPanelWaitsBase" = "Wartet auf %1$@, bevor es für das nächste Bündel geprüft wird";
 "batchesPanelWaitsBatch" = "Kommt ins Bündel nach #%1$@";
 "batchesPanelWaitsFits" = "Passt in den nächsten Batch";
 "batchesPanelWaitsFitsAfter" = "Passt in den nächsten Batch direkt hinter %1$@";

@@ -562,6 +562,8 @@ export type PanelBatchRepo = {
     fix: boolean;
     practice?: "fits" | "rebuilding" | "waiting-repair";
     practiceAheadKey?: string | null;
+    /** Key of the unmerged change practice skipped it for, with no `practice` result of its own. */
+    practiceWaitsKey?: string;
   })[];
   open: {
     number: number | null;

@@ -507,7 +507,8 @@
 "batchesPanelTryAgain" = "Повторить";
 "batchesPanelTryAgainEffect" = "«Повторить» заново объединяет пакет и запускает все проверки сначала.";
 "batchesPanelWaitingHeading" = "ожидают";
-"batchesPanelWaitsAfter" = "Ждёт, пока сначала будет слита задача %1$@";
+"batchesPanelWaitsAfter" = "Идёт сразу за %1$@, на которой построена";
+"batchesPanelWaitsBase" = "Ждёт %1$@, прежде чем пройти проверку для следующего пакета";
 "batchesPanelWaitsBatch" = "Войдёт в пакет, следующий за #%1$@";
 "batchesPanelWaitsFits" = "Подходит для следующего пакета";
 "batchesPanelWaitsFitsAfter" = "Подходит для следующего пакета сразу после %1$@";

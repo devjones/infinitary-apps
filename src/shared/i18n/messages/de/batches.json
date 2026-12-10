@@ -125,6 +125,11 @@
     "one": "{count} wartet auf Reparatur",
     "other": "{count} warten auf Reparatur"
   },
+  "batchesPanelPracticeWaitsFor": {
+    "plural": "count",
+    "one": "{count} wartet auf {key}",
+    "other": "{count} warten auf {key}"
+  },
   "batchesPanelRepairing": "wird seit {duration} repariert",
   "batchesPanelRerunPassed": "Wiederholung bestanden",
   "batchesPanelResume": "Fortsetzen",
@@ -159,7 +164,8 @@
     "other": "{count} warten"
   },
   "batchesPanelWaitingHeading": "wartend",
-  "batchesPanelWaitsAfter": "Wartet, bis {key} zuerst zusammengeführt ist",
+  "batchesPanelWaitsAfter": "Kommt direkt hinter {key}, auf dem es aufbaut",
+  "batchesPanelWaitsBase": "Wartet auf {key}, bevor es für das nächste Bündel geprüft wird",
   "batchesPanelWaitsBatch": "Kommt ins Bündel nach #{number}",
   "batchesPanelWaitsFits": "Passt in den nächsten Batch",
   "batchesPanelWaitsFitsAfter": "Passt in den nächsten Batch direkt hinter {key}",

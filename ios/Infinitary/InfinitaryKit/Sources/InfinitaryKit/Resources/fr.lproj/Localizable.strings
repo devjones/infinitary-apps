@@ -507,7 +507,8 @@
 "batchesPanelTryAgain" = "Réessayer";
 "batchesPanelTryAgainEffect" = "Réessayer recombine le lot et relance toutes les vérifications.";
 "batchesPanelWaitingHeading" = "en attente";
-"batchesPanelWaitsAfter" = "Attend d’abord la fusion de %1$@";
+"batchesPanelWaitsAfter" = "Passe juste derrière %1$@, sur lequel il est construit";
+"batchesPanelWaitsBase" = "Attend %1$@ avant d’être vérifié pour le prochain lot";
 "batchesPanelWaitsBatch" = "Rejoint le lot après #%1$@";
 "batchesPanelWaitsFits" = "Prêt pour le prochain lot";
 "batchesPanelWaitsFitsAfter" = "Prêt pour le prochain lot juste derrière %1$@";
