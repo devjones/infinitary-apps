@@ -2,7 +2,7 @@ import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { InboxStore } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { CacheReading } from "../storage/usageStore";
-import { CACHE_HOUR_MS, COLD_CACHE_SHARE, cacheShare, inLookWindow } from "./cacheHour";
+import { COLD_CACHE_SHARE, cacheShare, inLookWindow, LOOK_UNTIL_MINUTES } from "./cacheHour";
 import type { KindWords, TypedWake } from "./wakes";
 
 /**
@@ -61,8 +61,9 @@ export type QuietLookAnswer = "look" | "wait" | "rest";
  * times and nothing else moves or holds the task, when the conversation's
  * last request was served by Claude, its newest cache write was the
  * one-hour lifetime, and that request began 50 to under 58 minutes ago. A
- * check-back or hold due before the cache's hour ends needs no look: its
- * own wake reads the cache. Looks rest, answering `rest`, after
+ * check-back or hold due before the window closes needs no look: its own
+ * wake, which the gate sweep may bring a minute late, still reads the
+ * cache inside the hour. Looks rest, answering `rest`, after
  * `LOOKS_IN_A_ROW` with no other turn among them, or after a look whose
  * first request read under half its input from the cache or wrote the
  * five-minute lifetime.
@@ -77,7 +78,7 @@ export function quietLookDue(facts: QuietLookFacts, now: number): QuietLookAnswe
   const wait = facts.wait;
   if (
     (wait.kind === "check-back" || wait.kind === "hold") &&
-    wait.until <= last.requestStartedAt + CACHE_HOUR_MS
+    wait.until < last.requestStartedAt + LOOK_UNTIL_MINUTES * 60_000
   )
     return "wait";
   return lookRun(readings) === "rest" ? "rest" : "look";
@@ -140,6 +141,13 @@ export type QuietLookFactsKind = {
 };
 
 /**
+ * The look's opening words, which only the host writes: the task's kept
+ * session tells a look's prompt by them (`CrewActions`).
+ */
+export const QUIET_LOOK_OPENING =
+  "Nothing new has arrived; this message only keeps your conversation ready.";
+
+/**
  * The look's words, the ones the try-quiet-look check found a real Claude
  * crewmate answers in one request with no tool call (INF-11333): what it
  * still waits for and when the app wakes it.
@@ -147,7 +155,7 @@ export type QuietLookFactsKind = {
 export const QUIET_LOOK_WORDS: KindWords<QuietLookFactsKind> = {
   "quiet-look": (facts) => {
     const { what, when } = lookFills(facts);
-    return `Nothing new has arrived; this message only keeps your conversation ready. You still wait for ${what}, and the app wakes you ${when}. End this turn now with no tool call.`;
+    return `${QUIET_LOOK_OPENING} You still wait for ${what}, and the app wakes you ${when}. End this turn now with no tool call.`;
   },
 };
 

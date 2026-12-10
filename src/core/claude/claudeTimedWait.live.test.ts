@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { fakeCrewmate, intentOf, setup } from "../../../tests/helpers/crewHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { hostEnv } from "../hostEnv";
 import { timedWaitOver } from "../orchestrator/jobWakes";
 import { quietLookDue } from "../orchestrator/quietLook";
@@ -387,15 +388,18 @@ describe.runIf(LIVE)("a Claude crewmate that waits for time, on this login", () 
  * sends one look 50 to under 58 minutes after the last request began, and
  * the wake past the hour reads its conversation from the cache. A turn
  * that is neither the brief, the look nor the wake is recorded and never
- * sent, and fails the run. The lifetime scenario runs one short turn on the
- * default lifetime and one with five-minute caching forced.
+ * sent, and fails the run. The fill scenarios send one look for the
+ * change's own watched checks and one for the first mate's hold, each right
+ * after a brief. The lifetime scenario runs one short turn on the default
+ * lifetime and one with five-minute caching forced.
  *
  * OPT-IN ONLY (`INFINITARY_CLAUDE_QUIET_LOOK_LIVE=1`), never in CI: a wait
  * scenario takes about two hours and three turns of the person's plan.
  * `INFINITARY_CLAUDE_TIMED_WAIT_OUT` names a file for the readings.
  * Stand-ins: the workspace (a plain folder), the routing (this model), the
- * first mate (its wakes are only kept) and, for the checks, the forge's
- * reading of the watched run.
+ * first mate (its wakes are only kept) and, for the run, the forge's
+ * reading of the watched run; the fill scenarios set the watch or the hold
+ * on the record and run the host's clock ahead.
  */
 const QUIET_LOOK_LIVE = process.env.INFINITARY_CLAUDE_QUIET_LOOK_LIVE === "1";
 const LOOK_WAIT_MINUTES = 90;
@@ -412,8 +416,10 @@ type LookTurn = {
 function quietLookHarness(options: {
   fiveMinutes?: boolean;
   dueAt: () => number;
-  readWorkflow?: Parameters<typeof setup>[1]["readWorkflow"];
-  readRunWatch?: Parameters<typeof setup>[1]["readRunWatch"];
+  /** How far the host's clock runs ahead of this computer's, for a look sent without the wait. */
+  ahead?: () => number;
+  readWorkflow?: NonNullable<Parameters<typeof setup>[1]>["readWorkflow"];
+  readRunWatch?: NonNullable<Parameters<typeof setup>[1]>["readRunWatch"];
 }) {
   const configDir = defaultClaudeConfigDir();
   const clientClock = new Ticker();
@@ -471,12 +477,13 @@ function quietLookHarness(options: {
     session = live;
     return live;
   };
+  const hostNow = () => Date.now() + (options.ahead?.() ?? 0);
   const harness = setup(fakeCrewmate(), {
-    now: () => Date.now(),
+    now: hostNow,
     open,
     alsoServes: ["claude"],
     bind: async (accountId) => ({ backend: "claude", accountId: accountId ?? "live" }),
-    usageLedger: { at: () => Date.now() },
+    usageLedger: { at: hostNow },
     ...(options.readWorkflow ? { readWorkflow: options.readWorkflow } : {}),
     ...(options.readRunWatch ? { readRunWatch: options.readRunWatch } : {}),
   });
@@ -508,7 +515,7 @@ function quietLookHarness(options: {
 }
 
 describe.runIf(QUIET_LOOK_LIVE)("the quiet look on a real Claude crewmate, on this login", () => {
-  it.each(["check-back", "checks"] as const)(
+  it.each(["check-back", "run"] as const)(
     "a %s wait past the hour gets one look that leaves the task as it was, and its wake reads the cache",
     async (wait) => {
       const runId = 40_000 + (randomBytes(2).readUInt16BE(0) % 9_000);
@@ -704,6 +711,103 @@ describe.runIf(QUIET_LOOK_LIVE)("the quiet look on a real Claude crewmate, on th
       }
     },
     200 * 60 * 1000,
+  );
+
+  // The two fills no hour-long scenario reaches: the change's own checks the
+  // check watch times, and the first mate's hold. The host's clock runs 54
+  // minutes ahead once the brief ends, so the look goes on the real tick by
+  // the real due rule without the wait; what it shows is that a real
+  // crewmate answers these words in one request with no tool call and the
+  // task stays as it was, never what the cache does over the hour.
+  it.each(["checks", "hold"] as const)(
+    "a look for %s is answered in one request with no tool call and leaves the task as it was",
+    async (wait) => {
+      let ahead = 0;
+      const h = quietLookHarness({ dueAt: () => Number.POSITIVE_INFINITY, ahead: () => ahead });
+      try {
+        const { taskId } = await h.supervisor.intake.commission({
+          title: wait === "checks" ? "Report whether the checks passed" : "Publish after the batch",
+          intent: intentOf(
+            [
+              wait === "checks"
+                ? "Your change is pushed and its checks run; the app watches them and wakes you when they finish. End your turn now and wait for that wake."
+                : "The first mate holds this task until the current batch lands; the app wakes you then. End your turn now and wait for that wake.",
+              notes(4000),
+            ].join("\n\n"),
+          ),
+        });
+        await until(
+          "the brief's turn to end",
+          () =>
+            h.turns[0]?.endedAt !== undefined && typeof h.tasks.get(taskId)?.idleSince === "number",
+          10 * 60_000,
+        );
+        const brief = h.ledger.cacheReadings(taskId, 1)[0];
+        expect(brief?.cacheLifetime).toBe("1h");
+        const started = brief?.requestStartedAt ?? 0;
+        const head = randomBytes(20).toString("hex");
+        if (wait === "checks")
+          seedDelivery(h.tasks, taskId, {
+            headSha: head,
+            ciWatch: { head, since: started, nextAt: started + 240 * 60_000, tries: 0 },
+          });
+        else
+          h.tasks.placement.setGate(taskId, {
+            kind: "at-time",
+            until: started + 90 * 60_000,
+            reason: "after the batch lands",
+          });
+        const record = () => h.tasks.get(taskId);
+        const kept = () => ({
+          checkBack: record()?.delivery?.checkBack ?? null,
+          gate: record()?.gate ?? null,
+          ciWatch: record()?.delivery?.ciWatch ?? null,
+          idleSince: record()?.idleSince ?? null,
+          recoveryRung: record()?.recoveryRung ?? null,
+          reports: h.tasks.reportEntries(taskId).length,
+          steers: h.tasks.timeline(taskId).filter((event) => event.kind === "steered").length,
+        });
+        const before = kept();
+        ahead = started + 54 * 60_000 - Date.now();
+        h.supervisor.watch.sendQuietLooks();
+        await until(
+          "the look's turn to end",
+          () => h.turns.find((turn) => turn.kind === "look")?.endedAt !== undefined,
+          10 * 60_000,
+        );
+        await until("the task to rest", () => record()?.activity === "idle", 60_000);
+        const look = h.turns.find((turn) => turn.kind === "look");
+        const requests = h.starts.filter(
+          (at) => at >= (look?.at ?? Infinity) && at <= (look?.endedAt ?? 0),
+        );
+        const entries = h.transcript();
+        const lookLine = entries.findIndex(
+          (entry) =>
+            entry.type === "user" &&
+            blocks(entry).some((block) => block.text?.includes(LOOK_WORDS)),
+        );
+        const tools = entries
+          .slice(lookLine + 1)
+          .flatMap((entry) => blocks(entry).filter((block) => block.type === "tool_use"));
+        const after = kept();
+        log(`${wait} fill: look ${JSON.stringify(look?.text)}`);
+        log(`${wait} fill: requests ${requests.length}, tools ${tools.length}`);
+        log(`${wait} fill: before ${JSON.stringify(before)}; after ${JSON.stringify(after)}`);
+        expect(look?.text).toContain(
+          wait === "checks"
+            ? "You still wait for the checks on your change, which the app watches, and the app wakes you when they finish."
+            : 'You still wait for the first mate\'s hold: "after the batch lands", and the app wakes you in about 36 minutes, when the hold ends.',
+        );
+        expect(h.turns.filter((turn) => turn.kind === "other")).toEqual([]);
+        expect(lookLine).toBeGreaterThanOrEqual(0);
+        expect(requests).toHaveLength(1);
+        expect(tools).toEqual([]);
+        expect(after).toEqual(before);
+      } finally {
+        await h.cleanup();
+      }
+    },
+    30 * 60 * 1000,
   );
 
   it.each([false, true])(

@@ -9,9 +9,6 @@
 
 const MINUTE_MS = 60_000;
 
-/** The one-hour cache lifetime, counted from the start of the request that last read or wrote it. */
-export const CACHE_HOUR_MS = 60 * MINUTE_MS;
-
 /**
  * Minutes after the conversation's last request at which a look is due:
  * ten minutes short of the hour leaves room for a timed tick that comes a
@@ -20,7 +17,8 @@ export const CACHE_HOUR_MS = 60 * MINUTE_MS;
 export const LOOK_FROM_MINUTES = 50;
 
 /**
- * Minutes after the conversation's last request past which no look goes:
+ * Minutes after the conversation's last request past which no look goes,
+ * and before which a timed wait's own wake reads the cache:
  * the cache ends at 60, and a look that began after it would pay a cold
  * read to find nothing. Two minutes short of the hour cover the tick's
  * lateness and the look's way to its model.

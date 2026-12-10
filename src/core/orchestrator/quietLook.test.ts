@@ -2,8 +2,9 @@
  * The quiet look's due rule (docs/report-sort.md, "The quiet look"), from the
  * approved plan for a waiting Claude crewmate's cache: a look goes while the
  * task waits for a wake the app times - its watched checks or run, or a
- * check-back or hold due past the cache's hour - when Claude served the
- * conversation's last request, its newest cache write was the one-hour
+ * check-back or hold due at 58 minutes or later, whose wake the gate sweep
+ * may bring past the cache's hour - when Claude served the conversation's
+ * last request, its newest cache write was the one-hour
  * lifetime, and that request began 50 to under 58 minutes ago. Never while
  * something else moves or holds the task, never after a five-minute write.
  * Looks rest after four in a row, or after one whose first request read
@@ -15,7 +16,6 @@ import { describe, expect, it } from "vitest";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { CacheReading } from "../storage/usageStore";
 import {
-  QUIET_LOOK_WORDS,
   type QuietLookAnswer,
   type QuietLookFacts,
   type QuietLookWait,
@@ -71,7 +71,7 @@ describe("quietLookDue at the window's edges", () => {
     ).toBe("wait");
   });
 
-  it("answers no look when another seat served the last request", () => {
+  it("answers no look when another seat served the last request, which names no cache lifetime", () => {
     expect(
       quietLookDue(
         facts(CHECKS, [reading({ provider: "openai-codex", cacheLifetime: null })]),
@@ -80,14 +80,14 @@ describe("quietLookDue at the window's edges", () => {
     ).toBe("wait");
   });
 
-  it("answers no look for a check-back the cache's own hour reaches", () => {
-    const back = (until: number): QuietLookWait => ({
-      kind: "check-back",
-      waitingFor: "CI",
-      until,
-    });
-    expect(quietLookDue(facts(back(START + 60 * MINUTE), last), START + 54 * MINUTE)).toBe("wait");
-    expect(quietLookDue(facts(back(START + 90 * MINUTE), last), START + 54 * MINUTE)).toBe("look");
+  // A wake the gate sweep brings up to a minute late still reads the cache when due before 58.
+  it.each([
+    [57 * MINUTE + 59_999, "wait"],
+    [58 * MINUTE, "look"],
+    [90 * MINUTE, "look"],
+  ] as const)("a check-back due %d ms after the last request began answers %s", (due, answer) => {
+    const back: QuietLookWait = { kind: "check-back", waitingFor: "CI", until: START + due };
+    expect(quietLookDue(facts(back, last), START + 54 * MINUTE)).toBe(answer);
   });
 });
 
@@ -97,7 +97,7 @@ function expected(c: Case): QuietLookAnswer {
   const waitIsTimed = c.wait?.kind === "check-back" || c.wait?.kind === "hold";
   const reasons = [
     c.wait !== undefined,
-    !(waitIsTimed && c.untilPastHour === false),
+    !(waitIsTimed && c.untilPastWindow === false),
     !c.held,
     c.provider === CLAUDE_PROVIDER_ID,
     c.lastLifetime === "1h",
@@ -112,7 +112,7 @@ function expected(c: Case): QuietLookAnswer {
 
 type Case = {
   wait: QuietLookWait | undefined;
-  untilPastHour: boolean | undefined;
+  untilPastWindow: boolean | undefined;
   held: boolean;
   provider: string | null;
   lastLifetime: "1h" | "5m" | null;
@@ -154,22 +154,22 @@ function ledger(c: Case): CacheReading[] {
 
 describe("quietLookDue over every combination of its facts", () => {
   it("answers as the rule's sentences do, in every case up to five looks in a row", () => {
-    const waits: { wait: QuietLookWait | undefined; untilPastHour: boolean | undefined }[] = [
-      { wait: undefined, untilPastHour: undefined },
-      { wait: CHECKS, untilPastHour: undefined },
-      { wait: { kind: "run", name: "Release", runId: 4211 }, untilPastHour: undefined },
+    const waits: { wait: QuietLookWait | undefined; untilPastWindow: boolean | undefined }[] = [
+      { wait: undefined, untilPastWindow: undefined },
+      { wait: CHECKS, untilPastWindow: undefined },
+      { wait: { kind: "run", name: "Release", runId: 4211 }, untilPastWindow: undefined },
       ...[false, true].flatMap((past) => [
         {
           wait: {
             kind: "check-back" as const,
             waitingFor: "CI",
-            until: START + 60 * MINUTE + (past ? 1 : 0),
+            until: START + 58 * MINUTE - (past ? 0 : 1),
           },
-          untilPastHour: past,
+          untilPastWindow: past,
         },
         {
-          wait: { kind: "hold" as const, until: START + 60 * MINUTE + (past ? 1 : 0) },
-          untilPastHour: past,
+          wait: { kind: "hold" as const, until: START + 58 * MINUTE - (past ? 0 : 1) },
+          untilPastWindow: past,
         },
       ]),
     ];
@@ -185,7 +185,7 @@ describe("quietLookDue over every combination of its facts", () => {
     ];
     let cases = 0;
     const wrong: string[] = [];
-    for (const { wait, untilPastHour } of waits)
+    for (const { wait, untilPastWindow } of waits)
       for (const held of [false, true])
         for (const provider of [CLAUDE_PROVIDER_ID, "openai-codex", null])
           for (const lastLifetime of ["1h", "5m", null] as const)
@@ -196,7 +196,7 @@ describe("quietLookDue over every combination of its facts", () => {
                     for (const firstLookCold of [false, true]) {
                       const c: Case = {
                         wait,
-                        untilPastHour,
+                        untilPastWindow,
                         held,
                         provider,
                         lastLifetime,
@@ -259,19 +259,5 @@ describe("quietLookWait", () => {
       gate: { kind: "at-time", until: START },
     } as unknown as TaskRecord;
     expect(quietLookWait(open)).toBeUndefined();
-  });
-});
-
-describe("the look's words", () => {
-  it("name a check-back and when it is due, in the words the live check found answered with no tool call", () => {
-    expect(
-      QUIET_LOOK_WORDS["quiet-look"]({
-        kind: "quiet-look",
-        wait: { kind: "check-back", waitingFor: "the release run", until: START + 90 * MINUTE },
-        dueMs: 36 * MINUTE,
-      }),
-    ).toBe(
-      'Nothing new has arrived; this message only keeps your conversation ready. You still wait for your check-back: "the release run", and the app wakes you in about 36 minutes, when your check-back is due. End this turn now with no tool call.',
-    );
   });
 });

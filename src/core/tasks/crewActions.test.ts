@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { WEB_SEARCH_OFF_REFUSAL } from "../claude/claudeClientTools";
+import { QUIET_LOOK_OPENING } from "../orchestrator/quietLook";
 import { webSearchAnswer } from "../pi/codexSearch";
 import type { TaskRecord } from "../storage/taskRecords";
 import { ACTION_TEXT_MAX, CrewActions } from "./crewActions";
@@ -410,5 +411,40 @@ describe("a crewmate's actions, read from its kept session", () => {
       at: T0 + 9000,
       text: "Building the NOW change from the plan.",
     });
+  });
+
+  // The quiet look (docs/report-sort.md) leaves the task as it was, its Now line included.
+  it("keeps a quiet look's answer off the Now line, and reads the next prompt's words again", () => {
+    const { reader, write } = setup();
+    const prompt = (seconds: number, text: string): Line => ({
+      type: "user",
+      sessionId: SESSION,
+      uuid: `u${seconds}`,
+      timestamp: iso(seconds),
+      message: { role: "user", content: text },
+    });
+    const look = `${QUIET_LOOK_OPENING} You still wait for your check-back: "the release run", and the app wakes you in about 36 minutes, when your check-back is due. End this turn now with no tool call.`;
+    const lines = [
+      CLAUDE_HEAD,
+      prompt(1, "Publish the release once its run passes."),
+      claudeText(2, "The release run is still going; I will check back."),
+      prompt(3300, look),
+      claudeText(3302, "Waiting."),
+    ];
+    write("t7", `${SESSION}.jsonl`, jsonl(lines));
+    expect(reader.said(task("t7"))).toEqual({
+      at: T0 + 2000,
+      text: "The release run is still going; I will check back.",
+    });
+    write(
+      "t7",
+      `${SESSION}.jsonl`,
+      jsonl([
+        ...lines,
+        prompt(5400, "Your check-back is due: the release run."),
+        claudeText(5402, "The release run passed."),
+      ]),
+    );
+    expect(reader.said(task("t7"))).toEqual({ at: T0 + 5402_000, text: "The release run passed." });
   });
 });

@@ -4,16 +4,8 @@ import type { InboxStore } from "../storage/inboxStore";
 import type { RecordedRun, ScheduleStore } from "../storage/scheduleStore";
 import { FIRSTMATE_USAGE_TASK_ID, type UsageStore } from "../storage/usageStore";
 import type { TaskService } from "../tasks/taskService";
-import {
-  COLD_CACHE_SHARE,
-  cacheShare,
-  inLookWindow,
-  LOOK_FROM_MINUTES,
-  LOOK_UNTIL_MINUTES,
-} from "./cacheHour";
+import { COLD_CACHE_SHARE, cacheShare, inLookWindow } from "./cacheHour";
 import { type StandingWorkHost, standingWork, standingWorkText } from "./standingWork";
-
-export { COLD_CACHE_SHARE };
 
 /**
  * The heartbeat (INF-6664 piece 2; docs/automation.md, "The heartbeat"): the
@@ -28,19 +20,6 @@ const MINUTE_MS = 60_000;
 
 /** The rule's interval, and the least time between two beats. */
 export const HEARTBEAT_MINUTES = 55;
-
-/**
- * Minutes after the first mate's last request ended at which a quiet beat is
- * due, the shared look window (`cacheHour.ts`). The usage ledger recorded
- * the first mate's request when it ended, and the hour counts from when it
- * began, so measured from the end the window keeps its margin for a request
- * up to two minutes long; a beat on a longer one may land cold, and the
- * cold-beat rest stops the ones after it.
- */
-export const QUIET_MINUTES = LOOK_FROM_MINUTES;
-
-/** Minutes after the first mate's last request ended past which a quiet beat no longer goes. */
-export const QUIET_UNTIL_MINUTES = LOOK_UNTIL_MINUTES;
 
 /**
  * Quiet beats in a row, with no other first mate turn among them, after
@@ -95,6 +74,11 @@ export function heartbeatDue(facts: HeartbeatFacts, now: number): HeartbeatAnswe
   if (!beatPassed) return "wait";
   if (facts.newRow) return "deliver";
   if (!facts.hourCache || facts.lastRequestEndedAt === undefined) return "wait";
+  // The ledger recorded the first mate's request when it ended, and the
+  // hour counts from when it began, so measured from the end the shared
+  // window (`cacheHour.ts`) keeps its margin for a request up to two
+  // minutes long; a beat on a longer one may land cold, and the cold-beat
+  // rest stops the ones after it.
   if (!inLookWindow(now - facts.lastRequestEndedAt)) return "wait";
   const { quietBeats, lastBeatCacheShare } = facts.quiet();
   const cold =

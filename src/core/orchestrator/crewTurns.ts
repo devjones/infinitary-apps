@@ -885,6 +885,8 @@ export class CrewTurns {
       // than going again past the cache's hour, and the task rests as it was.
       this.held.release(task.id, inFlight);
       this.core.options.inbox.ack(inFlight);
+      // A pause's carry-on row would run the look again as an ordinary turn.
+      if (paused?.row !== undefined) this.core.options.inbox.withdraw([paused.row]);
       const rested = task.turn.rest();
       this.turnOver(task.id);
       this.core.options.tasks.turns.setActivity(task.id, "idle");

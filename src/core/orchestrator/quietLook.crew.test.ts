@@ -8,6 +8,7 @@
  */
 
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
+import { placedEventSchema } from "@shared/work";
 import { describe, expect, it } from "vitest";
 import {
   endTurn,
@@ -15,7 +16,9 @@ import {
   fakeCrewmate,
   fakeCrewTimersEachTest,
   intentOf,
+  workComputer,
 } from "../../../tests/helpers/crewHarness";
+import { type Frame, framedPlaced, through } from "../../../tests/helpers/framedLink";
 import {
   failTurn,
   idleLadderHarness,
@@ -23,12 +26,15 @@ import {
   settle,
   wakesThroughInbox,
 } from "../../../tests/helpers/idleLadderHarness";
+import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { UsageStore } from "../storage/usageStore";
 
 fakeCrewTimersEachTest();
 
 const LOOK_WORDS = "Nothing new has arrived; this message only keeps your conversation ready.";
 const WAITING_FOR = "the release run";
+const MINI = "studio-mac-mini";
+const HEAD = "4f1c2a9e7b3d5c8a0e6f2b1d9c7a5e3f1b0d8c6a";
 
 describe("the quiet look (docs/report-sort.md)", () => {
   const { clock, hostClock, clockedSetup } = idleLadderHarness();
@@ -39,7 +45,7 @@ describe("the quiet look (docs/report-sort.md)", () => {
     taskId: string,
     counts: { cacheRead: number; cacheWrite: number },
   ) {
-    crewmate.emit({ type: "request_started", taskId });
+    crewmate.emit({ type: "request_started" });
     return () =>
       crewmate.emit({
         type: "turn_end",
@@ -49,7 +55,7 @@ describe("the quiet look (docs/report-sort.md)", () => {
   }
 
   /** A Claude crewmate that reported a check-back 90 minutes out, its turn's request begun at `start`. */
-  async function waiting() {
+  async function waiting(captainWait?: { reason: string }) {
     const crewmate = fakeCrewmate({
       model: { provider: CLAUDE_PROVIDER_ID, id: "claude-opus-5-5" },
     });
@@ -62,10 +68,18 @@ describe("the quiet look (docs/report-sort.md)", () => {
     const start = clock.now;
     const ended = request(crewmate, taskId, { cacheRead: 0, cacheWrite: 41_200 });
     h.specs[0]?.onReport?.("The release run is still going.", undefined, {
-      checkBack: { minutes: 90, waitingFor: WAITING_FOR },
+      ...(captainWait
+        ? { wait: captainWait }
+        : { checkBack: { minutes: 90, waitingFor: WAITING_FOR } }),
     });
     ended();
     await endTurn(crewmate, taskId);
+    // Waiting on the captain, it waits for its change's checks too, which the check watch times.
+    if (captainWait)
+      seedDelivery(h.tasks, taskId, {
+        headSha: HEAD,
+        ciWatch: { head: HEAD, since: start, nextAt: start + minutes(240), tries: 0 },
+      });
     const record = () => h.tasks.get(taskId);
     const kept = () => ({
       checkBack: record()?.delivery?.checkBack,
@@ -73,7 +87,9 @@ describe("the quiet look (docs/report-sort.md)", () => {
       idleSince: record()?.idleSince,
       recoveryRung: record()?.recoveryRung,
       recoveryAt: record()?.recoveryAt,
+      captainWait: record()?.delivery?.captainWait,
     });
+    const steers = () => h.tasks.timeline(taskId).filter((event) => event.kind === "steered");
     const looks = () => crewmate.promptCalls.filter((text) => text.includes(LOOK_WORDS));
     const tick = async (at: number) => {
       clock.now = start + at;
@@ -81,7 +97,7 @@ describe("the quiet look (docs/report-sort.md)", () => {
       h.supervisor.watch.sendQuietLooks();
       await settle();
     };
-    return { ...h, crewmate, taskId, start, record, kept, looks, tick };
+    return { ...h, crewmate, taskId, start, record, kept, steers, looks, tick };
   }
 
   it("goes once inside the window and leaves the check-back, its gate and the idle episode as they were", async () => {
@@ -92,6 +108,7 @@ describe("the quiet look (docs/report-sort.md)", () => {
     const reports = h.tasks.timeline(h.taskId).filter((event) => event.kind === "report").length;
     const sorts = h.sorts.length;
     const ops = h.ops.length;
+    const steers = h.steers().length;
 
     await h.tick(minutes(49));
     expect(h.looks()).toHaveLength(0);
@@ -113,6 +130,8 @@ describe("the quiet look (docs/report-sort.md)", () => {
     );
     expect(h.sorts).toHaveLength(sorts);
     expect(h.ops).toHaveLength(ops);
+    // No steered event: none shows on the timeline or counts as the first mate acting.
+    expect(h.steers()).toHaveLength(steers);
     expect(h.record()?.activity).toBe("idle");
 
     // Its ledger row names the look; the next look would come 50 minutes on,
@@ -159,5 +178,95 @@ describe("the quiet look (docs/report-sort.md)", () => {
     expect(h.inbox.allFor(h.taskId)).toEqual([]);
     expect(h.kept()).toEqual(before);
     expect(h.ops).toHaveLength(ops);
+  });
+
+  it("keeps a captain wait while the check watch times the change's checks", async () => {
+    const h = await waiting({ reason: "Read the release notes" });
+    // The idle ladder moves on its own clock under a captain wait; the look is read against
+    // the record as the ladder left it at the look's own minute.
+    clock.now = h.start + minutes(54);
+    h.supervisor.watch.reconcileIdle(clock.now);
+    await settle();
+    const before = h.kept();
+    expect(before.captainWait?.reason).toBe("Read the release notes");
+    h.supervisor.watch.sendQuietLooks();
+    await settle();
+    expect(h.looks()).toHaveLength(1);
+    expect(h.looks()[0]).toContain("the checks on your change, which the app watches");
+    const ended = request(h.crewmate, h.taskId, { cacheRead: 41_200, cacheWrite: 30 });
+    ended();
+    await endTurn(h.crewmate, h.taskId, "Waiting.");
+    expect(h.kept()).toEqual(before);
+  });
+
+  it("drops a look an update paused, with the row that would carry it on", async () => {
+    const h = await waiting();
+    const before = h.kept();
+    const ops = h.ops.length;
+    h.crewmate.stopSafely = async () => "stopped";
+    await h.tick(minutes(54));
+    expect(h.looks()).toHaveLength(1);
+    void h.supervisor.updates.saveForUpdate();
+    await settle();
+    await endTurn(h.crewmate, h.taskId, "Waiting.");
+    h.supervisor.updates.releaseUpdate();
+    await settle();
+
+    expect(h.inbox.allFor(h.taskId)).toEqual([]);
+    expect(h.crewmate.promptCalls).toHaveLength(2);
+    expect(h.kept()).toEqual(before);
+    expect(h.ops).toHaveLength(ops);
+  });
+
+  it("goes from the home to a crewmate on a computer that runs work, read from the rows its events record", async () => {
+    const crewmate = fakeCrewmate({
+      model: { provider: CLAUDE_PROVIDER_ID, id: "claude-opus-5-5" },
+    });
+    const h = wakesThroughInbox(
+      clockedSetup(crewmate, {
+        usageLedger: { at: hostClock },
+        machines: workComputer(MINI, "Studio Mac mini", {
+          servingAccount: () => undefined,
+          folders: () => ({
+            work: "/Users/mini/infinitary/work",
+            sessions: "/Users/mini/infinitary/work/sessions",
+            evidence: "/Users/mini/infinitary/work/evidence",
+            temp: "/Users/mini/infinitary/work/temp",
+          }),
+        }),
+      }),
+    );
+    const { taskId } = await h.supervisor.intake.commission({
+      title: "Release",
+      intent: intentOf("Publish the release once its run passes"),
+    });
+    await settle();
+    h.tasks.placement.setDevice(taskId, MINI);
+    const frames: Frame[] = [];
+    const placed = framedPlaced(taskId, frames);
+    through(crewmate, placed);
+    // The computer's events, as its link carries them to the home.
+    const there = (event: unknown) => placed.take(placedEventSchema.parse(event));
+    const start = clock.now;
+    await there({ type: "request_started" });
+    h.specs[0]?.onReport?.("The release run is still going.", undefined, {
+      checkBack: { minutes: 90, waitingFor: WAITING_FOR },
+    });
+    await there({
+      type: "turn_end",
+      taskId,
+      usage: { input: 6, output: 38, cacheRead: 0, cacheWrite: 41_200, cacheLifetime: "1h" },
+    });
+    await endTurn(crewmate, taskId);
+    const [newest] = new UsageStore(h.db).cacheReadings(taskId, 5);
+    expect(newest).toMatchObject({ cacheLifetime: "1h", requestStartedAt: start });
+
+    clock.now = start + minutes(54);
+    h.supervisor.watch.sendQuietLooks();
+    await settle();
+    const looks = frames.filter(
+      (frame) => frame.channel === "inf:session:prompt" && frame.text.includes(LOOK_WORDS),
+    );
+    expect(looks).toHaveLength(1);
   });
 });
