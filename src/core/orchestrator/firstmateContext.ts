@@ -1,4 +1,5 @@
 import { cardAnswerLines } from "@shared/cardAnswerLines";
+import { ANSWER_DONE_ACTION_ID } from "@shared/cardLeave";
 import {
   type Card,
   cardMessageText,
@@ -347,13 +348,17 @@ export class FirstmateContext {
     // A captain's "close" is only ever a live note's own button (INF-2794):
     // Done on a saved answer, which closes its task answered, or Got it on
     // any other note. Putting a card aside resolves nothing (INF-8358).
+    // Done is read from the line it writes on the task with the note's
+    // resolution, never from the task's close: that is recorded only once the
+    // crewmate has stopped, and a turn built in between heard Got it (INF-11523).
     // i18n-exempt: the first mate's context line, never shown to a person
     const what =
-      action === "close"
-        ? card.answering === true && task?.closedReason === "answered"
+      action !== "close"
+        ? `chose "${mark(label)}"`
+        : card.taskId !== undefined &&
+            this.options.tasks.capture.cardResolvedAs(card.taskId, card.id, ANSWER_DONE_ACTION_ID)
           ? "marked the answer Done"
-          : "read the note (Got it)"
-        : `chose "${mark(label)}"`;
+          : "read the note (Got it)";
     // A choice the captain's own command made says so, as a panel's click names its panel.
     const from = through ? `${FROM_THE_COMMAND}, ` : "";
     const line = `- card ${card.id} (${cardPresentation(card)}) "${mark(card.title)}" ${about}: ${what}, ${from}${ageText(now - resolvedAt)}`;
