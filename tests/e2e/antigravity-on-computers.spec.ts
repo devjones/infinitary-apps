@@ -14,11 +14,12 @@ import { seedTask } from "../../src/core/tasks/seedTask";
 import { ANTIGRAVITY_PROVIDER_ID } from "../../src/shared/antigravity";
 import { deviceSetupTitle } from "../../src/shared/deviceSetup";
 import * as m from "../../src/shared/i18n/messages.generated";
+import { runComingSoonProviders } from "../../src/shared/providers";
 import { signInPlace } from "../../src/shared/signIns";
 import { claimedPort } from "../helpers/claimedPort";
 import { startPlacedHome } from "../helpers/placedHome";
 import { scratchDir } from "../helpers/scratchDirs";
-import { agyHome, standInAgy } from "./agyStandIn";
+import { ANTIGRAVITY_ON, agyHome, standInAgy } from "./agyStandIn";
 import { startHelper } from "./helperRun";
 import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
@@ -32,6 +33,11 @@ const LINK = "https://accounts.google.com/o/oauth2/auth?access_type=offline&clie
 const CODE = "4/0Abc-stand-in-code";
 
 test.afterEach(endRunWork);
+
+// The computer and the home this journey runs in its own process run
+// Antigravity, which is off for now for everyone, as the launched app and the
+// `work` processes do through ANTIGRAVITY_ON.
+runComingSoonProviders(true);
 
 // Approved Antigravity work-computer plan + INF-9071 part 2 (per-account folders):
 // a new Antigravity account on a paired computer signs into its own folder by
@@ -48,7 +54,7 @@ test("a paired computer receives Google's code from home for its Antigravity fol
     print: { stdout: readFileSync("tests/fixtures/antigravity/usage-report.json", "utf8") },
   });
   agyHome(agy)(worker.homeDir);
-  const launched = await launchApp({ withMockProvider: true });
+  const launched = await launchApp({ withMockProvider: true, env: ANTIGRAVITY_ON });
   try {
     const { app, page } = launched;
     await app.evaluate(({ shell }) => {
@@ -200,6 +206,7 @@ test("a Gemini crewmate resumes on the work computer and its signed-out account 
     print: { stdout: readFileSync("tests/fixtures/antigravity/usage-report.json", "utf8") },
   });
   agyHome(agy)(worker.homeDir);
+  const env = { ...worker.env, ...ANTIGRAVITY_ON };
   const userData = scratchDir("infinitary-paired-antigravity-home-");
   const port = await claimedPort();
   const pairing = new DevicePairing({
@@ -220,9 +227,9 @@ test("a Gemini crewmate resumes on the work computer and its signed-out account 
   await home.listen();
   const { link } = pairing.invite({ kind: "work", at: `127.0.0.1:${port}` });
   await home.settled();
-  expect(await work(["join", link], worker.env, "yes\n").exited).toBe(0);
+  expect(await work(["join", link], env, "yes\n").exited).toBe(0);
   const deviceId = pairing.list()[0]?.id ?? "";
-  const running = work(["run"], worker.env);
+  const running = work(["run"], env);
   const owner = "task-print-alignment";
   seedTask(home.tasks, {
     id: owner,
@@ -247,7 +254,7 @@ test("a Gemini crewmate resumes on the work computer and its signed-out account 
   running.child.kill("SIGTERM");
   expect(await running.exited).toBe(0);
   await expect.poll(() => home.devices.inReach(deviceId)).toBe(false);
-  work(["run"], worker.env);
+  work(["run"], env);
   await ready();
   await home.supervisor.steer.steerCrewmate(owner, "Check the next page.", "captain");
   await expect.poll(() => agy.log().some((entry) => entry.method === "session/resume")).toBe(true);

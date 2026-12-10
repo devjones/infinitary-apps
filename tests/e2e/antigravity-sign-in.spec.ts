@@ -5,7 +5,7 @@ import { ANTIGRAVITY_PROVIDER_ID, ANTIGRAVITY_SIGN_IN_WORDS } from "../../src/sh
 import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedAccountRegistry, seedAccountStore } from "./accountFixtures";
-import { agyHome, standInAgy } from "./agyStandIn";
+import { ANTIGRAVITY_ON, agyHome, standInAgy } from "./agyStandIn";
 import { expectClaudeConnected, launchSignedInClaude } from "./claudeAccount";
 import { resizeWindow } from "./layout";
 import { writeMockClaudeClient } from "./mockClaudeClient";
@@ -97,6 +97,7 @@ test("an Antigravity chip shows Google's terms first, and Sign in with Google ad
     userDataDir,
     prepareHome: agyHome(agy),
     env: {
+      ...ANTIGRAVITY_ON,
       // Dummy credentials never reach the provider's allowance endpoint.
       INFINITARY_CLAUDE_USAGE_URL: "http://127.0.0.1:9/usage",
       INFINITARY_CLAUDE_CLI: writeMockClaudeClient(scratchDir("infinitary-claude-stub-")),
@@ -238,6 +239,7 @@ test("a folder Antigravity account checks offers with no Google page, and its ro
     userDataDir,
     prepareHome: agyHome(agy),
     env: {
+      ...ANTIGRAVITY_ON,
       INFINITARY_CLAUDE_USAGE_URL: "http://127.0.0.1:9/usage",
       INFINITARY_CLAUDE_CLI: writeMockClaudeClient(scratchDir("infinitary-claude-stub-")),
     },

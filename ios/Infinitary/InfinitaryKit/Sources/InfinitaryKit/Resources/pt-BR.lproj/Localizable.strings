@@ -55,6 +55,8 @@
 "accountsCodeStepCopyAndOpen" = "Copiar código e abrir %1$@";
 "accountsCodeStepEnter" = "Digite este código no %1$@:";
 "accountsCodeStepWaiting" = "Esperando %1$@...";
+"accountsComingSoonDetail" = "O Infinitary desativou o %1$@ por enquanto. Ele volta em breve; até lá, use outra assinatura.";
+"accountsComingSoonNote" = "em breve";
 "accountsConnectAddAnother" = "Adicionar outra conta do %1$@";
 "accountsConnectAddressCopied" = "Endereço copiado.";
 "accountsConnectAntigravityLoginThere" = "O Antigravity usa o login de lá";
@@ -687,6 +689,10 @@
 "cardClaudeSwitchRoom" = "%1$@ tem franquia agora. Cada conversa continua lá.";
 "cardClaudeSwitchThere" = "Este trabalho roda %2$@, e %1$@ também está conectada lá, então o trabalho fica nesse computador.";
 "cardClaudeSwitchTitle" = "Mover o trabalho do Claude em espera para %1$@?";
+"cardComingSoonBody" = "O Infinitary desativou o %1$@ por enquanto, então seu login do %1$@ não roda mais seu imediato nem a tripulação.";
+"cardComingSoonMove" = "Conecte outra assinatura em Ajustes → Inteligência para continuar trabalhando. Seu login do %1$@ fica salvo para quando ele voltar.";
+"cardComingSoonOpen" = "Abrir Ajustes";
+"cardComingSoonTitle" = "%1$@ está desativado por enquanto";
 "cardConsentChanges" = "Altera";
 "cardConsentChangesDetail" = "Estas configurações, cada uma só quando você clica ou pressiona uma tecla no painel. Ele nunca apaga nada.";
 "cardConsentChangesLine" = "Pode alterar uma configuração quando você clica: %1$@";

@@ -55,6 +55,8 @@
   "accountsCodeStepCopyAndOpen": "코드 복사하고 {site} 열기",
   "accountsCodeStepEnter": "{site}에서 이 코드를 입력하세요:",
   "accountsCodeStepWaiting": "{site}을(를) 기다리는 중...",
+  "accountsComingSoonDetail": "Infinitary가 {provider}을(를) 당분간 껐어요. 곧 다시 제공되니 그동안은 다른 구독을 사용하세요.",
+  "accountsComingSoonNote": "곧 제공",
   "accountsConnectAddAnother": "다른 {provider} 계정 추가",
   "accountsConnectAddressCopied": "주소가 복사되었습니다.",
   "accountsConnectAntigravityLoginThere": "Antigravity는 그곳의 로그인을 사용해요",

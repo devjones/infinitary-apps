@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "28abd3412a9a3a92"
+    "9a7984d01b26bcd3"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -110,6 +110,13 @@ Jedes Claude-Konto muss dein eigenes Abo sein.
 Die Bedingungen von Anthropic erlauben nicht, eine Anmeldung zu teilen, und seine Tariflimits setzen eine gewöhnliche, persönliche Nutzung voraus.
 
 ## Dein Google-AI-Tarif über Antigravity {#your-google-ai-plan-through-antigravity}
+
+Infinitary hat Antigravity vorerst ausgeschaltet; es kommt bald zurück.
+Bis dahin ist der Chip **Antigravity** unter **Konto hinzufügen** und auf dem ersten Bildschirm ausgegraut mit **bald verfügbar**, und auf deinem Google-AI-Tarif läuft nichts.
+Wenn du Antigravity verbunden hast, bittet dich eine Karte, ein anderes Abo zu verbinden, und ihr Knopf **Einstellungen öffnen** öffnet **Intelligenz** in den Einstellungen.
+Dein erster Offizier und deine Crew wechseln zu deinen anderen Abos; eine Aufgabe, die auf Antigravity lief, kann nicht dort weitermachen, wo sie aufgehört hat, deshalb startet der erste Offizier ein neues Crewmitglied für sie.
+Deine Antigravity-Anmeldung bleibt gespeichert, sodass Antigravity nach seiner Rückkehr so funktioniert, wie du es verlassen hast.
+Der Rest dieses Abschnitts beschreibt Antigravity so, wie es funktioniert, wenn es eingeschaltet ist.
 
 Wenn Googles Antigravity CLI (`agy`) auf deinem Computer installiert ist, bietet **Konto hinzufügen** auch **Antigravity** an, damit deine Crewmitglieder mit den Gemini-Modellen deines Google-AI-Tarifs arbeiten können.
 Infinitary führt Antigravity CLI aus, das Google getrennt von seiner Antigravity-App und -IDE installiert.

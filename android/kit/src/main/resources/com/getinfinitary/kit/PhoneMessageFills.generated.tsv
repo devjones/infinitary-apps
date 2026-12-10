@@ -54,6 +54,8 @@ accountsClaudeNotThisAccount
 accountsCodeStepCopyAndOpen	site	
 accountsCodeStepEnter	site	
 accountsCodeStepWaiting	site	
+accountsComingSoonDetail	provider	
+accountsComingSoonNote		
 accountsConnectAddAnother	provider	
 accountsConnectAddressCopied		
 accountsConnectAntigravityLoginThere		
@@ -720,6 +722,10 @@ cardClaudeSwitchRoom	to
 cardClaudeSwitchStopped	count	count
 cardClaudeSwitchThere	to,where	
 cardClaudeSwitchTitle	to	
+cardComingSoonBody	provider	
+cardComingSoonMove	provider	
+cardComingSoonOpen		
+cardComingSoonTitle	provider	
 cardConsentChanges		
 cardConsentChangesDetail		
 cardConsentChangesLine	setting	

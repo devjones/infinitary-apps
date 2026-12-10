@@ -55,6 +55,8 @@
 "accountsCodeStepCopyAndOpen" = "نسخ الرمز وفتح %1$@";
 "accountsCodeStepEnter" = "أدخل هذا الرمز على %1$@:";
 "accountsCodeStepWaiting" = "في انتظار %1$@...";
+"accountsComingSoonDetail" = "أوقف Infinitary %1$@ مؤقتًا. سيعود قريبًا، وحتى ذلك الحين استخدم اشتراكًا آخر.";
+"accountsComingSoonNote" = "قريبًا";
 "accountsConnectAddAnother" = "إضافة حساب %1$@ آخر";
 "accountsConnectAddressCopied" = "تم نسخ العنوان.";
 "accountsConnectAntigravityLoginThere" = "يستخدم Antigravity تسجيل الدخول هناك";
@@ -687,6 +689,10 @@
 "cardClaudeSwitchRoom" = "لدى %1$@ حصة الآن. تستمر كل محادثة هناك.";
 "cardClaudeSwitchThere" = "يعمل هذا العمل %2$@، و%1$@ مسجّل الدخول هناك أيضًا، لذا يبقى العمل على ذلك الحاسوب.";
 "cardClaudeSwitchTitle" = "هل تنقل عمل Claude المنتظر إلى %1$@؟";
+"cardComingSoonBody" = "أوقف Infinitary %1$@ مؤقتًا، لذا لم يعد تسجيل دخولك إلى %1$@ يشغّل نائب القبطان أو الطاقم.";
+"cardComingSoonMove" = "اربط اشتراكًا آخر من الإعدادات ← الذكاء لمواصلة العمل. يبقى تسجيل دخولك إلى %1$@ محفوظًا لحين عودته.";
+"cardComingSoonOpen" = "افتح الإعدادات";
+"cardComingSoonTitle" = "%1$@ متوقف مؤقتًا";
 "cardConsentChanges" = "يغيّر";
 "cardConsentChangesDetail" = "هذه الإعدادات، كلٌّ منها فقط عند نقرك أو ضغطك مفتاحًا داخل اللوحة. لا يحذف أي شيء أبدًا.";
 "cardConsentChangesLine" = "يمكنه تغيير إعداد عند نقرك: %1$@";

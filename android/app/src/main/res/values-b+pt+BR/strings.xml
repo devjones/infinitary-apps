@@ -57,6 +57,8 @@
     <string name="accountsCodeStepCopyAndOpen">Copiar código e abrir %1$s</string>
     <string name="accountsCodeStepEnter">Digite este código no %1$s:</string>
     <string name="accountsCodeStepWaiting">Esperando %1$s...</string>
+    <string name="accountsComingSoonDetail">O Infinitary desativou o %1$s por enquanto. Ele volta em breve; até lá, use outra assinatura.</string>
+    <string name="accountsComingSoonNote">em breve</string>
     <string name="accountsConnectAddAnother">Adicionar outra conta do %1$s</string>
     <string name="accountsConnectAddressCopied">Endereço copiado.</string>
     <string name="accountsConnectAntigravityLoginThere">O Antigravity usa o login de lá</string>
@@ -859,6 +861,10 @@
     </plurals>
     <string name="cardClaudeSwitchThere">Este trabalho roda %2$s, e %1$s também está conectada lá, então o trabalho fica nesse computador.</string>
     <string name="cardClaudeSwitchTitle">Mover o trabalho do Claude em espera para %1$s?</string>
+    <string name="cardComingSoonBody">O Infinitary desativou o %1$s por enquanto, então seu login do %1$s não roda mais seu imediato nem a tripulação.</string>
+    <string name="cardComingSoonMove">Conecte outra assinatura em Ajustes → Inteligência para continuar trabalhando. Seu login do %1$s fica salvo para quando ele voltar.</string>
+    <string name="cardComingSoonOpen">Abrir Ajustes</string>
+    <string name="cardComingSoonTitle">%1$s está desativado por enquanto</string>
     <string name="cardConsentChanges">Altera</string>
     <string name="cardConsentChangesDetail">Estas configurações, cada uma só quando você clica ou pressiona uma tecla no painel. Ele nunca apaga nada.</string>
     <string name="cardConsentChangesLine">Pode alterar uma configuração quando você clica: %1$s</string>

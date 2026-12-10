@@ -55,6 +55,8 @@
 "accountsCodeStepCopyAndOpen" = "Copier le code et ouvrir %1$@";
 "accountsCodeStepEnter" = "Saisissez ce code sur %1$@ :";
 "accountsCodeStepWaiting" = "En attente de %1$@...";
+"accountsComingSoonDetail" = "Infinitary a désactivé %1$@ pour l’instant. Il revient bientôt. D’ici là, utilisez un autre abonnement.";
+"accountsComingSoonNote" = "bientôt disponible";
 "accountsConnectAddAnother" = "Ajouter un autre compte %1$@";
 "accountsConnectAddressCopied" = "Adresse copiée.";
 "accountsConnectAntigravityLoginThere" = "Antigravity utilise la connexion de là-bas";
@@ -687,6 +689,10 @@
 "cardClaudeSwitchRoom" = "%1$@ a de l'allocation maintenant. Chaque conversation continue là-bas.";
 "cardClaudeSwitchThere" = "Ce travail tourne %2$@, et %1$@ y est aussi connecté, donc le travail reste sur cet ordinateur.";
 "cardClaudeSwitchTitle" = "Déplacer le travail Claude en attente vers %1$@ ?";
+"cardComingSoonBody" = "Infinitary a désactivé %1$@ pour l’instant, donc votre connexion %1$@ ne fait plus travailler votre second ni l’équipage.";
+"cardComingSoonMove" = "Connectez un autre abonnement dans Réglages → Intelligence pour continuer. Votre connexion %1$@ reste enregistrée pour son retour.";
+"cardComingSoonOpen" = "Ouvrir les Réglages";
+"cardComingSoonTitle" = "%1$@ est désactivé pour l’instant";
 "cardConsentChanges" = "Modifie";
 "cardConsentChangesDetail" = "Ces réglages, chacun seulement quand vous cliquez ou appuyez sur une touche dans le panneau. Il ne supprime jamais rien.";
 "cardConsentChangesLine" = "Peut modifier un réglage quand vous cliquez : %1$@";

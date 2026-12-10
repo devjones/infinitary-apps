@@ -572,14 +572,19 @@ export class CrewWatch {
       return;
     }
     if (this.core.sessions.retiredProviderOf(taskId)) {
-      // Its session belongs to a subscription this build no longer offers:
-      // no backend can reopen it, so the guidance is kept, not retried.
+      // Its session belongs to a subscription this build does not run,
+      // retired or off for now: no backend can reopen it, so the guidance is
+      // kept, not retried.
       this.core.restarts.recordRestartOutcome(
         taskId,
         "stopped",
-        "it ran on a subscription no longer offered",
+        "it ran on a subscription Infinitary does not offer now",
       );
-      this.orphanTaskGuidance(taskId, record, "it ran on a subscription no longer offered");
+      this.orphanTaskGuidance(
+        taskId,
+        record,
+        "it ran on a subscription Infinitary does not offer now",
+      );
       return;
     }
     // A task a previous process left idle or interrupted: resume and

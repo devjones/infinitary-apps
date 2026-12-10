@@ -36,8 +36,9 @@ import {
   CLAUDE_PROVIDER_ID,
   CODE_STEP_WORDS,
   githubEnterpriseHost,
+  isComingSoonProvider,
   isOfferedProvider,
-  isRetiredProvider,
+  isProviderOff,
 } from "@shared/providers";
 import { allowanceProviderOf, CREDITS_SWITCH_PROVIDERS } from "@shared/quota";
 import { cutText } from "@shared/textCut";
@@ -219,7 +220,7 @@ export class AccountVault {
   }
 
   /**
-   * One registered account. A retired provider's row reads as unknown, the
+   * One registered account. A retired or coming-soon provider's row reads as unknown, the
    * way a removed account does: nothing binds, routes or resumes onto it.
    */
   get(accountId: string): AccountRecord | undefined {
@@ -1222,7 +1223,7 @@ export class AccountVault {
         const filter = this.options.piModelFilter?.(account.id);
         const defOf = modelLookup(runtime);
         for (const model of runtime.getAvailableSnapshot()) {
-          if (model.provider === "anthropic" || isRetiredProvider(model.provider)) continue;
+          if (model.provider === "anthropic" || isProviderOff(model.provider)) continue;
           if (
             isCustomApiProvider(account.providerId) &&
             (model.provider !== account.providerId || !this.pi.custom.checked(account.id, model.id))
@@ -1670,9 +1671,15 @@ export class AccountVault {
     };
   }
 
-  /** Registry rows for providers this build still offers. Retired rows stay on disk. */
+  /** Coming-soon providers with a saved sign-in here, which no live read lists until on again. */
+  comingSoonHeld(): string[] {
+    const held = this.registry.accounts.map((account) => account.providerId);
+    return [...new Set(held.filter(isComingSoonProvider))];
+  }
+
+  /** Registry rows for providers this build runs. Retired and coming-soon rows stay on disk. */
   private liveAccounts(): AccountRecord[] {
-    return this.registry.accounts.filter((account) => !isRetiredProvider(account.providerId));
+    return this.registry.accounts.filter((account) => !isProviderOff(account.providerId));
   }
 
   private requireBackend(providerId: string): AccountBackend {

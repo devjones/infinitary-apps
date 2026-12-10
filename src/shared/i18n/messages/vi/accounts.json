@@ -55,6 +55,8 @@
   "accountsCodeStepCopyAndOpen": "Sao chép mã và mở {site}",
   "accountsCodeStepEnter": "Nhập mã này trên {site}:",
   "accountsCodeStepWaiting": "Đang chờ {site}...",
+  "accountsComingSoonDetail": "Infinitary tạm tắt {provider}. {provider} sẽ sớm trở lại; trong lúc đó, hãy dùng gói đăng ký khác.",
+  "accountsComingSoonNote": "sắp có",
   "accountsConnectAddAnother": "Thêm một tài khoản {provider} khác",
   "accountsConnectAddressCopied": "Đã sao chép địa chỉ.",
   "accountsConnectAntigravityLoginThere": "Antigravity dùng tài khoản đăng nhập ở đó",

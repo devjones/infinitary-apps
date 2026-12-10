@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "28abd3412a9a3a92"
+    "9a7984d01b26bcd3"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -110,6 +110,13 @@ Claude 帳號不太一樣。
 Anthropic 的條款不允許共用登入，其方案限額也以一般的個人使用為前提。
 
 ## 透過 Antigravity 使用 Google AI 方案 {#your-google-ai-plan-through-antigravity}
+
+Infinitary 暫時關閉了 Antigravity，它很快會回來。
+在此之前，**新增帳號** 下和首頁畫面上的 **Antigravity** 按鈕會顯示為灰色並標示 **即將推出**，你的 Google AI 方案上不會執行任何工作。
+如果你連接過 Antigravity，會有一張卡片請你連接另一個訂閱方案，卡片上的 **打開設定** 按鈕會開啟設定裡的 **智慧等級**。
+你的大副和船員會轉到你的其他訂閱方案；在 Antigravity 上執行的任務無法從中斷處繼續，所以大副會為它啟動一位新的船員。
+你的 Antigravity 登入會一直保存，Antigravity 回來後會照你離開時的樣子運作。
+本節其餘部分介紹 Antigravity 開啟時的運作方式。
 
 如果你的電腦上安裝了 Google 的 Antigravity CLI（`agy`），**新增帳號** 也會提供 **Antigravity**，讓你的船員使用你 Google AI 方案裡的 Gemini 模型工作。
 Infinitary 執行的是 Antigravity CLI，Google 將它與 Antigravity 應用程式和 IDE 分開安裝。

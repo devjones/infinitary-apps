@@ -4,19 +4,22 @@ import type { HomeDevices } from "../devices/homeDevices";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import type { FirstmateAgent } from "../orchestrator/firstmateAgent";
 import type { OfferAnswers } from "../orchestrator/offerAnswers";
-import type { Ticker } from "../orchestrator/ticker";
+import { TICK_PERIOD_MS, type Ticker } from "../orchestrator/ticker";
 import type { AccountVault } from "../pi/accountVault";
 import type { PlacedSessions } from "../placed/placedSessions";
 import type { HomeQuota } from "../quota/homeQuota";
 import { syncSignInAgainCards } from "../quota/needsReauth";
 import type { HomeRouting } from "../routing/homeRouting";
 import type { TaskService } from "../tasks/taskService";
+import { syncComingSoonCards } from "./comingSoon";
 import { startHomeClaudeCards } from "./homeClaudeCards";
 
 /**
- * The home's account cards on every computer - the Claude account cards and
- * the sign-in-again card (docs/claude-client.md, docs/quota.md) - and what a
- * cut-off or a changed login sets off as it changes.
+ * The home's account cards on every computer - the Claude account cards,
+ * the sign-in-again card and the card asking to move off a provider turned
+ * off for now (docs/claude-client.md, docs/quota.md,
+ * docs/antigravity-client.md) - and what a cut-off or a changed login sets
+ * off as it changes.
  */
 export function startHomeAccountCards({
   deviceSignIns,
@@ -46,7 +49,11 @@ export function startHomeAccountCards({
   offerAnswers: OfferAnswers;
   vault: Pick<
     AccountVault,
-    "onCutOffChange" | "onLoginChange" | "onAllowanceReaderChange" | "onCustomLimitRefused"
+    | "onCutOffChange"
+    | "onLoginChange"
+    | "onAllowanceReaderChange"
+    | "onCustomLimitRefused"
+    | "comingSoonHeld"
   >;
   homeQuota: Pick<HomeQuota, "forgetLogin" | "readerChanged" | "limitRefused">;
   firstmate: Pick<FirstmateAgent, "onCutOffChanged">;
@@ -73,6 +80,13 @@ export function startHomeAccountCards({
   // The sign-in-again card, only from proof, on every computer (needsReauth.ts).
   const syncSignInAgain = () =>
     syncSignInAgainCards(claudeCardIds(), computerPort, supervisor.cards);
+  ticker.register("coming-soon-cards", TICK_PERIOD_MS, () =>
+    syncComingSoonCards({
+      heldHere: () => vault.comingSoonHeld(),
+      computers: () => deviceSignIns.view().map((computer) => computer.signIns),
+      cards: supervisor.cards,
+    }),
+  );
   // A cut-off recorded or cleared is heard now, not at the next tick: a
   // held lane goes on the moment its account serves again, and so does a
   // paused seat.

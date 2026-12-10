@@ -423,7 +423,8 @@ export class CrewSteer {
       return `Task ${taskId} is ${describeStatus(record)} and no longer steerable. ${record.status === "dropped" ? "On the captain’s request, use update_task start_again to create a replacement." : "Spawn a follow-up crewmate instead."}`;
     if (!record.sessionFile)
       return `Task ${taskId} has no session to resume. Spawn a follow-up instead.`;
-    if (this.core.sessions.retiredProviderOf(taskId)) return retiredResumeText(taskId);
+    const retired = this.core.sessions.retiredProviderOf(taskId);
+    if (retired) return retiredResumeText(taskId, retired);
     return undefined;
   }
 

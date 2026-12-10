@@ -4,6 +4,25 @@ Infinitary runs crewmates and the first mate on a person's Google AI plan throug
 The captain granted this exception to the rule that every supported subscription runs through Pi (`docs/principles.md`); Claude is the other exception (`docs/claude-client.md`).
 Every Antigravity touchpoint stays behind `src/core/antigravity/`.
 
+## Off for now
+
+Antigravity is turned off for now (`COMING_SOON_PROVIDER_IDS`, `src/shared/providers.ts`): the catalog keeps it, and nothing runs on it.
+Its chip stays on the first screen and under Settings → Intelligence, greyed out, its note saying coming soon and its rest label saying to use another subscription until it comes back (`comingSoonUnavailable`).
+Its backend is never asked for the chip, so no computer runs `agy` to draw it.
+Every live read skips a saved Antigravity account, as it skips a retired provider's: no row, no model, no allowance read, no offer check, no first mate seat and no route, and a new sign-in is refused (`isProviderOff`, `isOfferedProvider`).
+The account's folder and registry row stay on disk, so the sign-in works again once Antigravity is back on.
+A first mate pinned to an Antigravity model moves to the automatic pick, or shows the first-launch screen when no other subscription can seat it (`firstmateModelPick.ts`).
+A task whose conversation Antigravity holds is not reopened, and the first mate is told to start a follow-up instead (`retiredResumeText`).
+
+A person whose computer, or one of whose computers that run work, holds a saved Antigravity sign-in gets one card, once ever: Antigravity is off for now, connect another subscription, and the sign-in stays saved (`syncComingSoonCards`).
+Its one action opens Settings → Intelligence.
+A computer that runs work keeps its sign-in there and says only that it holds one (the provider row's `connected`).
+One built before Antigravity went off still lists its Antigravity accounts and models; the home drops them and greys that computer's chip too (`withoutComingSoon`), so nothing routes there before it updates.
+
+The rest of this page is how Antigravity runs when it is on.
+Every test file turns it on (`tests/helpers/comingSoonRuns.ts`), and a journey of its code sets `INFINITARY_COMING_SOON_RUNS=1` for an unpackaged app (`ANTIGRAVITY_ON`, `tests/e2e/agyStandIn.ts`), so that code stays covered; a packaged app never reads it.
+Turning Antigravity back on is taking it off `COMING_SOON_PROVIDER_IDS`.
+
 ## Google's terms
 
 Google's Antigravity terms (`https://antigravity.google/terms`) let another app run Antigravity unchanged, for example as a subagent, which is how Infinitary uses it.

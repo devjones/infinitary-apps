@@ -289,6 +289,7 @@ export default defineConfig({
           isolate: false,
           setupFiles: [
             "./tests/helpers/everyLanguage.ts",
+            "./tests/helpers/comingSoonRuns.ts",
             "./tests/helpers/pureProject.ts",
             "./tests/helpers/scratchDirCleanup.ts",
             "./tests/helpers/waitWindow.ts",
@@ -305,6 +306,7 @@ export default defineConfig({
           isolate: false,
           setupFiles: [
             "./tests/helpers/everyLanguage.ts",
+            "./tests/helpers/comingSoonRuns.ts",
             "./tests/helpers/pureProject.ts",
             "./tests/helpers/statementCheck.ts",
             "./tests/helpers/scratchDirCleanup.ts",
@@ -321,6 +323,7 @@ export default defineConfig({
           isolate: true,
           setupFiles: [
             "./tests/helpers/everyLanguage.ts",
+            "./tests/helpers/comingSoonRuns.ts",
             "./tests/helpers/statementCheck.ts",
             "./tests/helpers/scratchDirCleanup.ts",
             "./tests/helpers/waitWindow.ts",
@@ -339,6 +342,7 @@ export default defineConfig({
           isolate: true,
           setupFiles: [
             "./tests/helpers/everyLanguage.ts",
+            "./tests/helpers/comingSoonRuns.ts",
             "./tests/helpers/statementCheck.ts",
             "./tests/helpers/scratchDirCleanup.ts",
             "./tests/helpers/waitWindow.ts",
@@ -378,6 +382,7 @@ export default defineConfig({
           // then each file starts from a fresh page.
           setupFiles: [
             "./tests/helpers/everyLanguage.ts",
+            "./tests/helpers/comingSoonRuns.ts",
             "./tests/browser/loadClock.ts",
             "./tests/browser/freshPageSetup.ts",
           ],
@@ -413,6 +418,7 @@ export default defineConfig({
           isolate: true,
           setupFiles: [
             "./tests/helpers/everyLanguage.ts",
+            "./tests/helpers/comingSoonRuns.ts",
             "./tests/helpers/statementCheck.ts",
             "./tests/helpers/scratchDirCleanup.ts",
             "./tests/helpers/waitWindow.ts",

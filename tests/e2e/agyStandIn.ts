@@ -10,6 +10,14 @@ import { join } from "node:path";
 import type { AgyCommandScenario } from "../helpers/agyCommandStandIn";
 import { scratchDir } from "../helpers/scratchDirs";
 
+/**
+ * The setting that runs Antigravity, off for now for everyone, in a launched
+ * app's core (`readStandIns`, `runComingSoonProviders`), for a journey of its
+ * dormant code. A journey that runs a computer in its own process turns it
+ * on there with `runComingSoonProviders(true)`.
+ */
+export const ANTIGRAVITY_ON = { INFINITARY_COMING_SOON_RUNS: "1" } as const;
+
 /** A stand-in `agy` where the program installs itself, and the log of what it was asked. */
 export function standInAgy(scenario: AgyCommandScenario) {
   const dir = scratchDir("infinitary-agy-stand-in-");

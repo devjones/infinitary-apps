@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "28abd3412a9a3a92"
+    "9a7984d01b26bcd3"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -110,6 +110,13 @@ description: كيف تضيف اشتراكاتك في الذكاء الاصطنا
 لا تسمح شروط Anthropic بمشاركة تسجيل الدخول، وتفترض حدود خططها استخدامًا فرديًا عاديًا.
 
 ## باقة Google AI عبر Antigravity {#your-google-ai-plan-through-antigravity}
+
+أوقف Infinitary ‏Antigravity مؤقتًا، وسيعود قريبًا.
+وحتى ذلك الحين يظهر زر **Antigravity** تحت **إضافة حساب** وفي الشاشة الأولى باهتًا مع **قريبًا**، ولا يعمل شيء على باقة Google AI الخاصة بك.
+إذا كنت قد ربطت Antigravity، فستطلب منك بطاقة أن تربط اشتراكًا آخر، ويفتح زرها **افتح الإعدادات** قسم **الذكاء** في الإعدادات.
+ينتقل نائب القبطان وطاقمك إلى اشتراكاتك الأخرى؛ ولا تستطيع مهمة كانت تعمل على Antigravity أن تكمل من حيث توقفت، لذلك يبدأ نائب القبطان فرد طاقم جديدًا لها.
+يبقى تسجيل دخولك إلى Antigravity محفوظًا، فعندما يعود Antigravity يعمل كما تركته.
+يصف باقي هذا القسم Antigravity كما يعمل عندما يكون مفعّلًا.
 
 إذا كان Antigravity CLI ‏(`agy`) من Google مثبّتًا على حاسوبك، فإن **إضافة حساب** تعرض أيضًا **Antigravity**، ليعمل أفراد طاقمك على نماذج Gemini في باقة Google AI الخاصة بك.
 يشغّل Infinitary ‏Antigravity CLI، وتثبّته Google منفصلًا عن تطبيق Antigravity وبيئة التطوير IDE.
