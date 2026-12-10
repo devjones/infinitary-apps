@@ -20894,12 +20894,13 @@ ${events}` : prompt;
      * The channel is set by this computer's administrator policy
      * (`updateChannel`, docs/managed-policy.md; `policy-locked-values.md`):
      * `channel` is the policy's, no choice changes it, and `sources` are the
-     * policy's sources that set it, each by its kind and where it lives.
+     * policy's sources that set it, each by its kind and where it lives, its
+     * policy addresses among them.
      * `cask` is the Homebrew cask a Homebrew copy follows. Absent with no
      * such policy, and from an older core.
      */
     channelLock: object({
-      sources: array(object({ kind: string().max(64), location: string().max(4096) })).max(128),
+      sources: array(object({ kind: string().max(64), location: string().max(4096) })).max(144),
       cask: string().max(256).optional()
     }).optional()
   });
