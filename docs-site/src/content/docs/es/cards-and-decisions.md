@@ -17,7 +17,7 @@ source:
   "#the-reply-field-and-the-thread":
     "f631f5ce0887530a"
   "#pointing-at-part-of-a-card":
-    "e8a0fea915178768"
+    "259ddacbdc15f2fd"
   "#pointing-at-a-picture":
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
@@ -169,7 +169,8 @@ Una franja al pie de la ventana muestra las teclas activas de cada modo.
 Cada nota espera en el hilo, marcada **Sin enviar**, con **Editar** y **Quitar**.
 **Señalar** se desactiva después de cada nota, así que presiónalo otra vez para la parte siguiente.
 Con dos notas en espera, **Conversar** dice **Enviar 2 notas**, y las envía juntas como una sola respuesta.
-El autor de la tarjeta lee cada nota con la parte que señala.
+El autor de la tarjeta lee cada nota con la parte que señala, y con dónde está dicho en palabras: la opción o la línea que contiene las palabras que elegiste, la pregunta o el encabezado que tienen encima y, en la tarjeta de una automatización, la tarea en cuya fila están.
+Así, una nota sobre una palabra que la tarjeta repite muchas veces llega igualmente a la única pregunta que querías.
 
 ### Señalar un lugar en una imagen {#pointing-at-a-picture}
 
