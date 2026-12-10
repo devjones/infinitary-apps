@@ -68,10 +68,12 @@ export type PlacedSessionLink = {
   inReach(): boolean;
   /** The computer lists the idle form of the detach order (`idle-let-go.md`). */
   takesIdleLetGo(): boolean;
+  /** The computer lists the steer order's `first` (`steer-first.md`). */
+  takesFirstSteer(): boolean;
   /** Brings the record's copy home up to the computer's. */
   copy(): Promise<void>;
   /** What a turn the computer quit in the middle of failed with, in the person's words. */
-  interrupted(retry?: boolean): string;
+  interrupted(): string;
   /** What a prompt's turn whose end never arrived failed with, in the person's words. */
   unheard(): string;
   released(session: PlacedSession): void;
@@ -299,11 +301,34 @@ export class PlacedSession implements ModelSession {
   }
 
   async steer(text: string, images?: SessionImage[], order?: string): Promise<void> {
+    await this.steerThere(text, images, order, false);
+  }
+
+  /**
+   * Ahead of the steers still queued there, on a computer that lists the
+   * steer order's `first`; an older one is sent an ordinary steer.
+   */
+  async steerFirst(text: string, images?: SessionImage[]): Promise<void> {
+    await this.steerThere(text, images, undefined, this.link.takesFirstSteer());
+  }
+
+  private async steerThere(
+    text: string,
+    images: SessionImage[] | undefined,
+    order: string | undefined,
+    first: boolean,
+  ): Promise<void> {
     if (this.disposed) throw new Error(ENDED_TEXT);
-    const asked = this.send(
-      "inf:session:steer",
-      promptOrderArgs(order ?? `steer:${randomUUID()}`, this.link.task, text, images, undefined),
-    ).then(({ delivered }) => {
+    const [args] = promptOrderArgs(
+      order ?? `steer:${randomUUID()}`,
+      this.link.task,
+      text,
+      images,
+      undefined,
+    );
+    const asked = this.send("inf:session:steer", [
+      { ...args, ...(first ? { first: true as const } : {}) },
+    ]).then(({ delivered }) => {
       // No turn ran there to take them: the words are left over, newest
       // last, and the turn's end here gives them back.
       if (!delivered) this.undelivered.push(text);
@@ -448,8 +473,16 @@ export class PlacedSession implements ModelSession {
         // A prompt that joined this continuation finishes with its numbered
         // turn, which also returns any input the client did not read.
         if (this.running?.seen) return;
-        const { interrupted, ...ended } = event;
-        this.emit(interrupted ? { ...ended, error: this.link.interrupted(false) } : ended);
+        // A stop or crash there cut it, as the home's own quit cuts one: no
+        // provider failed it (`continuation-cut.md`).
+        const { interrupted, unexpected, ...ended } = event;
+        if (!interrupted) {
+          this.emit(ended);
+          return;
+        }
+        // Its plain error is for an older home, which reads no cut.
+        const { error: _error, ...cut } = ended;
+        this.emit({ ...cut, cut: true, ...(unexpected ? { unexpected } : {}) });
         return;
       }
       case "model_served":
@@ -640,11 +673,19 @@ export class PlacedSession implements ModelSession {
           ? { type: "continuation_ended", unheard: true, promptUnread: true }
           : event.leftOut
             ? { type: "continuation_ended", leftOut: true, promptUnread: true }
-            : {
-                type: "continuation_ended",
-                ...(error !== undefined && knownFailure === undefined ? { error } : {}),
-                ...(event.promptUnread ? { promptUnread: true } : {}),
-              },
+            : event.outcome === "interrupted" && knownFailure === undefined
+              ? {
+                  // Cut by a stop or crash there, as a continuation's own end is (`continuation-cut.md`).
+                  type: "continuation_ended",
+                  cut: true,
+                  ...(event.unexpected ? { unexpected: true as const } : {}),
+                  ...(event.promptUnread ? { promptUnread: true } : {}),
+                }
+              : {
+                  type: "continuation_ended",
+                  ...(error !== undefined && knownFailure === undefined ? { error } : {}),
+                  ...(event.promptUnread ? { promptUnread: true } : {}),
+                },
       );
   }
 

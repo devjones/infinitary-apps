@@ -118,7 +118,8 @@ One with no project runs in an empty folder of its own, `crewmates/<taskId>/read
 - It writes no file, so its instructions name no evidence, temporary or card body folder: its card bodies go inline.
   It can never open an email's attachment or any other file an integration saves, and the first mate's `unsafe_data_reader` parameter says so, so a request that needs one starts an ordinary task.
 - Each of its cards carries one line, drawn by the app from its task's shape, saying it reads words anyone can write, so a link or request there may come from a stranger (`Card.unsafeData`).
-- It runs only on this computer: another computer's host rebuilds a session with the whole coding set, so the placement keeps it home (`runsOnlyHere`) and a placed session refuses a fenced spec.
+- It runs on a computer that runs work only when that computer lists the `fenced-reader` contract change: the home sends its spec `fenced` there, that computer's own session factories build the same fence, its shell grants none of the app's commands, and its `integrations`, `use_integration` and `web_read` are asked of the home, which answers them under the reader's rules and fences (`inf:work:reader-integrations`, `inf:work:reader-use-integration`, `inf:work:web-read`).
+  Placement keeps it on this computer when it has no project, since only this computer gives it the empty folder (`TaskPlacement.runsOnlyHere`), when its Runs on names a computer without that change, and under Automatic, which never compares computers for it (`TaskPlacement.runsOnFor`); an open of a fenced spec on such a computer, once it is in reach, is refused as behind (`PlacedOpens.open`, `askedSpec`).
 
 ### Web pages
 

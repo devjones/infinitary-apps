@@ -34,6 +34,7 @@ import { RUNS_ON_SOURCE_WORDS, type TaskRunsOn } from "@shared/taskPolicies";
 import type { TaskPlace } from "@shared/tasks";
 import { resolveWorkComputer, takesNoNewWorkWords } from "@shared/workComputer";
 import { ANTIGRAVITY_ON_COMPUTERS } from "../antigravity/placedContract";
+import { contractChange } from "../connection/contractChanges";
 import type { PreparedRouteOptions, RouteOptions, RouteResult, Router } from "../routing/router";
 import type { PiModelRef } from "../routing/routingEngine";
 import { LOCAL_MACHINE_ID, type SessionBinding } from "../session/session";
@@ -45,6 +46,9 @@ import type { PlacementRecord, TaskRuntime } from "./crewRuntime";
 import type { CrewmateComputers } from "./crewSession";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { decideHeld } from "./spentStarts";
+
+/** A computer that builds an unsafe data reader's fence (`fenced-reader.md`). */
+const FENCED_READER = contractChange("fenced-reader");
 
 /** How long a project's next task waits for its computer before the feed says so again. */
 export const PLACED_WAIT_DAY_MS = 24 * 60 * 60 * 1000;
@@ -393,6 +397,15 @@ export class TaskPlacement {
   private runsOnFor(record: PlacementRecord): string | null {
     const own = this.ownRunsOn(record);
     const target = own ? own.deviceId : this.runsOnOf(record);
+    // An unsafe data reader leaves this Mac only for a computer that builds
+    // its fence; Automatic never compares one (docs/agents-reach.md).
+    if (
+      isUnsafeDataReader(record) &&
+      target &&
+      (target === AUTOMATIC_COMPUTER ||
+        this.options.machines?.listsChange?.(target, FENCED_READER) !== true)
+    )
+      return null;
     // A computer whose Can take work is off starts no new task: it starts on
     // this Mac instead. This answer never decides a review's place, since
     // `placementOf` reads the computer recorded for it, its builder's, first.
@@ -405,22 +418,18 @@ export class TaskPlacement {
 
   /**
    * Whether a task only ever runs on this Mac: a repair assessment, an
-   * unsafe data reader, and one whose project can run only here (`runsHereOnly`), or any task where
-   * no computer can run work. A task with no project runs where the captain
-   * asks, and here without a word.
+   * unsafe data reader with no project, and one whose project can run only
+   * here (`runsHereOnly`), or any task where no computer can run work. Any
+   * other task with no project runs where the captain asks, and here
+   * without a word.
    */
   private runsOnlyHere(record: PlacementRecord): boolean {
-    // A folder repair runs where the folder is (INF-549). An unsafe data reader's
-    // fence is built by this computer's session factories, which another
-    // computer's host would not know to build (docs/agents-reach.md).
-    if (
-      !this.options.machines ||
-      isRepairAssessment(record.shape) ||
-      record.shape?.in_place ||
-      record.shape?.unsafe_data_reader
-    )
+    // A folder repair runs where the folder is (INF-549).
+    if (!this.options.machines || isRepairAssessment(record.shape) || record.shape?.in_place)
       return true;
-    if (!record.repoId) return false;
+    // A reader with no project reads an empty folder here; another computer
+    // would seed its copy from its default workspace (docs/agents-reach.md).
+    if (!record.repoId) return isUnsafeDataReader(record);
     const repo = this.options.repos.get(record.repoId);
     return !repo || runsHereOnly(repo) !== null;
   }
@@ -1116,4 +1125,9 @@ export class TaskPlacement {
       await this.host.dispatchQueuedTask(record.id);
     }
   }
+}
+
+/** An unsafe data reader: the first mate's mark on its shape (docs/agents-reach.md). */
+function isUnsafeDataReader(record: PlacementRecord): boolean {
+  return record.shape?.unsafe_data_reader === true;
 }

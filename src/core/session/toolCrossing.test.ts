@@ -187,6 +187,57 @@ describe("a crewmate tool on a computer that runs work", () => {
     expect(heard).toEqual([{ cardId: "card-3f2a", reason: "The release shipped." }]);
   });
 
+  // fenced-reader.md: an unsafe data reader held on a computer that runs work
+  // is served integrations, use_integration and web_read there, each asked of
+  // the home, which answers under the reader's own rules.
+  it("brings a reader's integrations, use_integration and web_read to the home's answers", async () => {
+    const heard: [string, unknown][] = [];
+    const { computer, asked } = crossing(
+      {
+        onIntegrations: async (input) => {
+          heard.push(["integrations", input]);
+          return "linear: list_issues (Asks you), get_issue (Always allowed)";
+        },
+        onUseIntegration: async (input) => {
+          heard.push(["use_integration", input]);
+          return "ENG-412 Sign-in loop on Safari 18: open, assigned to nobody.";
+        },
+        onWebRead: async (input) => {
+          heard.push(["web_read", input]);
+          return "Part 2 of 3: Safari 18 blocks third-party cookies by default.";
+        },
+      },
+      EVERY_CHANGE,
+    );
+    const use = {
+      name: "linear",
+      action: "get_issue",
+      input: { id: "ENG-412" },
+      reason: "Read the issue the reader was asked about",
+    };
+    const page = { url: "https://webkit.org/blog/cookies", part: 2 };
+
+    expect(await computer.onIntegrations?.({ name: "linear" })).toBe(
+      "linear: list_issues (Asks you), get_issue (Always allowed)",
+    );
+    expect(await computer.onUseIntegration?.(use)).toBe(
+      "ENG-412 Sign-in loop on Safari 18: open, assigned to nobody.",
+    );
+    expect(await computer.onWebRead?.(page)).toBe(
+      "Part 2 of 3: Safari 18 blocks third-party cookies by default.",
+    );
+    expect(asked).toEqual([
+      "inf:work:reader-integrations",
+      "inf:work:reader-use-integration",
+      "inf:work:web-read",
+    ]);
+    expect(heard).toEqual([
+      ["integrations", { name: "linear" }],
+      ["use_integration", use],
+      ["web_read", page],
+    ]);
+  });
+
   // followup-build-rows.md, followup-offer.md, report-waits-on.md, tasks-tag.md, tasks-side-effect.md: a home without
   // the change would drop the field and act as if it were never given.
   it("refuses each newly carried field to an older home without asking it", async () => {

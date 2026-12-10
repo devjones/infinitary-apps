@@ -44,6 +44,7 @@ async function world() {
 describeSessionContract({
   name: "Pi, real, against a stub API",
   backend: "pi",
+  steersFirst: true,
   world,
 });
 
