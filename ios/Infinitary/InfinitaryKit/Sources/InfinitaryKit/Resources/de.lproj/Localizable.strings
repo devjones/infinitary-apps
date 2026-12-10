@@ -874,6 +874,8 @@
 "cardRecordYouSaid" = "Du hast gesagt";
 "cardReplyHint" = "noch etwas hinzuzufügen?";
 "cardRequiredActionCrewBrowser" = "Im Browser der Crew erledigen";
+"cardRequiredActionNothingMerged" = "%1$@ wurde ohne Merge geschlossen, daher wird kein Tag ihre Arbeit enthalten.";
+"cardRequiredActionTagFound" = "Das Tag %1$@ enthält die Arbeit, auf die dieser Schritt gewartet hat.";
 "cardRequiredActionWaits" = "%1$@ wartet auf diesen Schritt.";
 "cardRequiredActionsLead" = "Nach dem Zusammenführen musst du …";
 "cardReviewFinding" = "Befund im Review";

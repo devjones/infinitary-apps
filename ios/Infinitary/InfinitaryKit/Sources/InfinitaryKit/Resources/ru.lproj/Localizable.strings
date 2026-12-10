@@ -874,6 +874,8 @@
 "cardRecordYouSaid" = "Вы сказали";
 "cardReplyHint" = "что-нибудь добавить?";
 "cardRequiredActionCrewBrowser" = "Сделать в браузере экипажа";
+"cardRequiredActionNothingMerged" = "Задача «%1$@» закрыта без слияния, поэтому её работа не войдёт ни в один тег.";
+"cardRequiredActionTagFound" = "Тег %1$@ содержит работу, которой ждал этот шаг.";
 "cardRequiredActionWaits" = "Этого шага ждёт задача «%1$@».";
 "cardRequiredActionsLead" = "После слияния вам нужно…";
 "cardReviewFinding" = "Замечание ревью";

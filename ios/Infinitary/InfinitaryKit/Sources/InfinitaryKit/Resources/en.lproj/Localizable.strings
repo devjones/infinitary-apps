@@ -874,6 +874,8 @@
 "cardRecordYouSaid" = "You said";
 "cardReplyHint" = "anything to add?";
 "cardRequiredActionCrewBrowser" = "Do it in the crew's browser";
+"cardRequiredActionNothingMerged" = "%1$@ closed without merging, so no tag will hold its work.";
+"cardRequiredActionTagFound" = "%1$@ holds the work this step waited for.";
 "cardRequiredActionWaits" = "%1$@ waits on this step.";
 "cardRequiredActionsLead" = "After merging, you need to…";
 "cardReviewFinding" = "Review finding";

@@ -927,6 +927,8 @@ object PhoneMessages {
     fun `cardRecordYouSaid`(): String = PhoneWords.format("cardRecordYouSaid", listOf())
     fun `cardReplyHint`(): String = PhoneWords.format("cardReplyHint", listOf())
     fun `cardRequiredActionCrewBrowser`(): String = PhoneWords.format("cardRequiredActionCrewBrowser", listOf())
+    fun `cardRequiredActionNothingMerged`(`task`: String): String = PhoneWords.format("cardRequiredActionNothingMerged", listOf(`task`))
+    fun `cardRequiredActionTagFound`(`tag`: String): String = PhoneWords.format("cardRequiredActionTagFound", listOf(`tag`))
     fun `cardRequiredActionWaits`(`task`: String): String = PhoneWords.format("cardRequiredActionWaits", listOf(`task`))
     fun `cardRequiredActionsLead`(): String = PhoneWords.format("cardRequiredActionsLead", listOf())
     fun `cardReviewFinding`(): String = PhoneWords.format("cardReviewFinding", listOf())

@@ -874,6 +874,8 @@
 "cardRecordYouSaid" = "내가 한 말";
 "cardReplyHint" = "덧붙일 말이 있나요?";
 "cardRequiredActionCrewBrowser" = "선원들의 브라우저에서 하기";
+"cardRequiredActionNothingMerged" = "%1$@ 작업이 병합되지 않고 닫혀서 그 작업을 포함할 태그는 없어요.";
+"cardRequiredActionTagFound" = "태그 %1$@에 이 단계가 기다리던 작업이 포함되어 있어요.";
 "cardRequiredActionWaits" = "%1$@ 작업이 이 단계를 기다리고 있어요.";
 "cardRequiredActionsLead" = "병합한 뒤 해야 할 일…";
 "cardReviewFinding" = "검토에서 발견한 점";

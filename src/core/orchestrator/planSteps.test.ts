@@ -965,25 +965,28 @@ describe("an approved plan's chain", () => {
  */
 describe("a part that waits for an outside event", () => {
   /** A plan whose card declares `parts`, with Automation bound as at home and the outside work it waits for. */
-  async function withAutomation(parts: Record<string, unknown>[]) {
+  async function withAutomation(
+    parts: Record<string, unknown>[],
+    steps: Record<string, unknown>[] = [],
+  ) {
     let scheduler: Scheduler | undefined;
     let store: ScheduleStore | undefined;
     let outside: { id: string; key: string } | undefined;
+    const waitingFor = (declared: Record<string, unknown>) =>
+      declared.waits_for === "outside"
+        ? {
+            ...declared,
+            waits_for: {
+              integration: TASK_EVENTS_ID,
+              event: TASK_CLOSED_EVENT,
+              filter: { task: outside?.key },
+              why: "the runtime library's release",
+            },
+          }
+        : declared;
     const declare = () => ({
-      parts: parts.map((part) =>
-        part.waits_for === "outside"
-          ? {
-              ...part,
-              waits_for: {
-                integration: TASK_EVENTS_ID,
-                event: TASK_CLOSED_EVENT,
-                filter: { task: outside?.key },
-                why: "the runtime library's release",
-              },
-            }
-          : part,
-      ),
-      required_actions: [],
+      ...(parts.length ? { parts: parts.map(waitingFor) } : {}),
+      required_actions: steps.map(waitingFor),
     });
     const h = await plannerWithPlanCard({}, (harness) => {
       const seeded = seedTask(harness.tasks, {
@@ -1268,6 +1271,120 @@ describe("a part that waits for an outside event", () => {
     h.supervisor.intake.dropTask(docs.id, { reason: "the captain dropped it" });
     expect(h.waiting(docs.id)).toEqual([]);
     expect(h.unwatchedWakes()).toEqual([]);
+  });
+  // INF-11057 finding 2, which the captain started: a step for the captain reuses the task's
+  // own waits - "it should reuse the task primitive, then everything would have worked".
+  describe("on a step for the captain", () => {
+    const stepCard = (h: Awaited<ReturnType<typeof withAutomation>>, id: string) =>
+      h.cardStore.listOpen().find((shown) => shown.taskId === id);
+    const RELEASE_STEP = { ...GOOGLE_REQUEST, waits_for: "outside" };
+
+    it("holds a plan step's card until the event comes, then shows it and starts nothing", async () => {
+      const h = await withAutomation([], [RELEASE_STEP]);
+      const started = h.supervisor.startPlan(h.taskId);
+      if ("refused" in started) throw new Error(started.refused);
+      await tick();
+      const [step] = stepsOf(started);
+      if (!step) throw new Error("the plan's step filed no task");
+      expect(started.watched).toEqual([
+        { id: GOOGLE_REQUEST.id, ok: true, text: expect.any(String) },
+      ]);
+      const [rule] = h.waiting(step.id);
+      expect(h.tasks.get(step.id)?.gate).toEqual({
+        kind: "at-time",
+        reason: "the runtime library's release",
+        ref: rule?.id,
+      });
+      h.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
+      await h.supervisor.watch.sweepGates(Date.now());
+      expect(stepCard(h, step.id)).toBeUndefined();
+
+      await h.ship();
+      await h.supervisor.watch.sweepGates(Date.now());
+      const cardId = h.tasks.get(step.id)?.delivery?.captainAction?.cardId;
+      expect(h.tasks.get(step.id)?.gate).toEqual({ kind: "captain", ref: cardId });
+      expect(stepCard(h, step.id)?.title).toBe(GOOGLE_REQUEST.title);
+      expect(h.tasks.get(step.id)).toMatchObject({ status: "open", startedAt: null });
+      expect(h.waiting(step.id)).toEqual([]);
+    });
+
+    it("holds a filed step's card on update_task hold with on_event, and refuses a timed hold", async () => {
+      const h = await withAutomation([], [GOOGLE_REQUEST]);
+      const [step] = stepsOf(h.supervisor.startPlan(h.taskId));
+      if (!step) throw new Error("the plan's step filed no task");
+      h.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
+      await h.supervisor.watch.sweepGates(Date.now());
+      expect(stepCard(h, step.id)?.title).toBe(GOOGLE_REQUEST.title);
+
+      const timed = await h.supervisor.holdRules.hold(step.id, {
+        until: Date.now() + 86_400_000,
+        reason: "the runtime library's release",
+      });
+      expect(timed).toEqual({
+        ok: false,
+        text: `${step.key} is a step for the captain, which no time holds: its card waits for an outside event with hold.on_event, or for a tag with side_effect and moment tag.`,
+      });
+
+      const held = await h.supervisor.holdRules.hold(step.id, {
+        until: Date.now() + 86_400_000,
+        reason: "the runtime library's release",
+        onEvent: h.watched,
+      });
+      expect(held.ok).toBe(true);
+      await h.supervisor.watch.sweepGates(Date.now());
+      expect(stepCard(h, step.id)).toBeUndefined();
+      expect(h.tasks.get(step.id)?.delivery?.captainAction?.state).toBe("blocked");
+
+      await h.ship();
+      await h.supervisor.watch.sweepGates(Date.now());
+      expect(stepCard(h, step.id)?.title).toBe(GOOGLE_REQUEST.title);
+      expect(h.tasks.get(step.id)).toMatchObject({ status: "open", startedAt: null });
+    });
+
+    it("lifts a step's event wait on hold null back to its own card's wait", async () => {
+      const h = await withAutomation([], [RELEASE_STEP]);
+      const [step] = stepsOf(h.supervisor.startPlan(h.taskId));
+      if (!step) throw new Error("the plan's step filed no task");
+      expect(await h.supervisor.holdRules.hold(step.id, null)).toEqual({
+        ok: true,
+        text: `Lifted ${step.key}'s wait for the runtime library's release; its card shows once its other waits clear.`,
+      });
+      const cardId = h.tasks.get(step.id)?.delivery?.captainAction?.cardId;
+      expect(h.tasks.get(step.id)?.gate).toEqual({ kind: "captain", ref: cardId });
+      expect(h.waiting(step.id)).toEqual([]);
+      h.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
+      await h.supervisor.watch.sweepGates(Date.now());
+      expect(stepCard(h, step.id)?.title).toBe(GOOGLE_REQUEST.title);
+    });
+
+    it("refuses a plan card whose step waits for an event Automation cannot watch", async () => {
+      const h = await withAutomation([GUARD_PART]);
+      await expect(
+        h.planCard({
+          parts: [GUARD_PART],
+          required_actions: [
+            {
+              ...GOOGLE_REQUEST,
+              waits_for: { integration: "nowhere", event: "anything", why: "something" },
+            },
+          ],
+        }),
+      ).rejects.toThrow(
+        "step google-request waits for anything from nowhere, which cannot be watched",
+      );
+    });
+
+    it("tells the first mate its step's card waits on a gone watch, naming the card", async () => {
+      const h = await withAutomation([], [RELEASE_STEP]);
+      const [step] = stepsOf(h.supervisor.startPlan(h.taskId));
+      if (!step) throw new Error("the plan's step filed no task");
+      const [rule] = h.waiting(step.id);
+      if (!rule) throw new Error("no rule watches for the step's event");
+      h.scheduler.cancel(rule.id);
+      const gone = h.ops.filter((op) => op.includes("is gone, so nothing will show it"));
+      expect(gone).toHaveLength(1);
+      expect(gone[0]).toContain(`step for the captain ${step.id} ${step.key}`);
+    });
   });
 });
 

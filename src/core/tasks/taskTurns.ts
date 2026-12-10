@@ -14,7 +14,7 @@ import type { TaskEventActor } from "../storage/taskEventStore";
 import type { AppUpdateWait, TaskActivity, TaskRecord } from "../storage/taskRecords";
 import { conversationOf, type TaskSession } from "../storage/taskSessionStore";
 import { promptDigest } from "./crewTranscript";
-import { eventStartWait } from "./queueWait";
+import { eventStartWait, gateAfterEventWait, waitingStep } from "./queueWait";
 import { declaredWorkWait, type WholeAsks } from "./reportEntry";
 import type { RelayedWords } from "./taskOrigin";
 import type { TaskService } from "./taskService";
@@ -479,21 +479,22 @@ export class TaskTurns {
         // An unstarted part's wait for its outside event lifts the same way; its rule goes with it.
         const event = eventStartWait(record);
         if (event) {
-          this.writer.patch(id, { gate: null, updatedAt: at });
+          const gate = gateAfterEventWait(record);
+          this.writer.patch(id, { gate, updatedAt: at });
           this.writer.addEvent({
             taskId: id,
             at,
             actor: "firstmate",
             kind: "status",
             // i18n-exempt: an English timeline note, as a hold's own lines are
-            text: `Its start no longer waits for ${event}`,
-            data: { gate: null },
+            text: `Its ${gate ? "card" : "start"} no longer waits for ${event}`,
+            data: { gate },
             feed: false,
           });
           return {
             ok: true as const,
             // i18n-exempt: a tool answer served to the first mate, not shown to a person
-            text: `Lifted ${name}'s wait for ${event}; it starts once its other waits clear.`,
+            text: `Lifted ${name}'s wait for ${event}; ${gate ? "its card shows" : "it starts"} once its other waits clear.`,
           };
         }
         if (record.status !== "active" || record.gate?.kind !== "at-time")
@@ -969,6 +970,9 @@ function holdRefusal(
   at: number,
 ): string | undefined {
   const name = record.key || record.id;
+  if (waitingStep(record))
+    // i18n-exempt: a tool answer served to the first mate, not shown to a person
+    return `${name} is a step for the captain, which no time holds: its card waits for an outside event with hold.on_event, or for a tag with side_effect and moment tag.`;
   return record.kind !== "work" || record.status !== "active"
     ? `${name} has not started; only a started task is held. A queued task waits on its start instead.`
     : record.backlogSince != null

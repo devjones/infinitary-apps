@@ -874,6 +874,8 @@
 "cardRecordYouSaid" = "Dijiste";
 "cardReplyHint" = "¿algo que agregar?";
 "cardRequiredActionCrewBrowser" = "Hacerlo en el navegador de la tripulación";
+"cardRequiredActionNothingMerged" = "%1$@ se cerró sin fusionarse, así que ningún tag contendrá su trabajo.";
+"cardRequiredActionTagFound" = "El tag %1$@ contiene el trabajo que esperaba este paso.";
 "cardRequiredActionWaits" = "%1$@ espera este paso.";
 "cardRequiredActionsLead" = "Después de fusionar, tienes que…";
 "cardReviewFinding" = "Hallazgo de la revisión";

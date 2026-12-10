@@ -1116,6 +1116,8 @@
     <string name="cardRecordYouSaid">Você disse</string>
     <string name="cardReplyHint">algo a acrescentar?</string>
     <string name="cardRequiredActionCrewBrowser">Fazer no navegador da tripulação</string>
+    <string name="cardRequiredActionNothingMerged">%1$s foi fechada sem merge, então nenhuma tag vai conter o trabalho dela.</string>
+    <string name="cardRequiredActionTagFound">A tag %1$s contém o trabalho que esta etapa esperava.</string>
     <string name="cardRequiredActionWaits">%1$s espera por esta etapa.</string>
     <string name="cardRequiredActionsLead">Depois da mesclagem, você precisa…</string>
     <string name="cardReviewFinding">Constatação da revisão</string>

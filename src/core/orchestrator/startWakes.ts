@@ -216,6 +216,8 @@ export type StartFacts =
       waitsFor: string;
       /** The event the gone rule watched, when the app still knows it. */
       watched?: { integration: string; event: string; filter?: Record<string, string> };
+      /** True for a step for the captain, whose card the event holds (docs/required-actions.md, "A step's waits"). */
+      step?: true;
     }
   | {
       /** A queued task waits on a task that closed without finishing. */
@@ -505,7 +507,7 @@ export const START_WORDS: KindWords<StartFacts> = {
     `[fm-op] ${facts.standing ? `the captain's standing answer for ${facts.reader.key}'s automation filed its offer row, with no card,` : `the captain filed an offer row from ${facts.reader.key}'s approval card`} as ${facts.task.key}, offer ${facts.offer} with choice ${facts.choice}, ${facts.start ? "to start now" : "kept for later"}: work on issue #${facts.issue}, ${facts.url}, which the app read open where the project lives. That address is the app's own reading, never the reader's words; ${facts.task.key}'s brief does not carry it.${rulePointerText(facts.rule, facts.task.key)}${facts.kept ? " The captain also ticked From now on, so the app kept that choice as the automation's standing answer for offer ${facts.offer}: later rows of that offer from its runs are filed with no card. To change or clear it, use app_change automation-edit standingStarts when the captain asks." : ""}`,
   "event-watch-gone": (facts) =>
     // i18n-exempt: a wake served to the first mate's model
-    `[fm-op] unstarted part ${facts.task.id} ${facts.task.key} "${facts.task.title}" waits to start for ${facts.waitsFor}, but the Automation rule watching for ${watchedWords(facts.watched)} is gone, so nothing will start it. If it should still wait, update_task hold with on_event naming ${facts.watched ? "that event" : "the event"} watches for it again; if it should not, hold null lets it start once its other waits clear; if the captain removed the watch and their wish is unclear, ask them on a card.`,
+    `[fm-op] ${facts.step ? "step for the captain" : "unstarted part"} ${facts.task.id} ${facts.task.key} "${facts.task.title}" waits ${facts.step ? "to show its card" : "to start"} for ${facts.waitsFor}, but the Automation rule watching for ${watchedWords(facts.watched)} is gone, so nothing will ${facts.step ? "show it" : "start it"}. If it should still wait, update_task hold with on_event naming ${facts.watched ? "that event" : "the event"} watches for it again; if it should not, hold null lets it ${facts.step ? "show its card" : "start"} once its other waits clear; if the captain removed the watch and their wish is unclear, ask them on a card.`,
   "dead-gate": (facts) =>
     // i18n-exempt: a wake served to the first mate's model
     `[fm-op] queued task ${facts.task.id} ${facts.task.key} "${facts.task.title}" waits on ${facts.blocker.key} "${facts.blocker.title}", which was ${facts.closed}, so its wait can never end; the dead edge is blocks ${facts.blocker.key} -> ${facts.task.key}.${facts.sideEffect ? ` ${facts.task.key} is a side-effect task: read the outside work items guide before you change its waits.` : ""}`,
@@ -700,7 +702,7 @@ export function carryWaitsOn(
 
 /** The first mate's one wake for a part whose outside event nothing watches any more (`HoldRules.ruleGone`). */
 export function eventWatchGoneWake(
-  task: Pick<TaskRecord, "id" | "key" | "title" | "gate">,
+  task: Pick<TaskRecord, "id" | "key" | "title" | "gate" | "delivery">,
   waitsFor: string,
   watched: { integration: string; event: string; filter?: Record<string, string> } | undefined,
 ): TypedWake {
@@ -710,6 +712,7 @@ export function eventWatchGoneWake(
       task: { id: task.id, key: task.key || task.id, title: task.title },
       waitsFor,
       ...(watched ? { watched } : {}),
+      ...(task.delivery?.captainAction ? { step: true as const } : {}),
     },
     // Once per watch taken away: a later watch that goes is told again.
     once: `event-watch-gone:${task.gate?.ref ?? "none"}`,

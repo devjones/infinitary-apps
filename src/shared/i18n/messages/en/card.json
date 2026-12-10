@@ -435,6 +435,8 @@
   "cardRecordYouSaid": "You said",
   "cardReplyHint": "anything to add?",
   "cardRequiredActionCrewBrowser": "Do it in the crew's browser",
+  "cardRequiredActionNothingMerged": "{task} closed without merging, so no tag will hold its work.",
+  "cardRequiredActionTagFound": "{tag} holds the work this step waited for.",
   "cardRequiredActionWaits": "{task} waits on this step.",
   "cardRequiredActionsLead": "After merging, you need to…",
   "cardReviewFinding": "Review finding",

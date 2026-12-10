@@ -33821,6 +33821,70 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Do it in the crew's browser`;
   }
+  function cardRequiredActionNothingMerged(input2) {
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُغلقت ${task} دون دمج، لذا لن يتضمن أي وسم عملها.`;
+      case "de":
+        return `${task} wurde ohne Merge geschlossen, daher wird kein Tag ihre Arbeit enthalten.`;
+      case "es":
+        return `${task} se cerró sin fusionarse, así que ningún tag contendrá su trabajo.`;
+      case "fr":
+        return `${task} s'est fermée sans fusion, donc aucun tag ne contiendra son travail.`;
+      case "ja":
+        return `${task} はマージされずに閉じたため、その作業を含むタグはできません。`;
+      case "ko":
+        return `${task} 작업이 병합되지 않고 닫혀서 그 작업을 포함할 태그는 없어요.`;
+      case "pt-BR":
+        return `${task} foi fechada sem merge, então nenhuma tag vai conter o trabalho dela.`;
+      case "ru":
+        return `Задача «${task}» закрыта без слияния, поэтому её работа не войдёт ни в один тег.`;
+      case "vi":
+        return `${task} đã đóng mà không được hợp nhất, nên sẽ không có tag nào chứa công việc của nó.`;
+      case "zh-Hans":
+        return `${task} 未合并就已关闭，因此不会有标签包含它的工作。`;
+      case "zh-Hant":
+        return `${task} 未合併就已關閉，因此不會有標籤包含它的工作。`;
+      case "en-XA":
+        return `[${task} çļöšéð ŵîţĥöûţ ɱéŕĝîñĝ, šö ñö ţáĝ ŵîļļ ĥöļð îţš ŵöŕķ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${task}‮ closed without merging, so no tag will hold its work.‬`;
+    }
+    return `${task} closed without merging, so no tag will hold its work.`;
+  }
+  function cardRequiredActionTagFound(input2) {
+    const tag = input2.tag;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يتضمن الوسم ${tag} العمل الذي انتظرته هذه الخطوة.`;
+      case "de":
+        return `Das Tag ${tag} enthält die Arbeit, auf die dieser Schritt gewartet hat.`;
+      case "es":
+        return `El tag ${tag} contiene el trabajo que esperaba este paso.`;
+      case "fr":
+        return `Le tag ${tag} contient le travail qu'attendait cette étape.`;
+      case "ja":
+        return `タグ ${tag} に、このステップが待っていた作業が含まれています。`;
+      case "ko":
+        return `태그 ${tag}에 이 단계가 기다리던 작업이 포함되어 있어요.`;
+      case "pt-BR":
+        return `A tag ${tag} contém o trabalho que esta etapa esperava.`;
+      case "ru":
+        return `Тег ${tag} содержит работу, которой ждал этот шаг.`;
+      case "vi":
+        return `Tag ${tag} đã chứa công việc mà bước này chờ.`;
+      case "zh-Hans":
+        return `标签 ${tag} 已包含此步骤等待的工作。`;
+      case "zh-Hant":
+        return `標籤 ${tag} 已包含此步驟等待的工作。`;
+      case "en-XA":
+        return `[${tag} ĥöļðš ţĥé ŵöŕķ ţĥîš šţéþ ŵáîţéð ƒöŕ. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${tag}‮ holds the work this step waited for.‬`;
+    }
+    return `${tag} holds the work this step waited for.`;
+  }
   function cardRequiredActionWaits(input2) {
     const task = input2.task;
     switch (currentLanguage()) {
@@ -196995,6 +197059,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardRecordYouSaid,
     cardReplyHint,
     cardRequiredActionCrewBrowser,
+    cardRequiredActionNothingMerged,
+    cardRequiredActionTagFound,
     cardRequiredActionWaits,
     cardRequiredActionsLead,
     cardReviewFinding,
@@ -202615,6 +202681,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardRecordYouSaid": [],
     "cardReplyHint": [],
     "cardRequiredActionCrewBrowser": [],
+    "cardRequiredActionNothingMerged": ["task"],
+    "cardRequiredActionTagFound": ["tag"],
     "cardRequiredActionWaits": ["task"],
     "cardRequiredActionsLead": [],
     "cardReviewFinding": [],
@@ -210364,6 +210432,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      */
     moved: number().int().nonnegative().optional()
   });
+  const planEventSchema = object({
+    integration: string().trim().min(1).max(100),
+    event: string().trim().min(1).max(100),
+    filter: record(string(), string().max(500)).optional(),
+    why: string().trim().min(1).max(120)
+  });
   const whyOnlyYou = string().trim().min(1).max(100).regex(/^[^\r\n\u2028\u2029]+$/);
   const requiredActionWhenSchema = object({
     question: string().min(1).max(64),
@@ -210396,11 +210470,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * The host of the website the step is done on, such as play.google.com: its card then offers
      * to hand the step to a task's browser (docs/required-actions.md, "A step on a website").
      */
-    site: string().max(253).regex(/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/).optional()
+    site: string().max(253).regex(/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/).optional(),
+    /**
+     * A plan card's step whose card waits for this outside event too, as a part's start can
+     * (docs/required-actions.md, "A step's waits"); start_plan watches for it.
+     */
+    waits_for: planEventSchema.optional()
   });
   const requiredActionsSchema = array(requiredActionSchema).max(20);
   const newRequiredActionSchema = requiredActionSchema.extend({ whyOnlyYou });
-  array(newRequiredActionSchema.omit({ when: true })).max(20);
+  array(newRequiredActionSchema.omit({ when: true, waits_for: true })).max(20);
   const declarationPrerequisites = requiredActionSchema.shape.prerequisites.default([]);
   array(newRequiredActionSchema.extend({ prerequisites: declarationPrerequisites })).max(20);
   array(requiredActionSchema.extend({ prerequisites: declarationPrerequisites })).max(20);
@@ -210444,7 +210523,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     presentedGeneration: number().int().nonnegative(),
     activatedAt: number(),
     completedAt: number().optional(),
-    cancelledReason: string().optional()
+    cancelledReason: string().optional(),
+    /**
+     * The tag found holding the work a step waited for, kept when its card went up, with the
+     * expression and merges it answered for (`TaskGraph.tagInputs`; docs/required-actions.md,
+     * "A step's waits").
+     */
+    tag: object({ name: string(), inputs: string() }).optional()
   });
   const requiredActionStatusSchema = object({
     cardId: string(),

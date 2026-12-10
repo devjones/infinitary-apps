@@ -874,6 +874,8 @@
 "cardRecordYouSaid" = "قلت";
 "cardReplyHint" = "هل من إضافة؟";
 "cardRequiredActionCrewBrowser" = "نفّذها في متصفح الطاقم";
+"cardRequiredActionNothingMerged" = "أُغلقت %1$@ دون دمج، لذا لن يتضمن أي وسم عملها.";
+"cardRequiredActionTagFound" = "يتضمن الوسم %1$@ العمل الذي انتظرته هذه الخطوة.";
 "cardRequiredActionWaits" = "تنتظر %1$@ هذه الخطوة.";
 "cardRequiredActionsLead" = "بعد الدمج، عليك أن…";
 "cardReviewFinding" = "نتيجة المراجعة";

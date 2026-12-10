@@ -59,12 +59,30 @@ A step's prerequisites may name the plan's parts, which the same write files fir
 A step may carry the same optional `when` as a part (`requiredActionWhenSchema`): the approval leaves out a step whose answer does not match, as it leaves out such a part, and names it, and a part that needed it waits on the parts the step waited on instead, never on the step or the existing tasks the step named (INF-10718, finding 1); `include` files it anyway, and the step's task keeps no `when`.
 A merge card's required action never carries one: emit_card refuses it off a plan card, the first mate's cards refuse it (`refuseStepWhen`), and a change story's steps offer none.
 On a plan that declared parts, `start_plan`'s answer names each filed step no filed part needs, so a step for work the approval left out is read before its card goes up.
-A step's card goes up only once the first mate's turn that started it has ended (`holdStepsForTurn`), and every task blocking it is done (`captainActionReady`); a card already shown when a later link arrives comes back down until that work is done (`holdRequiredAction`), and activating the step again drops only a prerequisite the replaced declaration named, never a link made since.
+A step's card goes up only once the first mate's turn that started it has ended (`holdStepsForTurn`), and every task blocking it is done and its own waits cleared (`captainActionReady`, "A step's waits" below); a card already shown when a later link arrives comes back down until that work is done (`holdRequiredAction`), and activating the step again drops only a prerequisite the replaced declaration named, never a link made since.
 A plan saved for later starts its steps only when the captain starts its saved build, with the first mate's `start_plan` (`docs/task-graph.md`, "An approved plan's chain"), and an abandoned one never does; only a plan, an answer task, takes the call, and a change's required actions still wait for its merge.
 
 A step's own card repeats why only the captain can do it.
 A step's card names the open work that waits on it, one catalog line each (`cardRequiredActionWaits`), and the gate sweep redraws the shown card's body when that work changes, since the pieces are filed after the step's card went up.
 Work that waits only on a step reads as waiting on the captain, as work they stopped does (`waitsOnStopped`, `docs/report-sort.md`), so the first mate is not woken to start it.
+
+## A step's waits
+
+A step is an outside action that waits on work, so it takes the waits a task already has, never a kind of its own (INF-11057, finding 2).
+Its links hold its card as before; besides them it can wait for a tag and for an outside event, and a timed hold is refused, naming those two.
+
+The tag wait is a side-effect task's (`docs/task-graph.md`, "A side-effect task"): while its card waits, shown, put off or waiting on work, the first mate sets `update_task` `side_effect` with `moment` tag and an optional `moment_tag` on it, as on unstarted work.
+Setting it ends a Not now, so the card comes back once the wait clears.
+The tag watcher reads it with every other tag-moment task (`TagWaits.look`), and the card goes up once every task it waits on closed and one matching tag holds their merged work (`stepWaits`, `src/core/tasks/stepWaits.ts`).
+The card then opens with the tag it found, and the step keeps that tag when its card goes up (`keptStepTag`), with the expression and merges it answered for, so a restart before the watcher's next look keeps the card up.
+A wait that was dropped, or waits that all closed with nothing merged, can never be in a tag, so the card comes back at once with a line naming each such wait, and the captain decides; a step with no tag wait keeps the rule above, where a dropped prerequisite never clears.
+
+The event wait is a plan part's (`docs/task-graph.md`, "A part that waits for an outside event"): a plan card's step declares `waits_for` as a part does, and `start_plan` checks it can be watched, files the step and then watches for it (`HoldRules.watchPlanned`); on a step already filed, `update_task` `hold` with `on_event` does the same.
+The step's gate waits with no time and the event's words while its card is held, and the event's rule lifts it back to the step's own captain gate (`gateAfterEventWait`), as `hold` null does; the sweep then shows the card once its links clear too.
+A merge card's step takes no `waits_for`, since only `start_plan` watches one, and its refusal names `hold` for a filed step.
+
+A cleared wait only raises the step's card: a step never starts a crewmate.
+While it waits the step stays under Waiting on you in Tasks.
 
 ## A step on a website
 

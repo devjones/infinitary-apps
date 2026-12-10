@@ -411,6 +411,8 @@
   "cardRecordYouSaid": "你說了",
   "cardReplyHint": "還有要補充的嗎？",
   "cardRequiredActionCrewBrowser": "在船員的瀏覽器中完成",
+  "cardRequiredActionNothingMerged": "{task} 未合併就已關閉，因此不會有標籤包含它的工作。",
+  "cardRequiredActionTagFound": "標籤 {tag} 已包含此步驟等待的工作。",
   "cardRequiredActionWaits": "{task} 正在等待此步驟。",
   "cardRequiredActionsLead": "合併之後，你需要…",
   "cardReviewFinding": "審查發現",

@@ -7,6 +7,7 @@ import type { CardResolution } from "../storage/cardStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import {
   answerPartRefusal,
+  eventWaitRefusal,
   mergedNeedRefusal,
   missingKindRefusal,
   planChainRefusal,
@@ -63,6 +64,14 @@ export function refuseStepWhen(actions: readonly RequiredAction[] | undefined): 
       "shape",
       "a step's when on a task that is not an answer",
     );
+  // Only start_plan watches a declared event; a merge card's step waits for its merge.
+  const waiting = actions?.find((step) => step.waits_for);
+  if (waiting)
+    throw new CardRefusedError(
+      `Card refused: step ${waiting.id} carries waits_for, which only a plan card's step takes, since only start_plan watches for it. Leave waits_for out here; once the step is filed, update_task hold with on_event holds its card.`,
+      "shape",
+      "a step's waits_for on a task that is not an answer",
+    );
 }
 
 /**
@@ -87,6 +96,15 @@ export function checkPlanDeclaration(
   events?: PlanEventCheck,
 ): void {
   if (!isAnswer) refuseStepWhen(input.requiredActions);
+  for (const step of input.requiredActions ?? []) {
+    const unwatched = eventWaitRefusal(
+      events?.eventRefusal ? { events: (event) => events.eventRefusal?.(event) } : {},
+      // i18n-exempt: served only to the model that declared the plan card
+      `step ${step.id}`,
+      step.waits_for,
+    );
+    if (unwatched) throw new CardRefusedError(`Card refused: ${unwatched}`, "shape", unwatched);
+  }
   if (input.planParts === undefined) {
     if (input.requiredActions !== undefined)
       tasks.delivery.validateRequiredActions(taskId, input.requiredActions);
@@ -179,7 +197,7 @@ export function startApprovedPlan(
   );
   // Each part's event rule follows the write, which a rule could not join; its gate held it meanwhile.
   const watched = started.filed.flatMap((entry) =>
-    entry.kind === "part" && entry.event
+    entry.event
       ? [
           {
             id: entry.id,

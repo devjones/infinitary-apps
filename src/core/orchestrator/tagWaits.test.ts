@@ -573,3 +573,114 @@ describe("tag waits read together (INF-7716 Part 1)", () => {
     expect(record && h.tasks.graph.tagStartable(record)).toBe(true);
   });
 });
+
+// INF-11057 finding 2, which the captain started: a step for the captain takes the tag wait a
+// side-effect task already has, and its card names the tag found. On Dec 8 the step to tell an
+// outside reporter a fix shipped was put off with Not now until a stable release, and nothing
+// could bring its card back when one came.
+describe("a step for the captain that waits for a tag (INF-11057 finding 2)", () => {
+  const TELL = "Tell the reporter the fix is in a release";
+
+  /** A step filed from a merged change, shown once and put off with Not now, as on Dec 8. */
+  function putOffStep(h: ReturnType<typeof shop>, waits: string[]) {
+    const source = seedTask(h.tasks, {
+      id: "source",
+      title: "Fix the negative reading",
+      status: "completed",
+      repoId: "shop",
+    });
+    h.tasks.delivery.declareRequiredActions(
+      source.id,
+      {
+        cardId: "card-source-1",
+        offerId: "offer-1",
+        actions: [
+          {
+            id: "tell-reporter",
+            target: "the community chat",
+            title: TELL,
+            consequence: "Until then the reporter does not know the fix shipped.",
+            instructions: ["Reply in the reporter's thread with the release's name."],
+            criterion: "The reporter has the release's name.",
+            prerequisites: waits,
+            completion: { kind: "manual", label: "I told them" },
+          },
+        ],
+      },
+      true,
+    );
+    const row = h.tasks.listOpen().find((record) => record.delivery?.captainAction);
+    if (!row) throw new Error("the required action filed no step");
+    h.tasks.delivery.presentCaptainAction(row.id);
+    h.tasks.delivery.deferCaptainAction(row.id);
+    return row.id;
+  }
+  const shownCard = (h: ReturnType<typeof shop>, id: string) =>
+    h.cardStore.listOpen().find((card) => card.taskId === id);
+  const lookAndSweep = async (h: ReturnType<typeof shop>) => {
+    await h.supervisor.inPlaceWork.tagWaits.look();
+    await h.supervisor.watch.sweepGates(Date.now());
+  };
+
+  it("brings its put-off card back once a matching tag holds the work, naming the tag, and keeps it up across a restart", async () => {
+    const h = shop();
+    h.merge("fix", "Fix the negative reading");
+    const step = putOffStep(h, ["fix"]);
+    h.tasks.updateFields(
+      step,
+      { sideEffect: true, moment: "tag", momentTag: "^v[0-9]+\\.[0-9]+\\.[0-9]+$" },
+      "firstmate",
+    );
+    expect(h.tasks.get(step)?.delivery?.captainAction?.state).toBe("blocked");
+
+    await lookAndSweep(h);
+    expect(shownCard(h, step)).toBeUndefined();
+    h.tag("v0.8.17-alpha.3");
+    await lookAndSweep(h);
+    expect(shownCard(h, step)).toBeUndefined();
+
+    h.tag("v0.8.17");
+    await lookAndSweep(h);
+    const card = shownCard(h, step);
+    expect(card?.title).toBe(TELL);
+    expect(card?.body).toContain(m.cardRequiredActionTagFound({ tag: "v0.8.17" }));
+    // A cleared wait only raises the card: no crewmate starts on a step.
+    expect(h.tasks.get(step)).toMatchObject({ status: "open", startedAt: null });
+    expect(h.crewmate.promptCalls).toEqual([]);
+
+    // A restart forgets the watcher's last look; the step kept the tag it showed.
+    h.tasks.graph.holdTagged(new Map());
+    await h.supervisor.watch.sweepGates(Date.now());
+    expect(shownCard(h, step)?.id).toBe(card?.id);
+    expect(h.tasks.delivery.captainActionReady(step)).toBe(true);
+  });
+
+  it("brings its card back at once, saying why, when the work it waits on never merges", async () => {
+    const h = shop();
+    seedTask(h.tasks, { id: "fix", title: "Fix the negative reading", status: "queued" });
+    const step = putOffStep(h, ["fix"]);
+    h.tasks.updateFields(step, { sideEffect: true, moment: "tag" }, "firstmate");
+    h.tag("v0.8.17");
+    await lookAndSweep(h);
+    expect(shownCard(h, step)).toBeUndefined();
+
+    h.tasks.close("fix", { status: "dropped", reason: "cancelled", actor: "firstmate" });
+    await lookAndSweep(h);
+    expect(shownCard(h, step)?.body).toContain(
+      m.cardRequiredActionNothingMerged({ task: "Fix the negative reading" }),
+    );
+    expect(shownCard(h, step)?.body).not.toContain("holds the work this step waited for");
+  });
+
+  it("is refused on a step the captain already confirmed", () => {
+    const h = shop();
+    h.merge("fix", "Fix the negative reading");
+    const step = putOffStep(h, ["fix"]);
+    const generation = h.tasks.get(step)?.delivery?.captainAction?.generation ?? 0;
+    h.tasks.delivery.presentCaptainAction(step);
+    expect(h.tasks.delivery.completeCaptainAction(step, generation, "confirmed")).toBe(true);
+    expect(() => h.tasks.updateFields(step, { moment: "tag" }, "firstmate")).toThrow(
+      "moment can only change on open work that has not started, or on a step for the captain still waiting.",
+    );
+  });
+});

@@ -1068,6 +1068,8 @@
     <string name="cardRecordYouSaid">You said</string>
     <string name="cardReplyHint">anything to add?</string>
     <string name="cardRequiredActionCrewBrowser">Do it in the crew\'s browser</string>
+    <string name="cardRequiredActionNothingMerged">%1$s closed without merging, so no tag will hold its work.</string>
+    <string name="cardRequiredActionTagFound">%1$s holds the work this step waited for.</string>
     <string name="cardRequiredActionWaits">%1$s waits on this step.</string>
     <string name="cardRequiredActionsLead">After merging, you need to…</string>
     <string name="cardReviewFinding">Review finding</string>

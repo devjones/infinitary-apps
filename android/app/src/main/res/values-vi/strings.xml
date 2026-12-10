@@ -1020,6 +1020,8 @@
     <string name="cardRecordYouSaid">Bạn đã nói</string>
     <string name="cardReplyHint">có gì muốn thêm không?</string>
     <string name="cardRequiredActionCrewBrowser">Làm trong trình duyệt của thủy thủ đoàn</string>
+    <string name="cardRequiredActionNothingMerged">%1$s đã đóng mà không được hợp nhất, nên sẽ không có tag nào chứa công việc của nó.</string>
+    <string name="cardRequiredActionTagFound">Tag %1$s đã chứa công việc mà bước này chờ.</string>
     <string name="cardRequiredActionWaits">%1$s đang chờ bước này.</string>
     <string name="cardRequiredActionsLead">Sau khi gộp, bạn cần…</string>
     <string name="cardReviewFinding">Phát hiện khi rà soát</string>

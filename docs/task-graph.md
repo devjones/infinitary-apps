@@ -201,6 +201,7 @@ A rule that cannot be saved lifts the gate at once and the answer says why, so t
 `update_task hold` with null on an unstarted part lifts its wait for its outside event, and its rule is let go with it; with `on_event` it watches for the named event again under a new rule, with no time, and the hold's reason becomes what the part's row says it waits for.
 Only its rule can lift the gate, which has no time, so when that rule is taken away while the part still waits - deleted in Settings → Automation, cancelled by the first mate, or let go by an older build after a downgrade - the host tells the first mate once, naming the event the rule watched (`HoldRules.ruleGone`; at each start, once Automation is bound and the first mate's wakes are attached, the event the part's plan declared; the `event-watch-gone` wake), and the first mate watches again, lifts the wait or asks the captain.
 A rule is let go when its part closes or its gate stops naming it, as every held task's rule is (`HoldRules.letGo`).
+A plan card's step for the captain takes the same `waits_for`, and its card waits for the event instead of a start (`docs/required-actions.md`, "A step's waits").
 
 ## A side-effect task
 
@@ -225,6 +226,7 @@ A replaced piece's wait moves to its replacement (`TaskService.moveWaits`), as e
 Its optional `side_effect_tag`, set through `moment_tag`, is a regular expression the tag's name must match, such as `^v[0-9]`; one that does not compile, or one on a task whose moment is not `tag`, is refused, and leaving the tag moment clears it.
 Its queue line reads "Waiting for a tag holding X", naming those merges, once nothing else it waits on is unfinished (`queueWaitOf`), and its brief names the expression and asks its crewmate to name the tag.
 A release moment an earlier build saved reads as the tag moment with no expression (`docs/saved-data-compatibility.md`, "Release waits moved to tags").
+A step for the captain takes the same mark, moment and expression while its card waits, and the tag holds its card instead of a start (`docs/required-actions.md`, "A step's waits").
 
 When every wait closed done and none merged, such as a plan never built or a reproduce step that did not reproduce, nothing shipped for the action to tell, so the task stays unstarted instead of starting only to say so (INF-7198's plan, part 3).
 `TaskGraph.nothingMerged` names those waits, the ready query leaves the task out, its row reads neither blocked nor ready, and its queue line reads "Waiting for the first mate's go", so only a start begins it.

@@ -157,6 +157,26 @@ export function answerPartRefusal(
  * every outside event one Automation can watch, and no cycle through parts
  * and steps.
  */
+/**
+ * Why a part's or step's outside event cannot be watched, or undefined
+ * (`HoldRules.eventRefusal`): a step's card waits for one as a part's start does.
+ */
+export function eventWaitRefusal(
+  deps: Pick<Deps, "events">,
+  named: string,
+  event: PlanEvent | undefined,
+): string | undefined {
+  if (!event) return undefined;
+  const unwatched = deps.events
+    ? deps.events(event)
+    : // i18n-exempt: served only to the model that declared or files the chain
+      "Automation is not running, so nothing could watch for it";
+  return unwatched
+    ? // i18n-exempt: served only to the model that declared or files the chain
+      `${named} waits for ${event.event} from ${event.integration}, which cannot be watched: ${unwatched} Name an event the integrations roster lists, with its required filters, or leave waits_for out.`
+    : undefined;
+}
+
 export function planChainRefusal(
   deps: Deps,
   planId: string,
@@ -178,15 +198,9 @@ export function planChainRefusal(
     if (part.repo !== undefined && !resolveRepo(deps.repos, part.repo))
       // i18n-exempt: served only to the model that declared or files the chain
       return `part ${part.id} names project ${part.repo}, which is not a project here; name one by its name or id, or leave repo out for the plan's own.`;
-    if (part.waits_for) {
-      const unwatched = deps.events
-        ? deps.events(part.waits_for)
-        : // i18n-exempt: served only to the model that declared or files the chain
-          "Automation is not running, so nothing could watch for it";
-      if (unwatched)
-        // i18n-exempt: served only to the model that declared or files the chain
-        return `part ${part.id} waits for ${part.waits_for.event} from ${part.waits_for.integration}, which cannot be watched: ${unwatched} Name an event the integrations roster lists, with its required filters, or leave waits_for out.`;
-    }
+    // i18n-exempt: served only to the model that declared or files the chain
+    const unwatched = eventWaitRefusal(deps, `part ${part.id}`, part.waits_for);
+    if (unwatched) return unwatched;
     for (const need of part.needs) {
       // i18n-exempt: served only to the model that declared or files the chain
       if (need.on === part.id) return `part ${part.id} needs itself.`;
@@ -307,17 +321,16 @@ export function resolvePlan(
         // i18n-exempt: served only to the model that declared or files the chain
         refused: `changes names ${change.id}, which the plan card did not declare; it declared ${[...parts.keys(), ...steps.keys()].join(", ")}. A new part needs the captain's word on a card first.`,
       };
-    if (
-      !part &&
-      (change.title ||
-        change.goal ||
-        change.repo ||
-        change.kind ||
-        change.needs ||
-        change.waits_for !== undefined)
-    )
+    if (!part && (change.title || change.goal || change.repo || change.kind || change.needs))
       // i18n-exempt: served only to the model that declared or files the chain
-      return { refused: `changes may only drop or include step ${change.id}.` };
+      return {
+        refused: `changes may only drop or include step ${change.id}, or replace its outside event.`,
+      };
+    const step = steps.get(change.id);
+    if (step && change.waits_for !== undefined) {
+      const { waits_for: _was, ...rest } = step;
+      steps.set(change.id, change.waits_for ? { ...rest, waits_for: change.waits_for } : rest);
+    }
     // i18n-exempt: served only to the model that declared or files the chain
     if (change.drop) dropped.set(change.id, "dropped by the approval's words");
     if (change.include) included.add(change.id);
@@ -530,6 +543,11 @@ export function startPlan(
     resolved.stepNeeds,
   );
   if (refusal) return { refused: refusal };
+  for (const step of resolved.steps) {
+    // i18n-exempt: served only to the model that declared or files the chain
+    const unwatched = eventWaitRefusal(deps, `step ${step.id}`, step.waits_for);
+    if (unwatched) return { refused: unwatched };
+  }
   const partIds = new Set(resolved.parts.map((part) => part.id));
   const careful = input.careful ? [...input.careful] : carefulFromAnswers(chain, input.answers);
   const unknownCareful = careful.find((id) => !chain.parts.some((part) => part.id === id));
@@ -700,7 +718,10 @@ function summary(
     const task = tasks.get(taskId);
     if (!task) return [];
     const waits = tasks.graph.waitingOn(task.id).map((row) => row.key || row.id);
-    const event = parts.get(id)?.waits_for;
+    const event =
+      parts.get(id)?.waits_for ??
+      task.delivery?.captainAction?.requirements.find((requirement) => requirement.action.id === id)
+        ?.action.waits_for;
     return [
       {
         id,

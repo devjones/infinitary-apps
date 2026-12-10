@@ -19,6 +19,7 @@ import type { TaskEventActor } from "../storage/taskEventStore";
 import type { TaskRecord, TaskStore } from "../storage/taskRecords";
 import type { TaskReferenceKind } from "../storage/taskReferenceStore";
 import { refuseApartFromParent } from "./projectMove";
+import { waitingStep } from "./queueWait";
 import { repositoryName } from "./repositoryMove";
 import { TaskGraphRefusal } from "./taskGraph";
 import { MERGE_FROM_BESIDE_BRANCH_FROM, referenceRefusal } from "./taskRelationships";
@@ -251,13 +252,21 @@ export function updateTaskFields(
       // i18n-exempt: a tool answer served to the first mate, not shown to a person
       throw new TaskGraphRefusal("needs_merge can only change on open work that has not started.");
     }
-    if (patch.sideEffect !== undefined && !unstarted) {
+    // A step for the captain is an outside action waiting on work, so it
+    // takes the side-effect task's tag wait while its card waits
+    // (docs/required-actions.md, "A step's waits").
+    const stepWaiting = waitingStep(record);
+    if (patch.sideEffect !== undefined && !unstarted && !stepWaiting) {
       // i18n-exempt: served to the first mate's tool, never shown to a person
-      throw new TaskGraphRefusal("side_effect can only change on open work that has not started.");
+      throw new TaskGraphRefusal(
+        "side_effect can only change on open work that has not started, or on a step for the captain still waiting.",
+      );
     }
-    if (patch.moment !== undefined && !unstarted) {
+    if (patch.moment !== undefined && !unstarted && !stepWaiting) {
       // i18n-exempt: served to the first mate's tool, never shown to a person
-      throw new TaskGraphRefusal("moment can only change on open work that has not started.");
+      throw new TaskGraphRefusal(
+        "moment can only change on open work that has not started, or on a step for the captain still waiting.",
+      );
     }
 
     if (
@@ -639,6 +648,20 @@ export function updateTaskFields(
       }
     }
     if (changes.length === 0) return changes;
+    // A step whose card now waits for a tag leaves Not now's deferral, so the
+    // sweep brings its card back once a tag holds the work
+    // (docs/required-actions.md, "A step's waits").
+    const action = record.delivery?.captainAction;
+    if (
+      stepWaiting &&
+      action &&
+      action.state !== "blocked" &&
+      update.shape?.side_effect &&
+      update.shape.side_effect_moment === "tag"
+    )
+      update.delivery = writer.mergeDelivery(record, {
+        captainAction: { ...action, state: "blocked" },
+      });
     // A reference is read with the shape, so a task gains one before its first.
     if (referenceEdits.some(([, ref]) => ref) && !update.shape && !record.shape)
       update.shape = { kind: "unclear" };

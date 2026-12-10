@@ -2,6 +2,7 @@ import type { Card } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import { said, saidMark } from "@shared/i18n/said";
 import type { CaptainAction } from "@shared/requiredActions";
+import { stepWaits } from "../tasks/stepWaits";
 import type { TaskService } from "../tasks/taskService";
 import { escapeCardText } from "./cardText";
 
@@ -14,6 +15,11 @@ export type RequiredActionProvenance = {
   filedFrom: (sourceId: string) => string;
   /** The open work that waits on the step, by title: a plan's later parts (docs/required-actions.md, "A plan's steps"). */
   waitingOn?: (taskId: string) => string[];
+  /**
+   * How the step's tag wait ended (docs/required-actions.md, "A step's waits"): the tag found
+   * holding the work it waited for, or the titles of the waits no tag will hold.
+   */
+  waitEnded?: (taskId: string) => { tag?: string; unmerged?: string[] };
 };
 
 export function requiredActionProvenance(
@@ -22,6 +28,13 @@ export function requiredActionProvenance(
   return {
     filedFrom: (sourceId) => tasks.get(sourceId)?.key || sourceId,
     waitingOn: (taskId) => tasks.graph.liveWaiters(taskId).map((waiter) => waiter.title),
+    waitEnded: (taskId) => {
+      const waits = stepWaits(tasks.graph, tasks.get(taskId));
+      return {
+        ...(waits.tag ? { tag: waits.tag } : {}),
+        ...(waits.unmerged ? { unmerged: waits.unmerged.map((wait) => wait.title) } : {}),
+      };
+    },
   };
 }
 
@@ -38,6 +51,7 @@ export function requiredActionCard(
   const e = escapeCardText;
   const manual = requirements.every((entry) => entry.action.completion.kind === "manual");
   const site = crewBrowserSite(action);
+  const ended = provenance?.waitEnded?.(taskId);
   return {
     id: action.cardId,
     taskId,
@@ -48,6 +62,14 @@ export function requiredActionCard(
     status: "ready",
     createdAt: now,
     body:
+      (ended?.tag
+        ? `<p>${saidMark(said("cardRequiredActionTagFound", { tag: ended.tag }))}</p>`
+        : "") +
+      (ended?.unmerged ?? [])
+        .map(
+          (title) => `<p>${saidMark(said("cardRequiredActionNothingMerged", { task: title }))}</p>`,
+        )
+        .join("") +
       requirements
         .map(
           ({ action: entry, source, corrections }) =>

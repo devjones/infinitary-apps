@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { type PlanEvent, planEventSchema } from "./planEvent.ts";
 import type { PlanChain } from "./planParts";
 
 const whyOnlyYou = z
@@ -52,6 +53,7 @@ export type RequiredActionShape = {
   completion: z.ZodType<RequiredActionCompletion>;
   when: z.ZodOptional<z.ZodType<RequiredActionWhen>>;
   site: z.ZodOptional<z.ZodString>;
+  waits_for: z.ZodOptional<z.ZodType<PlanEvent>>;
 };
 
 /** Display-only obligations, never executable instructions or permission to run them. */
@@ -80,13 +82,19 @@ export const requiredActionSchema: z.ZodObject<RequiredActionShape, z.core.$stri
     .max(253)
     .regex(/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/)
     .optional(),
+  /**
+   * A plan card's step whose card waits for this outside event too, as a part's start can
+   * (docs/required-actions.md, "A step's waits"); start_plan watches for it.
+   */
+  waits_for: (planEventSchema as z.ZodType<PlanEvent>).optional(),
 });
 export const requiredActionsSchema = z.array(requiredActionSchema).max(20);
 // Kept cards and offers predate the reason; only authors of new steps must supply it.
 const newRequiredActionSchema = requiredActionSchema.extend({ whyOnlyYou });
-// A change story's steps wait for a merge, which reads no answer, so its schema offers no `when`.
+// A change story's steps wait for a merge, which reads no answer and watches no event, so its
+// schema offers no `when` or `waits_for`.
 export const newRequiredActionsSchema = z
-  .array(newRequiredActionSchema.omit({ when: true }))
+  .array(newRequiredActionSchema.omit({ when: true, waits_for: true }))
   .max(20);
 /**
  * What a card's author declares: a step with no prerequisites may leave them out, as a plan's
@@ -170,6 +178,12 @@ export const captainActionSchema = z.object({
   activatedAt: z.number(),
   completedAt: z.number().optional(),
   cancelledReason: z.string().optional(),
+  /**
+   * The tag found holding the work a step waited for, kept when its card went up, with the
+   * expression and merges it answered for (`TaskGraph.tagInputs`; docs/required-actions.md,
+   * "A step's waits").
+   */
+  tag: z.object({ name: z.string(), inputs: z.string() }).optional(),
 });
 export type CaptainAction = z.infer<typeof captainActionSchema>;
 export type RequiredActionOffer = {

@@ -1260,6 +1260,8 @@
     <string name="cardRecordYouSaid">قلت</string>
     <string name="cardReplyHint">هل من إضافة؟</string>
     <string name="cardRequiredActionCrewBrowser">نفّذها في متصفح الطاقم</string>
+    <string name="cardRequiredActionNothingMerged">أُغلقت %1$s دون دمج، لذا لن يتضمن أي وسم عملها.</string>
+    <string name="cardRequiredActionTagFound">يتضمن الوسم %1$s العمل الذي انتظرته هذه الخطوة.</string>
     <string name="cardRequiredActionWaits">تنتظر %1$s هذه الخطوة.</string>
     <string name="cardRequiredActionsLead">بعد الدمج، عليك أن…</string>
     <string name="cardReviewFinding">نتيجة المراجعة</string>

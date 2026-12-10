@@ -874,6 +874,8 @@
 "cardRecordYouSaid" = "Bạn đã nói";
 "cardReplyHint" = "có gì muốn thêm không?";
 "cardRequiredActionCrewBrowser" = "Làm trong trình duyệt của thủy thủ đoàn";
+"cardRequiredActionNothingMerged" = "%1$@ đã đóng mà không được hợp nhất, nên sẽ không có tag nào chứa công việc của nó.";
+"cardRequiredActionTagFound" = "Tag %1$@ đã chứa công việc mà bước này chờ.";
 "cardRequiredActionWaits" = "%1$@ đang chờ bước này.";
 "cardRequiredActionsLead" = "Sau khi gộp, bạn cần…";
 "cardReviewFinding" = "Phát hiện khi rà soát";

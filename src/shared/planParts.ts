@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { type PlanEvent, planEventSchema } from "./planEvent";
 import { isAnswerKind, KINDS_BY_DELIVERABLE } from "./routingPolicy";
 import { TASK_TITLE_MAX } from "./taskTitle";
 
@@ -35,18 +36,7 @@ export const planNeedSchema = z.object({
 });
 export type PlanNeed = z.infer<typeof planNeedSchema>;
 
-/**
- * An outside event a part's start waits for, named as an Automation event
- * rule names one (docs/automation.md, "Events"), such as another project's
- * release; `why` says in a few words what it is, for the part's wait line.
- */
-export const planEventSchema = z.object({
-  integration: z.string().trim().min(1).max(100),
-  event: z.string().trim().min(1).max(100),
-  filter: z.record(z.string(), z.string().max(500)).optional(),
-  why: z.string().trim().min(1).max(120),
-});
-export type PlanEvent = z.infer<typeof planEventSchema>;
+export { type PlanEvent, planEventSchema };
 
 export const PLAN_PART_GOAL_MAX = 2000;
 

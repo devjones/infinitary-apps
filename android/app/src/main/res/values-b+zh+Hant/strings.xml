@@ -1020,6 +1020,8 @@
     <string name="cardRecordYouSaid">你說了</string>
     <string name="cardReplyHint">還有要補充的嗎？</string>
     <string name="cardRequiredActionCrewBrowser">在船員的瀏覽器中完成</string>
+    <string name="cardRequiredActionNothingMerged">%1$s 未合併就已關閉，因此不會有標籤包含它的工作。</string>
+    <string name="cardRequiredActionTagFound">標籤 %1$s 已包含此步驟等待的工作。</string>
     <string name="cardRequiredActionWaits">%1$s 正在等待此步驟。</string>
     <string name="cardRequiredActionsLead">合併之後，你需要…</string>
     <string name="cardReviewFinding">審查發現</string>

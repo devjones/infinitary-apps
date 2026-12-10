@@ -877,6 +877,8 @@
   {"said":{"m":"cardRecordYouSaid"},"words":"You said"},
   {"said":{"m":"cardReplyHint"},"words":"anything to add?"},
   {"said":{"m":"cardRequiredActionCrewBrowser"},"words":"Do it in the crew's browser"},
+  {"said":{"m":"cardRequiredActionNothingMerged","a":{"task":"‹task›"}},"words":"‹task› closed without merging, so no tag will hold its work."},
+  {"said":{"m":"cardRequiredActionTagFound","a":{"tag":"‹tag›"}},"words":"‹tag› holds the work this step waited for."},
   {"said":{"m":"cardRequiredActionWaits","a":{"task":"‹task›"}},"words":"‹task› waits on this step."},
   {"said":{"m":"cardRequiredActionsLead"},"words":"After merging, you need to…"},
   {"said":{"m":"cardReviewFinding"},"words":"Review finding"},

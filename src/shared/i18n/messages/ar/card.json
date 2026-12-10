@@ -531,6 +531,8 @@
   "cardRecordYouSaid": "قلت",
   "cardReplyHint": "هل من إضافة؟",
   "cardRequiredActionCrewBrowser": "نفّذها في متصفح الطاقم",
+  "cardRequiredActionNothingMerged": "أُغلقت {task} دون دمج، لذا لن يتضمن أي وسم عملها.",
+  "cardRequiredActionTagFound": "يتضمن الوسم {tag} العمل الذي انتظرته هذه الخطوة.",
   "cardRequiredActionWaits": "تنتظر {task} هذه الخطوة.",
   "cardRequiredActionsLead": "بعد الدمج، عليك أن…",
   "cardReviewFinding": "نتيجة المراجعة",

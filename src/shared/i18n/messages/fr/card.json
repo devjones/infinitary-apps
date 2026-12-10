@@ -459,6 +459,8 @@
   "cardRecordYouSaid": "Vous avez dit",
   "cardReplyHint": "quelque chose à ajouter ?",
   "cardRequiredActionCrewBrowser": "Le faire dans le navigateur de l’équipage",
+  "cardRequiredActionNothingMerged": "{task} s'est fermée sans fusion, donc aucun tag ne contiendra son travail.",
+  "cardRequiredActionTagFound": "Le tag {tag} contient le travail qu'attendait cette étape.",
   "cardRequiredActionWaits": "{task} attend cette étape.",
   "cardRequiredActionsLead": "Après la fusion, vous devez…",
   "cardReviewFinding": "Constat de la revue",

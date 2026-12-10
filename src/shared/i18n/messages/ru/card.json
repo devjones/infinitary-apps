@@ -483,6 +483,8 @@
   "cardRecordYouSaid": "Вы сказали",
   "cardReplyHint": "что-нибудь добавить?",
   "cardRequiredActionCrewBrowser": "Сделать в браузере экипажа",
+  "cardRequiredActionNothingMerged": "Задача «{task}» закрыта без слияния, поэтому её работа не войдёт ни в один тег.",
+  "cardRequiredActionTagFound": "Тег {tag} содержит работу, которой ждал этот шаг.",
   "cardRequiredActionWaits": "Этого шага ждёт задача «{task}».",
   "cardRequiredActionsLead": "После слияния вам нужно…",
   "cardReviewFinding": "Замечание ревью",

@@ -238,6 +238,7 @@ Every bar is the same length: the app knows the order parts start in, not how lo
 A key under the chart names each mark it draws, and a part that ships a change has its careful review tick in its row; a part that only finds an answer says it changes nothing and has no tick.
 When every part and step starts as soon as you approve the plan, the card lists them without the chart, each with its start, its condition and its careful review tick.
 A step's card comes only once the crew has finished the work the step needs.
+A step can also wait for a release: its card comes back once one of your project's tags holds that work, and names the tag.
 
 The offer and the step’s own card explain why the crew cannot do the step for you.
 After you merge the change or approve the plan, each of these comes back as a card of its own.
