@@ -1277,7 +1277,7 @@ describe("a task that runs on a computer that runs work", () => {
 
   // Intent: guardrail before the placedSessions.ts split (INF-2625's plan): a
   // computer's task browser reaches this Mac's browser owner through
-  // `answer`, said once and never kept, while its events are kept as calls,
+  // `answer`, said once and never kept, while its events but an audit event are kept as calls,
   // and a closed task takes only a saved sign-in copied back as its browser
   // stops (docs/task-browser.md, "On another computer").
   it("hands a computer's task browser to this Mac's browser owner, and a closed task only its sign-in", async () => {
@@ -1355,6 +1355,42 @@ describe("a task that runs on a computer that runs work", () => {
     const dir = crewmatePlacedDir(home.paths, "t-browse");
     const kept = readFileSync(join(dir, "calls.jsonl"), "utf8").trim().split("\n");
     expect(kept.map((line) => JSON.parse(line).channel)).toEqual(["inf:work:browser-event"]);
+    // An audit event, a crewmate's shell command there, is heard each time it
+    // is said and never kept: the call ledger holds no line for it (INF-10843
+    // review, shell-cross-ledger); a repeat keeps its audit id, by which a
+    // collector can drop it (docs/audit-stream.md).
+    const audit = {
+      kind: "audit" as const,
+      event: {
+        id: "aud-7f3a",
+        at: 1_796_862_000_000,
+        task: { id: "t-browse" },
+        role: "crewmate" as const,
+        harness: "pi" as const,
+        name: "shell.command" as const,
+        callId: "toolu_1",
+        command: "pnpm test",
+        folder: ".",
+        success: true,
+        exitCode: 0,
+        durationMs: 412,
+      },
+      computer: { name: "build-pc-7", account: "runner" },
+    };
+    heard.length = 0;
+    for (let repeat = 0; repeat < 2; repeat++)
+      await expect(
+        home.placed.answer(at.deviceId, "inf:work:browser-event", {
+          task: "t-browse",
+          callId: "audit-1",
+          event: audit,
+        }),
+      ).resolves.toEqual({ ok: true });
+    expect(heard).toEqual([
+      ["event", at.deviceId, "t-browse", audit],
+      ["event", at.deviceId, "t-browse", audit],
+    ]);
+    expect(readFileSync(join(dir, "calls.jsonl"), "utf8").trim().split("\n")).toHaveLength(1);
 
     seedTask(home.tasks, {
       id: "t-closed",

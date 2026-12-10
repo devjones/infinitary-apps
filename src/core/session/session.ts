@@ -1,4 +1,5 @@
 import type { CrewApproval } from "@shared/approvalMode";
+import type { ShellAuditBody } from "@shared/auditEvents";
 import type { CutOff } from "@shared/authFailure";
 import type { CrewSpeed, SpeedSelection } from "@shared/crewSpeed";
 import type { FmEvent } from "@shared/events";
@@ -438,6 +439,13 @@ export type ModelSession = {
   modelLabel(): string | undefined;
   isStreaming(): boolean;
   subscribe(listener: (event: SessionEvent) => void): () => void;
+  /**
+   * The shell commands its agent asks for, read from the harness's own view
+   * of each call, for the audit stream alone (`ShellCalls`): in-process
+   * only, never on `subscribe`'s events, which reach windows and phones.
+   * Absent where the harness's own client reports its commands (Claude).
+   */
+  shellCommands?(listener: (body: ShellAuditBody) => void): () => void;
   /**
    * `order` is the durable id of what this prompt delivers - its owner's
    * lane rows - so a conversation held on another computer starts it once

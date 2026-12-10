@@ -247,7 +247,10 @@ describe("an Antigravity crewmate", () => {
     expect(read.dialect).toBe("pi");
     expect(read.sessionId).toBe(session.sessionId);
     expect(sessionToolCalls(read.text, "pi").map((call) => [call.name, call.arguments])).toEqual([
-      ["bash", { command: "pnpm test" }],
+      [
+        "bash",
+        { CommandLine: "pnpm test", WaitMsBeforeAsync: 5000, toolSummary: "Run a shell command" },
+      ],
       ["note_progress", { text: "Tests pass" }],
     ]);
     expect(sessionAssistantLines(read.text, "pi").flatMap((line) => line.texts)).toEqual([

@@ -54,9 +54,16 @@ export type AgyStep =
   | { say: string }
   | { think: string }
   | { tool: { name: string; args: unknown } }
-  | { shell: { command: string; output: string } }
+  /**
+   * A command the program's own `run_command` runs, reported with the input
+   * that tool carries (its `CommandLine`, `WaitMsBeforeAsync` and
+   * `toolSummary`, as the program's saved conversations show it).
+   */
+  | { shell: { command: string; output: string; summary?: string } }
   /** A permission question; with a tool, the one the program names, as its default agent's shell. */
-  | { permission: true | { name: string; kind: string } }
+  | {
+      permission: true | { name: string; kind: string; rawInput?: Record<string, unknown> };
+    }
   | { wait: "cancel" }
   /** Waits for a steer: a prompt sent while this turn runs. */
   | { wait: "steer" }
@@ -505,7 +512,11 @@ async function runTurn(id: number | string, sessionId: string, steps: AgyStep[])
         title: `Run ${step.shell.command}`,
         kind: "execute",
         status: "in_progress",
-        rawInput: { command: step.shell.command },
+        rawInput: {
+          CommandLine: step.shell.command,
+          WaitMsBeforeAsync: 5000,
+          toolSummary: step.shell.summary ?? "Run a shell command",
+        },
       });
       update(sessionId, {
         sessionUpdate: "tool_call_update",

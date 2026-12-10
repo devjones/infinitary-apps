@@ -13,7 +13,7 @@ source:
   "#integrations-you-connect":
     "dd7b886dec3befd4"
   "#your-companys-usage-reporting":
-    "e24a583ce8460231"
+    "d7ded540f0390558"
   "#your-own-usage-reporting":
     "d2c1673e20be1e05"
   "#your-organizations-policy-address":
@@ -92,6 +92,7 @@ Infinitary envoie aussi à cette configuration chaque étape échouée du travai
 Les mots de l’erreur eux-mêmes ne partent que si cette configuration envoie le détail des outils, clés masquées.
 Il envoie aussi à cette configuration chaque page que le navigateur de votre équipage ouvre ou se voit refuser, chaque fichier qu’il télécharge avec sa taille et son empreinte SHA-256, et chaque appel d’intégration avec ce qui l’a autorisé, jamais pendant que vous avez vous-même la main sur le navigateur.
 L’adresse complète d’une page, le nom d’un fichier téléchargé et le détail d’un appel ne partent que si cette configuration envoie le détail des outils, clés masquées ; sinon, seuls le site et les noms partent.
+Il envoie aussi chaque commande shell que votre second ou votre équipage demande, avec la façon dont elle s’est terminée, comme Claude Code envoie les siennes ; la commande complète et le dossier où elle a tourné ne partent que si cette configuration envoie le détail des outils, clés masquées, et sinon seul le nom du programme part.
 Toutes les quelques minutes, il envoie aussi que l’app tourne, avec le nom et le compte de l’ordinateur, sa version et ce que la politique de votre organisation désactive.
 Si cet endroit est injoignable, Infinitary garde sur l’ordinateur ce qu’il enverrait jusqu’à 7 jours, et Réglages → **Utilisation** le précise.
 Réglages → **Général** nomme cet endroit sous **Défini par votre organisation**, et chacun de vos autres ordinateurs envoie ses propres erreurs à la configuration gérée sur lui.
