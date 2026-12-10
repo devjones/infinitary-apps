@@ -6288,7 +6288,9 @@
     <string name="settingsDevicesMatch">مطابقة</string>
     <string name="settingsDevicesMatchNamed">مطابقة %1$s مع هذا الحاسوب</string>
     <string name="settingsDevicesMoveCancel">إلغاء النقل</string>
+    <string name="settingsDevicesMoveCheckAgain">التحقق مرة أخرى</string>
     <string name="settingsDevicesMoveChecking">جارٍ فحص %1$s…</string>
+    <string name="settingsDevicesMoveConnectAgain">أعد ربط %2$s على %1$s.</string>
     <string name="settingsDevicesMoveCouldNot">تعذّر فحص %1$s. حاول مجددًا بعد لحظة.</string>
     <string name="settingsDevicesMoveHereNamed">نقل نائب القبطان إلى %1$s</string>
     <string name="settingsDevicesMoveKeepWaiting">واصل الانتظار</string>
@@ -6308,6 +6310,7 @@
     <string name="settingsDevicesMoveSecretsGoOwn">تنتقل أسرارك أيضًا، مختومة بقفل %1$s الخاص، بعد أن تؤكد على هذا الحاسوب عند «النقل الآن». لدى %1$s أسرار خاصة به، لذا يسألك نائب القبطان هناك أيها يستخدم.</string>
     <string name="settingsDevicesMoveSecretsRefused">لم تؤكد على هذا الحاسوب، لذا يبقى نائب القبطان هنا. اضغط «النقل الآن» لتحاول مجددًا.</string>
     <string name="settingsDevicesMoveSecretsStayClosed">تبقى أسرارك على هذا الحاسوب لأنها غير مفتوحة هنا. افتح الأسرار على هذا الحاسوب قبل أن تضغط «النقل الآن»، فتنتقل معه.</string>
+    <string name="settingsDevicesMoveSecretsStayLocked">تبقى أسرارك على هذا الحاسوب: سلسلة المفاتيح على %1$s مقفلة. افتح قفلها هناك ثم اضغط «التحقق مرة أخرى»، فتنتقل معه.</string>
     <string name="settingsDevicesMoveSecretsStayNoConfirm">تبقى أسرارك على هذا الحاسوب لأنه لا يملك طريقة لتأكيد هويتك. أضفها من جديد على %1$s بعد النقل.</string>
     <string name="settingsDevicesMoveSecretsStayNoLock">تبقى أسرارك على هذا الحاسوب: لا توجد على %1$s سلسلة مفاتيح تحفظها. أضفها من جديد على %1$s بعد النقل.</string>
     <string name="settingsDevicesMoveSecretsStayOlder">تبقى أسرارك على هذا الحاسوب: يعمل على %1$s إصدار أقدم من Infinitary لا يستطيع استلامها. حدّثه هناك قبل النقل، أو أضفها من جديد على %1$s بعده.</string>

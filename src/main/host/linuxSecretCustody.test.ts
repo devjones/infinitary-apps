@@ -55,6 +55,7 @@ for await (const line of createInterface({ input: process.stdin })) {
     : op === "write" ? await custody.write(slot, Buffer.from(bytes, "base64"))
     : op === "setup" ? (await custody.setup()) ?? "ready"
     : op === "offered" ? await custody.keyringPassword.offered()
+    : op === "writable" ? await custody.writable()
     : await custody.keyringPassword.open(Buffer.from(bytes, "base64"), create);
   const shown = typeof result === "object" && result.kind === "value"
     ? { kind: "value", bytes: result.bytes.toString("base64") }
@@ -66,8 +67,9 @@ for await (const line of createInterface({ input: process.stdin })) {
 /** A custody answer as the child sends it: a value travels as base64 text. */
 type Wire = Exclude<CustodyRead, { kind: "value" }> | { kind: "value"; bytes: string };
 
-/** GNOME Keyring's password methods and the setup reading, as the child answers them. */
+/** GNOME Keyring's password methods and the store's own readings, as the child answers them. */
 type KeyringSide = {
+  writes: () => Promise<boolean>;
   lacking: () => Promise<string>;
   offered: () => Promise<boolean>;
   open: (password: string, create: boolean) => Promise<string>;
@@ -206,6 +208,7 @@ async function session(bus: boolean, empty = false): Promise<Session> {
         },
         write: async (slot, bytes) =>
           (await ask({ op: "write", slot, bytes: bytes.toString("base64") })) as CustodyWrite,
+        writes: async () => (await ask({ op: "writable" })) as boolean,
         lacking: async () => (await ask({ op: "setup" })) as string,
         offered: async () => (await ask({ op: "offered" })) as boolean,
         open: async (password, create) =>
@@ -387,6 +390,24 @@ describe.skipIf(!runs)("Linux Secret Service custody", () => {
     await restartKeyring();
     expect(locked()).toBe("(<false>,)");
     expect(await store.read("root")).toEqual({ kind: "value", bytes: root });
+  });
+
+  // Intent: the task goal, a typed fact saying whether the keyring "can write
+  // the move's lock right now, not only whether it can keep one". A locked
+  // keyring reads an item never kept as absent, so only its lock state tells.
+  it("says a locked keyring with no item kept takes none, with no prompt and nothing written", async () => {
+    const { env, home, custody } = await session(true);
+    const store = custody("infinitary-writable-probe");
+    expect(await store.writes()).toBe(true);
+    const keyring = secretService(env);
+    keyring.lock();
+    expect(await store.read("root")).toEqual({ kind: "absent" });
+    expect(await store.writes()).toBe(false);
+    expect(keyring.locked()).toBe("(<true>,)");
+    expect(prompters(home)).toEqual([]);
+    expect(await store.open(KEYRING_PASSWORD, false)).toBe("unlocked");
+    expect(await store.writes()).toBe(true);
+    expect(await store.read("root")).toEqual({ kind: "absent" });
   });
 
   // Intent: INF-10161 - a home with no screen opens or makes GNOME Keyring's

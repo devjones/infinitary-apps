@@ -31,7 +31,7 @@ source:
   "#signed-in-sites":
     "3555cb855578838e"
   "#when-your-first-mate-moves":
-    "eb30b42b53a84d06"
+    "a7e5cf0c796b62a3"
 title: Secrets
 description: Gardez les mots de passe et les clés dont votre équipage a besoin, autorisez chaque utilisation sur une carte et voyez ce qui les a utilisés.
 ---
@@ -279,6 +279,8 @@ Vos appareils qui approuvent suivent aussi, et un Mac que votre second quitte en
 Les décisions enregistrées repartent de zéro sur le nouvel ordinateur.
 Si vous ne confirmez pas, votre second reste où il est.
 Un ordinateur plus ancien, ou qui ne peut pas les garder, n’en reçoit aucun : vos secrets restent alors sur l’ordinateur que votre second quitte, et vous les ajoutez de nouveau sur le nouveau.
+Si le trousseau du nouvel ordinateur est verrouillé, la liste le dit avant le déménagement : déverrouillez-le là-bas et appuyez sur **Vérifier à nouveau**.
+Si vos secrets restent malgré tout, le déménagement nomme chaque intégration Google et MCP à reconnecter sur le nouvel ordinateur.
 
 Un ordinateur qui [garde une copie de votre second](/fr/your-other-computers/#keep-a-copy-on-another-computer) peut aussi garder vos secrets.
 Choisissez **Y garder les Secrets** dans sa liste **Prêt à prendre le relais** dans Réglages → **Appareils**, puis confirmez sur cet ordinateur lui-même.

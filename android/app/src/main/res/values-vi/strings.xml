@@ -5318,7 +5318,9 @@
     <string name="settingsDevicesMatch">Khớp</string>
     <string name="settingsDevicesMatchNamed">Khớp %1$s với máy tính này</string>
     <string name="settingsDevicesMoveCancel">Hủy chuyển</string>
+    <string name="settingsDevicesMoveCheckAgain">Kiểm tra lại</string>
     <string name="settingsDevicesMoveChecking">Đang kiểm tra %1$s…</string>
+    <string name="settingsDevicesMoveConnectAgain">Hãy kết nối lại %2$s trên %1$s.</string>
     <string name="settingsDevicesMoveCouldNot">Không thể kiểm tra %1$s. Hãy thử lại sau giây lát.</string>
     <string name="settingsDevicesMoveHereNamed">Chuyển thuyền phó của bạn sang %1$s</string>
     <string name="settingsDevicesMoveKeepWaiting">Tiếp tục chờ</string>
@@ -5338,6 +5340,7 @@
     <string name="settingsDevicesMoveSecretsGoOwn">Bí mật của bạn sẽ chuyển theo, được niêm phong bằng khóa riêng của %1$s, ngay khi bạn xác nhận trên máy tính này ở bước Chuyển ngay. %1$s có sẵn Bí mật riêng, nên thuyền phó ở đó sẽ hỏi nên dùng bộ nào.</string>
     <string name="settingsDevicesMoveSecretsRefused">Bạn chưa xác nhận trên máy tính này nên thuyền phó vẫn ở lại đây. Nhấn Chuyển ngay để thử lại.</string>
     <string name="settingsDevicesMoveSecretsStayClosed">Bí mật của bạn sẽ ở lại máy tính này vì chúng hiện chưa được mở ở đây. Hãy mở Bí mật trên máy tính này trước khi nhấn Chuyển ngay để chúng chuyển theo.</string>
+    <string name="settingsDevicesMoveSecretsStayLocked">Bí mật của bạn sẽ ở lại máy tính này: chuỗi khóa trên %1$s đang bị khóa. Hãy mở khóa trên máy đó rồi nhấn Kiểm tra lại, và chúng sẽ chuyển theo.</string>
     <string name="settingsDevicesMoveSecretsStayNoConfirm">Bí mật của bạn sẽ ở lại máy tính này vì máy không có cách xác nhận bạn. Hãy thêm lại chúng trên %1$s sau khi chuyển.</string>
     <string name="settingsDevicesMoveSecretsStayNoLock">Bí mật của bạn sẽ ở lại máy tính này: %1$s không có chuỗi khóa để lưu chúng. Hãy thêm lại chúng trên %1$s sau khi chuyển.</string>
     <string name="settingsDevicesMoveSecretsStayOlder">Bí mật của bạn sẽ ở lại máy tính này: %1$s đang chạy phiên bản Infinitary cũ hơn nên không nhận được chúng. Hãy cập nhật ở đó trước khi chuyển, hoặc thêm lại chúng trên %1$s sau.</string>

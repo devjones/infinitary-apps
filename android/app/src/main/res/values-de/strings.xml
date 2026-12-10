@@ -5512,7 +5512,9 @@
     <string name="settingsDevicesMatch">Angleichen</string>
     <string name="settingsDevicesMatchNamed">%1$s an diesen Computer angleichen</string>
     <string name="settingsDevicesMoveCancel">Umzug abbrechen</string>
+    <string name="settingsDevicesMoveCheckAgain">Erneut prüfen</string>
     <string name="settingsDevicesMoveChecking">%1$s wird geprüft…</string>
+    <string name="settingsDevicesMoveConnectAgain">Verbinde %2$s auf %1$s erneut.</string>
     <string name="settingsDevicesMoveCouldNot">%1$s konnte nicht geprüft werden. Versuch es gleich noch einmal.</string>
     <string name="settingsDevicesMoveHereNamed">Deinen ersten Offizier auf %1$s umziehen</string>
     <string name="settingsDevicesMoveKeepWaiting">Weiter warten</string>
@@ -5532,6 +5534,7 @@
     <string name="settingsDevicesMoveSecretsGoOwn">Deine Geheimnisse ziehen mit, versiegelt mit dem eigenen Schloss von %1$s, sobald du auf diesem Computer bei „Jetzt umziehen“ bestätigst. %1$s hat eigene Geheimnisse, also fragt dein erster Offizier dort, welche er verwenden soll.</string>
     <string name="settingsDevicesMoveSecretsRefused">Du hast auf diesem Computer nicht bestätigt, also bleibt dein erster Offizier hier. Wähle „Jetzt umziehen“, um es noch einmal zu versuchen.</string>
     <string name="settingsDevicesMoveSecretsStayClosed">Deine Geheimnisse bleiben auf diesem Computer, weil sie hier nicht geöffnet sind. Öffne Geheimnisse auf diesem Computer, bevor du „Jetzt umziehen“ wählst, dann ziehen sie mit.</string>
+    <string name="settingsDevicesMoveSecretsStayLocked">Deine Geheimnisse bleiben auf diesem Computer: Der Schlüsselbund auf %1$s ist gesperrt. Entsperre ihn dort und wähle „Erneut prüfen“, dann ziehen sie mit.</string>
     <string name="settingsDevicesMoveSecretsStayNoConfirm">Deine Geheimnisse bleiben auf diesem Computer, weil er dich nicht bestätigen kann. Füge sie nach dem Umzug auf %1$s erneut hinzu.</string>
     <string name="settingsDevicesMoveSecretsStayNoLock">Deine Geheimnisse bleiben auf diesem Computer: %1$s hat keinen Schlüsselbund, der sie aufbewahren kann. Füge sie nach dem Umzug auf %1$s erneut hinzu.</string>
     <string name="settingsDevicesMoveSecretsStayOlder">Deine Geheimnisse bleiben auf diesem Computer: Auf %1$s läuft ein älteres Infinitary, das sie nicht übernehmen kann. Aktualisiere es dort vor dem Umzug oder füge sie danach auf %1$s erneut hinzu.</string>

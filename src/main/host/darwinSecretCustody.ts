@@ -46,7 +46,13 @@ export type DarwinCustodyApi = {
   write(service: string, account: string, bytes: Buffer): number;
   /** Deletes the item; errSecItemNotFound when there is none. */
   remove(service: string, account: string): number;
+  /** The keychain's own state bits (`SecKeychainStatus`), read without a prompt. */
+  state(): { status: number; flags: number };
 };
+
+/** `kSecUnlockStateStatus` and `kSecWritePermStatus`: unlocked, and takes a write. */
+const SEC_UNLOCKED = 1;
+const SEC_WRITE_PERMITTED = 4;
 
 export type DarwinCustodyOptions = {
   /** One service per app flavor (`SECRETS_CUSTODY_NAMES`): the dev bundle never reads the release root. */
@@ -111,6 +117,17 @@ export function createDarwinSecretCustody(
           return "unavailable";
         } finally {
           encoded.fill(0);
+        }
+      }),
+    writable: (): Promise<boolean> =>
+      inKeychainTurn(() => {
+        if (!api) return false;
+        try {
+          const { status, flags } = api.state();
+          const open = SEC_UNLOCKED | SEC_WRITE_PERMITTED;
+          return status === SEC_SUCCESS && (flags & open) === open;
+        } catch {
+          return false;
         }
       }),
     remove: (slot: CustodySlot): Promise<CustodyRemove> =>
@@ -180,6 +197,10 @@ function bindKeychain(keychainPath?: string): DarwinCustodyApi {
   const freeContent = security.func("SecKeychainItemFreeContent", "int32", ["void *", "void *"]);
   const deleteItem = security.func("SecKeychainItemDelete", "int32", ["void *"]);
   const setInteraction = security.func("SecKeychainSetUserInteractionAllowed", "int32", ["uint8"]);
+  const getStatus = security.func("SecKeychainGetStatus", "int32", [
+    "void *",
+    koffi.out(koffi.pointer("uint32")),
+  ]);
   const cfRelease = coreFoundation.func("CFRelease", "void", ["void *"]);
 
   // null is the default search list; the app and the probe name a file.
@@ -221,6 +242,11 @@ function bindKeychain(keychainPath?: string): DarwinCustodyApi {
   };
 
   return {
+    state: () => {
+      const flags = [0];
+      const status = getStatus(keychain, flags) as number;
+      return { status, flags: Number(flags[0]) };
+    },
     setUserInteractionAllowed: (allowed) => {
       setInteraction(allowed ? 1 : 0);
     },

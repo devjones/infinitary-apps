@@ -5706,7 +5706,9 @@
     <string name="settingsDevicesMatch">Igualar</string>
     <string name="settingsDevicesMatchNamed">Igualar %1$s con este ordenador</string>
     <string name="settingsDevicesMoveCancel">Cancelar la mudanza</string>
+    <string name="settingsDevicesMoveCheckAgain">Comprobar de nuevo</string>
     <string name="settingsDevicesMoveChecking">Comprobando %1$s…</string>
+    <string name="settingsDevicesMoveConnectAgain">Vuelve a conectar %2$s en %1$s.</string>
     <string name="settingsDevicesMoveCouldNot">No se pudo comprobar %1$s. Vuelve a intentarlo en un momento.</string>
     <string name="settingsDevicesMoveHereNamed">Mudar tu primer oficial a %1$s</string>
     <string name="settingsDevicesMoveKeepWaiting">Seguir esperando</string>
@@ -5726,6 +5728,7 @@
     <string name="settingsDevicesMoveSecretsGoOwn">Tus Secretos se mudan también, sellados con el propio candado de %1$s, cuando confirmes en esta computadora al pulsar Mudar ahora. %1$s tiene Secretos propios, así que tu primer oficial allí te pregunta cuáles usar.</string>
     <string name="settingsDevicesMoveSecretsRefused">No confirmaste en esta computadora, así que tu primer oficial se queda aquí. Pulsa Mudar ahora para intentarlo de nuevo.</string>
     <string name="settingsDevicesMoveSecretsStayClosed">Tus Secretos se quedan en esta computadora porque no están abiertos aquí. Abre Secretos en esta computadora antes de pulsar Mudar ahora y se irán con él.</string>
+    <string name="settingsDevicesMoveSecretsStayLocked">Tus Secretos se quedan en esta computadora: el llavero de %1$s está bloqueado. Desbloquéalo allí, pulsa Comprobar de nuevo y se irán con él.</string>
     <string name="settingsDevicesMoveSecretsStayNoConfirm">Tus Secretos se quedan en esta computadora porque no tiene forma de confirmar que eres tú. Vuelve a añadirlos en %1$s después de la mudanza.</string>
     <string name="settingsDevicesMoveSecretsStayNoLock">Tus Secretos se quedan en esta computadora: %1$s no tiene un llavero donde guardarlos. Vuelve a añadirlos en %1$s después de la mudanza.</string>
     <string name="settingsDevicesMoveSecretsStayOlder">Tus Secretos se quedan en esta computadora: %1$s tiene un Infinitary más antiguo que no puede recibirlos. Actualízalo allí antes de la mudanza, o vuelve a añadirlos en %1$s después.</string>

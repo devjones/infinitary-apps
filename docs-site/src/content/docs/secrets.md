@@ -246,6 +246,8 @@ Your approving devices go along too, and a Mac your first mate leaves becomes on
 Saved choices start empty on the new computer.
 If you do not confirm, your first mate stays where it is.
 An older computer, or one that cannot keep them, gets none: your secrets then stay on the computer your first mate leaves, and you add them again on the new one.
+If the new computer's keychain is locked, the list says so before you move: unlock it there and press **Check again**.
+When your secrets stay after all, the move names each Google and MCP integration to connect again on the new computer.
 
 A computer that [keeps a copy of your first mate](/your-other-computers/#keep-a-copy-on-another-computer) can keep your secrets too.
 Choose **Keep Secrets there** in its **Ready to take over** list in Settings → **Devices**, then confirm on that computer itself.

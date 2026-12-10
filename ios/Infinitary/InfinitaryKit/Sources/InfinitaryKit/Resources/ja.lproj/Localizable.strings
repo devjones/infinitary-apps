@@ -4734,7 +4734,9 @@
 "settingsDevicesMatch" = "合わせる";
 "settingsDevicesMatchNamed" = "%1$@ をこのコンピュータに合わせる";
 "settingsDevicesMoveCancel" = "移動をキャンセル";
+"settingsDevicesMoveCheckAgain" = "もう一度確認";
 "settingsDevicesMoveChecking" = "%1$@ を確認しています…";
+"settingsDevicesMoveConnectAgain" = "%1$@ で %2$@ をもう一度接続してください。";
 "settingsDevicesMoveCouldNot" = "%1$@ を確認できませんでした。少ししてからもう一度お試しください。";
 "settingsDevicesMoveHereNamed" = "一等航海士を %1$@ へ移す";
 "settingsDevicesMoveKeepWaiting" = "待ち続ける";
@@ -4754,6 +4756,7 @@
 "settingsDevicesMoveSecretsGoOwn" = "「今すぐ移す」でこのコンピューターで確認すると、シークレットも %1$@ 自身の鍵で封をして一緒に移ります。%1$@ には独自のシークレットがあるため、そこで一等航海士がどちらを使うか尋ねます。";
 "settingsDevicesMoveSecretsRefused" = "このコンピューターで確認しなかったため、一等航海士はここに残ります。もう一度試すには「今すぐ移す」を押してください。";
 "settingsDevicesMoveSecretsStayClosed" = "シークレットはここで開かれていないため、このコンピューターに残ります。「今すぐ移す」を押す前にこのコンピューターでシークレットを開くと、一緒に移ります。";
+"settingsDevicesMoveSecretsStayLocked" = "シークレットはこのコンピューターに残ります。%1$@ のキーチェーンがロックされています。%1$@ でロックを解除して「もう一度確認」を押すと、一緒に移ります。";
 "settingsDevicesMoveSecretsStayNoConfirm" = "このコンピューターには本人確認の手段がないため、シークレットはここに残ります。移した後に %1$@ でもう一度追加してください。";
 "settingsDevicesMoveSecretsStayNoLock" = "シークレットはこのコンピューターに残ります。%1$@ には保管できるキーチェーンがありません。移した後に %1$@ でもう一度追加してください。";
 "settingsDevicesMoveSecretsStayOlder" = "シークレットはこのコンピューターに残ります。%1$@ の Infinitary は古く、受け取れません。移す前にそちらで更新するか、移した後に %1$@ でもう一度追加してください。";

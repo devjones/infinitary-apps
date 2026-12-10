@@ -5318,7 +5318,9 @@
     <string name="settingsDevicesMatch">对齐</string>
     <string name="settingsDevicesMatchNamed">让 %1$s 与这台电脑对齐</string>
     <string name="settingsDevicesMoveCancel">取消搬移</string>
+    <string name="settingsDevicesMoveCheckAgain">再次检查</string>
     <string name="settingsDevicesMoveChecking">正在检查 %1$s…</string>
+    <string name="settingsDevicesMoveConnectAgain">请在 %1$s 上重新连接 %2$s。</string>
     <string name="settingsDevicesMoveCouldNot">无法检查 %1$s。请稍后再试。</string>
     <string name="settingsDevicesMoveHereNamed">把你的大副搬到 %1$s</string>
     <string name="settingsDevicesMoveKeepWaiting">继续等待</string>
@@ -5338,6 +5340,7 @@
     <string name="settingsDevicesMoveSecretsGoOwn">你在这台电脑上点“立即搬移”并确认后，你的机密也会一起搬过去，用 %1$s 自己的锁密封。%1$s 有它自己的机密，所以那里的大副会问你用哪一套。</string>
     <string name="settingsDevicesMoveSecretsRefused">你没有在这台电脑上确认，所以你的大副留在这里。按“立即搬移”可以再试一次。</string>
     <string name="settingsDevicesMoveSecretsStayClosed">你的机密会留在这台电脑上，因为它们在这里没有打开。在按“立即搬移”之前先在这台电脑上打开机密，它们就会一起过去。</string>
+    <string name="settingsDevicesMoveSecretsStayLocked">你的机密会留在这台电脑上：%1$s 的钥匙串已锁定。在那台电脑上解锁后按“再次检查”，它们就会一起过去。</string>
     <string name="settingsDevicesMoveSecretsStayNoConfirm">你的机密会留在这台电脑上，因为它无法确认你的身份。请在搬移后在 %1$s 上重新添加。</string>
     <string name="settingsDevicesMoveSecretsStayNoLock">你的机密会留在这台电脑上：%1$s 没有可保存它们的钥匙串。请在搬移后在 %1$s 上重新添加。</string>
     <string name="settingsDevicesMoveSecretsStayOlder">你的机密会留在这台电脑上：%1$s 运行的 Infinitary 版本较旧，无法接收它们。请在搬移前在那里更新，或在搬移后在 %1$s 上重新添加。</string>

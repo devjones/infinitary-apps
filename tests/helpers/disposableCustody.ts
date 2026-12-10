@@ -49,6 +49,9 @@ export function disposableCustody(): DisposableCustody {
     async setup() {
       return custody.lacks;
     },
+    async writable() {
+      return custody.lacks === undefined && custody.state === "open";
+    },
     async remove(slot): Promise<CustodyRemove> {
       if (custody.state !== "open") return custody.state;
       return custody.slots.delete(slot) ? "removed" : "absent";

@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "move-warns-locked-keychain",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Moving your first mate says when your Secrets will stay behind",
+      "body": "Before you move, the list now says when the new computer's keychain is locked, with Check again once you have unlocked it. If your Secrets stay after all, the move names each Google and MCP integration to connect again there.",
+      "picture": {
+        "dark": "move-warns-locked-keychain-dark.webp",
+        "light": "move-warns-locked-keychain-light.webp",
+        "alt": "The move's list saying Secrets stay because the keychain on Mac mini is locked, with a Check again button"
+      },
+      "docsSite": ["secrets"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

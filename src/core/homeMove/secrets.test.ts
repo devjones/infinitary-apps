@@ -492,6 +492,100 @@ describe("Secrets crossing in a move", () => {
     }
   });
 
+  // Intent: the task goal, "when it cannot, the Ready list's Secrets line says
+  // that computer's keyring is locked, to unlock it there and press Check
+  // again", with no lock kept yet and with one kept before.
+  it.each(["no lock kept yet", "a lock kept"] as const)(
+    "says before the move that the keychain there is locked, with %s, and takes the Secrets along once it opens",
+    async (kept) => {
+      const { oldSecrets, lock, outgoing, progress, orders } = await secretsMove({
+        integrationsSignedIn: () => [{ name: "Google", inSecrets: true }],
+      });
+      if (kept === "a lock kept") await lock.write("root", Buffer.from(JSON.stringify(makeLock())));
+      const written = lock.writes.length;
+      lock.state = "locked";
+      const locked = (await outgoing.ready("mini")).gaps;
+      expect(locked.find((gap) => gap.id === "secrets")).toMatchObject({
+        text: "Your Secrets stay on this computer: the keychain on Mac mini is locked. Unlock it there and press Check again, and they go along.",
+        checkAgain: true,
+      });
+      expect(locked.find((gap) => gap.id === "integrations")?.text).toBe(
+        HOME_MOVE_WORDS.integrations("Mac mini", ["Google"]),
+      );
+      expect(lock.writes.length).toBe(written);
+
+      lock.state = "open";
+      const open = (await outgoing.ready("mini")).gaps;
+      const secrets = open.find((gap) => gap.id === "secrets");
+      expect(secrets?.text).toBe(HOME_MOVE_WORDS.secretsMove("Mac mini", false, "devices"));
+      expect(secrets?.checkAgain).toBeUndefined();
+      expect(open.find((gap) => gap.id === "integrations")).toBeUndefined();
+      expect(await outgoing.start("mini")).toEqual({
+        ok: true,
+        text: HOME_MOVE_WORDS.started("Mac mini"),
+      });
+      expect(await finished(progress)).toMatchObject({
+        text: HOME_MOVE_WORDS.movedSecretsWent("Mac mini"),
+      });
+      expect(oldSecrets.confirmation.reasons.length).toBe(1);
+      expect(orders.filter((order) => order === "inf:home:lock")).toHaveLength(1);
+    },
+  );
+
+  // Intent: the task goal, "When Move now ends with the Secrets staying
+  // although the Ready list said they go [...] the move's first and last steps
+  // name each Google and MCP integration whose keys stay".
+  it("names the integrations whose keys stay in its first and last steps when the keychain there locks at Move now", async () => {
+    const { lock, to, outgoing, progress } = await secretsMove({
+      forges: () => [{ name: "GitHub", host: "github.com" }],
+      integrationsSignedIn: () => [
+        { name: "Google", inSecrets: true },
+        { name: "Team notes", inSecrets: true },
+        { name: "GitHub", forgeHost: "github.com" },
+        { name: "Slack" },
+      ],
+    });
+    // The Ready list, read twice, finds it open; only the lock order finds it locked.
+    const answer = to.incoming.answer.bind(to.incoming);
+    to.incoming.answer = (channel, args) => {
+      if (channel === "inf:home:lock") lock.state = "locked";
+      return answer(channel, args);
+    };
+    expect((await outgoing.ready("mini")).gaps.find((gap) => gap.id === "secrets")?.text).toBe(
+      HOME_MOVE_WORDS.secretsMove("Mac mini", false, "devices"),
+    );
+    const first =
+      "Moving your first mate to Mac mini. Your Secrets could not be sealed for Mac mini, so they stay on this computer. Connect Google and Team notes again on Mac mini.";
+    expect(await outgoing.start("mini")).toEqual({ ok: true, text: first });
+    expect(progress[0]).toMatchObject({ text: first });
+    expect(await finished(progress)).toMatchObject({
+      stage: "moved",
+      text: "Your first mate now runs on Mac mini. Your Secrets could not be sealed for Mac mini, so they stayed on this computer. Connect Google and Team notes again on Mac mini.",
+    });
+  });
+
+  it("names them in its last step when the values could not be sealed at the stop", async () => {
+    const { old, oldSecrets, lock, to } = await secretsMove();
+    const { outgoing, progress } = move(old, to, {
+      secretsKept: () => true,
+      moveSecrets: {
+        ...moveSecretsHost(old.userData, oldSecrets.settings, () => true),
+        seal: async () => false,
+      },
+      integrationsSignedIn: () => [{ name: "Google", inSecrets: true }],
+    });
+    expect(await outgoing.start("mini")).toEqual({
+      ok: true,
+      text: HOME_MOVE_WORDS.started("Mac mini"),
+    });
+    expect(await finished(progress)).toMatchObject({
+      stage: "moved",
+      text: "Your first mate now runs on Mac mini. Your Secrets could not be sealed for Mac mini, so they stayed on this computer. Connect Google again on Mac mini.",
+    });
+    expect(sealedFor(old.userData, "mini")).toBe(false);
+    expect(lock.writes).toEqual(["root"]);
+  });
+
   it("ends the pass and drops the lock when the captain cancels after confirming, before the stop, and seals nothing", async () => {
     let moveId = "";
     const { oldSecrets, lock, old, to, outgoing, progress } = await secretsMove({

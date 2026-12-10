@@ -61,7 +61,7 @@ import {
 } from "./reach";
 import { COPY_ONLY_ROOTS, hashFile, toRecordPath, walkRecordInTurns } from "./record";
 import { type FreeBytes, freeAt, type MoveSize, spaceShort } from "./space";
-import { HOME_MOVE_WORDS } from "./words";
+import { HOME_MOVE_WORDS, secretsStayedWords, startedWords } from "./words";
 
 /** A started task on this computer, as the move reads it. */
 export type LocalTask = {
@@ -342,6 +342,8 @@ type Running = {
    * then whether that was written.
    */
   secrets?: "stay" | { sealed: boolean };
+  /** The Google and MCP integrations whose keys stay behind if the Secrets do. */
+  keys: readonly string[];
 };
 
 /** What goes along of who may approve a use, with Secrets sealed for the move. */
@@ -349,7 +351,7 @@ export type MoveApproversRoute = "devices" | "here";
 /** How the Secrets go to a computer: not at all, sealed already for its copy, or sealed for the move. */
 type SecretsRoute = "stay" | "copy" | "move";
 /** Why the Secrets stay, said on the Ready list's Secrets line. */
-type StayReason = "older" | "no-lock" | "closed" | "no-confirm";
+type StayReason = "older" | "no-lock" | "closed" | "no-confirm" | "locked";
 
 const PIECE = PACK_BYTES;
 
@@ -571,8 +573,9 @@ export class OutgoingHomeMove {
         else if (!facts.secrets.lock) stay = "no-lock";
         else {
           const here = await moving.ready();
-          if (here === "ready") secrets = "move";
-          else stay = here;
+          if (here !== "ready") stay = here;
+          else if (facts.secrets.writable === false) stay = "locked";
+          else secrets = "move";
         }
       }
       gaps.push({
@@ -590,14 +593,11 @@ export class OutgoingHomeMove {
               : stay
                 ? words.secretsStay(shown, stay)
                 : words.secrets(name),
+        // Unlocking the keyring there is all it takes, so the line asks again.
+        ...(stay === "locked" ? { checkAgain: true as const } : {}),
       });
     }
-    // An integration that is a host's own sign-in, as GitHub's is, is named
-    // once, with the sign-ins above, and never again here.
-    const signedInHosts = new Set(this.host.forges().map((forge) => forge.host));
-    const integrations = this.host
-      .integrationsSignedIn()
-      .filter(({ forgeHost }) => forgeHost === undefined || !signedInHosts.has(forgeHost))
+    const integrations = this.integrationsHere()
       // A sign-in Secrets keep goes along with them.
       .filter(({ inSecrets }) => !(inSecrets && secrets !== "stay"))
       .map((integration) => integration.name);
@@ -715,6 +715,14 @@ export class OutgoingHomeMove {
     return { ok: true, text: words.lookStarted(shown) };
   }
 
+  /** The integrations signed in here, less any that is a host's own sign-in, as GitHub's is: that is named once, with the sign-ins. */
+  private integrationsHere(): ReturnType<OutgoingHost["integrationsSignedIn"]> {
+    const signedInHosts = new Set(this.host.forges().map((forge) => forge.host));
+    return this.host
+      .integrationsSignedIn()
+      .filter(({ forgeHost }) => forgeHost === undefined || !signedInHosts.has(forgeHost));
+  }
+
   /**
    * The captain's click: starts the move to `deviceId` when nothing on its
    * Ready list blocks it, and answers at once; the move says where it stands
@@ -778,12 +786,18 @@ export class OutgoingHomeMove {
       ...(address ? { givenAddress: address } : {}),
       ...(resumes && left > 0 ? { reuse: true } : {}),
       ...(secrets ? { secrets } : {}),
+      keys: secrets
+        ? this.integrationsHere()
+            .filter(({ inSecrets }) => inSecrets)
+            .map((integration) => integration.name)
+        : [],
     };
     this.running = running;
     void this.run(running).finally(() => {
       if (this.running === running) this.running = null;
     });
-    return { ok: true, text: startedWords(running, this.shownOf(running.to, running.name)) };
+    const shown = this.shownOf(running.to, running.name);
+    return { ok: true, text: startedWords(running, shown) };
   }
 
   /** The destination's name for a translated line, in the language the core speaks now. */
@@ -1033,6 +1047,7 @@ export class OutgoingHomeMove {
       leave: KEEP_BOTH,
       cancelled: false,
       frozen: true,
+      keys: [],
     };
     this.running = running;
     this.host.hold(HOME_MOVE_WORDS.holding(running.name));
@@ -1122,7 +1137,11 @@ export class OutgoingHomeMove {
         ? words.moved(running.name)
         : running.secrets !== "stay" && running.secrets.sealed
           ? words.movedSecretsWent(this.shownOf(running.to, running.name))
-          : words.movedSecretsStayed(this.shownOf(running.to, running.name)),
+          : secretsStayedWords(
+              words.movedSecretsStayed,
+              this.shownOf(running.to, running.name),
+              running.keys,
+            ),
     );
     this.host.onMoved({
       move: running.move,
@@ -1767,10 +1786,3 @@ function reason(caught: unknown): string {
 }
 
 export { HOME_MOVE_CHANGE };
-
-/** The move's first step, which says when the Secrets kept here stay. */
-function startedWords(running: Running, shown: string): string {
-  return running.secrets === "stay"
-    ? HOME_MOVE_WORDS.startedSecretsStay(shown)
-    : HOME_MOVE_WORDS.started(running.name);
-}

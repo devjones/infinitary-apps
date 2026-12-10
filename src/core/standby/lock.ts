@@ -137,6 +137,17 @@ export async function readStandbyLock(
 }
 
 /**
+ * Whether this computer's lock can be handed out now: one is held and
+ * readable, or the store takes a new one. Writes nothing and asks nobody. A
+ * store that cannot say it is locked counts as open.
+ */
+export async function lockReady(custody: SecretCustody): Promise<boolean> {
+  const held = await readStandbyLock(custody);
+  if (held === "unavailable") return false;
+  return held !== undefined || ((await custody.writable?.()) ?? true);
+}
+
+/**
  * This computer's ML-KEM half, read from its own item beside the lock:
  * undefined when it never kept one, unavailable when the store cannot be
  * read now.

@@ -31,7 +31,7 @@ source:
   "#signed-in-sites":
     "3555cb855578838e"
   "#when-your-first-mate-moves":
-    "eb30b42b53a84d06"
+    "a7e5cf0c796b62a3"
 title: Geheimnisse
 description: Bewahre die Passwörter und Schlüssel auf, die deine Crew braucht, erlaube jede Nutzung auf einer Karte und sieh, was sie genutzt hat.
 ---
@@ -279,6 +279,8 @@ Deine freigebenden Geräte ziehen mit, und ein Mac, den dein erster Offizier ver
 Gespeicherte Entscheidungen beginnen auf dem neuen Computer leer.
 Bestätigst du nicht, bleibt dein erster Offizier, wo er ist.
 Ein älterer Computer, oder einer, der sie nicht aufbewahren kann, bekommt keine: Deine Geheimnisse bleiben dann auf dem Computer, den dein erster Offizier verlässt, und du fügst sie auf dem neuen erneut hinzu.
+Ist der Schlüsselbund des neuen Computers gesperrt, sagt die Liste das schon vor dem Umzug: Entsperre ihn dort und drücke **Erneut prüfen**.
+Bleiben deine Geheimnisse doch zurück, nennt der Umzug jede Google- und MCP-Integration, die du auf dem neuen Computer erneut verbinden musst.
 
 Ein Computer, der [eine Kopie deines ersten Offiziers aufbewahrt](/de/your-other-computers/#keep-a-copy-on-another-computer), kann auch deine Geheimnisse aufbewahren.
 Wähl **Geheimnisse dort behalten** in seiner Liste **Bereit zur Übernahme** in Einstellungen → **Geräte** und bestätige dann auf diesem Computer selbst.

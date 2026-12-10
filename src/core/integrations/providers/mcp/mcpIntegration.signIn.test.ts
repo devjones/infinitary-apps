@@ -15,6 +15,7 @@ import {
 import { serveSignInNotes } from "../../../../../tests/helpers/mcpSignInStandIn";
 import { SAMPLE_NOTES, type StandInEra } from "../../../../../tests/helpers/mcpStandIn";
 import { scratchDir } from "../../../../../tests/helpers/scratchDirs";
+import { integrationsSignedIn } from "../../../homeMove/wiring";
 import { checkSignInAddress, guardedSignInFetch } from "./guardedFetch";
 import { McpServerStore } from "./store";
 
@@ -107,6 +108,10 @@ describe("an MCP server that asks for a sign-in", () => {
         signIn: true,
         runs: world.standIn.url,
       });
+      // A first mate move names it as one to connect again (docs/devices.md, "Secrets in a move").
+      expect(integrationsSignedIn(view.integrations, true)).toEqual([
+        { name: "Notes", inSecrets: true },
+      ]);
       expect(view.integrations[0]?.actions.map((action) => action.name)).toEqual([
         "list_notes",
         "get_note",

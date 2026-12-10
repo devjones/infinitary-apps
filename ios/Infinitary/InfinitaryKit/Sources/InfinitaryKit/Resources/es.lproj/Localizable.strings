@@ -4734,7 +4734,9 @@
 "settingsDevicesMatch" = "Igualar";
 "settingsDevicesMatchNamed" = "Igualar %1$@ con este ordenador";
 "settingsDevicesMoveCancel" = "Cancelar la mudanza";
+"settingsDevicesMoveCheckAgain" = "Comprobar de nuevo";
 "settingsDevicesMoveChecking" = "Comprobando %1$@…";
+"settingsDevicesMoveConnectAgain" = "Vuelve a conectar %2$@ en %1$@.";
 "settingsDevicesMoveCouldNot" = "No se pudo comprobar %1$@. Vuelve a intentarlo en un momento.";
 "settingsDevicesMoveHereNamed" = "Mudar tu primer oficial a %1$@";
 "settingsDevicesMoveKeepWaiting" = "Seguir esperando";
@@ -4754,6 +4756,7 @@
 "settingsDevicesMoveSecretsGoOwn" = "Tus Secretos se mudan también, sellados con el propio candado de %1$@, cuando confirmes en esta computadora al pulsar Mudar ahora. %1$@ tiene Secretos propios, así que tu primer oficial allí te pregunta cuáles usar.";
 "settingsDevicesMoveSecretsRefused" = "No confirmaste en esta computadora, así que tu primer oficial se queda aquí. Pulsa Mudar ahora para intentarlo de nuevo.";
 "settingsDevicesMoveSecretsStayClosed" = "Tus Secretos se quedan en esta computadora porque no están abiertos aquí. Abre Secretos en esta computadora antes de pulsar Mudar ahora y se irán con él.";
+"settingsDevicesMoveSecretsStayLocked" = "Tus Secretos se quedan en esta computadora: el llavero de %1$@ está bloqueado. Desbloquéalo allí, pulsa Comprobar de nuevo y se irán con él.";
 "settingsDevicesMoveSecretsStayNoConfirm" = "Tus Secretos se quedan en esta computadora porque no tiene forma de confirmar que eres tú. Vuelve a añadirlos en %1$@ después de la mudanza.";
 "settingsDevicesMoveSecretsStayNoLock" = "Tus Secretos se quedan en esta computadora: %1$@ no tiene un llavero donde guardarlos. Vuelve a añadirlos en %1$@ después de la mudanza.";
 "settingsDevicesMoveSecretsStayOlder" = "Tus Secretos se quedan en esta computadora: %1$@ tiene un Infinitary más antiguo que no puede recibirlos. Actualízalo allí antes de la mudanza, o vuelve a añadirlos en %1$@ después.";

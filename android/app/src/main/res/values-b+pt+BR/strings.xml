@@ -5706,7 +5706,9 @@
     <string name="settingsDevicesMatch">Igualar</string>
     <string name="settingsDevicesMatchNamed">Igualar %1$s a este computador</string>
     <string name="settingsDevicesMoveCancel">Cancelar a mudança</string>
+    <string name="settingsDevicesMoveCheckAgain">Verificar de novo</string>
     <string name="settingsDevicesMoveChecking">Verificando %1$s…</string>
+    <string name="settingsDevicesMoveConnectAgain">Conecte %2$s de novo em %1$s.</string>
     <string name="settingsDevicesMoveCouldNot">Não foi possível verificar %1$s. Tente de novo em instantes.</string>
     <string name="settingsDevicesMoveHereNamed">Mudar seu imediato para %1$s</string>
     <string name="settingsDevicesMoveKeepWaiting">Continuar esperando</string>
@@ -5726,6 +5728,7 @@
     <string name="settingsDevicesMoveSecretsGoOwn">Seus Segredos vão junto, selados com o próprio cadeado de %1$s, assim que você confirmar neste computador em Mudar agora. %1$s tem Segredos próprios, então seu imediato lá pergunta quais usar.</string>
     <string name="settingsDevicesMoveSecretsRefused">Você não confirmou neste computador, então seu imediato fica aqui. Pressione Mudar agora para tentar de novo.</string>
     <string name="settingsDevicesMoveSecretsStayClosed">Seus Segredos ficam neste computador porque não estão abertos aqui. Abra Segredos neste computador antes de tocar em Mudar agora, e eles vão junto.</string>
+    <string name="settingsDevicesMoveSecretsStayLocked">Seus Segredos ficam neste computador: o chaveiro de %1$s está bloqueado. Desbloqueie-o lá, toque em Verificar de novo, e eles vão junto.</string>
     <string name="settingsDevicesMoveSecretsStayNoConfirm">Seus Segredos ficam neste computador porque ele não tem como confirmar que é você. Adicione-os de novo em %1$s depois da mudança.</string>
     <string name="settingsDevicesMoveSecretsStayNoLock">Seus Segredos ficam neste computador: %1$s não tem um chaveiro para guardá-los. Adicione-os de novo em %1$s depois da mudança.</string>
     <string name="settingsDevicesMoveSecretsStayOlder">Seus Segredos ficam neste computador: %1$s roda um Infinitary mais antigo que não consegue recebê-los. Atualize-o lá antes da mudança, ou adicione-os de novo em %1$s depois.</string>

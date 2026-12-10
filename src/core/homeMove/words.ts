@@ -186,14 +186,18 @@ export const HOME_MOVE_WORDS = {
   movedSecretsStayed: (name: string) => m.settingsDevicesMoveMovedSecretsStayed({ device: name }),
   movedSecretsWent: (name: string) => m.settingsDevicesMoveMovedSecretsWent({ device: name }),
   /** Why the Secrets stay, when the Ready list cannot send them along. */
-  secretsStay: (name: string, why: "older" | "no-lock" | "closed" | "no-confirm") =>
+  secretsStay: (name: string, why: "older" | "no-lock" | "closed" | "no-confirm" | "locked") =>
     why === "older"
       ? m.settingsDevicesMoveSecretsStayOlder({ device: name })
       : why === "no-lock"
         ? m.settingsDevicesMoveSecretsStayNoLock({ device: name })
         : why === "closed"
           ? m.settingsDevicesMoveSecretsStayClosed()
-          : m.settingsDevicesMoveSecretsStayNoConfirm({ device: name }),
+          : why === "locked"
+            ? m.settingsDevicesMoveSecretsStayLocked({ device: name })
+            : m.settingsDevicesMoveSecretsStayNoConfirm({ device: name }),
+  connectAgain: (name: string, integrations: readonly string[]) =>
+    m.settingsDevicesMoveConnectAgain({ integrations: formatList(integrations), device: name }),
   integrations: (name: string, kinds: readonly string[]) =>
     `${list(kinds)} ${kinds.length === 1 ? "is" : "are"} signed in on ${HERE.this} only. Connect ${kinds.length === 1 ? "it" : "them"} again on ${name} after the move.`,
   uncommitted: (path: string) =>
@@ -228,3 +232,23 @@ export const HOME_MOVE_WORDS = {
   failedAfterStop: (name: string, why: string) =>
     `Your first mate could not move to ${name}. It starts again here with nothing lost. ${why}`,
 };
+
+/** A step saying the Secrets stay, then the integrations that need connecting again there. */
+export function secretsStayedWords(
+  said: (name: string) => string,
+  shown: string,
+  keys: readonly string[],
+): string {
+  if (keys.length === 0) return said(shown);
+  return homeMoveText(`${said(shown)} ${HOME_MOVE_WORDS.connectAgain(shown, keys)}`);
+}
+
+/** The move's first step, which says when the Secrets kept here stay. */
+export function startedWords(
+  running: { name: string; secrets?: "stay" | { sealed: boolean }; keys: readonly string[] },
+  shown: string,
+): string {
+  return running.secrets === "stay"
+    ? secretsStayedWords(HOME_MOVE_WORDS.startedSecretsStay, shown, running.keys)
+    : HOME_MOVE_WORDS.started(running.name);
+}

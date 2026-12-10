@@ -213,6 +213,20 @@ describe("noninteractive Linux custody", () => {
     expect([...f.items.values()][0]?.locked).toBe(true);
   });
 
+  // Intent: the task goal, "whether its keyring can write the move's lock
+  // right now": with no item kept yet, a locked store reads absent, so only
+  // the default keyring's own lock state says it takes none.
+  it("says a locked store with no item kept takes none, and unlocks nothing to find out", async () => {
+    const f = fixture();
+    f.lock();
+    expect(await f.custody.read("root")).toEqual({ kind: "absent" });
+    expect(await f.custody.writable?.()).toBe(false);
+    expect(f.service.unlock).not.toHaveBeenCalled();
+    expect(f.service.create).not.toHaveBeenCalled();
+    expect(await f.custody.unlock()).toBe(true);
+    expect(await f.custody.writable?.()).toBe(true);
+  });
+
   it("opens only after an explicit unlock and then reads the same root", async () => {
     const f = fixture();
     const root = f.add("root");

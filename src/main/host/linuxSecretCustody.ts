@@ -66,6 +66,8 @@ export type LibsecretApi = {
   unlock(store: string): Promise<boolean>;
   /** What the store lacks to keep a first key, read without a prompt. */
   setup(): Promise<CustodySetup | undefined>;
+  /** Whether the default keyring is there and unlocked, read without a prompt. */
+  writable(): Promise<boolean>;
   /** Whether the store is GNOME Keyring, whose own password methods open a keyring without a prompt. */
   passwordOffered(): Promise<boolean>;
   /** Opens or makes the keyring with a typed password (`KeyringPassword.open`); never a prompt. */
@@ -189,6 +191,13 @@ export function createLinuxSecretCustody(
     async unlock() {
       try {
         return (await api?.unlock(options.store)) ?? false;
+      } catch {
+        return false;
+      }
+    },
+    async writable() {
+      try {
+        return (await api?.writable()) ?? false;
       } catch {
         return false;
       }
@@ -319,6 +328,15 @@ export function libsecretFromService(service: LibsecretService): LibsecretApi {
           return (await service.presence().catch(() => undefined)) === "absent"
             ? "no-store"
             : undefined;
+        }
+      }),
+    writable: () =>
+      run(async () => {
+        try {
+          const collection = await service.collection();
+          return collection !== undefined && !collection.locked;
+        } catch {
+          return false;
         }
       }),
     unlock: async (store) => {

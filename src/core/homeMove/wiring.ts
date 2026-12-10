@@ -14,7 +14,7 @@ import {
   HOME_MOVE_SECRETS_CHANGE,
   type HomeDialAsk,
 } from "@shared/homeMove";
-import { forgeSignInHost } from "@shared/integrations";
+import { forgeSignInHost, type IntegrationView } from "@shared/integrations";
 import { catalogEntry } from "@shared/providers";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { CLEANUP_LOOK_OFFER } from "@shared/runbooks";
@@ -28,6 +28,7 @@ import { localNetworkRefused } from "../devices/nearby";
 import type { CoreEventSink } from "../events";
 import type { HostCapabilities } from "../host";
 import { hostEnv } from "../hostEnv";
+import { parseRuns } from "../integrations/providers/mcp/runs";
 import { hostPlatform } from "../platform";
 import { sealedFor } from "../standby/sealedSecrets";
 import { readStandIns } from "../standIns";
@@ -143,6 +144,42 @@ export function devicesReachHost(
       ask: viewAsk(HOME_MOVE_REACH_PHONE_CHANGE),
     },
   };
+}
+
+/**
+ * The integrations signed in on this computer, as the move's Ready list and
+ * steps name them. A saved row names its account; an MCP server names none,
+ * and counts when it keeps a sign-in or a key, so a keyless one is left out.
+ */
+export function integrationsSignedIn(
+  integrations: readonly IntegrationView[],
+  secretsShown: boolean,
+): { name: string; forgeHost?: string; inSecrets?: boolean }[] {
+  return integrations
+    .filter((integration) => integration.account !== null || keepsKeys(integration))
+    .map((integration) => {
+      const forgeHost = forgeSignInHost(integration);
+      // Google's sign-in and an MCP server's keys live in Secrets where this run keeps them (docs/secrets.md, "App services").
+      const inSecrets =
+        secretsShown && (integration.kind === "google" || integration.kind === "mcp");
+      return {
+        name: integration.name,
+        ...(forgeHost ? { forgeHost } : {}),
+        ...(inSecrets ? { inSecrets } : {}),
+      };
+    });
+}
+
+function keepsKeys({ kind, signIn, runs }: IntegrationView): boolean {
+  if (kind !== "mcp") return false;
+  if (signIn) return true;
+  try {
+    const parsed = parseRuns(runs ?? "");
+    return parsed.kind === "program" && Object.keys(parsed.keys).length > 0;
+  } catch {
+    // A line that cannot be read starts nothing, so it has no key to ask for again.
+    return false;
+  }
 }
 
 /** Where the old home keeps a move's files and its mark, inside its data folder. */
@@ -320,21 +357,7 @@ export function outgoingHomeMove(
         false,
     ),
     integrationsSignedIn: () =>
-      services.integrations
-        .view()
-        .integrations.filter((integration) => integration.account !== null)
-        .map((integration) => {
-          const forgeHost = forgeSignInHost(integration);
-          // Google's sign-in and an MCP server's keys live in Secrets where this run keeps them (docs/secrets.md, "App services").
-          const inSecrets =
-            services.secrets.shown() &&
-            (integration.kind === "google" || integration.kind === "mcp");
-          return {
-            name: integration.name,
-            ...(forgeHost ? { forgeHost } : {}),
-            ...(inSecrets ? { inSecrets } : {}),
-          };
-        }),
+      integrationsSignedIn(services.integrations.view().integrations, services.secrets.shown()),
     dictationOn: () => services.settings.getDictation().enabled,
     quiesce: () => quiesce(services, stopCopies),
     hold: (why) => services.workDevices.hold(why),

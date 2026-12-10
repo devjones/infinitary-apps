@@ -5900,7 +5900,9 @@
     <string name="settingsDevicesMatch">Синхронизировать</string>
     <string name="settingsDevicesMatchNamed">Синхронизировать компьютер %1$s с этим компьютером</string>
     <string name="settingsDevicesMoveCancel">Отменить переезд</string>
+    <string name="settingsDevicesMoveCheckAgain">Проверить снова</string>
     <string name="settingsDevicesMoveChecking">Проверка компьютера %1$s…</string>
+    <string name="settingsDevicesMoveConnectAgain">Снова подключите %2$s на компьютере %1$s.</string>
     <string name="settingsDevicesMoveCouldNot">Не удалось проверить компьютер %1$s. Попробуйте ещё раз чуть позже.</string>
     <string name="settingsDevicesMoveHereNamed">Перенести старпома на компьютер %1$s</string>
     <string name="settingsDevicesMoveKeepWaiting">Подождать ещё</string>
@@ -5920,6 +5922,7 @@
     <string name="settingsDevicesMoveSecretsGoOwn">Ваши Секреты переедут вместе с ним, запечатанные собственным замком компьютера %1$s, когда вы подтвердите это на этом компьютере кнопкой «Перенести сейчас». На компьютере %1$s есть свои Секреты, поэтому старпом там спросит, какие использовать.</string>
     <string name="settingsDevicesMoveSecretsRefused">Вы не подтвердили перенос на этом компьютере, поэтому старпом остаётся здесь. Нажмите «Перенести сейчас», чтобы попробовать снова.</string>
     <string name="settingsDevicesMoveSecretsStayClosed">Ваши Секреты останутся на этом компьютере, потому что здесь они не открыты. Откройте Секреты на этом компьютере, прежде чем нажать «Перенести сейчас», и они переедут вместе со старпомом.</string>
+    <string name="settingsDevicesMoveSecretsStayLocked">Ваши Секреты останутся на этом компьютере: связка ключей на компьютере %1$s заблокирована. Разблокируйте её там и нажмите «Проверить снова», и они переедут вместе со старпомом.</string>
     <string name="settingsDevicesMoveSecretsStayNoConfirm">Ваши Секреты останутся на этом компьютере, потому что ему нечем подтвердить, что это вы. После переезда добавьте их снова на компьютере %1$s.</string>
     <string name="settingsDevicesMoveSecretsStayNoLock">Ваши Секреты останутся на этом компьютере: на компьютере %1$s нет связки ключей, где их можно хранить. После переезда добавьте их снова на компьютере %1$s.</string>
     <string name="settingsDevicesMoveSecretsStayOlder">Ваши Секреты останутся на этом компьютере: на компьютере %1$s старая версия Infinitary, которая не может их принять. Обновите там Infinitary до переезда или потом добавьте Секреты снова на компьютере %1$s.</string>

@@ -68,6 +68,7 @@ function standInKeychain() {
       return OK;
     },
     remove: () => OK,
+    state: () => ({ status: OK, flags: 7 }),
   };
   return { api, state, shown };
 }

@@ -4734,7 +4734,9 @@
 "settingsDevicesMatch" = "Angleichen";
 "settingsDevicesMatchNamed" = "%1$@ an diesen Computer angleichen";
 "settingsDevicesMoveCancel" = "Umzug abbrechen";
+"settingsDevicesMoveCheckAgain" = "Erneut prüfen";
 "settingsDevicesMoveChecking" = "%1$@ wird geprüft…";
+"settingsDevicesMoveConnectAgain" = "Verbinde %2$@ auf %1$@ erneut.";
 "settingsDevicesMoveCouldNot" = "%1$@ konnte nicht geprüft werden. Versuch es gleich noch einmal.";
 "settingsDevicesMoveHereNamed" = "Deinen ersten Offizier auf %1$@ umziehen";
 "settingsDevicesMoveKeepWaiting" = "Weiter warten";
@@ -4754,6 +4756,7 @@
 "settingsDevicesMoveSecretsGoOwn" = "Deine Geheimnisse ziehen mit, versiegelt mit dem eigenen Schloss von %1$@, sobald du auf diesem Computer bei „Jetzt umziehen“ bestätigst. %1$@ hat eigene Geheimnisse, also fragt dein erster Offizier dort, welche er verwenden soll.";
 "settingsDevicesMoveSecretsRefused" = "Du hast auf diesem Computer nicht bestätigt, also bleibt dein erster Offizier hier. Wähle „Jetzt umziehen“, um es noch einmal zu versuchen.";
 "settingsDevicesMoveSecretsStayClosed" = "Deine Geheimnisse bleiben auf diesem Computer, weil sie hier nicht geöffnet sind. Öffne Geheimnisse auf diesem Computer, bevor du „Jetzt umziehen“ wählst, dann ziehen sie mit.";
+"settingsDevicesMoveSecretsStayLocked" = "Deine Geheimnisse bleiben auf diesem Computer: Der Schlüsselbund auf %1$@ ist gesperrt. Entsperre ihn dort und wähle „Erneut prüfen“, dann ziehen sie mit.";
 "settingsDevicesMoveSecretsStayNoConfirm" = "Deine Geheimnisse bleiben auf diesem Computer, weil er dich nicht bestätigen kann. Füge sie nach dem Umzug auf %1$@ erneut hinzu.";
 "settingsDevicesMoveSecretsStayNoLock" = "Deine Geheimnisse bleiben auf diesem Computer: %1$@ hat keinen Schlüsselbund, der sie aufbewahren kann. Füge sie nach dem Umzug auf %1$@ erneut hinzu.";
 "settingsDevicesMoveSecretsStayOlder" = "Deine Geheimnisse bleiben auf diesem Computer: Auf %1$@ läuft ein älteres Infinitary, das sie nicht übernehmen kann. Aktualisiere es dort vor dem Umzug oder füge sie danach auf %1$@ erneut hinzu.";

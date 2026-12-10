@@ -4734,7 +4734,9 @@
 "settingsDevicesMatch" = "مطابقة";
 "settingsDevicesMatchNamed" = "مطابقة %1$@ مع هذا الحاسوب";
 "settingsDevicesMoveCancel" = "إلغاء النقل";
+"settingsDevicesMoveCheckAgain" = "التحقق مرة أخرى";
 "settingsDevicesMoveChecking" = "جارٍ فحص %1$@…";
+"settingsDevicesMoveConnectAgain" = "أعد ربط %2$@ على %1$@.";
 "settingsDevicesMoveCouldNot" = "تعذّر فحص %1$@. حاول مجددًا بعد لحظة.";
 "settingsDevicesMoveHereNamed" = "نقل نائب القبطان إلى %1$@";
 "settingsDevicesMoveKeepWaiting" = "واصل الانتظار";
@@ -4754,6 +4756,7 @@
 "settingsDevicesMoveSecretsGoOwn" = "تنتقل أسرارك أيضًا، مختومة بقفل %1$@ الخاص، بعد أن تؤكد على هذا الحاسوب عند «النقل الآن». لدى %1$@ أسرار خاصة به، لذا يسألك نائب القبطان هناك أيها يستخدم.";
 "settingsDevicesMoveSecretsRefused" = "لم تؤكد على هذا الحاسوب، لذا يبقى نائب القبطان هنا. اضغط «النقل الآن» لتحاول مجددًا.";
 "settingsDevicesMoveSecretsStayClosed" = "تبقى أسرارك على هذا الحاسوب لأنها غير مفتوحة هنا. افتح الأسرار على هذا الحاسوب قبل أن تضغط «النقل الآن»، فتنتقل معه.";
+"settingsDevicesMoveSecretsStayLocked" = "تبقى أسرارك على هذا الحاسوب: سلسلة المفاتيح على %1$@ مقفلة. افتح قفلها هناك ثم اضغط «التحقق مرة أخرى»، فتنتقل معه.";
 "settingsDevicesMoveSecretsStayNoConfirm" = "تبقى أسرارك على هذا الحاسوب لأنه لا يملك طريقة لتأكيد هويتك. أضفها من جديد على %1$@ بعد النقل.";
 "settingsDevicesMoveSecretsStayNoLock" = "تبقى أسرارك على هذا الحاسوب: لا توجد على %1$@ سلسلة مفاتيح تحفظها. أضفها من جديد على %1$@ بعد النقل.";
 "settingsDevicesMoveSecretsStayOlder" = "تبقى أسرارك على هذا الحاسوب: يعمل على %1$@ إصدار أقدم من Infinitary لا يستطيع استلامها. حدّثه هناك قبل النقل، أو أضفها من جديد على %1$@ بعده.";

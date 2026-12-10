@@ -4927,7 +4927,9 @@ settingsDevicesMapWorkNotReady
 settingsDevicesMatch		
 settingsDevicesMatchNamed	device	
 settingsDevicesMoveCancel		
+settingsDevicesMoveCheckAgain		
 settingsDevicesMoveChecking	device	
+settingsDevicesMoveConnectAgain	device,integrations	
 settingsDevicesMoveCouldNot	device	
 settingsDevicesMoveHereNamed	device	
 settingsDevicesMoveKeepWaiting		
@@ -4947,6 +4949,7 @@ settingsDevicesMoveSecretsGoApproversHere	device
 settingsDevicesMoveSecretsGoOwn	device	
 settingsDevicesMoveSecretsRefused		
 settingsDevicesMoveSecretsStayClosed		
+settingsDevicesMoveSecretsStayLocked	device	
 settingsDevicesMoveSecretsStayNoConfirm	device	
 settingsDevicesMoveSecretsStayNoLock	device	
 settingsDevicesMoveSecretsStayOlder	device	

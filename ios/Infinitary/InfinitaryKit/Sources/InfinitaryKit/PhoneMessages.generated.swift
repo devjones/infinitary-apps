@@ -4933,7 +4933,9 @@ public enum PhoneMessages {
     public static func `settingsDevicesMatch`() -> String { PhoneWords.format("settingsDevicesMatch", []) }
     public static func `settingsDevicesMatchNamed`(`device`: String) -> String { PhoneWords.format("settingsDevicesMatchNamed", [`device`]) }
     public static func `settingsDevicesMoveCancel`() -> String { PhoneWords.format("settingsDevicesMoveCancel", []) }
+    public static func `settingsDevicesMoveCheckAgain`() -> String { PhoneWords.format("settingsDevicesMoveCheckAgain", []) }
     public static func `settingsDevicesMoveChecking`(`device`: String) -> String { PhoneWords.format("settingsDevicesMoveChecking", [`device`]) }
+    public static func `settingsDevicesMoveConnectAgain`(`device`: String, `integrations`: String) -> String { PhoneWords.format("settingsDevicesMoveConnectAgain", [`device`, `integrations`]) }
     public static func `settingsDevicesMoveCouldNot`(`device`: String) -> String { PhoneWords.format("settingsDevicesMoveCouldNot", [`device`]) }
     public static func `settingsDevicesMoveHereNamed`(`device`: String) -> String { PhoneWords.format("settingsDevicesMoveHereNamed", [`device`]) }
     public static func `settingsDevicesMoveKeepWaiting`() -> String { PhoneWords.format("settingsDevicesMoveKeepWaiting", []) }
@@ -4953,6 +4955,7 @@ public enum PhoneMessages {
     public static func `settingsDevicesMoveSecretsGoOwn`(`device`: String) -> String { PhoneWords.format("settingsDevicesMoveSecretsGoOwn", [`device`]) }
     public static func `settingsDevicesMoveSecretsRefused`() -> String { PhoneWords.format("settingsDevicesMoveSecretsRefused", []) }
     public static func `settingsDevicesMoveSecretsStayClosed`() -> String { PhoneWords.format("settingsDevicesMoveSecretsStayClosed", []) }
+    public static func `settingsDevicesMoveSecretsStayLocked`(`device`: String) -> String { PhoneWords.format("settingsDevicesMoveSecretsStayLocked", [`device`]) }
     public static func `settingsDevicesMoveSecretsStayNoConfirm`(`device`: String) -> String { PhoneWords.format("settingsDevicesMoveSecretsStayNoConfirm", [`device`]) }
     public static func `settingsDevicesMoveSecretsStayNoLock`(`device`: String) -> String { PhoneWords.format("settingsDevicesMoveSecretsStayNoLock", [`device`]) }
     public static func `settingsDevicesMoveSecretsStayOlder`(`device`: String) -> String { PhoneWords.format("settingsDevicesMoveSecretsStayOlder", [`device`]) }
@@ -12337,7 +12340,9 @@ extension PhoneWords {
         "settingsDevicesMatch": [],
         "settingsDevicesMatchNamed": ["device"],
         "settingsDevicesMoveCancel": [],
+        "settingsDevicesMoveCheckAgain": [],
         "settingsDevicesMoveChecking": ["device"],
+        "settingsDevicesMoveConnectAgain": ["device", "integrations"],
         "settingsDevicesMoveCouldNot": ["device"],
         "settingsDevicesMoveHereNamed": ["device"],
         "settingsDevicesMoveKeepWaiting": [],
@@ -12357,6 +12362,7 @@ extension PhoneWords {
         "settingsDevicesMoveSecretsGoOwn": ["device"],
         "settingsDevicesMoveSecretsRefused": [],
         "settingsDevicesMoveSecretsStayClosed": [],
+        "settingsDevicesMoveSecretsStayLocked": ["device"],
         "settingsDevicesMoveSecretsStayNoConfirm": ["device"],
         "settingsDevicesMoveSecretsStayNoLock": ["device"],
         "settingsDevicesMoveSecretsStayOlder": ["device"],

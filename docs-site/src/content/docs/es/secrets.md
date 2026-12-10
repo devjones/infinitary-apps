@@ -31,7 +31,7 @@ source:
   "#signed-in-sites":
     "3555cb855578838e"
   "#when-your-first-mate-moves":
-    "eb30b42b53a84d06"
+    "a7e5cf0c796b62a3"
 title: Secretos
 description: Guarda las contraseñas y claves que necesita tu tripulación, permite cada uso en una tarjeta y mira qué las usó.
 ---
@@ -279,6 +279,8 @@ Tus dispositivos que aprueban se mudan también, y una Mac que deja tu primer of
 Las decisiones guardadas empiezan vacías en la nueva computadora.
 Si no confirmas, tu primer oficial se queda donde está.
 Una computadora más antigua, o una que no puede guardarlos, no recibe ninguno: tus secretos se quedan entonces en la computadora que deja tu primer oficial, y vuelves a agregarlos en la nueva.
+Si el llavero de la nueva computadora está bloqueado, la lista lo dice antes de la mudanza: desbloquéalo ahí y pulsa **Comprobar de nuevo**.
+Si al final tus secretos se quedan, la mudanza nombra cada integración de Google y MCP que debes volver a conectar en la nueva computadora.
 
 Una computadora que [guarda una copia de tu primer oficial](/es/your-other-computers/#keep-a-copy-on-another-computer) también puede guardar tus secretos.
 Elige **Guardar los Secretos allí** en su lista **Listo para tomar el relevo**, en Configuración → **Dispositivos**, y luego confirma en esa misma computadora.

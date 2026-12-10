@@ -4734,7 +4734,9 @@
 "settingsDevicesMatch" = "Igualar";
 "settingsDevicesMatchNamed" = "Igualar %1$@ a este computador";
 "settingsDevicesMoveCancel" = "Cancelar a mudança";
+"settingsDevicesMoveCheckAgain" = "Verificar de novo";
 "settingsDevicesMoveChecking" = "Verificando %1$@…";
+"settingsDevicesMoveConnectAgain" = "Conecte %2$@ de novo em %1$@.";
 "settingsDevicesMoveCouldNot" = "Não foi possível verificar %1$@. Tente de novo em instantes.";
 "settingsDevicesMoveHereNamed" = "Mudar seu imediato para %1$@";
 "settingsDevicesMoveKeepWaiting" = "Continuar esperando";
@@ -4754,6 +4756,7 @@
 "settingsDevicesMoveSecretsGoOwn" = "Seus Segredos vão junto, selados com o próprio cadeado de %1$@, assim que você confirmar neste computador em Mudar agora. %1$@ tem Segredos próprios, então seu imediato lá pergunta quais usar.";
 "settingsDevicesMoveSecretsRefused" = "Você não confirmou neste computador, então seu imediato fica aqui. Pressione Mudar agora para tentar de novo.";
 "settingsDevicesMoveSecretsStayClosed" = "Seus Segredos ficam neste computador porque não estão abertos aqui. Abra Segredos neste computador antes de tocar em Mudar agora, e eles vão junto.";
+"settingsDevicesMoveSecretsStayLocked" = "Seus Segredos ficam neste computador: o chaveiro de %1$@ está bloqueado. Desbloqueie-o lá, toque em Verificar de novo, e eles vão junto.";
 "settingsDevicesMoveSecretsStayNoConfirm" = "Seus Segredos ficam neste computador porque ele não tem como confirmar que é você. Adicione-os de novo em %1$@ depois da mudança.";
 "settingsDevicesMoveSecretsStayNoLock" = "Seus Segredos ficam neste computador: %1$@ não tem um chaveiro para guardá-los. Adicione-os de novo em %1$@ depois da mudança.";
 "settingsDevicesMoveSecretsStayOlder" = "Seus Segredos ficam neste computador: %1$@ roda um Infinitary mais antigo que não consegue recebê-los. Atualize-o lá antes da mudança, ou adicione-os de novo em %1$@ depois.";

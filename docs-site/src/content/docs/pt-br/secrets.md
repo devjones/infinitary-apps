@@ -31,7 +31,7 @@ source:
   "#signed-in-sites":
     "3555cb855578838e"
   "#when-your-first-mate-moves":
-    "eb30b42b53a84d06"
+    "a7e5cf0c796b62a3"
 title: Segredos
 description: Guarde as senhas e chaves de que sua tripulação precisa, permita cada uso em um cartão e veja o que as usou.
 ---
@@ -279,6 +279,8 @@ Seus dispositivos que aprovam vão junto, e um Mac que seu imediato deixa passa 
 As decisões salvas começam vazias no novo computador.
 Se você não confirmar, seu imediato fica onde está.
 Um computador mais antigo, ou que não consegue guardá-los, não recebe nenhum: seus segredos então ficam no computador que seu imediato deixa, e você os adiciona de novo no novo.
+Se o chaveiro do novo computador estiver bloqueado, a lista avisa antes da mudança: desbloqueie-o lá e pressione **Verificar de novo**.
+Se mesmo assim seus segredos ficarem, a mudança nomeia cada integração do Google e MCP que você precisa conectar de novo no novo computador.
 
 Um computador que [mantém uma cópia do seu imediato](/pt-br/your-other-computers/#keep-a-copy-on-another-computer) também pode guardar seus segredos.
 Escolha **Guardar os Segredos lá** na lista **Pronto para assumir** dele em Ajustes → **Dispositivos** e depois confirme nesse próprio computador.

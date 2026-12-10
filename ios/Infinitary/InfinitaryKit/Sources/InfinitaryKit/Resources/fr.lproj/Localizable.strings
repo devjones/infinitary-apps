@@ -4734,7 +4734,9 @@
 "settingsDevicesMatch" = "Aligner";
 "settingsDevicesMatchNamed" = "Aligner %1$@ sur cet ordinateur";
 "settingsDevicesMoveCancel" = "Annuler le déplacement";
+"settingsDevicesMoveCheckAgain" = "Vérifier à nouveau";
 "settingsDevicesMoveChecking" = "Vérification de %1$@…";
+"settingsDevicesMoveConnectAgain" = "Reconnectez %2$@ sur %1$@.";
 "settingsDevicesMoveCouldNot" = "Impossible de vérifier %1$@. Réessayez dans un instant.";
 "settingsDevicesMoveHereNamed" = "Déplacer votre second vers %1$@";
 "settingsDevicesMoveKeepWaiting" = "Continuer d’attendre";
@@ -4754,6 +4756,7 @@
 "settingsDevicesMoveSecretsGoOwn" = "Vos Secrets suivent, scellés avec le verrou propre à %1$@, une fois que vous confirmez sur cet ordinateur avec Déplacer maintenant. %1$@ a ses propres Secrets, donc votre second vous demande là-bas lesquels utiliser.";
 "settingsDevicesMoveSecretsRefused" = "Vous n’avez pas confirmé sur cet ordinateur, donc votre second reste ici. Appuyez sur Déplacer maintenant pour réessayer.";
 "settingsDevicesMoveSecretsStayClosed" = "Vos Secrets restent sur cet ordinateur, car ils ne sont pas ouverts ici. Ouvrez Secrets sur cet ordinateur avant d’appuyer sur Déplacer maintenant, et ils suivront.";
+"settingsDevicesMoveSecretsStayLocked" = "Vos Secrets restent sur cet ordinateur : le trousseau de %1$@ est verrouillé. Déverrouillez-le là-bas, appuyez sur Vérifier à nouveau, et ils suivront.";
 "settingsDevicesMoveSecretsStayNoConfirm" = "Vos Secrets restent sur cet ordinateur, car il n’a aucun moyen de vous confirmer. Ajoutez-les à nouveau sur %1$@ après le déplacement.";
 "settingsDevicesMoveSecretsStayNoLock" = "Vos Secrets restent sur cet ordinateur : %1$@ n’a pas de trousseau pour les garder. Ajoutez-les à nouveau sur %1$@ après le déplacement.";
 "settingsDevicesMoveSecretsStayOlder" = "Vos Secrets restent sur cet ordinateur : %1$@ exécute une version plus ancienne d’Infinitary qui ne peut pas les recevoir. Mettez-la à jour là-bas avant le déplacement, ou ajoutez-les à nouveau sur %1$@ ensuite.";

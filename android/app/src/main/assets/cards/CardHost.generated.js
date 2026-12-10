@@ -129751,6 +129751,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Cancel the move`;
   }
+  function settingsDevicesMoveCheckAgain() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التحقق مرة أخرى`;
+      case "de":
+        return `Erneut prüfen`;
+      case "es":
+        return `Comprobar de nuevo`;
+      case "fr":
+        return `Vérifier à nouveau`;
+      case "ja":
+        return `もう一度確認`;
+      case "ko":
+        return `다시 확인`;
+      case "pt-BR":
+        return `Verificar de novo`;
+      case "ru":
+        return `Проверить снова`;
+      case "vi":
+        return `Kiểm tra lại`;
+      case "zh-Hans":
+        return `再次检查`;
+      case "zh-Hant":
+        return `再次檢查`;
+      case "en-XA":
+        return `[Çĥéçķ áĝáîñ ~~~~]`;
+      case "ar-XB":
+        return `‮Check again‬`;
+    }
+    return `Check again`;
+  }
   function settingsDevicesMoveChecking(input2) {
     const device = input2.device;
     switch (currentLanguage()) {
@@ -129782,6 +129813,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Checking ‬${device}‮…‬`;
     }
     return `Checking ${device}…`;
+  }
+  function settingsDevicesMoveConnectAgain(input2) {
+    const device = input2.device;
+    const integrations = input2.integrations;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أعد ربط ${integrations} على ${device}.`;
+      case "de":
+        return `Verbinde ${integrations} auf ${device} erneut.`;
+      case "es":
+        return `Vuelve a conectar ${integrations} en ${device}.`;
+      case "fr":
+        return `Reconnectez ${integrations} sur ${device}.`;
+      case "ja":
+        return `${device} で ${integrations} をもう一度接続してください。`;
+      case "ko":
+        return `${device}에서 ${integrations}을(를) 다시 연결하세요.`;
+      case "pt-BR":
+        return `Conecte ${integrations} de novo em ${device}.`;
+      case "ru":
+        return `Снова подключите ${integrations} на компьютере ${device}.`;
+      case "vi":
+        return `Hãy kết nối lại ${integrations} trên ${device}.`;
+      case "zh-Hans":
+        return `请在 ${device} 上重新连接 ${integrations}。`;
+      case "zh-Hant":
+        return `請在 ${device} 上重新連接 ${integrations}。`;
+      case "en-XA":
+        return `[Çöññéçţ ${integrations} áĝáîñ öñ ${device}. ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Connect ‬${integrations}‮ again on ‬${device}‮.‬`;
+    }
+    return `Connect ${integrations} again on ${device}.`;
   }
   function settingsDevicesMoveCouldNot(input2) {
     const device = input2.device;
@@ -130380,6 +130444,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Your Secrets stay on this computer, because they are not open here. Open Secrets on this computer before you press Move now, and they go along.‬`;
     }
     return `Your Secrets stay on this computer, because they are not open here. Open Secrets on this computer before you press Move now, and they go along.`;
+  }
+  function settingsDevicesMoveSecretsStayLocked(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تبقى أسرارك على هذا الحاسوب: سلسلة المفاتيح على ${device} مقفلة. افتح قفلها هناك ثم اضغط «التحقق مرة أخرى»، فتنتقل معه.`;
+      case "de":
+        return `Deine Geheimnisse bleiben auf diesem Computer: Der Schlüsselbund auf ${device} ist gesperrt. Entsperre ihn dort und wähle „Erneut prüfen“, dann ziehen sie mit.`;
+      case "es":
+        return `Tus Secretos se quedan en esta computadora: el llavero de ${device} está bloqueado. Desbloquéalo allí, pulsa Comprobar de nuevo y se irán con él.`;
+      case "fr":
+        return `Vos Secrets restent sur cet ordinateur : le trousseau de ${device} est verrouillé. Déverrouillez-le là-bas, appuyez sur Vérifier à nouveau, et ils suivront.`;
+      case "ja":
+        return `シークレットはこのコンピューターに残ります。${device} のキーチェーンがロックされています。${device} でロックを解除して「もう一度確認」を押すと、一緒に移ります。`;
+      case "ko":
+        return `비밀 정보는 이 컴퓨터에 남아요. ${device}의 키체인이 잠겨 있어요. ${device}에서 잠금을 푼 뒤 다시 확인을 누르면 함께 옮겨져요.`;
+      case "pt-BR":
+        return `Seus Segredos ficam neste computador: o chaveiro de ${device} está bloqueado. Desbloqueie-o lá, toque em Verificar de novo, e eles vão junto.`;
+      case "ru":
+        return `Ваши Секреты останутся на этом компьютере: связка ключей на компьютере ${device} заблокирована. Разблокируйте её там и нажмите «Проверить снова», и они переедут вместе со старпомом.`;
+      case "vi":
+        return `Bí mật của bạn sẽ ở lại máy tính này: chuỗi khóa trên ${device} đang bị khóa. Hãy mở khóa trên máy đó rồi nhấn Kiểm tra lại, và chúng sẽ chuyển theo.`;
+      case "zh-Hans":
+        return `你的机密会留在这台电脑上：${device} 的钥匙串已锁定。在那台电脑上解锁后按“再次检查”，它们就会一起过去。`;
+      case "zh-Hant":
+        return `你的機密會留在這台電腦上：${device} 的鑰匙圈已鎖定。在那台電腦上解鎖後按「再次檢查」，它們就會一起過去。`;
+      case "en-XA":
+        return `[Ýöûŕ Šéçŕéţš šţáý öñ ţĥîš çöɱþûţéŕ: ţĥé ķéýçĥáîñ öñ ${device} îš ļöçķéð. Ûñļöçķ îţ ţĥéŕé áñð þŕéšš Çĥéçķ áĝáîñ, áñð ţĥéý ĝö áļöñĝ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your Secrets stay on this computer: the keychain on ‬${device}‮ is locked. Unlock it there and press Check again, and they go along.‬`;
+    }
+    return `Your Secrets stay on this computer: the keychain on ${device} is locked. Unlock it there and press Check again, and they go along.`;
   }
   function settingsDevicesMoveSecretsStayNoConfirm(input2) {
     const device = input2.device;
@@ -215231,7 +215327,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesMatch,
     settingsDevicesMatchNamed,
     settingsDevicesMoveCancel,
+    settingsDevicesMoveCheckAgain,
     settingsDevicesMoveChecking,
+    settingsDevicesMoveConnectAgain,
     settingsDevicesMoveCouldNot,
     settingsDevicesMoveHereNamed,
     settingsDevicesMoveKeepWaiting,
@@ -215251,6 +215349,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesMoveSecretsGoOwn,
     settingsDevicesMoveSecretsRefused,
     settingsDevicesMoveSecretsStayClosed,
+    settingsDevicesMoveSecretsStayLocked,
     settingsDevicesMoveSecretsStayNoConfirm,
     settingsDevicesMoveSecretsStayNoLock,
     settingsDevicesMoveSecretsStayOlder,
@@ -221323,7 +221422,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesMatch": [],
     "settingsDevicesMatchNamed": ["device"],
     "settingsDevicesMoveCancel": [],
+    "settingsDevicesMoveCheckAgain": [],
     "settingsDevicesMoveChecking": ["device"],
+    "settingsDevicesMoveConnectAgain": ["device", "integrations"],
     "settingsDevicesMoveCouldNot": ["device"],
     "settingsDevicesMoveHereNamed": ["device"],
     "settingsDevicesMoveKeepWaiting": [],
@@ -221343,6 +221444,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesMoveSecretsGoOwn": ["device"],
     "settingsDevicesMoveSecretsRefused": [],
     "settingsDevicesMoveSecretsStayClosed": [],
+    "settingsDevicesMoveSecretsStayLocked": ["device"],
     "settingsDevicesMoveSecretsStayNoConfirm": ["device"],
     "settingsDevicesMoveSecretsStayNoLock": ["device"],
     "settingsDevicesMoveSecretsStayOlder": ["device"],

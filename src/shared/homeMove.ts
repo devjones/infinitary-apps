@@ -156,9 +156,13 @@ export const homeMoveFactsSchema = z.object({
    * What it can do with the first mate's Secrets (`home-move-secrets`):
    * `lock`, it keeps a lock the Secrets can be sealed to; `own`, it keeps
    * Secrets of its own, so the first mate there asks which to use. Absent
-   * from a computer without the change.
+   * from a computer without the change. `writable`, whether its keyring can
+   * hand that lock out right now; false while it is locked, and absent from
+   * a computer without `home-move-secrets-writable`.
    */
-  secrets: z.object({ lock: z.boolean(), own: z.boolean() }).optional(),
+  secrets: z
+    .object({ lock: z.boolean(), own: z.boolean(), writable: z.boolean().optional() })
+    .optional(),
   /**
    * Bytes that earlier moves which never reached the stop left in its
    * holding folder (`home-move-resume`): a new move takes what still matches
@@ -481,6 +485,12 @@ export const homeMoveGapSchema = z.object({
    * offers the look (`home-move-look-for-space.md`); an older home sends neither field.
    */
   offer: z.literal("cleanup-look").optional(),
+  /**
+   * A line the captain can clear on the other computer, which offers Check
+   * again under it (`home-move-secrets-writable`); an older view shows the
+   * line alone.
+   */
+  checkAgain: z.literal(true).optional(),
   /**
    * A line saying the destination answered at none of its addresses
    * (`home-move-reach`): each address dialed with why it did not answer, in

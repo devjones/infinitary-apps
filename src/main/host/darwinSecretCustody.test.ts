@@ -29,6 +29,7 @@ function keychain(status?: number) {
       items.set(`${service}/${account}`, Buffer.from(bytes));
       return 0;
     },
+    state: () => ({ status: 0, flags: 7 }),
     remove: (service, account) => {
       if (status !== undefined) return status;
       return items.delete(`${service}/${account}`) ? 0 : -25300;
@@ -143,6 +144,7 @@ describe("macOS Keychain custody", () => {
         readOffThread: async () => ({ status: 0 }),
         write: () => 0,
         remove: () => 0,
+        state: () => ({ status: 0, flags: 7 }),
       },
       { service: SERVICE },
     );
@@ -161,6 +163,23 @@ describe("macOS Keychain custody", () => {
     expect(await custody.remove?.("root")).toBe("removed");
     expect([...items.keys()]).toEqual([`${SERVICE}/authority-head`]);
     expect(await custody.remove?.("root")).toBe("absent");
+  });
+
+  // Intent: the task goal, "whether its keyring can write the move's lock right
+  // now": a locked keychain still answers an absent item as absent, so the
+  // keychain's own status bits decide. Values are SecKeychain.h's
+  // (kSecUnlockStateStatus 1, kSecReadPermStatus 2, kSecWritePermStatus 4).
+  it.each([
+    ["unlocked", { status: 0, flags: 7 }, true],
+    ["locked", { status: 0, flags: 2 }, false],
+    ["unlocked but read only", { status: 0, flags: 3 }, false],
+    ["with no default keychain", { status: -25307, flags: 0 }, false],
+  ])("says whether a keychain %s takes a new item", async (_name, state, takes) => {
+    const custody = createDarwinSecretCustody(
+      { ...keychain().api, state: () => state },
+      { service: SERVICE },
+    );
+    expect(await custody.writable?.()).toBe(takes);
   });
 
   it("reports a locked Keychain's removal as locked, never removed", async () => {

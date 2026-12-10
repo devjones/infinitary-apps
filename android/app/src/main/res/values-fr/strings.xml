@@ -5706,7 +5706,9 @@
     <string name="settingsDevicesMatch">Aligner</string>
     <string name="settingsDevicesMatchNamed">Aligner %1$s sur cet ordinateur</string>
     <string name="settingsDevicesMoveCancel">Annuler le déplacement</string>
+    <string name="settingsDevicesMoveCheckAgain">Vérifier à nouveau</string>
     <string name="settingsDevicesMoveChecking">Vérification de %1$s…</string>
+    <string name="settingsDevicesMoveConnectAgain">Reconnectez %2$s sur %1$s.</string>
     <string name="settingsDevicesMoveCouldNot">Impossible de vérifier %1$s. Réessayez dans un instant.</string>
     <string name="settingsDevicesMoveHereNamed">Déplacer votre second vers %1$s</string>
     <string name="settingsDevicesMoveKeepWaiting">Continuer d’attendre</string>
@@ -5726,6 +5728,7 @@
     <string name="settingsDevicesMoveSecretsGoOwn">Vos Secrets suivent, scellés avec le verrou propre à %1$s, une fois que vous confirmez sur cet ordinateur avec Déplacer maintenant. %1$s a ses propres Secrets, donc votre second vous demande là-bas lesquels utiliser.</string>
     <string name="settingsDevicesMoveSecretsRefused">Vous n’avez pas confirmé sur cet ordinateur, donc votre second reste ici. Appuyez sur Déplacer maintenant pour réessayer.</string>
     <string name="settingsDevicesMoveSecretsStayClosed">Vos Secrets restent sur cet ordinateur, car ils ne sont pas ouverts ici. Ouvrez Secrets sur cet ordinateur avant d’appuyer sur Déplacer maintenant, et ils suivront.</string>
+    <string name="settingsDevicesMoveSecretsStayLocked">Vos Secrets restent sur cet ordinateur : le trousseau de %1$s est verrouillé. Déverrouillez-le là-bas, appuyez sur Vérifier à nouveau, et ils suivront.</string>
     <string name="settingsDevicesMoveSecretsStayNoConfirm">Vos Secrets restent sur cet ordinateur, car il n’a aucun moyen de vous confirmer. Ajoutez-les à nouveau sur %1$s après le déplacement.</string>
     <string name="settingsDevicesMoveSecretsStayNoLock">Vos Secrets restent sur cet ordinateur : %1$s n’a pas de trousseau pour les garder. Ajoutez-les à nouveau sur %1$s après le déplacement.</string>
     <string name="settingsDevicesMoveSecretsStayOlder">Vos Secrets restent sur cet ordinateur : %1$s exécute une version plus ancienne d’Infinitary qui ne peut pas les recevoir. Mettez-la à jour là-bas avant le déplacement, ou ajoutez-les à nouveau sur %1$s ensuite.</string>

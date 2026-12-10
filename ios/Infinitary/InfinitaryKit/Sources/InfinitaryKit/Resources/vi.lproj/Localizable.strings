@@ -4734,7 +4734,9 @@
 "settingsDevicesMatch" = "Khớp";
 "settingsDevicesMatchNamed" = "Khớp %1$@ với máy tính này";
 "settingsDevicesMoveCancel" = "Hủy chuyển";
+"settingsDevicesMoveCheckAgain" = "Kiểm tra lại";
 "settingsDevicesMoveChecking" = "Đang kiểm tra %1$@…";
+"settingsDevicesMoveConnectAgain" = "Hãy kết nối lại %2$@ trên %1$@.";
 "settingsDevicesMoveCouldNot" = "Không thể kiểm tra %1$@. Hãy thử lại sau giây lát.";
 "settingsDevicesMoveHereNamed" = "Chuyển thuyền phó của bạn sang %1$@";
 "settingsDevicesMoveKeepWaiting" = "Tiếp tục chờ";
@@ -4754,6 +4756,7 @@
 "settingsDevicesMoveSecretsGoOwn" = "Bí mật của bạn sẽ chuyển theo, được niêm phong bằng khóa riêng của %1$@, ngay khi bạn xác nhận trên máy tính này ở bước Chuyển ngay. %1$@ có sẵn Bí mật riêng, nên thuyền phó ở đó sẽ hỏi nên dùng bộ nào.";
 "settingsDevicesMoveSecretsRefused" = "Bạn chưa xác nhận trên máy tính này nên thuyền phó vẫn ở lại đây. Nhấn Chuyển ngay để thử lại.";
 "settingsDevicesMoveSecretsStayClosed" = "Bí mật của bạn sẽ ở lại máy tính này vì chúng hiện chưa được mở ở đây. Hãy mở Bí mật trên máy tính này trước khi nhấn Chuyển ngay để chúng chuyển theo.";
+"settingsDevicesMoveSecretsStayLocked" = "Bí mật của bạn sẽ ở lại máy tính này: chuỗi khóa trên %1$@ đang bị khóa. Hãy mở khóa trên máy đó rồi nhấn Kiểm tra lại, và chúng sẽ chuyển theo.";
 "settingsDevicesMoveSecretsStayNoConfirm" = "Bí mật của bạn sẽ ở lại máy tính này vì máy không có cách xác nhận bạn. Hãy thêm lại chúng trên %1$@ sau khi chuyển.";
 "settingsDevicesMoveSecretsStayNoLock" = "Bí mật của bạn sẽ ở lại máy tính này: %1$@ không có chuỗi khóa để lưu chúng. Hãy thêm lại chúng trên %1$@ sau khi chuyển.";
 "settingsDevicesMoveSecretsStayOlder" = "Bí mật của bạn sẽ ở lại máy tính này: %1$@ đang chạy phiên bản Infinitary cũ hơn nên không nhận được chúng. Hãy cập nhật ở đó trước khi chuyển, hoặc thêm lại chúng trên %1$@ sau.";

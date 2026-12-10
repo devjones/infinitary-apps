@@ -18416,6 +18416,10 @@
                   "type": "string",
                   "const": "cleanup-look"
                 },
+                "checkAgain": {
+                  "type": "boolean",
+                  "const": true
+                },
                 "tried": {
                   "maxItems": 9,
                   "type": "array",
@@ -18914,6 +18918,10 @@
                 "offer": {
                   "type": "string",
                   "const": "cleanup-look"
+                },
+                "checkAgain": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "tried": {
                   "maxItems": 9,
@@ -190733,6 +190741,9 @@
                   "type": "boolean"
                 },
                 "own": {
+                  "type": "boolean"
+                },
+                "writable": {
                   "type": "boolean"
                 }
               },

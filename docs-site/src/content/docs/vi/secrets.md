@@ -31,7 +31,7 @@ source:
   "#signed-in-sites":
     "3555cb855578838e"
   "#when-your-first-mate-moves":
-    "eb30b42b53a84d06"
+    "a7e5cf0c796b62a3"
 title: Bí mật
 description: Giữ các mật khẩu và khóa mà thủy thủ đoàn của bạn cần, cho phép từng lần dùng trên một thẻ và xem những gì đã dùng chúng.
 ---
@@ -279,6 +279,8 @@ Các thiết bị duyệt của bạn cũng đi cùng, và máy Mac mà thuyền
 Các lựa chọn đã lưu bắt đầu trống trên máy tính mới.
 Nếu bạn không xác nhận, thuyền phó của bạn ở lại chỗ cũ.
 Một máy tính cũ hơn, hoặc một máy không thể giữ chúng, sẽ không nhận được gì: khi đó các bí mật của bạn ở lại trên máy tính mà thuyền phó rời đi, và bạn thêm lại chúng trên máy mới.
+Nếu chuỗi khóa của máy tính mới đang khóa, danh sách sẽ báo trước khi chuyển: hãy mở khóa ở đó rồi nhấn **Kiểm tra lại**.
+Nếu các bí mật của bạn vẫn ở lại, việc chuyển sẽ nêu tên từng tích hợp Google và MCP cần kết nối lại trên máy tính mới.
 
 Một máy tính [giữ một bản sao thuyền phó của bạn](/vi/your-other-computers/#keep-a-copy-on-another-computer) cũng có thể giữ các bí mật của bạn.
 Chọn **Giữ Bí mật ở đó** trong danh sách **Sẵn sàng tiếp quản** của máy đó trong Cài đặt → **Thiết bị**, rồi xác nhận ngay trên máy tính đó.

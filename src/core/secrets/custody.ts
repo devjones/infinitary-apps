@@ -82,6 +82,12 @@ export interface SecretCustody {
    * undefined when nothing is missing or the store cannot tell.
    */
   setup?(): Promise<CustodySetup | undefined>;
+  /**
+   * Whether the store takes a new item now, read without a prompt: false
+   * while it is locked. An absent item reads absent in a locked store, so
+   * `read` alone cannot say. Absent where the store has no lock.
+   */
+  writable?(): Promise<boolean>;
 }
 
 /** Why the owner cannot open: the person must act, or this computer has no custody. */

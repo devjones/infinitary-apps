@@ -5,6 +5,7 @@ import type { HomeMoveGap, HomeMoveProgress, HomeMoveReady } from "@shared/homeM
 import * as m from "@shared/i18n/messages.generated";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "../design";
+import { focusWithRing } from "../design/focus";
 import { useHereAs } from "../devices/useFirstMatePlace";
 import { ReadyAddress } from "./ReadyAddress";
 
@@ -121,6 +122,72 @@ export function LookForSpace({
   );
 }
 
+function refocus(element: HTMLElement, ring: boolean): void {
+  if (ring) focusWithRing(element);
+  else element.focus();
+}
+
+/**
+ * Under a Ready list line the captain can clear on the other computer, such
+ * as its locked keyring (design skill `components/devices/DevicesTab`,
+ * "Moving your first mate"): one press reads the list again in place, and the
+ * keyboard keeps its place while the line still stands.
+ */
+function CheckAgain({
+  deviceId,
+  label,
+  leave,
+  address,
+  gap,
+  accept,
+  fail,
+}: {
+  deviceId: string;
+  label: string;
+  leave: MoveLeave;
+  /** The address the captain gave, which the list was checked with. */
+  address: string | undefined;
+  gap: HomeMoveGap;
+  accept: (ready: HomeMoveReady, ring: boolean) => void;
+  fail: (text: string) => void;
+}) {
+  const [checking, setChecking] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  // Set from the press until the focus is back, with whether it wore a ring.
+  const held = useRef<boolean | null>(null);
+  // A pending button is disabled, which drops its focus to the document.
+  useEffect(() => {
+    if (checking || held.current === null || !button.current) return;
+    if (document.activeElement === document.body) refocus(button.current, held.current);
+    held.current = null;
+  }, [checking]);
+  if (!gap.checkAgain) return null;
+  const press = (event: React.MouseEvent<HTMLButtonElement>) => {
+    const ring = event.currentTarget.matches(":focus-visible");
+    held.current = ring;
+    setChecking(true);
+    void window.infinitary.devices.homeMove
+      .ready(deviceId, leave, address)
+      .then((answer) => accept(answer, ring))
+      .catch(() => fail(m.settingsDevicesMoveCouldNot({ device: label })))
+      .finally(() => setChecking(false));
+  };
+  return (
+    <div className="fm-devices-aside-actions">
+      <Button
+        ref={button}
+        variant="secondary"
+        size="sm"
+        pending={checking}
+        pendingLabel={m.devicesFirstMatesChecking()}
+        onClick={press}
+      >
+        {m.settingsDevicesMoveCheckAgain()}
+      </Button>
+    </div>
+  );
+}
+
 /**
  * Under the line saying the computer answered at none of its addresses, in
  * the move's Ready list and in the Ready to take over list beside it (design
@@ -174,6 +241,17 @@ export function HomeMoveQuestion({
   const [checkedAddress, setCheckedAddress] = useState<string | null>(null);
   const [readyRead, setReadyRead] = useState(0);
   const notNow = useRef<HTMLButtonElement>(null);
+  const moveNow = useRef<HTMLButtonElement>(null);
+  // Set when a check again cleared its line, whose button held the focus, with
+  // whether it wore a ring.
+  const cleared = useRef<boolean | null>(null);
+  useEffect(() => {
+    const ring = cleared.current;
+    if (!ready || ring === null) return;
+    cleared.current = null;
+    const next = moveNow.current?.disabled === false ? moveNow.current : notNow.current;
+    if (next && document.activeElement === document.body) refocus(next, ring);
+  }, [ready]);
   useEffect(() => {
     if (checkedAddress) notNow.current?.focus();
   }, [checkedAddress]);
@@ -278,6 +356,20 @@ export function HomeMoveQuestion({
                 />
               )}
               <LookForSpace deviceId={device.id} label={label} gap={gap} />
+              <CheckAgain
+                deviceId={device.id}
+                label={label}
+                leave={leave}
+                address={checkedAddress ?? undefined}
+                gap={gap}
+                accept={(answer, ring) => {
+                  setProblem(null);
+                  const stands = answer.gaps.some((each) => each.id === gap.id && each.checkAgain);
+                  cleared.current = stands ? null : ring;
+                  setReady(answer);
+                }}
+                fail={setProblem}
+              />
             </li>
           ))}
         </ul>
@@ -324,6 +416,7 @@ export function HomeMoveQuestion({
             {ours?.stage !== "moved" && (
               <Button
                 size="sm"
+                ref={moveNow}
                 disabled={ready === null || blocks.length > 0}
                 pending={starting}
                 onClick={move}
