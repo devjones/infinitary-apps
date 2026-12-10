@@ -420,6 +420,8 @@ class PiRollingSession implements ModelSession {
   private summaryFrom: number | undefined;
   /** The summary before the last prompt failed at the limit (`SummaryGuard.early`). */
   private endsNext = false;
+  /** The summary before the prompt (`SummaryGuard.early`) is being written; the prompt is not sent yet. */
+  private earlySummary = false;
   private promptOpen = false;
   /** The prompt's model turns that answered, for the model-turn cap. */
   private modelTurns = 0;
@@ -752,12 +754,18 @@ class PiRollingSession implements ModelSession {
     if (first.total <= room) {
       if (await summaryCrowded(this.session, reserve)) {
         // The prompt fits as it is, so a summary failing here fails nothing. One that failed
-        // at the limit would only fail again before every later prompt: the next prompt
-        // ends the conversation instead (`summaryAtLimit`).
+        // at the limit, or that the request bound cuts (`cutSummary`), would only fail again before
+        // every later prompt: the next prompt ends the conversation instead (`summaryAtLimit`).
         const compact = () => this.session.compact();
         const summaries = this.options.summaries;
-        if (summaries) this.endsNext = await summaries.early(compact);
-        else await compact().catch(() => {});
+        if (summaries) {
+          this.earlySummary = true;
+          try {
+            this.endsNext = await summaries.early(compact);
+          } finally {
+            this.earlySummary = false;
+          }
+        } else await compact().catch(() => {});
       }
       return true;
     }
@@ -883,6 +891,18 @@ class PiRollingSession implements ModelSession {
     const prompt = first?.prefix ? { ...asServed(first), prefix: first.prefix } : null;
     const steers = (prompt ? rest : this.served).map(asServed);
     return { sessionFile: this.session.sessionFile ?? null, prompt, steers };
+  }
+
+  cutSummary(failure: string): boolean {
+    if (!this.earlySummary || !this.promptOpen || this.failure !== undefined) return false;
+    if (this.summaryFrom === undefined || failure !== this.options.requestCut) return false;
+    const summaries = this.options.summaries;
+    if (!summaries) return false;
+    // The prompt fits without the summary written before it, so only that summary is cut:
+    // the prompt is sent and answered, and the next one ends the conversation (`early`).
+    summaries.stop();
+    this.session.abortCompaction();
+    return true;
   }
 
   /** With a failure, the cut turn reports it as a failed turn: a bound's, or the owner's own. */

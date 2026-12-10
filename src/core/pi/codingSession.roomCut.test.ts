@@ -387,6 +387,59 @@ it("ends a seat's conversation as the context limit once its request bound cuts 
   ]);
 });
 
+// The captain's choice when the request bound cuts the summary the size check writes before a
+// message that fits without it: cut only that summary, answer the message, and end the
+// conversation at the next one, as a summary failed at the limit there does (D).
+it("answers the message when its request bound cuts the summary written before it, then ends the conversation", async () => {
+  const clock = manualClock();
+  const seat = await open(
+    (request) => (request.summary ? { silent: true } : { text: "Aye.", stop: "complete" }),
+    "seat",
+    {
+      watched: {
+        clock,
+        requestTimeoutMs: FIRSTMATE_REQUEST_TIMEOUT_MS,
+        turnTimeoutMs: FIRSTMATE_TURN_TIMEOUT_MS,
+      },
+    },
+  );
+  let cut: { events: SessionEvent[]; requests: CodexRequest[] } | undefined;
+  for (let turn = 0; !cut && turn < 80; turn++) {
+    const fromEvent = seat.events.length;
+    const fromRequest = service?.requests.length ?? 0;
+    const prompt = seat.session.prompt(
+      `[fm-op] context (not the user)\n${rows(10_000)}\nturn ${turn}`,
+    );
+    let settled = false;
+    void prompt.finally(() => {
+      settled = true;
+    });
+    const sent = () => (service?.requests ?? []).slice(fromRequest);
+    while (!settled && sent().length === 0) await new Promise((resolve) => setTimeout(resolve, 5));
+    // Hold the clock still once the reply is sent: only the silent summary runs out of time.
+    while (!settled && sent()[0]?.summary && sent().length === 1) {
+      clock.advance(TICK_PERIOD_MS);
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    await prompt;
+    if (sent()[0]?.summary) cut = { events: seat.events.slice(fromEvent), requests: sent() };
+  }
+  // Only the summary was cut: the message went out and its answer closed the turn.
+  expect(cut?.requests.map((request) => request.summary)).toEqual([true, false]);
+  expect(failures(cut?.events ?? [])).toEqual([]);
+  expect(closings(cut?.events ?? [])).toEqual(["Aye."]);
+  // The next message is the context limit at once: its conversation's summary cannot be written.
+  const next = await promptOnce(seat, `[fm-op] context (not the user)\n${rows(10_000)}`);
+  expect(next.requests).toEqual([]);
+  expect(failures(next.events)).toEqual([
+    expect.objectContaining({
+      type: "turn_failed",
+      contextOverflow: true,
+      error: SUMMARY_FAILED_TEXT,
+    }),
+  ]);
+});
+
 it("keeps a seat's conversation when the whole-turn bound cuts its summary", async () => {
   const clock = manualClock();
   let summaries = 0;
