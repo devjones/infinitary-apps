@@ -2441,6 +2441,9 @@
     <string name="keptQueueOwn">En attente de la vérification groupée : cette version est fusionnée avec vos autres modifications approuvées, en une seule demande de tirage groupée. Votre fusion est conservée. L’app fusionne le lot une fois ses vérifications réussies.</string>
     <string name="keptRefused">Fusion impossible pour l’instant : %1$s l’a refusée. Votre fusion est conservée et s’exécutera de nouveau dès que son équipier aura corrigé la cause.</string>
     <string name="keptRepair">Fusion impossible pour l’instant : elle a changé après la carte que vous avez approuvée. Votre fusion est conservée et s’exécutera dès que son équipier aura montré que le travail est toujours celui que vous avez approuvé.</string>
+    <string name="keptRepairBuilderBack">La conversation de son propre équipier a repris pour vos mots.</string>
+    <string name="keptRepairOpenedBuilder">Une correction était nécessaire pendant que votre modification approuvée attendait sa fusion, une nouvelle conversation d’équipier a donc commencé au niveau où travaillait son équipier.</string>
+    <string name="keptRepairOpenedNormal">Une correction était nécessaire pendant que votre modification approuvée attendait sa fusion, une nouvelle conversation d’équipier a donc commencé au niveau Normale.</string>
     <string name="keptRestingEnded">Votre modification approuvée attend sa fusion, son équipier s’est donc arrêté pour l’instant. Il reprend pour une correction, ou quand vous ou votre second lui écrivez.</string>
     <string name="keptRestingNewsBaseEnded">l’approbation de la modification sur laquelle elle s’appuie a pris fin</string>
     <string name="keptRestingNewsChecks">ses vérifications sont toujours en cours</string>

@@ -2291,6 +2291,9 @@
     <string name="keptQueueOwn">正在等待批量检查：这个版本会和你其他已批准的改动一起合并，合成一个批量拉取请求。你的合并已保留。检查通过后，应用会合并这批改动。</string>
     <string name="keptRefused">暂时无法合并：%1$s 拒绝了它。你的合并已保留，等它的船员修复原因后会再次执行。</string>
     <string name="keptRepair">暂时无法合并：它在你批准的卡片之后又有了改动。你的合并已保留，等它的船员证明这项工作仍是你批准的样子后就会执行。</string>
+    <string name="keptRepairBuilderBack">它的船员自己的对话为你的消息重新开始了。</string>
+    <string name="keptRepairOpenedBuilder">你批准的变更等待合并时需要修复，所以在它的船员原来工作的级别开始了一段新的船员对话。</string>
+    <string name="keptRepairOpenedNormal">你批准的变更等待合并时需要修复，所以在“普通”级别开始了一段新的船员对话。</string>
     <string name="keptRestingEnded">你批准的变更正在等待合并，所以它的船员暂时停下。需要修复时，或你或大副给它发消息时，它会重新开始。</string>
     <string name="keptRestingNewsBaseEnded">它所基于的改动的批准已结束</string>
     <string name="keptRestingNewsChecks">它的检查仍在运行</string>

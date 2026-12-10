@@ -2144,6 +2144,9 @@ public enum PhoneMessages {
     public static func `keptQueueOwn`() -> String { PhoneWords.format("keptQueueOwn", []) }
     public static func `keptRefused`(`place`: String) -> String { PhoneWords.format("keptRefused", [`place`]) }
     public static func `keptRepair`() -> String { PhoneWords.format("keptRepair", []) }
+    public static func `keptRepairBuilderBack`() -> String { PhoneWords.format("keptRepairBuilderBack", []) }
+    public static func `keptRepairOpenedBuilder`() -> String { PhoneWords.format("keptRepairOpenedBuilder", []) }
+    public static func `keptRepairOpenedNormal`() -> String { PhoneWords.format("keptRepairOpenedNormal", []) }
     public static func `keptRestingEnded`() -> String { PhoneWords.format("keptRestingEnded", []) }
     public static func `keptRestingNewsBaseEnded`() -> String { PhoneWords.format("keptRestingNewsBaseEnded", []) }
     public static func `keptRestingNewsChecks`() -> String { PhoneWords.format("keptRestingNewsChecks", []) }
@@ -9046,6 +9049,9 @@ extension PhoneWords {
         "keptQueueOwn": [],
         "keptRefused": ["place"],
         "keptRepair": [],
+        "keptRepairBuilderBack": [],
+        "keptRepairOpenedBuilder": [],
+        "keptRepairOpenedNormal": [],
         "keptRestingEnded": [],
         "keptRestingNewsBaseEnded": [],
         "keptRestingNewsChecks": [],

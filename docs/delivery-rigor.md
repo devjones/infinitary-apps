@@ -596,6 +596,7 @@ The captain's merge click on a merge card is an approval of that change, and a r
   Generated files count among those paths, so the crewmate diffs the two heads before it declares.
   The ORIGINAL approved change is read from the version its approved head was built on (`approvedChangeBase` over `approvedBaseCandidates`): the nearest of the versions the record names that the approved head holds - the part it was built on and that task's pushed versions, and each batch or practice version the change was told to rebuild on or sat on in line that carries only other changes (`builtOnVersions`) - and where the approved head and `newBase` meet, whichever each of the others is an ancestor of; with no such one, where they meet.
   So a pure rebuild onto a newer base is declared `none` with no path named, and a path only a batch's other changes or the task under it changed is never counted.
+  Once the builder rested while the approval waits, a repair runs in a fresh conversation on the same task, at Normal unless its batch sent the change back, and declares its version by the same rules (`docs/forge.md`, "A repair of an approved change").
   A change built on another task's approved version that has not merged names that task's newest approved version as `newBase` once it is moved onto it (docs/task-graph.md, "Following the part under it").
   Once the approval covers that repair, the change's recorded base moves to that version (`followBase`).
   That same read stores the repaired head's change reading on the repair.

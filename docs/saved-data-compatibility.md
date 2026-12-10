@@ -444,6 +444,14 @@ A working branch a repository's own settings file sets lays over the column and 
 Dropping the column reverses it.
 An older build refuses the profile on its migration history ("Before services start").
 
+## A task's conversations
+
+`task_execution.conversations_json` keeps a task's conversations once its approved builder rested: the builder's and the newest repair's resume token, level and version, which one worked last and what the next open is for (`ConversationLane`, `docs/forge.md` "A repair of an approved change").
+Null on every existing task and on every task whose builder never rested, which opens as before.
+`TaskExecutionStore` is its only writer, through `TaskTurns.setConversations`; no published view reads the column.
+Dropping the column reverses it: a task then reopens the conversation its record names at its newest routing row's level.
+An older build refuses the profile on its migration history ("Before services start").
+
 ## Grouping the crew animation by project
 
 Grouping the crew animation by project (`docs/crew-orbits.md`, "Grouping by project") is the `crew-grouping` settings row, written only while it is on, so a profile with nothing chosen needs no migration and an older build ignores the row and groups by computer.

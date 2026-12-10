@@ -15,6 +15,22 @@ import type { GuidanceUnfit, KindWords, TypedWake, WakeTask } from "./wakes";
 
 export type TurnFacts =
   | {
+      /**
+       * The builder's own conversation came back on the captain's words
+       * after a repair conversation worked on its approved change (INF-10951
+       * part 2, `repairLane.ts`): where that repair's transcript is, and the
+       * versions it moved between. Once per return, before the words.
+       */
+      kind: "repair-returned";
+      taskKey: string;
+      /** The repair's transcript, on the computer the task runs on. */
+      transcript?: string;
+      /** The version when the builder rested. */
+      from?: string;
+      /** The task's version now. */
+      to?: string;
+    }
+  | {
       kind: "possible-repetition";
       task: WakeTask;
       notice: RepetitionNotice;
@@ -202,6 +218,8 @@ export const POSSIBLE_REPETITION_OPENING = "[fm-op] Possible repetition on task 
 
 /** The once-name of one renewal: a later renewal, from a different conversation, is a new fact. */
 export function conversationRestartOnce(restart: CrewmateRestart): string {
+  if (restart.changed === "repair")
+    return `conversation-restart:${restart.from}:repair:${restart.at}`;
   const changed =
     restart.changed === "unopenable" ||
     restart.changed === "context" ||
@@ -230,6 +248,7 @@ export function conversationRestartWake(input: {
     input.restart.changed === "context" ||
     input.restart.changed === "refused" ||
     input.restart.changed === "crashed" ||
+    input.restart.changed === "repair" ||
     input.restart.changed === "moved" ||
     input.restart.changed === "computer"
       ? input.restart
@@ -245,6 +264,25 @@ export function conversationRestartWake(input: {
     },
     once: conversationRestartOnce(input.restart),
   };
+}
+
+/** What the builder reads first when the captain's words bring it back after a repair. */
+export function repairReturnedText(
+  facts: Omit<Extract<TurnFacts, { kind: "repair-returned" }>, "kind">,
+): string {
+  // i18n-exempt: served to the crewmate, never shown to a person
+  const moved =
+    facts.from && facts.to && facts.from !== facts.to
+      ? ` It moved the change from version ${facts.from} to ${facts.to}: read what changed with git log ${facts.from}..${facts.to} before you act.`
+      : facts.to
+        ? ` The change is still at version ${facts.to}.`
+        : "";
+  // i18n-exempt: served to the crewmate, never shown to a person
+  const where = facts.transcript
+    ? ` Its transcript is saved at ${facts.transcript}; read only the parts you need.`
+    : "";
+  // i18n-exempt: served to the crewmate, never shown to a person
+  return `[fm-op] While your conversation was ended and your approved change waited to merge, a separate repair conversation worked on this task (${facts.taskKey}).${moved}${where} Its reports are on your task's record. The captain's words that brought you back follow.`;
 }
 
 /** One of the first mate's watched time bounds: the whole turn's, or one model request's. */
@@ -297,6 +335,7 @@ function openCallsText(calls: readonly OpenCallFact[] | undefined): string {
 }
 
 export const TURN_WORDS: KindWords<TurnFacts> = {
+  "repair-returned": (facts) => repairReturnedText(facts),
   // i18n-exempt: a wake served to the first mate, not shown to a person
   "turn-failed": (facts) =>
     `[fm-op] ${facts.crewmate}'s turn on task ${facts.task.id} "${facts.task.title}" failed: ${facts.error}.${keptReportWords(facts.keptReport)}${sameAccountWords(facts.sameAccount)}${facts.conversationFull ? ` Its conversation is over the model's context limit, so it has to be replaced: whatever wakes it next, such as steer_crewmate, starts it in a new conversation from its brief; update_task task ${facts.conversationFull} unstick restart starts one now.` : " The crewmate is still steerable; you can retry, steer, or interrupt it."}`,

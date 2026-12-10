@@ -487,7 +487,11 @@ export function laneText(rows: readonly InboxRow[]): string {
 }
 
 /** The rows a lane's turn opens with: why its conversation is new, then why its last turn stopped. */
-const LEADING_KINDS: readonly string[] = ["conversation-restart", "turn-resumed"];
+const LEADING_KINDS: readonly string[] = [
+  "conversation-restart",
+  "turn-resumed",
+  "repair-returned",
+];
 
 /** A lane's rows in the order its turn reads them: the `LEADING_KINDS` first, the rest as they came. */
 export function leadingFirst<Row extends Pick<InboxRow, "facts">>(rows: readonly Row[]): Row[] {

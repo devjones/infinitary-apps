@@ -204,6 +204,11 @@ export type TaskRuntime = {
   session?: ModelSession;
   /** Why the current conversation opened, including ids minted on its first turn. */
   conversationBegan?: string;
+  /**
+   * The model, effort and account the open conversation asked for, which a
+   * rest keeps as the builder's level (INF-10951 part 2, `repairLane.ts`).
+   */
+  openedAt?: import("./repairLane").ConversationLevel;
   unsubscribe?: () => Promise<void>;
   clientJobs?: number;
   /** When the client's background work last went from none to some: the job bound's clock. */

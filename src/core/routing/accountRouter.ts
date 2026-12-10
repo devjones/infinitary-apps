@@ -241,9 +241,14 @@ export class AccountSelector {
       this.readFacts(() => this.servesProject(provider, taskId, model))
         ? {}
         : { leftOut: true as const };
-    const routed = this.options.decisions.latestRouting(taskId);
-    if (!routed?.provider)
+    const latest = this.options.decisions.latestRouting(taskId);
+    if (!latest?.provider)
       return { changed: Boolean(accountId), ...(ran.providerId ? leftOut(ran.providerId) : {}) };
+    // A sibling serves the model the resume asks for: a conversation that kept
+    // its level resumes on that, not on a later routing row's.
+    const routed = model
+      ? { provider: model.provider, model: model.id }
+      : { provider: latest.provider, model: latest.model };
     const pick = await this.pickForSpawn(
       taskId,
       routed.provider,

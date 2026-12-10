@@ -1398,6 +1398,23 @@ export function keptNote(
   }
 }
 
+/**
+ * The kept-merge stops the host sends the task itself as a typed repair row
+ * (INF-10951 part 2; docs/forge.md, "A repair of an approved change"): only
+ * a new version clears them, and nobody but the crewmate makes one.
+ */
+export type RepairStop = "conflict" | "repair" | "host-removed";
+
+export function isRepairStop(wait: MergeWait): wait is RepairStop {
+  return wait === "conflict" || wait === "repair" || wait === "host-removed";
+}
+
+/** What the first mate is told of a repair stop the host already sent the crewmate. */
+export function keptStopSentNote(head: string): string {
+  // i18n-exempt: served to the first mate, never shown to a person
+  return `${KEPT_APPROVAL_WORDS} The host sent this stop at ${head} to the task's own crewmate as a repair: when the builder's conversation has ended while the approval waited, the repair opens in a fresh conversation on the same task. Nothing is needed from you: steer nothing about it unless the crewmate asks.`;
+}
+
 /** Waits the tick reads again on its own, and how soon. */
 const TIMED_WAITS: Partial<Record<MergeWait, number>> = {
   // An independent assessment that stopped without answering, or ran past

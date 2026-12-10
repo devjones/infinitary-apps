@@ -74081,6 +74081,99 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Cannot merge yet: it changed after the card you approved. Your merge is kept and runs once its crewmate shows the work is still what you approved.`;
   }
+  function keptRepairBuilderBack() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عادت محادثة فرد الطاقم الخاصة به لتتلقى كلماتك.`;
+      case "de":
+        return `Das eigene Gespräch ihres Crewmitglieds hat für deine Worte wieder begonnen.`;
+      case "es":
+        return `La conversación de su propio tripulante volvió a empezar para tus palabras.`;
+      case "fr":
+        return `La conversation de son propre équipier a repris pour vos mots.`;
+      case "ja":
+        return `あなたの言葉に応えるため、担当の乗組員自身の会話を再開しました。`;
+      case "ko":
+        return `당신의 말을 전하려고 담당 선원의 대화를 다시 시작했어요.`;
+      case "pt-BR":
+        return `A conversa do próprio tripulante dela recomeçou para as suas palavras.`;
+      case "ru":
+        return `Собственный разговор его члена экипажа возобновился ради ваших слов.`;
+      case "vi":
+        return `Cuộc trò chuyện riêng của thủy thủ đã bắt đầu lại để nhận lời của bạn.`;
+      case "zh-Hans":
+        return `它的船员自己的对话为你的消息重新开始了。`;
+      case "zh-Hant":
+        return `它的船員自己的對話為你的訊息重新開始了。`;
+      case "en-XA":
+        return `[Îţš çŕéŵɱáţé'š öŵñ çöñṽéŕšáţîöñ šţáŕţéð áĝáîñ ƒöŕ ýöûŕ ŵöŕðš. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its crewmate's own conversation started again for your words.‬`;
+    }
+    return `Its crewmate's own conversation started again for your words.`;
+  }
+  function keptRepairOpenedBuilder() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `احتاج تغييرك الموافق عليه إلى إصلاح أثناء انتظاره الدمج، لذا بدأت محادثة جديدة لفرد الطاقم بالمستوى الذي عمل به فرد طاقمه.`;
+      case "de":
+        return `Während deine bestätigte Änderung aufs Zusammenführen wartete, war eine Korrektur nötig, darum hat ein neues Gespräch mit einem Crewmitglied auf der Stufe ihres Crewmitglieds begonnen.`;
+      case "es":
+        return `Hizo falta una corrección mientras tu cambio aprobado esperaba a fusionarse, así que empezó una nueva conversación de tripulante en el nivel en que trabajaba su tripulante.`;
+      case "fr":
+        return `Une correction était nécessaire pendant que votre modification approuvée attendait sa fusion, une nouvelle conversation d’équipier a donc commencé au niveau où travaillait son équipier.`;
+      case "ja":
+        return `承認済みの変更がマージを待つ間に修正が必要になったため、乗組員の新しい会話を担当の乗組員と同じ段階で始めました。`;
+      case "ko":
+        return `승인한 변경이 병합을 기다리는 동안 수정이 필요해서 새 선원 대화를 담당 선원이 일하던 단계로 시작했어요.`;
+      case "pt-BR":
+        return `Foi preciso uma correção enquanto sua alteração aprovada aguardava a mesclagem, então uma nova conversa de tripulante começou no nível em que o tripulante dela trabalhava.`;
+      case "ru":
+        return `Пока ваше одобренное изменение ждало слияния, понадобилось исправление, поэтому новый разговор с членом экипажа начался на том уровне, на котором работал его член экипажа.`;
+      case "vi":
+        return `Cần sửa trong lúc thay đổi bạn đã duyệt chờ gộp, nên một cuộc trò chuyện mới với thủy thủ đã bắt đầu ở mức mà thủy thủ của nó từng làm.`;
+      case "zh-Hans":
+        return `你批准的变更等待合并时需要修复，所以在它的船员原来工作的级别开始了一段新的船员对话。`;
+      case "zh-Hant":
+        return `你核准的變更等待合併時需要修正，所以在它的船員原本工作的級別開始了一段新的船員對話。`;
+      case "en-XA":
+        return `[Å ƒîẋ ŵáš ñééðéð ŵĥîļé ýöûŕ áþþŕöṽéð çĥáñĝé ŵáîţéð ţö ɱéŕĝé, šö á ñéŵ çŕéŵɱáţé çöñṽéŕšáţîöñ šţáŕţéð öñ îţ áţ ţĥé ļéṽéļ îţš çŕéŵɱáţé ŵöŕķéð áţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A fix was needed while your approved change waited to merge, so a new crewmate conversation started on it at the level its crewmate worked at.‬`;
+    }
+    return `A fix was needed while your approved change waited to merge, so a new crewmate conversation started on it at the level its crewmate worked at.`;
+  }
+  function keptRepairOpenedNormal() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `احتاج تغييرك الموافق عليه إلى إصلاح أثناء انتظاره الدمج، لذا بدأت محادثة جديدة لفرد الطاقم بالمستوى «عادية».`;
+      case "de":
+        return `Während deine bestätigte Änderung aufs Zusammenführen wartete, war eine Korrektur nötig, darum hat ein neues Gespräch mit einem Crewmitglied auf der Stufe Normal begonnen.`;
+      case "es":
+        return `Hizo falta una corrección mientras tu cambio aprobado esperaba a fusionarse, así que empezó una nueva conversación de tripulante en el nivel Normal.`;
+      case "fr":
+        return `Une correction était nécessaire pendant que votre modification approuvée attendait sa fusion, une nouvelle conversation d’équipier a donc commencé au niveau Normale.`;
+      case "ja":
+        return `承認済みの変更がマージを待つ間に修正が必要になったため、乗組員の新しい会話を「普通」の段階で始めました。`;
+      case "ko":
+        return `승인한 변경이 병합을 기다리는 동안 수정이 필요해서 새 선원 대화를 보통 단계로 시작했어요.`;
+      case "pt-BR":
+        return `Foi preciso uma correção enquanto sua alteração aprovada aguardava a mesclagem, então uma nova conversa de tripulante começou no nível Normal.`;
+      case "ru":
+        return `Пока ваше одобренное изменение ждало слияния, понадобилось исправление, поэтому новый разговор с членом экипажа начался на уровне «Обычная».`;
+      case "vi":
+        return `Cần sửa trong lúc thay đổi bạn đã duyệt chờ gộp, nên một cuộc trò chuyện mới với thủy thủ đã bắt đầu ở mức Thường.`;
+      case "zh-Hans":
+        return `你批准的变更等待合并时需要修复，所以在“普通”级别开始了一段新的船员对话。`;
+      case "zh-Hant":
+        return `你核准的變更等待合併時需要修正，所以在「普通」級別開始了一段新的船員對話。`;
+      case "en-XA":
+        return `[Å ƒîẋ ŵáš ñééðéð ŵĥîļé ýöûŕ áþþŕöṽéð çĥáñĝé ŵáîţéð ţö ɱéŕĝé, šö á ñéŵ çŕéŵɱáţé çöñṽéŕšáţîöñ šţáŕţéð öñ îţ áţ ţĥé Ñöŕɱáļ ļéṽéļ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A fix was needed while your approved change waited to merge, so a new crewmate conversation started on it at the Normal level.‬`;
+    }
+    return `A fix was needed while your approved change waited to merge, so a new crewmate conversation started on it at the Normal level.`;
+  }
   function keptRestingEnded() {
     switch (currentLanguage()) {
       case "ar":
@@ -198010,6 +198103,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     keptQueueOwn,
     keptRefused,
     keptRepair,
+    keptRepairBuilderBack,
+    keptRepairOpenedBuilder,
+    keptRepairOpenedNormal,
     keptRestingEnded,
     keptRestingNewsBaseEnded,
     keptRestingNewsChecks,
@@ -203631,6 +203727,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "keptQueueOwn": [],
     "keptRefused": ["place"],
     "keptRepair": [],
+    "keptRepairBuilderBack": [],
+    "keptRepairOpenedBuilder": [],
+    "keptRepairOpenedNormal": [],
     "keptRestingEnded": [],
     "keptRestingNewsBaseEnded": [],
     "keptRestingNewsChecks": [],

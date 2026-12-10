@@ -24,6 +24,24 @@ import type { SettleRefusal } from "../tasks/taskGraph";
 import type { KindWords, TypedWake, WakeFacts, WakeTask } from "./wakes";
 
 export type DeliveryFacts =
+  | {
+      /**
+       * The captain's kept merge stopped on something only a new version
+       * clears (INF-10951 part 2; docs/forge.md, "A repair of an approved
+       * change"): a conflict or a branch behind (`conflict`), a version past
+       * the approved one (`repair`), or a removal from the host's merge queue
+       * (`host-removed`). Once per stop and version, to the task's own lane;
+       * the first mate hears it once and steers nothing.
+       */
+      kind: "kept-merge-stopped";
+      wait: "conflict" | "repair" | "host-removed";
+      /** The version the approval covers. */
+      head: string;
+      /** Where the project lives, as the host names it. */
+      place: string;
+      /** The host's own words for the stop. */
+      text: string;
+    }
   /** A use its requester heard waits on the captain started (docs/secrets.md, "Trusted controller"). */
   | { kind: "secrets-use-started"; request: string }
   /** `restarted`: the app closed while the use waited or ran, and ended it as Secrets opened again. */
@@ -509,6 +527,19 @@ export const BATCH_SENT_BACK_WORDS = {
     return `This change is a contributor's pull request, so its author repairs it, never you on their branch. Read the failed checks and name what in their code fails, then draft a reply asking them for changes, following the project's own method for outside pull requests, and show it on a card: it goes to their pull request only on the captain's click. Their next version needs a new review with ${appTool("check_change")} pull and a new merge card.`;
   },
 } as const;
+
+function renderKeptMergeStopped(facts: Extract<WakeFacts, { kind: "kept-merge-stopped" }>): string {
+  const declare = `When you push a new version, declare it with ${appTool("check_change")} conflictRepair from ${facts.head}: impact none keeps the captain's approval and the app merges once its checks pass, with no new merge card; changed-work ends the approval and you put up a new merge card.`;
+  // i18n-exempt: served to the crewmate, never shown to a person
+  const ask =
+    facts.wait === "conflict"
+      ? `${facts.place} cannot merge ${facts.head}: it conflicts with, or is behind, the branch work goes into. Bring the branch up to date with that branch, rerun your validation, push, and read the current check facts.`
+      : facts.wait === "repair"
+        ? `The pull request is past the version the approval covers (${facts.head}), or your branch holds commits past it that were never pushed. Push any such commits and say what changed.`
+        : `${facts.place} removed ${facts.head} from the merge queue of its branch without merging it. Read why on the pull request's page (failed checks of the queue's group, a conflict with the branch, or someone removed it). Fix a fault in the change in a new version; with nothing left to change, answer the removal with ${appTool("check_change")}'s answered verdict at ${facts.head}, and the app sends that version to the queue once more when your turn ends.`;
+  // i18n-exempt: served to the crewmate, never shown to a person
+  return `[fm-op] The captain's kept merge of your approved change stopped: ${ask} ${declare} The host's words: ${facts.text}`;
+}
 
 function renderBatchSentBack(facts: Extract<WakeFacts, { kind: "batch-sent-back" }>): string {
   const earlier = facts.earlier ?? [];
@@ -1280,6 +1311,7 @@ function webAnsweredWords(facts: Omit<WriteAnswered, "kind" | "also">): string {
 }
 
 export const DELIVERY_WORDS: KindWords<DeliveryFacts> = {
+  "kept-merge-stopped": (facts) => renderKeptMergeStopped(facts),
   // i18n-exempt: served to the crewmate as its steer, stays English
   "secrets-use-started": (facts) =>
     `[fm-op] ${SECRETS_USE_ENDED_LEAD} ${facts.request}: started. The captain allowed it and its program is running, so it no longer waits on the captain. You hear once more when it ends. This is a receipt, not permission for another use or an external action.`,

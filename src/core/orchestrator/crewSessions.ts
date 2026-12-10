@@ -7,7 +7,7 @@ import { fileSizeWords } from "@shared/attachments";
 import { isCustomApiProvider } from "@shared/customApi";
 import { COMPUTER, HOME } from "@shared/deviceNames";
 import { NO_POLICY } from "@shared/managedPolicy";
-import { parseOfferingKey } from "@shared/modelSlots";
+import { offeringKey, parseOfferingKey } from "@shared/modelSlots";
 import type { InterruptEventData } from "@shared/provenance";
 import { isRetiredProvider } from "@shared/providers";
 import { isFolderRepair } from "@shared/routingPolicy";
@@ -63,7 +63,8 @@ import { CrewTurn } from "./crewTurn";
 import { crewWebSearch } from "./crewWebSearch";
 import { notePersonalRead } from "./personalRead";
 import { premiumWaitAt } from "./premiumHold";
-import { reopenedOn } from "./reopenedOn";
+import { keptOn, reopenedOn } from "./reopenedOn";
+import { noteOpenedAt, openOnLane } from "./repairConversations";
 import { restBuilder } from "./restingBuilder";
 import { describeStatus } from "./settleService";
 import { ModelWaitError, NotAcceptedError, OpenedNothingError } from "./taskMoves";
@@ -166,6 +167,7 @@ export class CrewSessions {
     if (!factory) {
       throw new Error(`No backend is registered to serve account "${accountId ?? ""}".`);
     }
+    noteOpenedAt(task, crewmate, accountId);
     return openInWords(this.core.options, task, binding.backend, crewmate, (served) =>
       this.openBound(task, served, binding, factory, movedTo, beforeOpen),
     );
@@ -552,7 +554,8 @@ export class CrewSessions {
       if (
         (restart.changed === "context" ||
           restart.changed === "refused" ||
-          restart.changed === "crashed") &&
+          restart.changed === "crashed" ||
+          restart.changed === "repair") &&
         restart.from === record.sessionFile
       )
         return restart;
@@ -780,12 +783,9 @@ export class CrewSessions {
     if (opening && !replaces) return opening;
     const live = this.core.tasks.get(taskId);
     if (!opening && !replaces && live?.session && !live.turn.closing) return Promise.resolve(live);
-    const resuming = opening
-      ? opening.then(
-          () => this.openResumed(taskId, move, restart),
-          () => this.openResumed(taskId, move, restart),
-        )
-      : this.openResumed(taskId, move, restart);
+    const open = () =>
+      openOnLane(this.core, taskId, { move, restart }, (m, r) => this.openResumed(taskId, m, r));
+    const resuming = opening ? opening.then(open, open) : open();
     this.resuming.set(taskId, resuming);
     const opened = () => {
       if (this.resuming.get(taskId) === resuming) this.resuming.delete(taskId);
@@ -864,11 +864,10 @@ export class CrewSessions {
       throw new Error(
         "This task’s custom connection was disconnected. It cannot resume on another server automatically.",
       );
-    // A model that left every level routes again before a new conversation
-    // opens, wherever it opens (docs/routing.md, "A model that left every
-    // level"); a move names its model. An open that may reattach to a
-    // conversation open on its computer waits for no model, and its move
-    // is recorded only if that computer opens a new conversation on it.
+    // A model that left every level routes again before a new conversation opens, wherever
+    // it opens (docs/routing.md, "A model that left every level"); judged on a kept level's
+    // model (`keptOn`); a move names its model. One that may reattach to a conversation open on its
+    // computer waits for no model; its move is recorded only if that computer opens one anew.
     const moving = fresh?.changed === "computer";
     // A computer that opens only what it holds is asked that first, on the
     // model and backend it holds, and this routes only once it answers that
@@ -925,11 +924,12 @@ export class CrewSessions {
     // A resume keeps the account it last ran on while that one is healthy
     // and serves its model, by the one rule for every computer: here this
     // Mac's own, there that computer's own, which its binding names
-    // (`AccountSelector.reselectForResume`); no account of this Mac's is
-    // chosen for a task there.
+    // (`AccountSelector.reselectForResume`), for a kept level's own model
+    // (`keptOn`); no account of this Mac's is chosen for a task there.
     const local = machine === LOCAL_MACHINE_ID;
     const ranOn = local ? record.accountId : this.accountThere(machine, record.id);
-    const resumedOn = chosen ?? record.model ?? undefined;
+    const kept = keptOn(this.core, record)?.model;
+    const resumedOn = kept ? offeringKey(kept) : (chosen ?? record.model ?? undefined);
     // That computer is asked what it holds when it has said nothing since
     // this Mac started; until it says, the account it ran on stands, since
     // nothing there is known to have changed.

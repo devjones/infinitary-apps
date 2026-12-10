@@ -8,6 +8,7 @@ import type { IntelligenceBucket } from "@shared/quota";
 import { type KeptRecoveryWay, recoveryWay, type WorkWait } from "@shared/recovery";
 import type { HandoverFile } from "@shared/work";
 import { redactObserveText } from "../observe/redact";
+import type { ConversationLane } from "../orchestrator/repairLane";
 import { capWithOverflow, MESSAGE_EXCERPT_LIMIT } from "../overflow";
 import { withoutOutsideWords } from "../storage/outsideDataScrub";
 import type { TaskEventActor } from "../storage/taskEventStore";
@@ -298,6 +299,21 @@ export class TaskTurns {
     if (inboxIds.length === 0) return [];
     const queued = new Set(this.writer.events.queuedSteerRows(id));
     return inboxIds.filter((row) => queued.has(row));
+  }
+
+  /** The task's builder and repair conversations once its approved builder rested (`repairLane.ts`). */
+  conversations(id: string): ConversationLane | undefined {
+    const store = this.writer.store.execution;
+    return (store.exists() ? store.get(id).conversations : null) ?? undefined;
+  }
+
+  /** Writes the task's conversations (`repairLane.ts`); null forgets them. */
+  setConversations(id: string, lane: ConversationLane | null): void {
+    const run = this.writer.write(() => {
+      this.writer.mustGet(id);
+      this.writer.store.execution.update(id, { conversations: lane });
+    });
+    run();
   }
 
   /** The resume pointer and its conversation association commit together. */

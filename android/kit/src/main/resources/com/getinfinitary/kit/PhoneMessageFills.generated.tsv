@@ -2138,6 +2138,9 @@ keptQuestions
 keptQueueOwn		
 keptRefused	place	
 keptRepair		
+keptRepairBuilderBack		
+keptRepairOpenedBuilder		
+keptRepairOpenedNormal		
 keptRestingEnded		
 keptRestingNewsBaseEnded		
 keptRestingNewsChecks		
