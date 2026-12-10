@@ -1358,7 +1358,7 @@ The visual rules are the design skill's (`components/cards/ResponseCard.prompt.m
   `cardParts` (`src/core/orchestrator/cardChanges.ts`) reads a body through htmlparser2, the shape lint's parser: a part is the outermost paragraph (`p`, `pre`, `blockquote`), list item (`li`, `dt`, `dd`), table row, figure (`figure`, or a lone `img`, `svg`, `canvas`, `picture`) or question (`fieldset`, `label`, a `role="group"` or `radiogroup` container).
   Headings, containers and bare text only hold parts.
   Two parts match when their markup does - tag names, attributes in any order, text with whitespace collapsed - as a multiset, so a part that only moved is not new.
-  The name of a host picture copy (a fresh random name on every call) and the host's fact strip and follow-up rows are ignored.
+  The name of a host picture copy (a fresh random name on every call), the host's fact strip and follow-up rows, and a plan card's Critique line and button (`docs/delivery-rigor.md`, "Critiquing a plan") are ignored.
 - **What the captain sees.**
   The snapshot carries `Card.changes`: when the shown version was written, how many parts are new and how many of the seen version's parts are gone, and where each new part starts in the body.
   The card's head draws "Revised 14:02 · 2 parts new · 1 removed" under the title; the body's frame draws a 2 px accent bar beside each new part, in a gutter it borrows from the card's padding so the text does not move (`cardBodyMarkup`, `CARD_CHANGES_STYLE`).

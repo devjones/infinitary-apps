@@ -71,7 +71,10 @@ test("Critique on a ready plan card starts a critique, closes nothing, and the p
     // The ready plan card offers Critique, right before its default.
     const card = shownCard(page, PLAN_CRITIQUE_CARD_TITLE);
     await expect(card).toBeVisible({ timeout: 60_000 });
-    const critique = shownEntry(page).getByRole("button", { name: m.cardPlanCritique() });
+    const critique = shownEntry(page).getByRole("button", {
+      name: m.cardPlanCritique(),
+      exact: true,
+    });
     const approve = shownEntry(page).getByRole("button", { name: PLAN_CRITIQUE_APPROVE });
     await expect(critique).toBeVisible();
     const [critiqueBox, approveBox] = [await critique.boundingBox(), await approve.boundingBox()];

@@ -847,11 +847,13 @@ export class TaskIntake {
         });
     // A critique never waits: a model a direction says to wait for stays a preference.
     const shape = pick ? { ...asked, review_model: pick.key } : asked;
+    const unserved = (routed: RouteResult | undefined) =>
+      !this.host.placement.startFindsModel(planner.deviceId ?? null, routed);
     expectTaskProject(this.options.tasks, taskId, planner.projectId ?? null);
     const routed = await this.host.placement
       .routeTask(taskId, told, shape, planner.deviceId ?? null, route, (routed) => {
         this.refuseUnservedName(planner, handle, input.named, routed);
-        if (!routed?.choice) return;
+        if (unserved(routed)) return;
         const raced = this.options.tasks.graph
           .children(planner.id)
           .find((child) => isPlanCritique(child.shape) && !TaskService.isClosed(child));
@@ -868,7 +870,7 @@ export class TaskIntake {
             constraints: [{ kind: "read-only" }],
           },
           repoId: planner.repoId,
-          difficulty: routed.bucket ?? tierFor(shape).bucket ?? null,
+          difficulty: routed?.bucket ?? tierFor(shape).bucket ?? null,
           shape,
           status: "active",
           // Delivery machinery of the planner, retired by its close (`retireDeliveryChildren`).
@@ -885,11 +887,12 @@ export class TaskIntake {
     const run = planCritiqueOf(this.options.tasks.get(planner.id))?.run;
     const kept = run?.state === "running" && run.version === shown.version ? run : undefined;
     if (!created) {
-      const notRun = routed?.choice ? "failed" : "no-model";
+      const notRun = unserved(routed) ? "no-model" : "failed";
       // i18n-exempt: an English why the record keeps; the card's line words it from notRun
-      const why = routed?.choice
-        ? "another critique of this plan started first"
-        : "no model can take it now";
+      const why =
+        notRun === "no-model"
+          ? "no model can take it now"
+          : "another critique of this plan started first";
       recordCritiqueRun(this.options.tasks, planner.id, {
         ...kept,
         cardId: shown.cardId,

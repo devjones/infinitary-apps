@@ -176,6 +176,17 @@ export class TaskPlacement {
     return findNamedOffering(named, this.options.accountlessModels?.() ?? []);
   }
 
+  /**
+   * Whether a start with this routing finds a model where it runs, as the
+   * start itself decides (`starts.ts`): a routed model, or with none, this
+   * Mac's runtime serving without an account; never a computer that runs work.
+   */
+  startFindsModel(machine: string | null, routed: RouteResult | undefined): boolean {
+    if (!routed || routed.choice) return true;
+    if (machine !== null && machine !== LOCAL_MACHINE_ID) return false;
+    return this.options.accountlessServes?.() !== false;
+  }
+
   servesNamed(named: string, machine: string | null, routed: RouteResult | undefined): boolean {
     // Routing's own answer, when it gave one, since one name can be a whole
     // key on one provider and an own id on another.

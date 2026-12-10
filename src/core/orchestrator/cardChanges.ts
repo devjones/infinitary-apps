@@ -61,9 +61,12 @@ export function mediaOf(version: Pick<Card, "pictures">, identities: boolean): M
   return media;
 }
 
+/** The author's buttons; the host's own Critique comes and goes with its line, never the author's change. */
 export function actionsKey(actions: readonly CardAction[]): string {
   return JSON.stringify(
-    actions.map((action) => [action.id, action.label, action.default ?? false, action.effect]),
+    actions
+      .filter((action) => !action.critique)
+      .map((action) => [action.id, action.label, action.default ?? false, action.effect]),
   );
 }
 

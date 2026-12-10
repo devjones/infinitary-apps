@@ -220346,7 +220346,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "label"
   ]);
   const QUESTION_ROLES = /* @__PURE__ */ new Set(["group", "radiogroup"]);
-  const HOST_FRAGMENTS = ["data-facts", "data-followups"];
+  const HOST_FRAGMENTS = ["data-facts", "data-followups", "data-inf-plan-critique"];
   const PICTURE_PREFIX = `${APP_FRAME_SCHEME}://${CARD_PICTURE_HOST}/`;
   const MEDIA_PREFIX = `${APP_FRAME_SCHEME}://${CARD_MEDIA_HOST}/`;
   function isPart(node2, name) {

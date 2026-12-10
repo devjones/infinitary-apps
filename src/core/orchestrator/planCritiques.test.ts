@@ -30,6 +30,7 @@ import { lintCardShape } from "../pi/cardLint";
 import { seedProject } from "../workspace/seedProject";
 import { taskResultResponse } from "./answerTaskResponse";
 import { automaticChoice } from "./automaticChoice";
+import { cardChanges } from "./cardChanges";
 import { critiqueActionFor, critiqueLine } from "./planCritiques";
 import { PLAN_CRITIQUE_FINDINGS_OPENING } from "./planCritiqueWords";
 
@@ -87,13 +88,15 @@ async function briefed(critic: ReturnType<typeof fakeCrewmate>): Promise<void> {
   expect(critic.promptCalls).toHaveLength(1);
 }
 
-async function planned(card: Record<string, unknown> = PLAN) {
-  const planner = fakeCrewmate();
-  const critic = fakeCrewmate();
-  const h = setup(planner, {
-    crewmates: [critic],
+async function planned(
+  card: Record<string, unknown> = PLAN,
+  routing: Parameters<typeof setup>[1] = {
     routedModel: { provider: "fm-mock", id: CRITIC_MODEL },
-  });
+  },
+  critic = fakeCrewmate(),
+) {
+  const planner = fakeCrewmate();
+  const h = setup(planner, { crewmates: [critic], ...routing });
   seedProject(h.db, {
     id: "meter",
     name: "meter",
@@ -171,6 +174,18 @@ describe("Critique on a ready plan card", () => {
     // While it runs, the card offers no Critique and says it runs.
     expect(h.shown()?.actions.some((action) => action.critique)).toBe(false);
     expect(h.shown()?.body).toContain("data-inf-plan-critique");
+  });
+
+  it("draws its line and hides Critique without the card reading as revised", async () => {
+    const h = await planned();
+    const before = h.shown();
+    if (!before) throw new Error("no plan card");
+    h.press();
+    await briefed(h.critic);
+    const after = h.shown();
+    if (!after) throw new Error("no plan card");
+    expect(after.body).not.toBe(before.body);
+    expect(cardChanges(before, after, 0)).toBeUndefined();
   });
 
   it("sends the verdict to the planner once, counts it on the line and closes the critique", async () => {
@@ -332,5 +347,53 @@ describe("Critique on a ready plan card", () => {
     );
     await tick();
     expect(h.critiques()).toEqual([]);
+  });
+
+  // As every other start (`starts.ts`): with no model routed, the runtime that serves without an account takes it.
+  const UNROUTED = { routeResult: { bucket: "high" as const, rule: "R2" as const } };
+
+  it("starts the critique on this Mac's own runtime when routing chose no model", async () => {
+    const h = await planned(PLAN, { ...UNROUTED, accountlessServes: () => true });
+    h.press();
+    await briefed(h.critic);
+    expect(h.critiques()).toHaveLength(1);
+    expect(h.tasks.get(h.taskId)?.delivery?.planCritique?.run).toMatchObject({
+      state: "running",
+      reviewId: h.critiques()[0]?.id,
+    });
+  });
+
+  it("says no model can take the critique when routing chose none and no runtime serves one", async () => {
+    // The planner started while the runtime served one; by the press it serves none.
+    let serves = true;
+    const h = await planned(PLAN, { ...UNROUTED, accountlessServes: () => serves });
+    serves = false;
+    h.press();
+    await tick();
+    expect(h.critiques()).toEqual([]);
+    expect(h.tasks.get(h.taskId)?.delivery?.planCritique?.run).toMatchObject({
+      state: "not-run",
+      notRun: "no-model",
+    });
+    expect(h.shown()?.body).toContain(m.cardPlanCritiqueNoModel());
+    expect(h.shown()?.actions.filter((action) => action.critique)).toHaveLength(1);
+  });
+
+  it("names the model the critique ran on when routing chose none", async () => {
+    const h = await planned(
+      PLAN,
+      { ...UNROUTED, accountlessServes: () => true },
+      fakeCrewmate({ model: { provider: "fm-mock", id: CRITIC_MODEL } }),
+    );
+    h.press();
+    await briefed(h.critic);
+    const critique = h.critiques()[0];
+    if (!critique) throw new Error("no critique started");
+    await h.specs[1]?.onReport?.("Critiqued the plan.", undefined, { result: VERDICT });
+    await reportTurn(h.critic, critique.id, "Critiqued the plan.");
+    await tick();
+    expect(h.shown()?.body).toContain(
+      m.cardPlanCritiqueDone({ model: CRITIC_MODEL, serious: "1", worthRaising: "1" }),
+    );
   });
 });
