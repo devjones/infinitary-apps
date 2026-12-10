@@ -43,7 +43,7 @@ The guard clears `NoDefaultCurrentDirectoryInExePath` before its snapshot, so th
 New unit files default to guarded sharing; add state-mutating files to the isolated list.
 
 
-`pnpm exec vitest run --project <name> <files>` runs one project's files; use `--project unit --project unit-isolated` for the complete unit cohort; a bare file path finds its project on its own.
+`pnpm test --project <name> <files>` runs one project's files; use `--project unit --project unit-isolated` for the complete unit cohort; a bare file path finds its project on its own.
 
 The Android app's Gradle tests are no vitest project: `android.yml` runs them on hosted Ubuntu, and the swept batch runs them when it changes the Android app (`docs/testing.md`, "The Android check on request").
 
@@ -489,4 +489,4 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 - Test cohorts (captain's A1, 2026-09-24; `docs/test-cohorts.md` is the one home): vitest runs three cohorts in five projects - `pure` (`src/shared`, one shared module cache), `unit`/`unit-isolated` (in memory, vitest's 5 s default) and `integration` (real git, pnpm and child processes: eight workers on Mac, four elsewhere, no more than memory holds, after the other two, each file stating a budget sized to its measured work), whose probes run as `probe` after it.
   The integration list is ONE list, the exclusions of biome.json's unit-cohort override: that override runs `tests/lint/unit-cohort.grit` (no `child_process` or `timers/promises` import in a unit test, and none of the product's spawn-only modules, `workspace/git`, `sql/forkChildProcess`, `devices/ssh`, `devices/relay` and `devices/dnsSd`; type-only imports pass) and `vitest.config.ts` reads the same list.
   A new test that spawns fails `pnpm check` until it is listed there with a measured budget; never raise a unit test's timeout instead.
-  `pnpm exec vitest run --project <name> <files>` runs one cohort's files.
+  `pnpm test --project <name> <files>` runs one cohort's files.
