@@ -18,7 +18,7 @@ The captain chose complete keyboard access with conventional controls and custom
 | A key the window took, told to the page without the key | `src/main/keyboard.ts` (`followWindowCommands`), the `inf:keyboard:taken` push, read by the dictation key (`src/renderer/src/app/dictationKey.ts`) |
 | The shell's window commands' handlers | `src/renderer/src/app/shellCommands.ts` (`followShellCommands`, `runWindowCommand`) |
 | Why a window command cannot run now | `src/renderer/src/app/commandRefusals.ts` (`commandRefusal`) |
-| Command search | `src/renderer/src/app/CommandSearch.tsx`, its lists `commandRows.ts` and `cardSearchRows.ts`; the design skill's `components/core/CommandSearch.prompt.md` |
+| Command search | `src/renderer/src/app/CommandSearch.tsx`, its lists `commandRows.ts`, `cardSearchRows.ts` and `settingSearchRows.ts`; the design skill's `components/core/CommandSearch.prompt.md` |
 | A main-process command chosen by name | the `inf:keyboard:run` request (`src/shared/channels/shell.ts`, `src/main/ipc/index.ts`) |
 | A control's key hint | `src/renderer/src/app/keyHints.ts` (`useCommandKeys`), drawn by `IconButton`'s label |
 | The installed map in the page | `src/renderer/src/design/core/installedKeys.ts`, read before the first render (`hydratePreferences`) and followed through the `inf:keyboard:keymap` push |
@@ -160,6 +160,7 @@ Every reader takes the installed map ("The installed map"), never the catalog's 
 | `size.smaller` | window | ⌘- (and ⌃-) |
 | `size.reset` | window | ⌘0 (and ⌃0) |
 | `cards.go-to`, Go to a card | window, run by the shell page | none: chosen by name |
+| `settings.find`, Find a setting | window, run by the shell page | none: chosen by name (search, settings, preferences and options find it too), or the search field over Settings' section list |
 | `message.delete-to-line-start` | message field | ⌃U |
 | `message.delete-to-line-end` | message field | ⌃K |
 | `message.delete-word-before` | message field | ⌃W |
@@ -516,6 +517,7 @@ A list is one Tab stop, and the arrows move through it, as lists do on a Mac.
 - The Activity list is one stop: the arrows and the page keys scroll it, and while it has the keyboard's focus every line reads in full.
   Each task key on its lines is two Tab stops after it, its project part then its number part, as in a card's body (FI3-1271, #311): focus on a part opens its summary beside the panel - the project's or the task's - Enter on either opens its task, and F6 leaves for the next part of the window.
 - A task key - a card's body, a thread line, a card's title, the record's Now line and body, a Knowledge inspector line, a Usage row, a refusal - is two Tab stops, its project part then its number part (the design skill's core rule "Task keys", "Two parts"): focus on either part opens its summary as the pointer's rest does - the project's for the project part, the task's for the number part - Esc or leaving it lets it go, and Enter on either opens its task; a key in Settings leaves Settings for it.
+- Over Settings' tabs, a search field is its own Tab stop, just before the tab list (`SettingsFindField.tsx`): reaching it opens nothing, typing in it opens **Search settings** with the words typed so far, a click, Enter or ↓ opens it empty, and Escape there gives focus back to the field ("Command search").
 - Settings' tabs run down a column on the left and follow the vertical tabs pattern (`tabStep`, `aria-orientation="vertical"`): one Tab stop, the chosen tab; ↑ and ↓ move to the previous and next tab and open it, wrapping round, and ← and → do the same; Home and End go to the ends.
   Each tab names the section it opens (`aria-controls`), and the section is a `tabpanel` named by its tab.
 - The models board: a model chosen with the keyboard (Enter or Space on its pill) opens its levels with focus on the first level, the keyboard's way to do what a drag does; Escape there closes the levels alone and goes back to the pill.
@@ -788,12 +790,20 @@ If a selected result disappears while either search is open, Enter does not open
 Select a new result or change the query to continue.
 
 **Go to a card** opens the same dialog as **Search open cards**, with all open cards and no commands before you type; it has no default key and refuses if no cards are open.
+
+With any words typed, the same search lists matching Settings rows under **Settings**, after the open cards (`settingSearchRows.ts`).
+They are the rows the shared list names (`src/shared/settingsPlaces.ts`), in Settings' own order, each with its title and its section on a second line.
+Each word can match the title, the section's name or the other words the list gives a row whose title lacks them, such as inbox for Infinitary command; in another language the English title, section and words find it too.
+A row this window does not draw is not listed: Show in dock off a Mac, Window wash where the window cannot be the system's material, and Start at login, Show in dock, Dictation and Your panels on a computer that controls another (`drawnOn`), nor a row of a section the window does not show.
+A row Settings draws only while something it reads holds, such as Delete Infinitary Inbox notes once the inbox is on, is never listed, since no window knows that before Settings draws.
+Enter or a click closes search and opens Settings at that row as a card's Settings button does: in view, its control ringed and the row marked (`settingsPlaceState`, `docs/card-authoring.md`, "Actions and effects"); turning the control stays the person's own press.
+**Find a setting** opens the same dialog as **Search settings**, with every listed row and nothing else before you type, as Go to a card opens it on cards alone; it has no default key.
 While it is open its keys reach nothing underneath, and the window's other commands refuse ("Command search is open").
 
 Closing gives focus back at once to what had it (`closeCommandSearch`), and only then does a chosen command run, so a command that moves focus moves it from there.
 When focus was inside a card's or a panel's frame, the field inside it gets it back with its caret, as when the picture viewer closes ("Cards and frames"), unless the chosen command moves focus on.
 When nothing had focus, focus lands by the rule in "Where focus lands": the main message while the person was typing, unless the chosen command puts focus somewhere itself in the same render (`focusMainMessage`'s `yields`, `focusTakenElsewhere`), and otherwise the shown card, or the main message when no card is left.
-Each opening starts with an empty field and the first row chosen, also when search opens again while its last closing still fades out.
+Each opening starts with an empty field and the first row chosen, also when search opens again while its last closing still fades out; only the search field over Settings' section list opens it with words, the ones typed there.
 A main-process command chosen there (a size step) is asked of the main process by its id on `inf:keyboard:run`, which runs the same handler its key runs.
 
 ## Two-key shortcuts

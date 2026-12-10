@@ -208,6 +208,8 @@
   "commandSecretsMoveWords": "importer, apporter, migrer, Automic Vault, .env, Trousseau",
   "commandSettingsAutomation": "Ouvrir Automatisation",
   "commandSettingsAutomationWords": "planifier, planifié, récurrent, rappel, pause",
+  "commandSettingsFind": "Trouver un réglage",
+  "commandSettingsFindWords": "rechercher, réglages, préférences, options",
   "commandSettingsIntegrations": "Ouvrir Intégrations",
   "commandSettingsIntegrationsWords": "connexion, connecter, se connecter, compte",
   "commandSettingsKeyboard": "Ouvrir les réglages du clavier",

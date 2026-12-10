@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "25ba177dea5d0157"
+    "fbd0ab74252b686a"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -29,8 +29,14 @@ description: 設定的每個部分裡有什麼；這裡說明「一般」和「�
 當卡片請你變更某項設定時，指標停在它的按鈕上或用 Tab 移到按鈕上，按鈕會說出這項設定所在的位置，例如 **設定 › 整合 › Infinitary 指令**。
 按下按鈕會開啟那個部分，顯示這項設定並讓它的控制項就緒，改不改仍由你決定。
 
-<img class="picture-dark" src="/pictures/settings-dark.webp" alt="打開在「一般」的設定：左側從「一般」到「裝置」的部分，下方是「觀察」，以及登入時啟動、在 Dock 中顯示、通知、聽寫、你的面板、保留已關閉任務的工作檔案、清除任務資料和重設 Infinitary 這幾列。" width="1100" height="764" />
-<img class="picture-light" src="/pictures/settings-light.webp" alt="打開在「一般」的設定：左側從「一般」到「裝置」的部分，下方是「觀察」，以及登入時啟動、在 Dock 中顯示、通知、聽寫、你的面板、保留已關閉任務的工作檔案、清除任務資料和重設 Infinitary 這幾列。" width="1100" height="764" />
+要依詞語尋找設定項，可以在部分清單頂端的**尋找設定項**中輸入，或者按 ⌘K（Linux 和 Windows 上為 Ctrl+K）後在那裡輸入。
+收件匣、主題、花費等詞語即使不在名稱裡也能找到對應的設定項；用方向鍵選中一項後按 Enter，會像卡片的按鈕一樣開啟它。
+
+<img class="picture-dark" src="/pictures/command-search-settings-dark.webp" alt="輸入 inbox 之後的指令搜尋：「設定」群組列出「Infinitary 指令」，下一行是它所在的部分「整合」。 它上方列出一條詞語含有 inbox 的視窗指令。" width="600" height="300" />
+<img class="picture-light" src="/pictures/command-search-settings-light.webp" alt="輸入 inbox 之後的指令搜尋：「設定」群組列出「Infinitary 指令」，下一行是它所在的部分「整合」。 它上方列出一條詞語含有 inbox 的視窗指令。" width="600" height="300" />
+
+<img class="picture-dark" src="/pictures/settings-dark.webp" alt="打開在「一般」的設定：左側從「一般」到「裝置」的部分，下方是「觀察」，以及登入時啟動、在 Dock 中顯示、通知、聽寫、你的面板、保留已關閉任務的工作檔案、清除任務資料和重設 Infinitary 這幾列。 部分上方是「尋找設定項」輸入框，通知那一列下面是船員動作那一列。" width="1280" height="866" />
+<img class="picture-light" src="/pictures/settings-light.webp" alt="打開在「一般」的設定：左側從「一般」到「裝置」的部分，下方是「觀察」，以及登入時啟動、在 Dock 中顯示、通知、聽寫、你的面板、保留已關閉任務的工作檔案、清除任務資料和重設 Infinitary 這幾列。 部分上方是「尋找設定項」輸入框，通知那一列下面是船員動作那一列。" width="1280" height="866" />
 
 ## 各個部分 {#the-sections}
 

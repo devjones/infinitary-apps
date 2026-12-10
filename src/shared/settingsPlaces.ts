@@ -16,6 +16,24 @@ export type SettingsPlace = {
   section: keyof typeof SETTINGS_SECTION_NAMES;
   item: string;
   title: () => string;
+  /**
+   * Other words command search finds the row by, comma separated in the
+   * window's language, where its title lacks the words a person would type
+   * for it (docs/keyboard.md, "Command search"): inbox for Infinitary command.
+   */
+  words?: () => string;
+  /**
+   * The kind of window that draws the row, where not every one does: `home`
+   * only where the first mate lives, not on a computer that controls it;
+   * `dock` there only on a desktop with a Dock; `command` there only beside
+   * a command that runs it (`ThisMac.byCommand`); `resets` where the first
+   * mate lives or on a computer that may reset it (`homeResets`); `material`
+   * on a desktop whose window can be the system's translucent material;
+   * `state` only while something Settings reads holds, such as the inbox
+   * being on, which no window knows before Settings draws. Command search
+   * lists a row only where its window draws it, so never a `state` row.
+   */
+  drawnOn?: "home" | "dock" | "command" | "resets" | "material" | "state";
 };
 
 const FONT_TITLES = {
@@ -32,32 +50,88 @@ const FONT_TITLES = {
  * project's id, or not at all.
  */
 export const SETTINGS_PLACES: readonly SettingsPlace[] = [
-  { section: "general", item: "stop-command", title: m.settingsCommandStopTitle },
-  { section: "general", item: "start-at-login", title: m.settingsGeneralStartAtLogin },
-  { section: "general", item: "show-in-dock", title: m.settingsGeneralShowInDock },
-  { section: "general", item: "notifications", title: m.settingsGeneralNotify },
+  {
+    section: "general",
+    item: "stop-command",
+    title: m.settingsCommandStopTitle,
+    words: m.settingsPlaceWordsStopCommand,
+    drawnOn: "command",
+  },
+  {
+    section: "general",
+    item: "start-at-login",
+    title: m.settingsGeneralStartAtLogin,
+    words: m.settingsPlaceWordsStartAtLogin,
+    drawnOn: "home",
+  },
+  { section: "general", item: "show-in-dock", title: m.settingsGeneralShowInDock, drawnOn: "dock" },
+  {
+    section: "general",
+    item: "notifications",
+    title: m.settingsGeneralNotify,
+    words: m.settingsPlaceWordsNotifications,
+  },
   { section: "general", item: "crew-actions", title: m.settingsCrewActions },
-  { section: "general", item: "dictation", title: m.settingsGeneralDictation },
-  { section: "general", item: "your-panels", title: m.settingsGeneralYourPanels },
+  {
+    section: "general",
+    item: "dictation",
+    title: m.settingsGeneralDictation,
+    words: m.settingsPlaceWordsDictation,
+    drawnOn: "home",
+  },
+  { section: "general", item: "your-panels", title: m.settingsGeneralYourPanels, drawnOn: "home" },
   { section: "general", item: "kept-working-files", title: m.settingsGeneralKeptFiles },
-  { section: "general", item: "purge-task-data", title: m.settingsGeneralPurge },
-  { section: "general", item: "reset-infinitary", title: m.settingsGeneralReset },
+  {
+    section: "general",
+    item: "purge-task-data",
+    title: m.settingsGeneralPurge,
+    words: m.settingsPlaceWordsPurge,
+  },
+  {
+    section: "general",
+    item: "reset-infinitary",
+    title: m.settingsGeneralReset,
+    words: m.settingsPlaceWordsReset,
+    drawnOn: "resets",
+  },
   { section: "general", item: "firstmate-model", title: m.settingsGeneralFirstMateModel },
-  { section: "general", item: "claude-policy-crew", title: m.settingsClaudePolicyCrew },
+  // Drawn only while an organization's policy limits Claude.
+  {
+    section: "general",
+    item: "claude-policy-crew",
+    title: m.settingsClaudePolicyCrew,
+    drawnOn: "state",
+  },
   {
     section: "general",
     item: "claude-policy-first-mate",
     title: m.settingsClaudePolicyFirstMate,
+    drawnOn: "state",
   },
-  { section: "general", item: "diagnostics", title: m.settingsSharingDiagnostics },
+  {
+    section: "general",
+    item: "diagnostics",
+    title: m.settingsSharingDiagnostics,
+    words: m.settingsPlaceWordsDiagnostics,
+  },
   { section: "general", item: "contribution", title: m.settingsSharingContribution },
   { section: "general", item: "local-seat", title: m.settingsLocalSeatRun },
   { section: "general", item: "local-seat-url", title: m.settingsLocalSeatEndpoint },
   { section: "general", item: "local-seat-model", title: m.settingsLocalSeatModel },
   { section: "general", item: "version", title: m.settingsVersionTitle },
-  { section: "general", item: "update-channel", title: () => UPDATE_WORDS.channel },
+  {
+    section: "general",
+    item: "update-channel",
+    title: () => UPDATE_WORDS.channel,
+    words: m.settingsPlaceWordsUpdateChannel,
+  },
   { section: "appearance", item: "language", title: m.settingsLanguage },
-  { section: "appearance", item: "size", title: m.settingsAppearanceSize },
+  {
+    section: "appearance",
+    item: "size",
+    title: m.settingsAppearanceSize,
+    words: m.settingsPlaceWordsSize,
+  },
   { section: "appearance", item: "default-card-size", title: m.settingsAppearanceCardSize },
   {
     section: "appearance",
@@ -67,19 +141,44 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
   { section: "appearance", item: "side-by-side-views", title: m.settingsAppearanceSideBySide },
   { section: "appearance", item: "crew-model-names", title: m.settingsAppearanceCrewModelNames },
   { section: "appearance", item: "crew-grouping", title: m.settingsAppearanceCrewGrouping },
-  { section: "appearance", item: "window-wash", title: m.settingsAppearanceWash },
-  { section: "appearance", item: "theme", title: m.settingsAppearanceTheme },
+  {
+    section: "appearance",
+    item: "window-wash",
+    title: m.settingsAppearanceWash,
+    drawnOn: "material",
+  },
+  {
+    section: "appearance",
+    item: "theme",
+    title: m.settingsAppearanceTheme,
+    words: m.settingsPlaceWordsTheme,
+  },
   ...FONT_SLOTS.map((slot) => ({
     section: "appearance" as const,
     item: `font-${slot}`,
     title: FONT_TITLES[slot],
   })),
-  { section: "appearance", item: "ambient-music", title: m.settingsSoundAmbientMusic },
+  {
+    section: "appearance",
+    item: "ambient-music",
+    title: m.settingsSoundAmbientMusic,
+    words: m.settingsPlaceWordsSound,
+  },
   { section: "appearance", item: "ambient-style", title: m.settingsSoundStyle },
   { section: "appearance", item: "ambient-own", title: m.settingsSoundOwn },
-  { section: "appearance", item: "ambient-volume", title: m.settingsSoundVolume },
+  {
+    section: "appearance",
+    item: "ambient-volume",
+    title: m.settingsSoundVolume,
+    words: m.settingsPlaceWordsSound,
+  },
   { section: "appearance", item: "ambient-away", title: m.settingsSoundPauseWhenAway },
-  { section: "keyboard", item: "keyboard-preset", title: m.settingsKeyboardPreset },
+  {
+    section: "keyboard",
+    item: "keyboard-preset",
+    title: m.settingsKeyboardPreset,
+    words: m.settingsPlaceWordsKeyboardPreset,
+  },
   { section: "keyboard", item: "keyboard-prefix", title: m.settingsKeyboardPrefix },
   { section: "keyboard", item: "keyboard-reminders", title: m.settingsKeyboardReminders },
   { section: "keyboard", item: "keyboard-typing-mark", title: m.settingsKeyboardTypingMark },
@@ -89,13 +188,29 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
     item: "personal-resources",
     title: m.settingsSubscriptionsPersonalResourcesTitle,
   },
-  { section: "subscriptions", item: "cost-limit", title: m.settingsCostLimitTitle },
+  {
+    section: "subscriptions",
+    item: "cost-limit",
+    title: m.settingsCostLimitTitle,
+    words: m.settingsPlaceWordsCostLimit,
+  },
   { section: "subscriptions", item: "usage-connection", title: m.settingsUsageConnectionTitle },
   { section: "subscriptions", item: "summary-point", title: m.settingsSummaryPointTitle },
   { section: "runbooks", item: "runbooks-folder", title: m.settingsRunbooksFolder },
   // The Infinitary command's box, which Settings titles so and the served words call the inbox.
-  { section: "integrations", item: "inbox", title: () => INBOX_WORDS.title },
-  { section: "integrations", item: "delete-inbox-notes", title: () => INBOX_WORDS.deleteTitle },
+  {
+    section: "integrations",
+    item: "inbox",
+    title: () => INBOX_WORDS.title,
+    words: m.settingsPlaceWordsInbox,
+  },
+  // Drawn only once the Infinitary command has been turned on.
+  {
+    section: "integrations",
+    item: "delete-inbox-notes",
+    title: () => INBOX_WORDS.deleteTitle,
+    drawnOn: "state",
+  },
 ];
 
 /** The place a section and row name, if the list holds it. */

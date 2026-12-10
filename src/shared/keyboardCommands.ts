@@ -1617,6 +1617,20 @@ export const KEYBOARD_COMMANDS = {
     risk: "navigate",
     keys: [],
   },
+  // Chosen by name, with no default key, as Go to a card is.
+  "settings.find": {
+    get label() {
+      return m.commandSettingsFind();
+    },
+    get searchWords() {
+      return searchWords(m.commandSettingsFindWords());
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [],
+  },
   "message.delete-to-line-start": {
     get label() {
       return m.commandMessageDeleteToLineStart();

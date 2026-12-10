@@ -54,6 +54,9 @@ import { type VoiceSlice, voiceSlice } from "./voice";
  */
 export type ShellView = "home" | "settings";
 
+/** What command search lists alone: open cards (Go to a card) or Settings' rows (Find a setting). */
+export type CommandSearchOnly = "cards" | "settings" | null;
+
 /** The window's own state: where it is, what it read from the core, and its boot. */
 type ShellCore = {
   view: ShellView;
@@ -245,8 +248,11 @@ type ShellCore = {
   setView: (view: ShellView) => void;
   /** Command search is open over the window (docs/keyboard.md). */
   commandSearchOpen: boolean;
-  commandSearchCardsOnly: boolean;
-  setCommandSearchOpen: (open: boolean, cardsOnly?: boolean) => void;
+  /** Open on open cards or Settings' rows alone, or on every row (null). */
+  commandSearchOnly: CommandSearchOnly;
+  /** The words its field starts with when it opens. */
+  commandSearchWords: string;
+  setCommandSearchOpen: (open: boolean, only?: CommandSearchOnly, words?: string) => void;
   clearSettingsSection: () => void;
   clearSettingsItem: () => void;
   clearSettingsLanding: () => void;
@@ -651,11 +657,13 @@ export const useShellStore = create<ShellState>()((set, get) => ({
   },
   setView: (view) => set({ view }),
   commandSearchOpen: false,
-  commandSearchCardsOnly: false,
-  setCommandSearchOpen: (commandSearchOpen, cardsOnly) =>
+  commandSearchOnly: null,
+  commandSearchWords: "",
+  setCommandSearchOpen: (commandSearchOpen, only, words) =>
     set({
       commandSearchOpen,
-      ...(cardsOnly === undefined ? {} : { commandSearchCardsOnly: cardsOnly }),
+      ...(only === undefined ? {} : { commandSearchOnly: only }),
+      ...(words === undefined ? {} : { commandSearchWords: words }),
     }),
   clearSettingsSection: () => set({ settingsSection: null }),
   clearSettingsItem: () => set({ settingsItem: null }),

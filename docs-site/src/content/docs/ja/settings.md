@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "25ba177dea5d0157"
+    "fbd0ab74252b686a"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -29,8 +29,14 @@ description: 設定の各セクションに何があるかを説明します。�
 カードが設定の変更を頼むとき、そのボタンにポインタを置くか Tab で移動すると、**設定 › 連携 › Infinitary コマンド** のように、その設定がある場所が表示されます。
 押すとそのセクションが開き、設定が見える位置で操作できる状態になります。変更するかどうかはあなたが決めます。
 
-<img class="picture-dark" src="/pictures/settings-dark.webp" alt="一般を開いた設定：左側に一般からデバイスまでのセクションとその下に観測が並び、サインイン時に起動、Dock に表示、通知、音声入力、あなたのパネル、終了したタスクの作業ファイルを残す期間、タスクのデータを消去、Infinitary をリセットの各行が表示されています。" width="1100" height="764" />
-<img class="picture-light" src="/pictures/settings-light.webp" alt="一般を開いた設定：左側に一般からデバイスまでのセクションとその下に観測が並び、サインイン時に起動、Dock に表示、通知、音声入力、あなたのパネル、終了したタスクの作業ファイルを残す期間、タスクのデータを消去、Infinitary をリセットの各行が表示されています。" width="1100" height="764" />
+言葉から設定項目を探すには、セクション一覧の上にある **設定項目を探す** に入力するか、⌘K（Linux と Windows では Ctrl+K）を押してそこに入力します。
+「受信箱」「テーマ」「支出」などの言葉は、名前に含まれていなくてもその設定項目を見つけます。矢印キーで選んで Enter を押すと、カードのボタンと同じようにその設定項目が開きます。
+
+<img class="picture-dark" src="/pictures/command-search-settings-dark.webp" alt="inbox と入力した後のコマンド検索：設定のグループに Infinitary コマンドが表示され、その下の行にセクション名の連携が表示されています。 その上には、言葉に inbox を含むウィンドウのコマンドが表示されています。" width="600" height="300" />
+<img class="picture-light" src="/pictures/command-search-settings-light.webp" alt="inbox と入力した後のコマンド検索：設定のグループに Infinitary コマンドが表示され、その下の行にセクション名の連携が表示されています。 その上には、言葉に inbox を含むウィンドウのコマンドが表示されています。" width="600" height="300" />
+
+<img class="picture-dark" src="/pictures/settings-dark.webp" alt="一般を開いた設定：左側に一般からデバイスまでのセクションとその下に観測が並び、サインイン時に起動、Dock に表示、通知、音声入力、あなたのパネル、終了したタスクの作業ファイルを残す期間、タスクのデータを消去、Infinitary をリセットの各行が表示されています。 セクションの上に「設定項目を探す」欄があり、通知の行の下にクルーの操作の行があります。" width="1280" height="866" />
+<img class="picture-light" src="/pictures/settings-light.webp" alt="一般を開いた設定：左側に一般からデバイスまでのセクションとその下に観測が並び、サインイン時に起動、Dock に表示、通知、音声入力、あなたのパネル、終了したタスクの作業ファイルを残す期間、タスクのデータを消去、Infinitary をリセットの各行が表示されています。 セクションの上に「設定項目を探す」欄があり、通知の行の下にクルーの操作の行があります。" width="1280" height="866" />
 
 ## セクション {#the-sections}
 

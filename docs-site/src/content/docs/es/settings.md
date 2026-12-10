@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "25ba177dea5d0157"
+    "fbd0ab74252b686a"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -29,8 +29,14 @@ También puedes pedirle a tu primer oficial que cambie una opción por ti, como 
 Cuando una tarjeta te pide cambiar un ajuste, su botón dice dónde está ese ajuste, como **Configuración › Integraciones › Comando de Infinitary**, cuando lo señalas o llegas a él con Tab.
 Al pulsarlo se abre esa sección con el ajuste a la vista y su control listo, y cambiarlo sigue siendo tu decisión.
 
-<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Configuración abierta en General: las secciones a la izquierda, de General a Devices con Observe debajo, y las filas Start at login, Show in dock, notificaciones, Dictation, Your panels, Keep a closed task's working files, Purge task data y Reset Infinitary." width="1100" height="764" />
-<img class="picture-light" src="/pictures/settings-light.webp" alt="Configuración abierta en General: las secciones a la izquierda, de General a Devices con Observe debajo, y las filas Start at login, Show in dock, notificaciones, Dictation, Your panels, Keep a closed task's working files, Purge task data y Reset Infinitary." width="1100" height="764" />
+Para encontrar un ajuste por sus palabras, escribe en **Buscar un ajuste**, arriba de la lista de secciones, o pulsa ⌘K (Ctrl+K en Linux y Windows) y escribe allí.
+Palabras como bandeja, tema o gasto encuentran el ajuste aunque su nombre no las tenga; elige uno con las flechas y pulsa Enter para abrirlo como lo hace el botón de una tarjeta.
+
+<img class="picture-dark" src="/pictures/command-search-settings-dark.webp" alt="La búsqueda de comandos tras escribir inbox: un grupo Ajustes muestra Comando de Infinitary, con su sección, Integraciones, en la línea de abajo. Encima aparece un comando de la ventana cuyas palabras incluyen inbox." width="600" height="300" />
+<img class="picture-light" src="/pictures/command-search-settings-light.webp" alt="La búsqueda de comandos tras escribir inbox: un grupo Ajustes muestra Comando de Infinitary, con su sección, Integraciones, en la línea de abajo. Encima aparece un comando de la ventana cuyas palabras incluyen inbox." width="600" height="300" />
+
+<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Configuración abierta en General: las secciones a la izquierda, de General a Devices con Observe debajo, y las filas Start at login, Show in dock, notificaciones, Dictation, Your panels, Keep a closed task's working files, Purge task data y Reset Infinitary. Sobre las secciones está el campo Buscar un ajuste, y bajo la fila de notificaciones está la fila de acciones del equipo." width="1280" height="866" />
+<img class="picture-light" src="/pictures/settings-light.webp" alt="Configuración abierta en General: las secciones a la izquierda, de General a Devices con Observe debajo, y las filas Start at login, Show in dock, notificaciones, Dictation, Your panels, Keep a closed task's working files, Purge task data y Reset Infinitary. Sobre las secciones está el campo Buscar un ajuste, y bajo la fila de notificaciones está la fila de acciones del equipo." width="1280" height="866" />
 
 ## Las secciones {#the-sections}
 

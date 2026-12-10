@@ -208,6 +208,8 @@
   "commandSecretsMoveWords": "استيراد, نقل, ترحيل, Automic Vault, .env, Keychain",
   "commandSettingsAutomation": "فتح الأتمتة",
   "commandSettingsAutomationWords": "جدولة, مجدولة, متكررة, تذكير, إيقاف مؤقت",
+  "commandSettingsFind": "العثور على إعداد",
+  "commandSettingsFindWords": "بحث, الإعدادات, التفضيلات, خيارات",
   "commandSettingsIntegrations": "فتح التكاملات",
   "commandSettingsIntegrationsWords": "اتصال, ربط, تسجيل الدخول",
   "commandSettingsKeyboard": "فتح إعدادات لوحة المفاتيح",

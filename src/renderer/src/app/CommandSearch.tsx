@@ -16,6 +16,9 @@ import { Input, KeyCap } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { useInstalledKeymap } from "../design/core/installedKeys";
 import { usePopoverPresence } from "../design/motion";
+import { showsSection } from "../devices/viewWords";
+import { pluginHost } from "../plugins/host";
+import { beginPointing, settingsPlaceState } from "../plugins/point/settingsPlace";
 import {
   type CardSearchRow,
   cardSearchRefusal,
@@ -26,6 +29,7 @@ import { cardStageUnreadSnapshot, subscribeCardStage } from "./cardStage";
 import { type CommandRow, commandRows, selectedSearchIndex, stepSelection } from "./commandRows";
 import { type FirstMateSearchRow, firstMateSearchRows } from "./firstMateSearchRows";
 import { useProjectFocus } from "./projectFocus";
+import { type SettingSearchRow, settingSearchRows } from "./settingSearchRows";
 import { closeCommandSearch, runWindowCommand, windowCommandRefusal } from "./shellCommands";
 import { useShellStore } from "./store";
 
@@ -60,10 +64,11 @@ export function CommandSearch() {
 
 const NO_TRIGGER = { current: null };
 
-type SearchRow = CommandRow | FirstMateSearchRow | CardSearchRow;
+type SearchRow = CommandRow | FirstMateSearchRow | CardSearchRow | SettingSearchRow;
 
 function rowIdentity(row: SearchRow): string {
   if ("cardId" in row) return `card:${row.cardId}`;
+  if ("setting" in row) return `setting:${row.setting.section}:${row.setting.item}`;
   if ("firstMateId" in row) return `first-mate:${row.firstMateId}`;
   return `command:${row.id}`;
 }
@@ -75,7 +80,10 @@ function SearchPanel({
   panel: React.RefObject<HTMLDivElement | null>;
   open: boolean;
 }) {
-  const [query, setQuery] = useState("");
+  // Words typed into Settings' own field open it with them (`openCommandSearch`),
+  // also when this panel first mounts for that opening.
+  const startWords = useShellStore((s) => s.commandSearchWords);
+  const [query, setQuery] = useState(startWords);
   const [selected, setSelected] = useState<string | null>(null);
   // The window as it would stand once search closes: every row is read
   // again whenever the shell changes, so a reason never goes stale.
@@ -83,22 +91,30 @@ function SearchPanel({
   // Reveal can change New's availability without changing the shell selection.
   useSyncExternalStore(subscribeCardStage, cardStageUnreadSnapshot);
   const { bindings, panels } = useInstalledKeymap();
-  const cardsOnly = shell.commandSearchCardsOnly;
-  const opening = open ? (cardsOnly ? "cards" : "mixed") : null;
+  const only = shell.commandSearchOnly;
+  const opening = open ? (only ?? "mixed") : null;
   const [previousOpening, setPreviousOpening] = useState(opening);
   if (opening !== previousOpening) {
     setPreviousOpening(opening);
     if (opening !== null) {
-      setQuery("");
+      setQuery(startWords);
       setSelected(null);
     }
   }
-  const includeCards = cardsOnly || query.trim() !== "";
+  // Words typed into Settings' own field after it opened the search, before this field took focus.
+  const [previousWords, setPreviousWords] = useState(startWords);
+  if (startWords !== previousWords) {
+    setPreviousWords(startWords);
+    if (opening !== null) setQuery(startWords);
+  }
+  const typed = query.trim() !== "";
+  const includeCards = only === "cards" || (only === null && typed);
+  const includeSettings = only === "settings" || (only === null && typed);
   const { projectNames } = useProjectFocus();
   useEffect(() => (open && includeCards ? taskKeyIndex.hold() : undefined), [open, includeCards]);
   useSyncExternalStore(taskKeyIndex.subscribe, taskKeyIndex.version, taskKeyIndex.version);
 
-  const commands = cardsOnly
+  const commands = only
     ? []
     : commandRows(
         query,
@@ -126,9 +142,28 @@ function SearchPanel({
       })
     : [];
   // Each kept first mate by its computer's name, after the window's commands.
-  const firstMates = cardsOnly ? [] : firstMateSearchRows(shell.firstMates, query);
-  const rows: SearchRow[] = [...commands, ...firstMates, ...cards];
-  const label = cardsOnly ? m.shellCardSearchLabel() : m.shellCommandSearchLabel();
+  const firstMates = only ? [] : firstMateSearchRows(shell.firstMates, query);
+  const settings = includeSettings
+    ? settingSearchRows(query, {
+        thisMac: shell.thisMac,
+        dock: thisDesktop().dock,
+        material: thisDesktop().material,
+        sectionLabel: (id) => {
+          const section = pluginHost.settingsSections.get(id);
+          // A section behind a gate (Secrets, Devices) is known only once read; none holds a listed row.
+          return section && !section.enabled && showsSection(shell.thisMac, section)
+            ? section.label
+            : undefined;
+        },
+      })
+    : [];
+  const rows: SearchRow[] = [...commands, ...firstMates, ...cards, ...settings];
+  const label =
+    only === "cards"
+      ? m.shellCardSearchLabel()
+      : only === "settings"
+        ? m.shellSettingSearchLabel()
+        : m.shellCommandSearchLabel();
   const first = rows[0] ? rowIdentity(rows[0]) : null;
   const at = selectedSearchIndex(rows.map(rowIdentity), selected);
   const chosen = at >= 0 ? rows[at] : undefined;
@@ -137,7 +172,11 @@ function SearchPanel({
   const field = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (opening !== null) field.current?.querySelector("input")?.focus({ preventScroll: true });
+    if (opening === null) return;
+    const input = field.current?.querySelector("input");
+    input?.focus({ preventScroll: true });
+    // Words it opened with keep typing on after the last of them.
+    input?.setSelectionRange(input.value.length, input.value.length);
   }, [opening]);
 
   // Pin the first result once it is drawn so later board updates cannot retarget Enter.
@@ -170,6 +209,10 @@ function SearchPanel({
       if (row.refusal !== null) return;
       closeCommandSearch();
       void window.infinitary.devices.showFirstMate(row.firstMateId).catch(() => undefined);
+    } else if ("setting" in row) {
+      closeCommandSearch();
+      beginPointing();
+      useShellStore.setState(settingsPlaceState(row.setting));
     } else if ("cardId" in row) {
       const now = useShellStore.getState();
       const card = now.cards.find((candidate) => candidate.id === row.cardId);
@@ -279,7 +322,13 @@ function SearchPanel({
       <div
         id={listId}
         role="listbox"
-        aria-label={cardsOnly ? m.shellCardSearchGroup() : m.shellCommandSearchList()}
+        aria-label={
+          only === "cards"
+            ? m.shellCardSearchGroup()
+            : only === "settings"
+              ? m.shellSettingSearchGroup()
+              : m.shellCommandSearchList()
+        }
         style={{
           display: "flex",
           flexDirection: "column",
@@ -290,21 +339,26 @@ function SearchPanel({
       >
         {rows.map((row, index) => {
           const card = "cardId" in row ? row : undefined;
+          const setting = "setting" in row ? row : undefined;
           const firstMate = "firstMateId" in row ? row : undefined;
           const command = "id" in row ? row : undefined;
           const previous = rows[index - 1];
           const previousPanel = previous && "panel" in previous ? previous.panel : undefined;
-          const heading = card
-            ? index === commands.length + firstMates.length
-              ? m.shellCardSearchGroup()
+          const heading = setting
+            ? index === commands.length + firstMates.length + cards.length
+              ? m.shellSettingSearchGroup()
               : undefined
-            : firstMate
-              ? index === commands.length
-                ? m.commandFirstMatesGroup()
+            : card
+              ? index === commands.length + firstMates.length
+                ? m.shellCardSearchGroup()
                 : undefined
-              : command?.panel !== previousPanel
-                ? command?.panel
-                : undefined;
+              : firstMate
+                ? index === commands.length
+                  ? m.commandFirstMatesGroup()
+                  : undefined
+                : command?.panel !== previousPanel
+                  ? command?.panel
+                  : undefined;
           return (
             <Fragment key={rowIdentity(row)}>
               {heading !== undefined && (
@@ -312,6 +366,7 @@ function SearchPanel({
                   role="presentation"
                   data-command-panel={command?.panel}
                   data-command-cards={card ? "" : undefined}
+                  data-command-settings={setting ? "" : undefined}
                   style={{
                     padding: "var(--space-2) var(--space-3) 0",
                     fontSize: "var(--text-xs)",
@@ -337,6 +392,8 @@ function SearchPanel({
                 }
                 data-command={command?.id}
                 data-command-card={card?.cardId}
+                data-command-setting={setting ? setting.setting.item : undefined}
+                data-command-setting-section={setting?.setting.section}
                 data-command-first-mate={firstMate?.firstMateId}
                 onPointerMove={() => {
                   if (index !== at) setSelected(rowIdentity(row));
@@ -370,7 +427,7 @@ function SearchPanel({
                   >
                     {row.label}
                   </span>
-                  {(card ?? firstMate) && (
+                  {(card ?? setting ?? firstMate) && (
                     <span
                       style={{
                         fontSize: "var(--text-sm)",
@@ -378,7 +435,7 @@ function SearchPanel({
                         overflowWrap: "anywhere",
                       }}
                     >
-                      {(card ?? firstMate)?.context}
+                      {(card ?? setting ?? firstMate)?.context}
                     </span>
                   )}
                   {row.refusal !== null && (
@@ -418,7 +475,7 @@ function SearchPanel({
           color: "var(--fg-3)",
         }}
       >
-        {m.shellCommandSearchHint()}
+        {only === "settings" ? m.shellSettingSearchHint() : m.shellCommandSearchHint()}
       </p>
       {chosen?.refusal && (
         <span role="status" style={VISUALLY_HIDDEN}>

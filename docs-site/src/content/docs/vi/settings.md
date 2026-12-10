@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "25ba177dea5d0157"
+    "fbd0ab74252b686a"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -29,8 +29,14 @@ Bạn cũng có thể nhờ thuyền phó thay đổi một cài đặt cho bạ
 Khi một thẻ đề nghị bạn đổi một cài đặt, nút của thẻ cho biết cài đặt đó nằm ở đâu, chẳng hạn **Cài đặt › Tích hợp › Lệnh Infinitary**, khi bạn trỏ vào hoặc đến nút bằng phím Tab.
 Nhấn nút sẽ mở mục đó với cài đặt hiện ra và nút điều khiển sẵn sàng, còn có đổi hay không vẫn do bạn chọn.
 
-<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Cài đặt mở ở mục Chung: các mục dọc bên trái, từ Chung đến Thiết bị với Quan sát bên dưới, và các hàng Khởi chạy khi đăng nhập, Hiện trên Dock, thông báo, Nhập giọng nói, Bảng của bạn, Giữ tệp làm việc của tác vụ đã đóng, Xóa sạch dữ liệu tác vụ và Đặt lại Infinitary." width="1100" height="764" />
-<img class="picture-light" src="/pictures/settings-light.webp" alt="Cài đặt mở ở mục Chung: các mục dọc bên trái, từ Chung đến Thiết bị với Quan sát bên dưới, và các hàng Khởi chạy khi đăng nhập, Hiện trên Dock, thông báo, Nhập giọng nói, Bảng của bạn, Giữ tệp làm việc của tác vụ đã đóng, Xóa sạch dữ liệu tác vụ và Đặt lại Infinitary." width="1100" height="764" />
+Để tìm một cài đặt theo từ, hãy gõ vào **Tìm một cài đặt** ở đầu danh sách mục, hoặc nhấn ⌘K (Ctrl+K trên Linux và Windows) rồi gõ ở đó.
+Các từ như hộp thư, giao diện hay chi tiêu tìm được cài đặt ngay cả khi tên của nó không có các từ ấy; chọn một cài đặt bằng phím mũi tên và nhấn Enter để mở nó như nút của một thẻ.
+
+<img class="picture-dark" src="/pictures/command-search-settings-dark.webp" alt="Tìm lệnh sau khi gõ inbox: nhóm Cài đặt liệt kê Lệnh Infinitary, với mục của nó, Tích hợp, ở dòng bên dưới. Phía trên là một lệnh của cửa sổ có từ inbox." width="600" height="300" />
+<img class="picture-light" src="/pictures/command-search-settings-light.webp" alt="Tìm lệnh sau khi gõ inbox: nhóm Cài đặt liệt kê Lệnh Infinitary, với mục của nó, Tích hợp, ở dòng bên dưới. Phía trên là một lệnh của cửa sổ có từ inbox." width="600" height="300" />
+
+<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Cài đặt mở ở mục Chung: các mục dọc bên trái, từ Chung đến Thiết bị với Quan sát bên dưới, và các hàng Khởi chạy khi đăng nhập, Hiện trên Dock, thông báo, Nhập giọng nói, Bảng của bạn, Giữ tệp làm việc của tác vụ đã đóng, Xóa sạch dữ liệu tác vụ và Đặt lại Infinitary. Ô Tìm một cài đặt nằm trên các mục, và hàng hành động của nhóm nằm dưới hàng thông báo." width="1280" height="866" />
+<img class="picture-light" src="/pictures/settings-light.webp" alt="Cài đặt mở ở mục Chung: các mục dọc bên trái, từ Chung đến Thiết bị với Quan sát bên dưới, và các hàng Khởi chạy khi đăng nhập, Hiện trên Dock, thông báo, Nhập giọng nói, Bảng của bạn, Giữ tệp làm việc của tác vụ đã đóng, Xóa sạch dữ liệu tác vụ và Đặt lại Infinitary. Ô Tìm một cài đặt nằm trên các mục, và hàng hành động của nhóm nằm dưới hàng thông báo." width="1280" height="866" />
 
 ## Các mục {#the-sections}
 

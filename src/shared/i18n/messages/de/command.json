@@ -208,6 +208,8 @@
   "commandSecretsMoveWords": "importieren, übernehmen, umziehen, Automic Vault, .env, Schlüsselbund",
   "commandSettingsAutomation": "Automatisierung öffnen",
   "commandSettingsAutomationWords": "Zeitplan, geplant, wiederkehrend, Erinnerung, pausieren",
+  "commandSettingsFind": "Eine Einstellung finden",
+  "commandSettingsFindWords": "suchen, Einstellungen, Optionen",
   "commandSettingsIntegrations": "Integrationen öffnen",
   "commandSettingsIntegrationsWords": "Verbindung, verbinden, anmelden",
   "commandSettingsKeyboard": "Tastatureinstellungen öffnen",

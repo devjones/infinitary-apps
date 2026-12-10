@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "25ba177dea5d0157"
+    "fbd0ab74252b686a"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -29,8 +29,14 @@ Você também pode pedir ao seu imediato para mudar um ajuste por você, como �
 Quando um cartão pede que você mude um ajuste, o botão dele diz onde esse ajuste fica, como **Ajustes › Integrações › Comando do Infinitary**, quando você para o ponteiro sobre ele ou chega a ele com Tab.
 Ao pressioná-lo, a seção abre com o ajuste à vista e o controle pronto, e mudá-lo continua sendo escolha sua.
 
-<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Ajustes abertos em Geral: as seções à esquerda, de Geral a Dispositivos com Observar abaixo, e as linhas Abrir ao fazer login, Mostrar no Dock, avisos, Ditado, Seus painéis, Manter os arquivos de trabalho de uma tarefa fechada, Excluir dados das tarefas e Redefinir o Infinitary." width="1100" height="764" />
-<img class="picture-light" src="/pictures/settings-light.webp" alt="Ajustes abertos em Geral: as seções à esquerda, de Geral a Dispositivos com Observar abaixo, e as linhas Abrir ao fazer login, Mostrar no Dock, avisos, Ditado, Seus painéis, Manter os arquivos de trabalho de uma tarefa fechada, Excluir dados das tarefas e Redefinir o Infinitary." width="1100" height="764" />
+Para encontrar um ajuste pelas palavras dele, digite em **Encontrar um ajuste**, no alto da lista de seções, ou pressione ⌘K (Ctrl+K no Linux e no Windows) e digite ali.
+Palavras como caixa de entrada, tema ou gastos encontram o ajuste mesmo quando o nome dele não as tem; escolha um com as setas e pressione Enter para abri-lo como faz o botão de um cartão.
+
+<img class="picture-dark" src="/pictures/command-search-settings-dark.webp" alt="A busca de comandos depois de digitar inbox: um grupo Ajustes mostra Comando do Infinitary, com a seção dele, Integrações, na linha de baixo. Acima aparece um comando da janela cujas palavras incluem inbox." width="600" height="300" />
+<img class="picture-light" src="/pictures/command-search-settings-light.webp" alt="A busca de comandos depois de digitar inbox: um grupo Ajustes mostra Comando do Infinitary, com a seção dele, Integrações, na linha de baixo. Acima aparece um comando da janela cujas palavras incluem inbox." width="600" height="300" />
+
+<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Ajustes abertos em Geral: as seções à esquerda, de Geral a Dispositivos com Observar abaixo, e as linhas Abrir ao fazer login, Mostrar no Dock, avisos, Ditado, Seus painéis, Manter os arquivos de trabalho de uma tarefa fechada, Excluir dados das tarefas e Redefinir o Infinitary. O campo Encontrar um ajuste fica acima das seções, e a linha das ações da tripulação fica abaixo da linha de avisos." width="1280" height="866" />
+<img class="picture-light" src="/pictures/settings-light.webp" alt="Ajustes abertos em Geral: as seções à esquerda, de Geral a Dispositivos com Observar abaixo, e as linhas Abrir ao fazer login, Mostrar no Dock, avisos, Ditado, Seus painéis, Manter os arquivos de trabalho de uma tarefa fechada, Excluir dados das tarefas e Redefinir o Infinitary. O campo Encontrar um ajuste fica acima das seções, e a linha das ações da tripulação fica abaixo da linha de avisos." width="1280" height="866" />
 
 ## As seções {#the-sections}
 

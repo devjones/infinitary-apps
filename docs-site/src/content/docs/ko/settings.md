@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "25ba177dea5d0157"
+    "fbd0ab74252b686a"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -29,8 +29,14 @@ description: 설정의 각 항목에 무엇이 있는지 알려 주고, 일반�
 카드가 설정을 바꿔 달라고 할 때, 그 버튼에 포인터를 올리거나 Tab으로 이동하면 **설정 › 연동 › Infinitary 명령**처럼 그 설정이 있는 곳을 알려 줍니다.
 누르면 그 항목이 열리고 설정이 보이며 바로 조작할 수 있습니다. 바꿀지는 여전히 직접 정합니다.
 
-<img class="picture-dark" src="/pictures/settings-dark.webp" alt="일반이 열린 설정: 왼쪽에 일반부터 기기까지의 항목과 그 아래 관찰, 그리고 로그인 시 시작, Dock에 표시, 알림, 받아쓰기, 내 패널, 끝난 작업의 작업 파일 보관, 작업 데이터 완전 삭제, Infinitary 재설정 줄." width="1100" height="764" />
-<img class="picture-light" src="/pictures/settings-light.webp" alt="일반이 열린 설정: 왼쪽에 일반부터 기기까지의 항목과 그 아래 관찰, 그리고 로그인 시 시작, Dock에 표시, 알림, 받아쓰기, 내 패널, 끝난 작업의 작업 파일 보관, 작업 데이터 완전 삭제, Infinitary 재설정 줄." width="1100" height="764" />
+단어로 설정 항목을 찾으려면 항목 목록 위의 **설정 항목 찾기**에 입력하거나, ⌘K(Linux와 Windows에서는 Ctrl+K)를 누르고 거기에 입력하세요.
+받은편지함, 테마, 지출 같은 단어는 이름에 없어도 그 설정 항목을 찾아 줍니다. 화살표로 고르고 Enter를 누르면 카드의 버튼처럼 그 설정 항목이 열립니다.
+
+<img class="picture-dark" src="/pictures/command-search-settings-dark.webp" alt="inbox를 입력한 뒤의 명령 검색: 설정 그룹에 Infinitary 명령이 나오고, 그 아래 줄에 항목 이름인 연동이 나옵니다. 그 위에는 단어에 inbox가 들어 있는 창 명령이 나옵니다." width="600" height="300" />
+<img class="picture-light" src="/pictures/command-search-settings-light.webp" alt="inbox를 입력한 뒤의 명령 검색: 설정 그룹에 Infinitary 명령이 나오고, 그 아래 줄에 항목 이름인 연동이 나옵니다. 그 위에는 단어에 inbox가 들어 있는 창 명령이 나옵니다." width="600" height="300" />
+
+<img class="picture-dark" src="/pictures/settings-dark.webp" alt="일반이 열린 설정: 왼쪽에 일반부터 기기까지의 항목과 그 아래 관찰, 그리고 로그인 시 시작, Dock에 표시, 알림, 받아쓰기, 내 패널, 끝난 작업의 작업 파일 보관, 작업 데이터 완전 삭제, Infinitary 재설정 줄. 항목 위에 설정 항목 찾기 입력란이 있고, 알림 줄 아래에 크루 작업 줄이 있습니다." width="1280" height="866" />
+<img class="picture-light" src="/pictures/settings-light.webp" alt="일반이 열린 설정: 왼쪽에 일반부터 기기까지의 항목과 그 아래 관찰, 그리고 로그인 시 시작, Dock에 표시, 알림, 받아쓰기, 내 패널, 끝난 작업의 작업 파일 보관, 작업 데이터 완전 삭제, Infinitary 재설정 줄. 항목 위에 설정 항목 찾기 입력란이 있고, 알림 줄 아래에 크루 작업 줄이 있습니다." width="1280" height="866" />
 
 ## 항목 {#the-sections}
 

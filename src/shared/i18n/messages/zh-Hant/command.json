@@ -208,6 +208,8 @@
   "commandSecretsMoveWords": "匯入, 遷移, 移入, Automic Vault, .env, 鑰匙圈",
   "commandSettingsAutomation": "開啟自動化",
   "commandSettingsAutomationWords": "排程, 已排程, 定期, 提醒, 暫停",
+  "commandSettingsFind": "尋找設定項",
+  "commandSettingsFindWords": "搜尋, 設定, 偏好設定, 選項",
   "commandSettingsIntegrations": "開啟整合",
   "commandSettingsIntegrationsWords": "連線, 連接, 登入",
   "commandSettingsKeyboard": "開啟鍵盤設定",

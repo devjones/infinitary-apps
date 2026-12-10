@@ -44575,6 +44575,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `schedule, scheduled, recurring, reminder, pause`;
   }
+  function commandSettingsFind() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `العثور على إعداد`;
+      case "de":
+        return `Eine Einstellung finden`;
+      case "es":
+        return `Buscar un ajuste`;
+      case "fr":
+        return `Trouver un réglage`;
+      case "ja":
+        return `設定項目を探す`;
+      case "ko":
+        return `설정 항목 찾기`;
+      case "pt-BR":
+        return `Encontrar um ajuste`;
+      case "ru":
+        return `Найти настройку`;
+      case "vi":
+        return `Tìm một cài đặt`;
+      case "zh-Hans":
+        return `查找设置项`;
+      case "zh-Hant":
+        return `尋找設定項`;
+      case "en-XA":
+        return `[Ƒîñð á šéţţîñĝ ~~~~~]`;
+      case "ar-XB":
+        return `‮Find a setting‬`;
+    }
+    return `Find a setting`;
+  }
+  function commandSettingsFindWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بحث, الإعدادات, التفضيلات, خيارات`;
+      case "de":
+        return `suchen, Einstellungen, Optionen`;
+      case "es":
+        return `buscar, configuración, preferencias, opciones`;
+      case "fr":
+        return `rechercher, réglages, préférences, options`;
+      case "ja":
+        return `検索, 設定, 環境設定, オプション`;
+      case "ko":
+        return `검색, 설정, 환경설정, 옵션`;
+      case "pt-BR":
+        return `buscar, ajustes, preferências, opções`;
+      case "ru":
+        return `поиск, настройки, параметры, опции`;
+      case "vi":
+        return `tìm, cài đặt, tùy chọn`;
+      case "zh-Hans":
+        return `搜索, 设置, 偏好设置, 选项`;
+      case "zh-Hant":
+        return `搜尋, 設定, 偏好設定, 選項`;
+      case "en-XA":
+        return `[šéáŕçĥ, šéţţîñĝš, þŕéƒéŕéñçéš, öþţîöñš ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮search, settings, preferences, options‬`;
+    }
+    return `search, settings, preferences, options`;
+  }
   function commandSettingsIntegrations() {
     switch (currentLanguage()) {
       case "ar":
@@ -140960,6 +141022,440 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Settings › ${section}`;
   }
+  function settingsPlaceWordsCostLimit() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنفاق, ميزانية, مال, تكلفة, دولارات`;
+      case "de":
+        return `Ausgaben, Budget, Geld, Kosten, Dollar`;
+      case "es":
+        return `gasto, presupuesto, dinero, coste, dólares`;
+      case "fr":
+        return `dépenses, budget, argent, coût, dollars`;
+      case "ja":
+        return `支出, 予算, お金, コスト, ドル`;
+      case "ko":
+        return `지출, 예산, 돈, 비용, 달러`;
+      case "pt-BR":
+        return `gastos, orçamento, dinheiro, custo, dólares`;
+      case "ru":
+        return `расходы, бюджет, деньги, стоимость, доллары`;
+      case "vi":
+        return `chi tiêu, ngân sách, tiền, chi phí, đô la`;
+      case "zh-Hans":
+        return `花费, 预算, 钱, 费用, 美元`;
+      case "zh-Hant":
+        return `花費, 預算, 錢, 費用, 美元`;
+      case "en-XA":
+        return `[šþéñðîñĝ, ƀûðĝéţ, ɱöñéý, çöšţ, ðöļļáŕš ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮spending, budget, money, cost, dollars‬`;
+    }
+    return `spending, budget, money, cost, dollars`;
+  }
+  function settingsPlaceWordsDiagnostics() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تقارير الأعطال, سجلات, الخصوصية, مشاركة`;
+      case "de":
+        return `Absturzberichte, Protokolle, Datenschutz, Teilen`;
+      case "es":
+        return `informes de fallos, registros, privacidad, compartir`;
+      case "fr":
+        return `rapports de plantage, journaux, confidentialité, partage`;
+      case "ja":
+        return `クラッシュレポート, ログ, プライバシー, 共有`;
+      case "ko":
+        return `충돌 보고서, 로그, 개인정보, 공유`;
+      case "pt-BR":
+        return `relatórios de falhas, registros, privacidade, compartilhar`;
+      case "ru":
+        return `отчёты о сбоях, журналы, конфиденциальность, отправка`;
+      case "vi":
+        return `báo cáo sự cố, nhật ký, quyền riêng tư, chia sẻ`;
+      case "zh-Hans":
+        return `崩溃报告, 日志, 隐私, 共享`;
+      case "zh-Hant":
+        return `當機報告, 記錄, 隱私, 分享`;
+      case "en-XA":
+        return `[çŕášĥ ŕéþöŕţš, ļöĝš, þŕîṽáçý, šĥáŕîñĝ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮crash reports, logs, privacy, sharing‬`;
+    }
+    return `crash reports, logs, privacy, sharing`;
+  }
+  function settingsPlaceWordsDictation() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `صوت, كلام, ميكروفون, تحدث`;
+      case "de":
+        return `Stimme, Sprache, Mikrofon, sprechen`;
+      case "es":
+        return `voz, habla, micrófono, hablar`;
+      case "fr":
+        return `voix, parole, micro, parler`;
+      case "ja":
+        return `音声, 声, マイク, 話す`;
+      case "ko":
+        return `음성, 말하기, 마이크, 받아쓰기`;
+      case "pt-BR":
+        return `voz, fala, microfone, falar`;
+      case "ru":
+        return `голос, речь, микрофон, говорить`;
+      case "vi":
+        return `giọng nói, lời nói, micrô, nói`;
+      case "zh-Hans":
+        return `语音, 说话, 麦克风, 听写`;
+      case "zh-Hant":
+        return `語音, 說話, 麥克風, 聽寫`;
+      case "en-XA":
+        return `[ṽöîçé, šþééçĥ, ɱîçŕöþĥöñé, ţáļķ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮voice, speech, microphone, talk‬`;
+    }
+    return `voice, speech, microphone, talk`;
+  }
+  function settingsPlaceWordsInbox() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `صندوق الوارد, ملاحظات, سطر الأوامر, الطرفية`;
+      case "de":
+        return `Eingang, Notizen, Befehlszeile, Terminal`;
+      case "es":
+        return `bandeja de entrada, notas, línea de comandos, terminal`;
+      case "fr":
+        return `boîte de réception, notes, ligne de commande, terminal`;
+      case "ja":
+        return `受信箱, メモ, コマンドライン, ターミナル`;
+      case "ko":
+        return `받은편지함, 메모, 명령줄, 터미널`;
+      case "pt-BR":
+        return `caixa de entrada, notas, linha de comando, terminal`;
+      case "ru":
+        return `входящие, заметки, командная строка, терминал`;
+      case "vi":
+        return `hộp thư đến, ghi chú, dòng lệnh, terminal`;
+      case "zh-Hans":
+        return `收件箱, 笔记, 命令行, 终端`;
+      case "zh-Hant":
+        return `收件匣, 筆記, 命令列, 終端機`;
+      case "en-XA":
+        return `[îñƀöẋ, ñöţéš, çöɱɱáñð ļîñé, ţéŕɱîñáļ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮inbox, notes, command line, terminal‬`;
+    }
+    return `inbox, notes, command line, terminal`;
+  }
+  function settingsPlaceWordsKeyboardPreset() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `vim, emacs, tmux, اختصارات, مفاتيح`;
+      case "de":
+        return `vim, emacs, tmux, Tastenkürzel, Tasten`;
+      case "es":
+        return `vim, emacs, tmux, atajos, teclas`;
+      case "fr":
+        return `vim, emacs, tmux, raccourcis, touches`;
+      case "ja":
+        return `vim, emacs, tmux, ショートカット, キー`;
+      case "ko":
+        return `vim, emacs, tmux, 단축키, 키`;
+      case "pt-BR":
+        return `vim, emacs, tmux, atalhos, teclas`;
+      case "ru":
+        return `vim, emacs, tmux, сочетания, клавиши`;
+      case "vi":
+        return `vim, emacs, tmux, phím tắt, phím`;
+      case "zh-Hans":
+        return `vim, emacs, tmux, 快捷键, 按键`;
+      case "zh-Hant":
+        return `vim, emacs, tmux, 快捷鍵, 按鍵`;
+      case "en-XA":
+        return `[ṽîɱ, éɱáçš, ţɱûẋ, šĥöŕţçûţš, ķéýš ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮vim, emacs, tmux, shortcuts, keys‬`;
+    }
+    return `vim, emacs, tmux, shortcuts, keys`;
+  }
+  function settingsPlaceWordsNotifications() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إشعارات, تنبيهات, لافتات`;
+      case "de":
+        return `Mitteilungen, Benachrichtigungen, Hinweise`;
+      case "es":
+        return `notificaciones, alertas, avisos`;
+      case "fr":
+        return `notifications, alertes, bannières`;
+      case "ja":
+        return `通知, アラート, バナー`;
+      case "ko":
+        return `알림, 경고, 배너`;
+      case "pt-BR":
+        return `notificações, alertas, avisos`;
+      case "ru":
+        return `уведомления, оповещения, баннеры`;
+      case "vi":
+        return `thông báo, cảnh báo, biểu ngữ`;
+      case "zh-Hans":
+        return `通知, 提醒, 横幅`;
+      case "zh-Hant":
+        return `通知, 提醒, 橫幅`;
+      case "en-XA":
+        return `[ñöţîƒîçáţîöñš, áļéŕţš, ƀáññéŕš ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮notifications, alerts, banners‬`;
+    }
+    return `notifications, alerts, banners`;
+  }
+  function settingsPlaceWordsPurge() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حذف, مسح, تنظيف, مساحة القرص`;
+      case "de":
+        return `löschen, entfernen, aufräumen, Speicherplatz`;
+      case "es":
+        return `eliminar, borrar, limpiar, espacio en disco`;
+      case "fr":
+        return `supprimer, effacer, nettoyer, espace disque`;
+      case "ja":
+        return `削除, 消去, 片付け, ディスク容量`;
+      case "ko":
+        return `삭제, 지우기, 정리, 디스크 공간`;
+      case "pt-BR":
+        return `apagar, excluir, limpar, espaço em disco`;
+      case "ru":
+        return `удалить, стереть, очистить, место на диске`;
+      case "vi":
+        return `xóa, xóa sạch, dọn dẹp, dung lượng ổ đĩa`;
+      case "zh-Hans":
+        return `删除, 清除, 清理, 磁盘空间`;
+      case "zh-Hant":
+        return `刪除, 清除, 清理, 磁碟空間`;
+      case "en-XA":
+        return `[ðéļéţé, éŕášé, çļéáñ ûþ, ðîšķ šþáçé ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮delete, erase, clean up, disk space‬`;
+    }
+    return `delete, erase, clean up, disk space`;
+  }
+  function settingsPlaceWordsReset() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البدء من جديد, مسح, ضبط المصنع`;
+      case "de":
+        return `neu beginnen, löschen, Werkseinstellungen`;
+      case "es":
+        return `empezar de nuevo, borrar, fábrica`;
+      case "fr":
+        return `recommencer, effacer, usine`;
+      case "ja":
+        return `やり直す, 消去, 初期化`;
+      case "ko":
+        return `처음부터, 지우기, 초기화`;
+      case "pt-BR":
+        return `começar de novo, apagar, fábrica`;
+      case "ru":
+        return `начать заново, стереть, заводские`;
+      case "vi":
+        return `bắt đầu lại, xóa, khôi phục gốc`;
+      case "zh-Hans":
+        return `重新开始, 清除, 恢复出厂`;
+      case "zh-Hant":
+        return `重新開始, 清除, 回復原廠`;
+      case "en-XA":
+        return `[šţáŕţ öṽéŕ, éŕášé, ƒáçţöŕý ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮start over, erase, factory‬`;
+    }
+    return `start over, erase, factory`;
+  }
+  function settingsPlaceWordsSize() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تكبير, مقياس, حجم النص, أكبر, أصغر`;
+      case "de":
+        return `Zoom, Skalierung, Schriftgröße, größer, kleiner`;
+      case "es":
+        return `zoom, escala, tamaño del texto, más grande, más pequeño`;
+      case "fr":
+        return `zoom, échelle, taille du texte, plus grand, plus petit`;
+      case "ja":
+        return `ズーム, 拡大縮小, 文字サイズ, 大きく, 小さく`;
+      case "ko":
+        return `확대, 배율, 글자 크기, 크게, 작게`;
+      case "pt-BR":
+        return `zoom, escala, tamanho do texto, maior, menor`;
+      case "ru":
+        return `масштаб, увеличение, размер текста, больше, меньше`;
+      case "vi":
+        return `thu phóng, tỉ lệ, cỡ chữ, to hơn, nhỏ hơn`;
+      case "zh-Hans":
+        return `缩放, 比例, 文字大小, 放大, 缩小`;
+      case "zh-Hant":
+        return `縮放, 比例, 文字大小, 放大, 縮小`;
+      case "en-XA":
+        return `[žööɱ, šçáļé, ţéẋţ šîžé, ƀîĝĝéŕ, šɱáļļéŕ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮zoom, scale, text size, bigger, smaller‬`;
+    }
+    return `zoom, scale, text size, bigger, smaller`;
+  }
+  function settingsPlaceWordsSound() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `صوت, صوتيات, موسيقى`;
+      case "de":
+        return `Ton, Audio, Musik`;
+      case "es":
+        return `sonido, audio, música`;
+      case "fr":
+        return `son, audio, musique`;
+      case "ja":
+        return `サウンド, 音, 音楽`;
+      case "ko":
+        return `소리, 오디오, 음악`;
+      case "pt-BR":
+        return `som, áudio, música`;
+      case "ru":
+        return `звук, аудио, музыка`;
+      case "vi":
+        return `âm thanh, nhạc`;
+      case "zh-Hans":
+        return `声音, 音频, 音乐`;
+      case "zh-Hant":
+        return `聲音, 音訊, 音樂`;
+      case "en-XA":
+        return `[šöûñð, áûðîö, ɱûšîç ~~~~~~~]`;
+      case "ar-XB":
+        return `‮sound, audio, music‬`;
+    }
+    return `sound, audio, music`;
+  }
+  function settingsPlaceWordsStartAtLogin() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدء التشغيل, تشغيل, فتح, إقلاع`;
+      case "de":
+        return `Systemstart, starten, öffnen, Anmeldung`;
+      case "es":
+        return `inicio, arrancar, abrir, encender`;
+      case "fr":
+        return `démarrage, lancer, ouvrir, allumer`;
+      case "ja":
+        return `起動, 開始, 開く, スタートアップ`;
+      case "ko":
+        return `시작, 실행, 열기, 부팅`;
+      case "pt-BR":
+        return `inicialização, iniciar, abrir, ligar`;
+      case "ru":
+        return `автозапуск, запуск, открыть, загрузка`;
+      case "vi":
+        return `khởi động, mở, chạy, bật máy`;
+      case "zh-Hans":
+        return `开机, 启动, 打开, 自启动`;
+      case "zh-Hant":
+        return `開機, 啟動, 開啟, 自動啟動`;
+      case "en-XA":
+        return `[šţáŕţûþ, ļáûñçĥ, öþéñ, ƀööţ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮startup, launch, open, boot‬`;
+    }
+    return `startup, launch, open, boot`;
+  }
+  function settingsPlaceWordsStopCommand() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `خروج, إنهاء, إيقاف, الخلفية`;
+      case "de":
+        return `beenden, stoppen, herunterfahren, Hintergrund`;
+      case "es":
+        return `salir, terminar, apagar, segundo plano`;
+      case "fr":
+        return `quitter, arrêter, éteindre, arrière-plan`;
+      case "ja":
+        return `終了, 停止, シャットダウン, バックグラウンド`;
+      case "ko":
+        return `종료, 중지, 끄기, 백그라운드`;
+      case "pt-BR":
+        return `sair, encerrar, desligar, segundo plano`;
+      case "ru":
+        return `выйти, завершить, выключить, фон`;
+      case "vi":
+        return `thoát, kết thúc, tắt, chạy nền`;
+      case "zh-Hans":
+        return `退出, 结束, 关闭, 后台`;
+      case "zh-Hant":
+        return `結束, 停止, 關閉, 背景`;
+      case "en-XA":
+        return `[ǫûîţ, éñð, šĥûţ ðöŵñ, ƀáçķĝŕöûñð ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮quit, end, shut down, background‬`;
+    }
+    return `quit, end, shut down, background`;
+  }
+  function settingsPlaceWordsTheme() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `داكن, فاتح, وضع, ألوان`;
+      case "de":
+        return `dunkel, hell, Modus, Farben`;
+      case "es":
+        return `oscuro, claro, modo, colores`;
+      case "fr":
+        return `sombre, clair, mode, couleurs`;
+      case "ja":
+        return `ダーク, ライト, モード, 色`;
+      case "ko":
+        return `다크, 라이트, 모드, 색상`;
+      case "pt-BR":
+        return `escuro, claro, modo, cores`;
+      case "ru":
+        return `тёмная, светлая, режим, цвета`;
+      case "vi":
+        return `tối, sáng, chế độ, màu sắc`;
+      case "zh-Hans":
+        return `深色, 浅色, 模式, 颜色`;
+      case "zh-Hant":
+        return `深色, 淺色, 模式, 顏色`;
+      case "en-XA":
+        return `[ðáŕķ, ļîĝĥţ, ɱöðé, çöļöŕš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮dark, light, mode, colors‬`;
+    }
+    return `dark, light, mode, colors`;
+  }
+  function settingsPlaceWordsUpdateChannel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ألفا, مستقر, بيتا, تحديثات`;
+      case "de":
+        return `Alpha, Stable, Beta, Updates`;
+      case "es":
+        return `alpha, estable, beta, actualizaciones`;
+      case "fr":
+        return `alpha, stable, bêta, mises à jour`;
+      case "ja":
+        return `アルファ, 安定版, ベータ, アップデート`;
+      case "ko":
+        return `알파, 안정판, 베타, 업데이트`;
+      case "pt-BR":
+        return `alpha, estável, beta, atualizações`;
+      case "ru":
+        return `альфа, стабильная, бета, обновления`;
+      case "vi":
+        return `alpha, ổn định, beta, cập nhật`;
+      case "zh-Hans":
+        return `Alpha, 稳定版, 测试版, 更新`;
+      case "zh-Hant":
+        return `Alpha, 穩定版, 測試版, 更新`;
+      case "en-XA":
+        return `[áļþĥá, šţáƀļé, ƀéţá, ûþðáţéš ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮alpha, stable, beta, updates‬`;
+    }
+    return `alpha, stable, beta, updates`;
+  }
   function settingsPolicyAddress() {
     switch (currentLanguage()) {
       case "ar":
@@ -181146,6 +181642,99 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `holds still while you talk.`;
   }
+  function shellSettingSearchGroup() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإعدادات`;
+      case "de":
+        return `Einstellungen`;
+      case "es":
+        return `Configuración`;
+      case "fr":
+        return `Réglages`;
+      case "ja":
+        return `設定`;
+      case "ko":
+        return `설정`;
+      case "pt-BR":
+        return `Ajustes`;
+      case "ru":
+        return `Настройки`;
+      case "vi":
+        return `Cài đặt`;
+      case "zh-Hans":
+        return `设置`;
+      case "zh-Hant":
+        return `設定`;
+      case "en-XA":
+        return `[Šéţţîñĝš ~~~]`;
+      case "ar-XB":
+        return `‮Settings‬`;
+    }
+    return `Settings`;
+  }
+  function shellSettingSearchHint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مفاتيح الأسهم للاختيار · Enter للفتح · Escape للرجوع`;
+      case "de":
+        return `Pfeiltasten wählen · Enter öffnet · Esc geht zurück`;
+      case "es":
+        return `Las flechas eligen · Enter abre · Escape vuelve`;
+      case "fr":
+        return `Flèches pour choisir · Enter pour ouvrir · Esc pour revenir`;
+      case "ja":
+        return `矢印キーで選択 · Enter で開く · Escape で戻る`;
+      case "ko":
+        return `화살표 키로 고르기 · Enter로 열기 · Escape로 돌아가기`;
+      case "pt-BR":
+        return `Setas escolhem · Enter abre · Esc volta`;
+      case "ru":
+        return `Стрелки — выбор · Enter — открыть · Escape — назад`;
+      case "vi":
+        return `Phím mũi tên chọn · Enter mở · Escape quay lại`;
+      case "zh-Hans":
+        return `方向键选择 · Enter 打开 · Escape 返回`;
+      case "zh-Hant":
+        return `方向鍵選擇 · Enter 開啟 · Escape 返回`;
+      case "en-XA":
+        return `[Åŕŕöŵ ķéýš çĥööšé · Éñţéŕ öþéñš · Éšçáþé ĝöéš ƀáçķ ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Arrow keys choose · Enter opens · Escape goes back‬`;
+    }
+    return `Arrow keys choose · Enter opens · Escape goes back`;
+  }
+  function shellSettingSearchLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البحث في الإعدادات`;
+      case "de":
+        return `Einstellungen suchen`;
+      case "es":
+        return `Buscar en Configuración`;
+      case "fr":
+        return `Rechercher dans les Réglages`;
+      case "ja":
+        return `設定を検索`;
+      case "ko":
+        return `설정 검색`;
+      case "pt-BR":
+        return `Buscar nos Ajustes`;
+      case "ru":
+        return `Поиск настроек`;
+      case "vi":
+        return `Tìm trong Cài đặt`;
+      case "zh-Hans":
+        return `搜索设置`;
+      case "zh-Hant":
+        return `搜尋設定`;
+      case "en-XA":
+        return `[Šéáŕçĥ šéţţîñĝš ~~~~~]`;
+      case "ar-XB":
+        return `‮Search settings‬`;
+    }
+    return `Search settings`;
+  }
   function shellTopBarBack() {
     switch (currentLanguage()) {
       case "ar":
@@ -197777,6 +198366,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandSecretsMoveWords,
     commandSettingsAutomation,
     commandSettingsAutomationWords,
+    commandSettingsFind,
+    commandSettingsFindWords,
     commandSettingsIntegrations,
     commandSettingsIntegrationsWords,
     commandSettingsKeyboard,
@@ -200631,6 +201222,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPlaceMissing,
     settingsPlacePath,
     settingsPlaceSection,
+    settingsPlaceWordsCostLimit,
+    settingsPlaceWordsDiagnostics,
+    settingsPlaceWordsDictation,
+    settingsPlaceWordsInbox,
+    settingsPlaceWordsKeyboardPreset,
+    settingsPlaceWordsNotifications,
+    settingsPlaceWordsPurge,
+    settingsPlaceWordsReset,
+    settingsPlaceWordsSize,
+    settingsPlaceWordsSound,
+    settingsPlaceWordsStartAtLogin,
+    settingsPlaceWordsStopCommand,
+    settingsPlaceWordsTheme,
+    settingsPlaceWordsUpdateChannel,
     settingsPolicyAddress,
     settingsPolicyAddressAnswered,
     settingsPolicyAddressApplied,
@@ -201845,6 +202450,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     shellReducedMotionMateText,
     shellReducedMotionWaveformSubject,
     shellReducedMotionWaveformText,
+    shellSettingSearchGroup,
+    shellSettingSearchHint,
+    shellSettingSearchLabel,
     shellTopBarBack,
     shellTopBarCloseWindow,
     shellTopBarMaximize,
@@ -203409,6 +204017,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandSecretsMoveWords": [],
     "commandSettingsAutomation": [],
     "commandSettingsAutomationWords": [],
+    "commandSettingsFind": [],
+    "commandSettingsFindWords": [],
     "commandSettingsIntegrations": [],
     "commandSettingsIntegrationsWords": [],
     "commandSettingsKeyboard": [],
@@ -206263,6 +206873,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPlaceMissing": ["setting"],
     "settingsPlacePath": ["section", "setting"],
     "settingsPlaceSection": ["section"],
+    "settingsPlaceWordsCostLimit": [],
+    "settingsPlaceWordsDiagnostics": [],
+    "settingsPlaceWordsDictation": [],
+    "settingsPlaceWordsInbox": [],
+    "settingsPlaceWordsKeyboardPreset": [],
+    "settingsPlaceWordsNotifications": [],
+    "settingsPlaceWordsPurge": [],
+    "settingsPlaceWordsReset": [],
+    "settingsPlaceWordsSize": [],
+    "settingsPlaceWordsSound": [],
+    "settingsPlaceWordsStartAtLogin": [],
+    "settingsPlaceWordsStopCommand": [],
+    "settingsPlaceWordsTheme": [],
+    "settingsPlaceWordsUpdateChannel": [],
     "settingsPolicyAddress": [],
     "settingsPolicyAddressAnswered": ["when"],
     "settingsPolicyAddressApplied": [],
@@ -207477,6 +208101,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "shellReducedMotionMateText": [],
     "shellReducedMotionWaveformSubject": [],
     "shellReducedMotionWaveformText": [],
+    "shellSettingSearchGroup": [],
+    "shellSettingSearchHint": [],
+    "shellSettingSearchLabel": [],
     "shellTopBarBack": [],
     "shellTopBarCloseWindow": [],
     "shellTopBarMaximize": [],
@@ -209442,6 +210069,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       },
       get searchWords() {
         return searchWords(commandCardsGoToWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: []
+    },
+    // Chosen by name, with no default key, as Go to a card is.
+    "settings.find": {
+      get label() {
+        return commandSettingsFind();
+      },
+      get searchWords() {
+        return searchWords(commandSettingsFindWords());
       },
       scope: "window",
       runs: "shell",

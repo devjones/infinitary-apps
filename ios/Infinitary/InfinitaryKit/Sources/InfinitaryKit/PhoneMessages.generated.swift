@@ -1249,6 +1249,8 @@ public enum PhoneMessages {
     public static func `commandSecretsMoveWords`() -> String { PhoneWords.format("commandSecretsMoveWords", []) }
     public static func `commandSettingsAutomation`() -> String { PhoneWords.format("commandSettingsAutomation", []) }
     public static func `commandSettingsAutomationWords`() -> String { PhoneWords.format("commandSettingsAutomationWords", []) }
+    public static func `commandSettingsFind`() -> String { PhoneWords.format("commandSettingsFind", []) }
+    public static func `commandSettingsFindWords`() -> String { PhoneWords.format("commandSettingsFindWords", []) }
     public static func `commandSettingsIntegrations`() -> String { PhoneWords.format("commandSettingsIntegrations", []) }
     public static func `commandSettingsIntegrationsWords`() -> String { PhoneWords.format("commandSettingsIntegrationsWords", []) }
     public static func `commandSettingsKeyboard`() -> String { PhoneWords.format("commandSettingsKeyboard", []) }
@@ -5238,6 +5240,20 @@ public enum PhoneMessages {
     public static func `settingsPlaceMissing`(`setting`: String) -> String { PhoneWords.format("settingsPlaceMissing", [`setting`]) }
     public static func `settingsPlacePath`(`section`: String, `setting`: String) -> String { PhoneWords.format("settingsPlacePath", [`section`, `setting`]) }
     public static func `settingsPlaceSection`(`section`: String) -> String { PhoneWords.format("settingsPlaceSection", [`section`]) }
+    public static func `settingsPlaceWordsCostLimit`() -> String { PhoneWords.format("settingsPlaceWordsCostLimit", []) }
+    public static func `settingsPlaceWordsDiagnostics`() -> String { PhoneWords.format("settingsPlaceWordsDiagnostics", []) }
+    public static func `settingsPlaceWordsDictation`() -> String { PhoneWords.format("settingsPlaceWordsDictation", []) }
+    public static func `settingsPlaceWordsInbox`() -> String { PhoneWords.format("settingsPlaceWordsInbox", []) }
+    public static func `settingsPlaceWordsKeyboardPreset`() -> String { PhoneWords.format("settingsPlaceWordsKeyboardPreset", []) }
+    public static func `settingsPlaceWordsNotifications`() -> String { PhoneWords.format("settingsPlaceWordsNotifications", []) }
+    public static func `settingsPlaceWordsPurge`() -> String { PhoneWords.format("settingsPlaceWordsPurge", []) }
+    public static func `settingsPlaceWordsReset`() -> String { PhoneWords.format("settingsPlaceWordsReset", []) }
+    public static func `settingsPlaceWordsSize`() -> String { PhoneWords.format("settingsPlaceWordsSize", []) }
+    public static func `settingsPlaceWordsSound`() -> String { PhoneWords.format("settingsPlaceWordsSound", []) }
+    public static func `settingsPlaceWordsStartAtLogin`() -> String { PhoneWords.format("settingsPlaceWordsStartAtLogin", []) }
+    public static func `settingsPlaceWordsStopCommand`() -> String { PhoneWords.format("settingsPlaceWordsStopCommand", []) }
+    public static func `settingsPlaceWordsTheme`() -> String { PhoneWords.format("settingsPlaceWordsTheme", []) }
+    public static func `settingsPlaceWordsUpdateChannel`() -> String { PhoneWords.format("settingsPlaceWordsUpdateChannel", []) }
     public static func `settingsPolicyAddress`() -> String { PhoneWords.format("settingsPolicyAddress", []) }
     public static func `settingsPolicyAddressAnswered`(`when`: String) -> String { PhoneWords.format("settingsPolicyAddressAnswered", [`when`]) }
     public static func `settingsPolicyAddressApplied`() -> String { PhoneWords.format("settingsPolicyAddressApplied", []) }
@@ -6452,6 +6468,9 @@ public enum PhoneMessages {
     public static func `shellReducedMotionMateText`() -> String { PhoneWords.format("shellReducedMotionMateText", []) }
     public static func `shellReducedMotionWaveformSubject`() -> String { PhoneWords.format("shellReducedMotionWaveformSubject", []) }
     public static func `shellReducedMotionWaveformText`() -> String { PhoneWords.format("shellReducedMotionWaveformText", []) }
+    public static func `shellSettingSearchGroup`() -> String { PhoneWords.format("shellSettingSearchGroup", []) }
+    public static func `shellSettingSearchHint`() -> String { PhoneWords.format("shellSettingSearchHint", []) }
+    public static func `shellSettingSearchLabel`() -> String { PhoneWords.format("shellSettingSearchLabel", []) }
     public static func `shellTopBarBack`() -> String { PhoneWords.format("shellTopBarBack", []) }
     public static func `shellTopBarCloseWindow`() -> String { PhoneWords.format("shellTopBarCloseWindow", []) }
     public static func `shellTopBarMaximize`() -> String { PhoneWords.format("shellTopBarMaximize", []) }
@@ -8163,6 +8182,8 @@ extension PhoneWords {
         "commandSecretsMoveWords": [],
         "commandSettingsAutomation": [],
         "commandSettingsAutomationWords": [],
+        "commandSettingsFind": [],
+        "commandSettingsFindWords": [],
         "commandSettingsIntegrations": [],
         "commandSettingsIntegrationsWords": [],
         "commandSettingsKeyboard": [],
@@ -12152,6 +12173,20 @@ extension PhoneWords {
         "settingsPlaceMissing": ["setting"],
         "settingsPlacePath": ["section", "setting"],
         "settingsPlaceSection": ["section"],
+        "settingsPlaceWordsCostLimit": [],
+        "settingsPlaceWordsDiagnostics": [],
+        "settingsPlaceWordsDictation": [],
+        "settingsPlaceWordsInbox": [],
+        "settingsPlaceWordsKeyboardPreset": [],
+        "settingsPlaceWordsNotifications": [],
+        "settingsPlaceWordsPurge": [],
+        "settingsPlaceWordsReset": [],
+        "settingsPlaceWordsSize": [],
+        "settingsPlaceWordsSound": [],
+        "settingsPlaceWordsStartAtLogin": [],
+        "settingsPlaceWordsStopCommand": [],
+        "settingsPlaceWordsTheme": [],
+        "settingsPlaceWordsUpdateChannel": [],
         "settingsPolicyAddress": [],
         "settingsPolicyAddressAnswered": ["when"],
         "settingsPolicyAddressApplied": [],
@@ -13366,6 +13401,9 @@ extension PhoneWords {
         "shellReducedMotionMateText": [],
         "shellReducedMotionWaveformSubject": [],
         "shellReducedMotionWaveformText": [],
+        "shellSettingSearchGroup": [],
+        "shellSettingSearchHint": [],
+        "shellSettingSearchLabel": [],
         "shellTopBarBack": [],
         "shellTopBarCloseWindow": [],
         "shellTopBarMaximize": [],

@@ -8,9 +8,14 @@ A narrow window shrinks the section, never the tab column; at the smallest windo
 The sharing ask, when it shows, spans both above them.
 
 **The column.**
-The tabs stack top to bottom in the registry's order with 2 px between them, and the column sticks to the top of the page while the section scrolls under the top bar.
-Its first tab's top lines up with the section's first label.
+A search field heads the column, then `--space-3` of room, then the tabs, stacked top to bottom in the registry's order with 2 px between them; the whole column sticks to the top of the page while the section scrolls under the top bar.
+The field's top lines up with the section's first label.
 There is no heading over the column and no line beside it: the chosen tab's fill and the room between them part the two.
+
+**The search field.**
+A plain `Input` at its default size, the column's full width, its placeholder and its name "Find a setting", with no icon and no key hint.
+It is a door, not a filter: it never narrows the tabs.
+Typing in it opens command search on Settings' rows alone with the words typed so far (`CommandSearch.prompt.md`), and a click, Enter or ↓ opens it empty; the field itself stays empty.
 
 **A tab.**
 One row, 32 px tall, the column's full width, `--space-2` by `--space-3` of padding, `--radius-s`, its label at `--text-base` / 500, left-aligned on one line and cut with an ellipsis if a long label ever needs it.
@@ -24,7 +29,8 @@ When a card, the first mate or a panel opens Settings at one row, that row is ma
 A row the window does not draw is named instead by one line at the section's top, at `--text-sm` in the section's quiet text color, with no box and no accent.
 
 **Keys.**
-The column is one Tab stop on the chosen tab, and one of the parts F6 moves between. ↑ and ↓ move to the previous and next tab and show it, wrapping around; ← and → do the same, so the keys from the old row still work; Home and End go to the first and last.
+The search field is a Tab stop of its own, just before the tabs; reaching it opens nothing.
+The tabs are one Tab stop on the chosen tab, and one of the parts F6 moves between. ↑ and ↓ move to the previous and next tab and show it, wrapping around; ← and → do the same, so the keys from the old row still work; Home and End go to the first and last.
 The keyboard draws the focus ring around the whole tab row, over its fill.
 
 **On the see-through window.**

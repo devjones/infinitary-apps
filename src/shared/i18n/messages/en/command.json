@@ -208,6 +208,8 @@
   "commandSecretsMoveWords": "import, bring, migrate, Automic Vault, .env, Keychain",
   "commandSettingsAutomation": "Open Automation",
   "commandSettingsAutomationWords": "schedule, scheduled, recurring, reminder, pause",
+  "commandSettingsFind": "Find a setting",
+  "commandSettingsFindWords": "search, settings, preferences, options",
   "commandSettingsIntegrations": "Open Integrations",
   "commandSettingsIntegrationsWords": "github, connection, connect, sign in",
   "commandSettingsKeyboard": "Open Keyboard settings",

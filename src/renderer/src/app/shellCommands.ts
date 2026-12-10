@@ -62,7 +62,7 @@ import {
 } from "./stack";
 import { focusedColumn } from "./stage/columnFocus";
 import { columnBeside } from "./stage/viewColumns";
-import { type ShellState, useShellStore } from "./store";
+import { type CommandSearchOnly, type ShellState, useShellStore } from "./store";
 import {
   checkForUpdates,
   checksUpdates,
@@ -367,11 +367,16 @@ function searchField(): HTMLElement | null {
   return field && available(field) ? field : null;
 }
 
-export function openCommandSearch(cardsOnly = false): void {
+/**
+ * Opens command search: on every row, or on open cards or Settings' rows
+ * alone (`only`), its field starting with `words`, such as those typed into
+ * Settings' own search field.
+ */
+export function openCommandSearch(only: CommandSearchOnly = null, words = ""): void {
   const s = useShellStore.getState();
   if (s.commandSearchOpen) return;
   searchOpener = document.activeElement;
-  s.setCommandSearchOpen(true, cardsOnly);
+  s.setCommandSearchOpen(true, only, words);
   // Every opening puts the caret in the field, also one that arrives before
   // the window has drawn the last closing, which leaves the field drawn.
   const open = () => useShellStore.getState().commandSearchOpen;
@@ -464,7 +469,8 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   "project-focus.open": () => projectFocus.askOpen(),
   "project-focus.clear": () => projectFocus.pick(null),
   "first-mates.open": () => useShellStore.setState({ firstMatesOpen: true }),
-  "cards.go-to": () => openCommandSearch(true),
+  "cards.go-to": () => openCommandSearch("cards"),
+  "settings.find": () => openCommandSearch("settings"),
   "cards.previous": () => onShownCard((stage) => stage.page(-1), true),
   "cards.next": () => onShownCard((stage) => stage.page(1), true),
   "cards.next-new": () => onShownCard((stage) => stage.showNew(), true),

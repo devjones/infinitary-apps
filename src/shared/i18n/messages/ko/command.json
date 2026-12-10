@@ -208,6 +208,8 @@
   "commandSecretsMoveWords": "가져오기, 이전, 옮기기, Automic Vault, .env, 키체인",
   "commandSettingsAutomation": "자동화 열기",
   "commandSettingsAutomationWords": "예약, 예약됨, 반복, 알림, 일시 정지",
+  "commandSettingsFind": "설정 항목 찾기",
+  "commandSettingsFindWords": "검색, 설정, 환경설정, 옵션",
   "commandSettingsIntegrations": "연동 열기",
   "commandSettingsIntegrationsWords": "깃허브, 연결, 연결하기, 로그인",
   "commandSettingsKeyboard": "키보드 설정 열기",

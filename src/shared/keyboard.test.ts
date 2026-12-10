@@ -136,6 +136,7 @@ describe("the command catalog", () => {
       "devices.update-now", // INF-7992: Update now on Devices is chosen by name.
       "devices.try-again",
       "cards.go-to",
+      "settings.find", // #385's plan, part 3: Find a setting is chosen by name.
     ]);
   });
 
@@ -271,6 +272,7 @@ describe("the command catalog", () => {
       "devices.update-now",
       "devices.try-again",
       "cards.go-to",
+      "settings.find", // #385's plan, part 3: Find a setting is chosen by name.
     ]);
     expect(MAIN_COMMAND_IDS).toEqual([
       "move.left",

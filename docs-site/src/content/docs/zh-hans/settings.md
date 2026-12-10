@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "25ba177dea5d0157"
+    "fbd0ab74252b686a"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -29,8 +29,14 @@ description: 设置的每个分区里有什么，其中“通用”和“外观�
 当卡片请你更改某项设置时，指针停在它的按钮上或用 Tab 移到按钮上，按钮会说出这项设置所在的位置，例如 **设置 › 集成 › Infinitary 命令**。
 按下按钮会打开那个分区，显示这项设置并让它的控件就绪，改不改仍由你决定。
 
-<img class="picture-dark" src="/pictures/settings-dark.webp" alt="设置已打开“通用”：左侧是从“通用”到“设备”的分区，下面是“观测”，右侧是“登录时启动”“在程序坞中显示”、通知、“听写”、“你的面板”、“保留已关闭任务的工作文件”、“清除任务数据”和“重置 Infinitary”这几行。" width="1100" height="764" />
-<img class="picture-light" src="/pictures/settings-light.webp" alt="设置已打开“通用”：左侧是从“通用”到“设备”的分区，下面是“观测”，右侧是“登录时启动”“在程序坞中显示”、通知、“听写”、“你的面板”、“保留已关闭任务的工作文件”、“清除任务数据”和“重置 Infinitary”这几行。" width="1100" height="764" />
+要按词语查找设置项，可以在分区列表顶部的**查找设置项**中输入，或者按 ⌘K（Linux 和 Windows 上为 Ctrl+K）后在那里输入。
+收件箱、主题、花费等词语即使不在名称里也能找到对应的设置项；用方向键选中一项后按 Enter，会像卡片的按钮一样打开它。
+
+<img class="picture-dark" src="/pictures/command-search-settings-dark.webp" alt="输入 inbox 之后的命令搜索：“设置”组列出“Infinitary 命令”，下一行是它所在的分区“集成”。 它上方列出一条词语含有 inbox 的窗口命令。" width="600" height="300" />
+<img class="picture-light" src="/pictures/command-search-settings-light.webp" alt="输入 inbox 之后的命令搜索：“设置”组列出“Infinitary 命令”，下一行是它所在的分区“集成”。 它上方列出一条词语含有 inbox 的窗口命令。" width="600" height="300" />
+
+<img class="picture-dark" src="/pictures/settings-dark.webp" alt="设置已打开“通用”：左侧是从“通用”到“设备”的分区，下面是“观测”，右侧是“登录时启动”“在程序坞中显示”、通知、“听写”、“你的面板”、“保留已关闭任务的工作文件”、“清除任务数据”和“重置 Infinitary”这几行。 分区上方是“查找设置项”输入框，通知那一行下面是船员操作那一行。" width="1280" height="866" />
+<img class="picture-light" src="/pictures/settings-light.webp" alt="设置已打开“通用”：左侧是从“通用”到“设备”的分区，下面是“观测”，右侧是“登录时启动”“在程序坞中显示”、通知、“听写”、“你的面板”、“保留已关闭任务的工作文件”、“清除任务数据”和“重置 Infinitary”这几行。 分区上方是“查找设置项”输入框，通知那一行下面是船员操作那一行。" width="1280" height="866" />
 
 ## 各个分区 {#the-sections}
 

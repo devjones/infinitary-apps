@@ -208,6 +208,8 @@
   "commandSecretsMoveWords": "импорт, перенести, миграция, Automic Vault, .env, Связка ключей",
   "commandSettingsAutomation": "Открыть раздел «Автоматизация»",
   "commandSettingsAutomationWords": "расписание, по расписанию, повторяющиеся, напоминание, пауза",
+  "commandSettingsFind": "Найти настройку",
+  "commandSettingsFindWords": "поиск, настройки, параметры, опции",
   "commandSettingsIntegrations": "Открыть раздел «Интеграции»",
   "commandSettingsIntegrationsWords": "github, подключение, подключить, войти",
   "commandSettingsKeyboard": "Открыть настройки клавиатуры",

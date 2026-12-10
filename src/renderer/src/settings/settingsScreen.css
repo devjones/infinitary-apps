@@ -1,11 +1,16 @@
-/* Settings' tabs: one column on the left of the page (design skill
-   components/core/SettingsTabs.prompt.md). It sticks to the top of the
-   page while the section scrolls; each tab is a row the column's width,
-   quiet at rest, lifted under the pointer, and the chosen one filled with
-   the page's one accent as a bar on its left edge. */
-[data-settings-tabs] {
+/* Settings' tabs: one column on the left of the page under its search
+   field (design skill components/core/SettingsTabs.prompt.md). The column
+   sticks to the top of the page while the section scrolls; each tab is a
+   row the column's width, quiet at rest, lifted under the pointer, and the
+   chosen one filled with the page's one accent as a bar on its left edge. */
+[data-settings-nav] {
   position: sticky;
   top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+[data-settings-tabs] {
   display: flex;
   flex-direction: column;
   gap: 2px;

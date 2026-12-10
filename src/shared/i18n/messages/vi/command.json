@@ -208,6 +208,8 @@
   "commandSecretsMoveWords": "nhập, mang sang, chuyển, Automic Vault, .env, Keychain",
   "commandSettingsAutomation": "Mở Tự động hóa",
   "commandSettingsAutomationWords": "lịch trình, định kỳ, nhắc nhở, tạm dừng",
+  "commandSettingsFind": "Tìm một cài đặt",
+  "commandSettingsFindWords": "tìm, cài đặt, tùy chọn",
   "commandSettingsIntegrations": "Mở Tích hợp",
   "commandSettingsIntegrationsWords": "github, kết nối, đăng nhập",
   "commandSettingsKeyboard": "Mở cài đặt Bàn phím",
