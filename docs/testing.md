@@ -691,12 +691,14 @@ The trade: a break that the resolution brings into a file no focused test covers
 
 Run a check directly only when you know before launch that the whole invocation needs little CPU and memory, such as `git diff --check` or an incremental check whose narrow scope and warm inputs are already known.
 Reserve for installs, cold or large typechecks, builds, browser suites and other commands that chain or select those steps, even when a check uses just one process.
-Run `pnpm check:changed`, `pnpm test:repeats`, `pnpm typecheck`, `pnpm build` and a local `vitest run` directly, without `infinitary-load-axi run`: each takes its own place in the line, sized to what it will run (below), and a wrapper declares more than they need.
+`pnpm check:changed`, `pnpm test:repeats`, `pnpm typecheck`, `pnpm build` and a local `vitest run` each take their own place in the line, sized to what they will run (below), so a wrapper's declaration around them adds nothing.
 Installs keep their wrappers.
 A rebase alone does not make a check light, carry journey proof or waive test repeats.
 
 A local `pnpm test:phone` gate, every local `playwright test` run (repeats included), `pnpm typecheck` (`scripts/typecheck.ts`, `TYPECHECK_NEEDS`), `pnpm build` (`scripts/build.ts`, `BUILD_NEEDS`, after its `prebuild` steps), `pnpm check:changed`, `pnpm test:repeats` (`scripts/unit-repeats.ts --run`), and local `vitest run` take a place before their heavy work (`scripts/heavy-run-place.ts`): the phone gate before it builds, a journey run in the e2e global setup before any test starts, `check:changed` after choosing its scope, `unit-repeats --run` once before its rounds, and a local `vitest run` in `tests/helpers/vitestGlobalSetup.ts` before workers start (watch mode is unchanged).
-Run these self-placing commands bare, never inside `infinitary-load-axi run`: wrapped, they ride the outer declaration, which is usually larger than their own, and wait longer for it (INF-9787 fix 2).
+Repo rule: `.infinitary/settings.json` lists these self-placing commands as `ownPlaceCommands`, in the forms this page names them, so `infinitary-load-axi run` starts a listed one at once with no hold of its own, and the command asks the line for its own size (`docs/heavy-runs.md`, "A listed command"): run it bare or wrapped.
+A command that comes to take its own place joins that list in the same change; `tests/own-place-commands.test.ts` holds the list to the commands `scripts/heavy-run-place.ts` names.
+Run a self-placing command in a form the list does not name, such as `node scripts/check-changed.ts`, bare: wrapped, it rides the outer declaration, which is usually larger than its own, and waits longer for it (INF-9787 fix 2).
 The rule above to reserve for a chained or selecting command applies to a command that takes no place of its own.
 Inside CI the job already holds its runner's place and asks for none.
 With `BORROWED_PLACE` set, the run says it rides that borrowed place and does not ask the load line; the virtual Mac's measured load is not declared again.
