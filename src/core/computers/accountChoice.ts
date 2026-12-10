@@ -219,7 +219,8 @@ export function selectorsAttachment(
 /**
  * How a computer's routing pool binds its accounts (`PoolChoice`), from its
  * selector: an account serves while the selector offers it to the task
- * (`AccountSelector.offers`), and each provider and model takes the
+ * (`AccountSelector.offers`), a standing spent allowance alone holds one
+ * (`AccountSelector.heldOnlySpent`), and each provider and model takes the
  * account a crewmate's pick there would bind now (`crewAccount`), passing
  * over the accounts `passing` names for that model.
  */
@@ -238,6 +239,7 @@ export function choiceThere(
   };
   return {
     serves: (account) => selector.offers(account.id, taskId),
+    heldSpent: (account) => selector.heldOnlySpent(account.id, taskId),
     account: (provider, model) =>
       selector.crewAccount(provider, model, undefined, taskId, passed(provider, model)),
   };
