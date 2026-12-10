@@ -1,4 +1,5 @@
 import { type ForgeCheckState, isRedCheckState } from "@shared/checkSnapshot";
+import { encode } from "@toon-format/toon";
 
 /**
  * AXI output shaping for the six bridged crewmate app-tool commands
@@ -9,6 +10,7 @@ import { type ForgeCheckState, isRedCheckState } from "@shared/checkSnapshot";
  * through this module so they follow `docs/axi-commands.md`:
  * - TOON structured output with aggregates first,
  * - minimal default fields with long values omitted and named with size one read away,
+ *   except a `tasks` key overview, which keeps every field the typed overview keeps,
  * - a definitive line when a list is empty,
  * - contextual `help` lines naming the next command from facts in the answer.
  */
@@ -18,9 +20,15 @@ export type ShapedAppAnswer = {
   readonly help: string[];
 };
 
-const TASK_KEY_FIELD_LIMIT = 400;
-const TASK_KEY_GOAL_LIMIT = 600;
-const TASK_CARD_BODY_LIMIT = 300;
+/**
+ * The command answer a crewmate's shell hands its model whole: Claude Code's
+ * Bash tool cuts output past 30,000 characters (its BASH_MAX_OUTPUT_LENGTH
+ * default, which the app does not raise), below Pi's shell, which keeps
+ * 32,768 (`OUTPUT_CAP` in src/core/jobs/jobManager.ts).
+ */
+export const SHELL_WHOLE_MAX_CHARACTERS = 30_000;
+/** Room for the one line a parked answer is read back under (`renderAppToolReply`'s earlier lead). */
+const EARLIER_LEAD_ROOM = 200;
 const GITHUB_FIELDS_HINT_CHARS = 2_000;
 const RATE_LIMIT_LOW_WATERMARK = 200;
 const WORKFLOW_INLINE_STEPS_LIMIT = 8;
@@ -31,41 +39,6 @@ type OmittedFieldEntry = {
   chars: number;
   role?: string;
 };
-
-const TASK_IDENTITY_KEYS = new Set([
-  "key",
-  "task_id",
-  "status",
-  "kind",
-  "title",
-  "project",
-  "repo",
-  "priority",
-  "waiting",
-  "closed_reason",
-  "branch",
-  "assignee",
-  "parent",
-  "blocked_by",
-  "blocks",
-  "children",
-  "ready",
-  "start_policy",
-  "basis",
-  "tags",
-  "change",
-  "first_tag",
-  "outcome_summary",
-  "evidence_folder",
-  "place",
-  "updated_at",
-  "discovered_from",
-  "side_effect",
-  "pinned",
-  "policies",
-  // Kept whole as in TASKS_QUERY_TOOL's OVERVIEW_KEEPS: builders and start_plan read it directly.
-  "plan_parts",
-]);
 
 const TASK_LIST_ONLY_KEYS = new Set(["key", "status", "title", "waiting", "closed_reason"]);
 
@@ -109,6 +82,12 @@ function tryParseJson(text: string): { ok: true; value: unknown } | { ok: false 
 function serializedLength(value: unknown): { as: "text" | "json"; chars: number } {
   if (typeof value === "string") return { as: "text", chars: value.length };
   return { as: "json", chars: JSON.stringify(value).length };
+}
+
+/** Measured as `renderAppToolReply` prints a shaped answer: one TOON object with its help, and a newline. */
+function fitsShellWhole(shaped: ShapedAppAnswer): boolean {
+  const printed = encode({ ...shaped.data, help: shaped.help }).length + 1;
+  return printed <= SHELL_WHOLE_MAX_CHARACTERS - EARLIER_LEAD_ROOM;
 }
 
 function countBy(values: Iterable<string>): Record<string, number> {
@@ -156,40 +135,6 @@ function compactPolicies(raw: unknown): unknown {
   return Object.keys(out).length > 0 ? out : raw;
 }
 
-function compactResolution(
-  raw: Record<string, unknown>,
-  omitted: Map<string, OmittedFieldEntry>,
-): { value: Record<string, unknown>; strippedCardIds: string[] } {
-  const out: Record<string, unknown> = {};
-  const strippedCardIds: string[] = [];
-  for (const [k, v] of Object.entries(raw)) {
-    if ((k === "offer" || k === "card") && isRecord(v)) {
-      const part: Record<string, unknown> = {};
-      for (const [pk, pv] of Object.entries(v)) {
-        if (pk === "body" && typeof pv === "string" && pv.length > TASK_CARD_BODY_LIMIT) {
-          part.body_chars = pv.length;
-          if (typeof v.id === "string" && v.id) strippedCardIds.push(v.id);
-          if (!omitted.has("resolution")) {
-            omitted.set("resolution", {
-              field: "resolution",
-              as: "json",
-              chars: JSON.stringify(raw).length,
-              // i18n-exempt: served to the crew in English
-              role: `closing ${k} body omitted (${pv.length} chars)`,
-            });
-          }
-        } else {
-          part[pk] = pv;
-        }
-      }
-      out[k] = part;
-    } else {
-      out[k] = v;
-    }
-  }
-  return { value: out, strippedCardIds };
-}
-
 function shapeTasksKeyOverview(
   commandName: string,
   params: Record<string, unknown>,
@@ -220,97 +165,74 @@ function shapeTasksKeyOverview(
     }
   }
 
-  const kept: Record<string, unknown> = {};
-  const strippedCardIds: string[] = [];
   const resOffer =
     isRecord(row.resolution) && isRecord(row.resolution.offer) ? row.resolution.offer : undefined;
   const offerInCard =
     resOffer !== undefined &&
     !Object.hasOwn(resOffer, "body") &&
     (row.card !== undefined || omitted.has("card"));
-  const omittedCardWords = omitted.get("card_words");
-  if (omittedCardWords && !omittedCardWords.role) {
-    omittedCardWords.role = cardFieldRole("card_words", false);
+  for (const field of ["card_words", "card"] as const) {
+    const entry = omitted.get(field);
+    if (entry && !entry.role) entry.role = cardFieldRole(field, false);
   }
 
+  const kept: Record<string, unknown> = {};
   for (const [field, value] of Object.entries(row)) {
     if (value === undefined) continue;
-    if (field === "policies") {
-      kept.policies = compactPolicies(value);
-      continue;
-    }
-    if (field === "resolution" && isRecord(value)) {
-      const compacted = compactResolution(value, omitted);
-      kept.resolution = compacted.value;
-      strippedCardIds.push(...compacted.strippedCardIds);
-      continue;
-    }
-    if (field === "card_words" || field === "card") {
-      const { as, chars } = serializedLength(value);
-      if (chars > TASK_CARD_BODY_LIMIT) {
-        omitted.set(field, {
-          field,
-          as,
-          chars,
-          role: cardFieldRole(field, offerInCard),
-        });
-        continue;
-      }
-      kept[field] = value;
-      continue;
-    }
-    if (field === "goal") {
-      const { as, chars } = serializedLength(value);
-      if (chars > TASK_KEY_GOAL_LIMIT) {
-        omitted.set(field, { field, as, chars });
-        continue;
-      }
-      kept[field] = value;
-      continue;
-    }
-    if (!TASK_IDENTITY_KEYS.has(field)) {
-      const { as, chars } = serializedLength(value);
-      if (chars > TASK_KEY_FIELD_LIMIT) {
-        omitted.set(field, { field, as, chars });
-        continue;
-      }
-    }
-    kept[field] = value;
+    kept[field] = field === "policies" ? compactPolicies(value) : value;
   }
-
-  const omittedList = [...omitted.values()].sort((a, b) => a.field.localeCompare(b.field));
   const taskKey =
     (typeof kept.key === "string" && kept.key) ||
     (typeof params.key === "string" && params.key) ||
     "<KEY>";
 
-  const data: Record<string, unknown> = {
-    ...kept,
-    ...(omittedList.length > 0 ? { omitted_count: omittedList.length, omitted: omittedList } : {}),
-  };
-
-  const help: string[] = [];
-  if (omittedList.length > 0) {
+  const shape = (): ShapedAppAnswer => {
+    const omittedList = [...omitted.values()].sort((a, b) => a.field.localeCompare(b.field));
+    const data: Record<string, unknown> = {
+      ...kept,
+      ...(omittedList.length > 0
+        ? { omitted_count: omittedList.length, omitted: omittedList }
+        : {}),
+    };
     const sample = omittedList
       .slice(0, 3)
       .map((entry) => entry.field)
       .join(", ");
-    help.push(
-      // i18n-exempt: served to the crew in English
-      `Run \`${commandName} tasks --key ${taskKey} --field <name>\` to read an omitted field (e.g. ${sample})`,
-    );
+    const help =
+      omittedList.length > 0
+        ? [
+            // i18n-exempt: served to the crew in English
+            `Run \`${commandName} tasks --key ${taskKey} --field <name>\` to read an omitted field (e.g. ${sample})`,
+          ]
+        : [
+            // i18n-exempt: served to the crew in English
+            `Run \`${commandName} tasks --key ${taskKey} --field timeline\` for full timeline`,
+          ];
+    return { data, help };
+  };
+
+  // The typed overview has already chosen what a key read keeps; a field read
+  // costs a crewmate a request, so this answer keeps all of it and names more
+  // only past what the shell hands its model whole, longest first as the
+  // typed overview names fields past its own page.
+  const sizes = Object.keys(kept)
+    .map((field) => ({ field, ...serializedLength(row[field]) }))
+    .sort((a, b) => b.chars - a.chars || a.field.localeCompare(b.field));
+  let shaped = shape();
+  for (const { field, as, chars } of sizes) {
+    if (fitsShellWhole(shaped)) break;
+    delete kept[field];
+    omitted.set(field, {
+      field,
+      as,
+      chars,
+      ...(field === "card" || field === "card_words"
+        ? { role: cardFieldRole(field, offerInCard) }
+        : {}),
+    });
+    shaped = shape();
   }
-  if (strippedCardIds.length > 0) {
-    help.push(
-      // i18n-exempt: served to the crew in English
-      `Run \`${commandName} tasks --card ${strippedCardIds[0]}\` to read the closed card whole`,
-    );
-  }
-  if (help.length === 0) {
-    // i18n-exempt: served to the crew in English
-    help.push(`Run \`${commandName} tasks --key ${taskKey} --field timeline\` for full timeline`);
-  }
-  return { data, help };
+  return shaped;
 }
 
 function shapeTasksList(commandName: string, rawText: string): ShapedAppAnswer | undefined {
