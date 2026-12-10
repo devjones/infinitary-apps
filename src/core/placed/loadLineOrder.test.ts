@@ -327,6 +327,70 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
     ]);
   });
 
+  // INF-11418, the captain's "Least-held first": one lab task's runs filled the line while
+  // other tasks' runs waited behind them.
+  it("starts the run whose task holds the least memory first, and lets only such a run pass the first in line", async () => {
+    let rows = [
+      ...leader(4302),
+      ...leader(4403),
+      ...leader(4503),
+      ...leader(4603),
+      ...leader(4703),
+    ];
+    const f = line(
+      () => rows,
+      undefined,
+      () => 0,
+    );
+    f.line.observe(busy, rows);
+    // 7.6 processors to give: the lab's first run takes 2, leaving 5.6.
+    expect(
+      (await f.line.forTask("lab").claim({ pid: 4302, demand: { cpu: 2, memoryBytes: 4 * gib } }))
+        .state,
+    ).toBe("running");
+    const b = await held(
+      f.line.forTask("B").claim({ pid: 4403, demand: { cpu: 6, memoryBytes: gib } }),
+    );
+    expect(b).toMatchObject({ state: "waiting", ahead: 0, reason: "capacity" });
+    // The lab's second run fits inside B's window, but the lab holds 4 GiB and B nothing.
+    const second = await held(
+      f.line.forTask("lab").claim({ pid: 4503, demand: { cpu: 1, memoryBytes: gib } }),
+    );
+    expect(second).toMatchObject({ state: "waiting", ahead: 1, reason: "line" });
+    // C holds nothing, as B does, so it passes B.
+    expect(
+      (await f.line.forTask("C").claim({ pid: 4603, demand: { cpu: 1, memoryBytes: gib } })).state,
+    ).toBe("running");
+    expect(
+      f.journal().find((entry) => entry.event === "admit" && entry.taskId === "C"),
+    ).toMatchObject({ basis: "capacity", passed: b.id });
+    // D joined after the lab's second run, and goes ahead of it: D's task holds nothing.
+    await f.line.forTask("D").claim({ pid: 4703, demand: { cpu: 6, memoryBytes: gib } });
+    expect(
+      f.line
+        .snapshot()
+        .runs.filter((run) => run.state === "waiting")
+        .map((run) => [run.taskId, run.ahead]),
+    ).toEqual([
+      ["B", 0],
+      ["lab", 2],
+      ["D", 1],
+    ]);
+
+    // The lab's first run and C end: the lab holds nothing, so its second run is back in
+    // its arrival place, ahead of D, and starts beside B.
+    rows = without(without(rows, 4302), 4603);
+    f.line.observe(busy, rows);
+    expect(f.line.snapshot().runs.map((run) => [run.taskId, run.state])).toEqual([
+      ["B", "running"],
+      ["lab", "running"],
+      ["D", "waiting"],
+    ]);
+    expect(
+      f.journal().find((entry) => entry.event === "admit" && entry.hold === second.id)?.passed,
+    ).toBeUndefined();
+  });
+
   it("keeps a first run's used window when a more urgent run puts it back, and never moves a running run", async () => {
     let rows = [
       ...leader(4302),
@@ -761,6 +825,153 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
 
   // INF-8949 fix 5, chosen by the captain: "keep a dropped wait's place for 2 minutes".
   // A crewmate's shell time limit stops a waiting wrapper; the run asked again rejoins.
+  // INF-11418, the captain's "Least-held first": within one priority, a run starts ahead of
+  // a run that ranks before it - its task holding less memory, or as little and joined
+  // earlier - only as a pass of the first in line, by a run whose task holds no more than
+  // the first in line's task.
+  it("starts runs least-held first and passes the first in line only for a task holding no more, across generated arrivals, ends, readings and clocks", async () => {
+    const seed = 20261210;
+    const cases = Number(process.env.LOAD_LINE_PROPERTY_CASES ?? 120);
+    let state = seed >>> 0;
+    const next = (): number => {
+      state = (state + 0x6d2b79f5) >>> 0;
+      let t = Math.imul(state ^ (state >>> 15), 1 | state);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const pick = <T>(items: readonly T[]): T => items[Math.floor(next() * items.length)] as T;
+    const cpuChoices = [1, 1, 2, 3, 4, 6] as const;
+    const memChoices = [0.5 * gib, gib, 2_576_980_378, 4 * gib] as const;
+    // Most groups use less than they declared, as the journal saw; some use more (3 GiB).
+    const residentKbChoices = [3100, 3100, 3100, 3 * 1024 ** 2] as const;
+    const idleChoices = [0.25, 0.5, 0.7, 0.9] as const;
+    const deltas = [0, 0, 30_000, 2 * minute, 5 * minute + 1_000] as const;
+    // A group whose leader's resident memory is `kb`, started by a wrapper of the crewmate's shell.
+    const group = (pid: number, kb: number) =>
+      table(`  ${pid - 1}  4210  4210 0:00.02  2800 Tue Nov  3 21:25:10 2026
+${pid}  ${pid - 1}  ${pid} 0:00.03  ${kb} Tue Nov  3 21:25:10 2026
+`);
+    let passes = 0;
+    let passesChecked = 0;
+
+    for (let c = 0; c < cases; c++) {
+      const clock = { now: 0 };
+      let rows: ProcessReading[] = [];
+      const tasks = ["lab", "t1", "t2", "t3"].map((name) => `${name}-${c}`);
+      const priorities = new Map(tasks.map((task) => [task, pick([1, 2, 2, 2] as const)]));
+      const f = line(
+        () => rows,
+        undefined,
+        () => clock.now,
+        scratchDir(`least-held-${c}-`),
+        (taskId) => priorities.get(taskId),
+      );
+      const reading = () => ({ ...busy, cpu: { ...busy.cpu, idleFraction: pick(idleChoices) } });
+      const pidOf = new Map<string, number>();
+      const kbOf = new Map<number, number>();
+      // What the line measured at its last reading: each held group's resident memory.
+      let measured = new Map<string, number>();
+      const observe = () => {
+        f.line.observe(reading(), rows);
+        measured = new Map(
+          f.line.snapshot().runs.flatMap((run) => {
+            const pid = pidOf.get(run.id);
+            const kb = pid === undefined ? undefined : kbOf.get(pid);
+            return kb === undefined ? [] : [[run.id, kb * 1024] as const];
+          }),
+        );
+      };
+      observe();
+      // No journal line yet is no file yet.
+      const journal = (): LoadJournalEntry[] => {
+        try {
+          return f.journal();
+        } catch {
+          return [];
+        }
+      };
+      const lapsed = new Set<string>();
+      let nextPid = 7002;
+
+      for (let step = 0; step < 18; step++) {
+        clock.now += pick(deltas);
+        const before = journal().length;
+        const runs = f.line.snapshot().runs;
+        const running = runs.filter((run) => run.state === "running");
+        const action = next();
+        if (action < 0.55) {
+          // A run joins for one of four tasks, so a task often asks again while it runs.
+          const pid = nextPid;
+          nextPid += 10;
+          const kb = pick(residentKbChoices);
+          kbOf.set(pid, kb);
+          rows = [...rows, ...group(pid, kb)];
+          const run = await f.line
+            .forTask(pick(tasks))
+            .claim({ pid, demand: { cpu: pick(cpuChoices), memoryBytes: pick(memChoices) } });
+          if (run.id) pidOf.set(run.id, pid);
+        } else if (action < 0.8 && running.length > 0) {
+          const ending = pick(running);
+          const pid = pidOf.get(ending.id);
+          if (pid !== undefined) rows = without(rows, pid);
+          observe();
+        } else observe();
+
+        const after = f.line.snapshot().runs;
+        const entries = journal().slice(before);
+        for (const entry of entries)
+          if (entry.event === "lapse" && entry.hold) lapsed.add(entry.hold);
+        const admits = entries.filter((entry) => entry.event === "admit");
+        const admitted = new Set(admits.map((entry) => entry.hold));
+        // The line as this step's one pass found it: its starts not yet made.
+        const atPass = after.map((run) =>
+          admitted.has(run.id) ? { ...run, state: "waiting" as const } : run,
+        );
+        const holding = new Map<string, number>();
+        for (const run of atPass) {
+          if (run.state !== "running") continue;
+          const bytes = Math.max(run.demand.memoryBytes, measured.get(run.id) ?? 0);
+          holding.set(run.taskId, (holding.get(run.taskId) ?? 0) + bytes);
+        }
+        const order = atPass
+          .map((run, index) => ({ run, index }))
+          .filter(({ run }) => run.state === "waiting" && !lapsed.has(run.id))
+          .sort(
+            (a, b) =>
+              (priorities.get(a.run.taskId) ?? 2) - (priorities.get(b.run.taskId) ?? 2) ||
+              (holding.get(a.run.taskId) ?? 0) - (holding.get(b.run.taskId) ?? 0) ||
+              a.index - b.index,
+          )
+          .map(({ run }) => run);
+        const frontAt = order.findIndex((run) => !admitted.has(run.id));
+        const front = frontAt < 0 ? undefined : order[frontAt];
+        let last = -1;
+        for (const entry of admits) {
+          const at = order.findIndex((run) => run.id === entry.hold);
+          const run = order[at];
+          expect(run).toBeDefined();
+          if (!run) continue;
+          // The pass starts runs in its order.
+          expect(at).toBeGreaterThan(last);
+          last = at;
+          if (front && at > frontAt) {
+            passes++;
+            expect(entry.passed).toBe(front.id);
+            expect(priorities.get(run.taskId)).toBe(priorities.get(front.taskId));
+            expect(holding.get(run.taskId) ?? 0).toBeLessThanOrEqual(
+              holding.get(front.taskId) ?? 0,
+            );
+            if ((holding.get(front.taskId) ?? 0) > 0) passesChecked++;
+          } else expect(entry.passed).toBeUndefined();
+          holding.set(run.taskId, (holding.get(run.taskId) ?? 0) + run.demand.memoryBytes);
+        }
+      }
+    }
+    // The generated cases reach passes, including ones where the first in line's task holds memory.
+    expect(passes).toBeGreaterThan(0);
+    expect(passesChecked).toBeGreaterThan(0);
+  });
+
   describe("a dropped wait's place", () => {
     const joinedAt = Date.parse("2026-12-04T11:00:00Z");
     function kept() {

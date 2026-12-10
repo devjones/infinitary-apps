@@ -1,17 +1,25 @@
 /**
  * A background job's wakes: one running past its bound, its exit, a turn
- * that ended while it ran, and a timed wait that came due.
+ * that ended while it ran, a timed wait that came due, and a heavy run that
+ * stayed quiet while others waited.
  *
  * The wake envelope, `renderWake` and `WAKE_WORDS`, the map of every
  * kind's words, are in `wakes.ts`.
  */
 
+import { LOAD_COMMAND } from "@shared/load";
 import { formatDurationShort } from "@shared/quotaSignals";
 import { capWithOverflow } from "../overflow";
+import type { QuietRunFacts } from "../placed/quietRun";
 import type { TaskGate, TaskRecord } from "../storage/taskRecords";
 import type { KindWords, TypedWake, WakeFacts, WakeLane, WakeTask } from "./wakes";
 
 export type JobFacts =
+  /**
+   * The crewmate's running heavy run used almost no processor for ten minutes
+   * while other runs waited in its line (INF-11418); nothing stopped it.
+   */
+  | QuietRunFacts
   | {
       /** A background job ran past its bound and no longer counts as the task moving. */
       kind: "job-bound";
@@ -277,4 +285,16 @@ export const JOB_WORDS: KindWords<JobFacts> = {
   "check-back-ask": (facts) =>
     `Your turn ended while your ${jobWords(facts)} Nothing tells you if it stalls until it ends or runs for ${formatDurationShort(facts.boundMs)}. Report again with check_back: how many minutes until you look at it again, and what you wait for. The app wakes you then with the job's facts. If you are not waiting on it, say so in that report.`,
   "job-exit": (facts) => renderJobExit(facts),
+  "heavy-run-quiet": (facts) => renderQuietRun(facts),
 };
+
+/** A quiet heavy run as its crewmate hears it: what it holds, how long, and how many wait. */
+function renderQuietRun(facts: QuietRunFacts): string {
+  const processors = `${facts.demand.cpu} ${facts.demand.cpu === 1 ? "processor" : "processors"}`;
+  const memory = `${(facts.demand.memoryBytes / 1024 ** 3).toFixed(2)} GB`;
+  const ran =
+    facts.runningMs === undefined ? "" : ` and has run ${formatDurationShort(facts.runningMs)}`;
+  const waits = facts.waiting === 1 ? "1 other run waits" : `${facts.waiting} other runs wait`;
+  // i18n-exempt: a wake served to the crewmate, never shown to a person
+  return `Your heavy run ${facts.hold} on ${facts.label} has used almost no processor for ${formatDurationShort(facts.quietMs)} while ${waits} in its line. It holds ${processors} and ${memory} declared${ran}. If its program is stuck or waiting on something that will not come, end it with \`${LOAD_COMMAND} cancel ${facts.hold}\` and say so in your next report; if it is still making progress, leave it running. The app stopped nothing.`;
+}

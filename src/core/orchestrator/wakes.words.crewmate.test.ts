@@ -825,6 +825,40 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         'Your turn ended while your background job is still running after 7m: "pnpm vitest run". Nothing tells you if it stalls until it ends or runs for 2h. Report again with check_back: how many minutes until you look at it again, and what you wait for. The app wakes you then with the job\'s facts. If you are not waiting on it, say so in that report.',
     },
   ],
+  // INF-11418: a lab run's numbers from that evening's line journal, quiet while others waited.
+  "heavy-run-quiet": [
+    {
+      name: "a run that has a saved admission time, with many waiting",
+      wake: {
+        facts: {
+          kind: "heavy-run-quiet",
+          label: "Mac mini",
+          hold: "32bfca7f-d888-459c-89b7-fe6e0e183810",
+          demand: { cpu: 1, memoryBytes: 2_576_980_378 },
+          quietMs: 600_000,
+          runningMs: 5_700_000,
+          waiting: 36,
+        },
+      },
+      words:
+        "Your heavy run 32bfca7f-d888-459c-89b7-fe6e0e183810 on Mac mini has used almost no processor for 10m while 36 other runs wait in its line. It holds 1 processor and 2.40 GB declared and has run 1h 35m. If its program is stuck or waiting on something that will not come, end it with `infinitary-load-axi cancel 32bfca7f-d888-459c-89b7-fe6e0e183810` and say so in your next report; if it is still making progress, leave it running. The app stopped nothing.",
+    },
+    {
+      name: "a run with no saved admission time and one run waiting",
+      wake: {
+        facts: {
+          kind: "heavy-run-quiet",
+          label: "This computer",
+          hold: "32bfca7f-d888-459c-89b7-fe6e0e183810",
+          demand: { cpu: 4, memoryBytes: 8 * 1024 ** 3 },
+          quietMs: 660_000,
+          waiting: 1,
+        },
+      },
+      words:
+        "Your heavy run 32bfca7f-d888-459c-89b7-fe6e0e183810 on This computer has used almost no processor for 11m while 1 other run waits in its line. It holds 4 processors and 8.00 GB declared. If its program is stuck or waiting on something that will not come, end it with `infinitary-load-axi cancel 32bfca7f-d888-459c-89b7-fe6e0e183810` and say so in your next report; if it is still making progress, leave it running. The app stopped nothing.",
+    },
+  ],
   "turn-resumed": [
     {
       name: "after an update on a named computer",

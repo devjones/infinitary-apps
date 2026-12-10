@@ -61,6 +61,7 @@ import {
   remarkGuidance,
   renderWake,
   replyWordsSpan,
+  type TypedWake,
   type WakeBody,
   withAttachmentsDropped,
   withAttachmentsKept,
@@ -161,6 +162,24 @@ export class CrewSteer {
       cardId: null,
     }).catch(() => {
       console.warn("[crew] Secrets ask's steer not delivered.");
+    });
+  }
+
+  /**
+   * A task's running heavy run stayed quiet while others waited in its line
+   * (docs/heavy-runs.md, "A quiet run"): its crewmate hears once per run,
+   * through the task's durable lane.
+   */
+  heavyRunQuiet(taskId: string, wake: TypedWake): void {
+    if (wake.once && this.core.options.inbox.woken(taskId, wake.once)) return;
+    this.core.options.tasks.turns.endIdle(taskId);
+    void this.steerInternal(taskId, wake, {
+      actor: "supervisor",
+      via: "supervision",
+      decision: null,
+      cardId: null,
+    }).catch(() => {
+      console.warn("[crew] A quiet heavy run's steer not delivered.");
     });
   }
 

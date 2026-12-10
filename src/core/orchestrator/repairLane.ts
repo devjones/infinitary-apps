@@ -101,7 +101,7 @@ export function laneOnSend(lane: ConversationLane, sender: Sender): Conversation
 
 /**
  * The rows that answer what a conversation started itself - a background job
- * it ran, a workflow run it started, reran or watched, a check-back or timed
+ * or heavy run it ran, a workflow run it started, reran or watched, a check-back or timed
  * wait it set, a write, secret use, program or browser handoff it asked for.
  * With none open they reopen the conversation the record names, as a row
  * with one open goes to the open one, never a fresh repair, which would read
@@ -110,6 +110,7 @@ export function laneOnSend(lane: ConversationLane, sender: Sender): Conversation
 export const OWN_WORK_ROWS: ReadonlySet<WakeFacts["kind"]> = new Set<WakeFacts["kind"]>([
   "job-exit",
   "job-bound",
+  "heavy-run-quiet",
   "check-back-ask",
   "check-back-bound",
   "timed-wait-over",
