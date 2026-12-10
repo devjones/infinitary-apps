@@ -98,6 +98,8 @@ export type ApprovalCase = {
   programs?: boolean;
   /** Serve file_followup to the builder, filing into the disposable task record as the app does. */
   followups?: boolean;
+  /** Serve the builder every tool the production crewmate preset binds, not only the handoff's. */
+  crewTools?: "all";
   /** The task record's clock, for a module that seeds history at earlier times. */
   taskClock?: () => number;
   /**

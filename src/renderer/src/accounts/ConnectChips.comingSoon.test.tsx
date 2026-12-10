@@ -1,13 +1,25 @@
-import { type ProviderView, runComingSoonProviders } from "@shared/providers";
+import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
+import {
+  type ProviderView,
+  runComingSoonProviders,
+  setComingSoonProviders,
+} from "@shared/providers";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ProviderChips } from "./ConnectChips";
 
-// The ask: turn Antigravity off for now; a new install sees Antigravity
+// An earlier ask, kept for the next provider turned off (these cases turn
+// Antigravity off themselves): turn Antigravity off for now; a new install sees Antigravity
 // greyed out with a message saying coming soon. The window never turns
 // Antigravity on, so it draws from what the core sends.
-beforeEach(() => runComingSoonProviders(false));
-afterEach(() => runComingSoonProviders(true));
+beforeEach(() => {
+  setComingSoonProviders([ANTIGRAVITY_PROVIDER_ID]);
+  runComingSoonProviders(false);
+});
+afterEach(() => {
+  setComingSoonProviders([]);
+  runComingSoonProviders(true);
+});
 
 const noop = () => {};
 
@@ -78,7 +90,8 @@ describe("the Antigravity chip while Antigravity is off", () => {
     expect(html).not.toContain("Antigravity CLI");
   });
 
-  it("stays with the providers that can run the first mate, never under crew only", () => {
+  // Its catalog roles are crewmates only now, so the greyed chip keeps that group.
+  it("stays in its catalog group, under crew only, while greyed out", () => {
     const html = renderToStaticMarkup(
       <ProviderChips
         providers={[CLAUDE, ANTIGRAVITY]}
@@ -88,7 +101,9 @@ describe("the Antigravity chip while Antigravity is off", () => {
         variant="foot"
       />,
     );
-    expect(html).toContain('data-connect-provider="google-antigravity"');
-    expect(html).not.toContain('data-connect-group="crew"');
+    const crew = html.indexOf('data-connect-group="crew"');
+    expect(crew).toBeGreaterThan(-1);
+    expect(html.indexOf('data-connect-provider="google-antigravity"')).toBeGreaterThan(crew);
+    expect(html.indexOf('data-connect-provider="anthropic-claude"')).toBeLessThan(crew);
   });
 });

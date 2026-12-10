@@ -934,12 +934,17 @@ export function describeSessionContract(harness: SessionContractHarness): void {
       () => {
         it("answers on the crewmate's prompt, with its tools beside the coding set, as its task", async () => {
           world.answer({ text: "left" });
-          const session = await open(crewmateOn(world));
+          const spec = crewmateOn(world);
+          const session = await open(spec);
           const events = recorder(session);
           await session.prompt(QUESTION);
           const [request, ...more] = world.served();
           expect(more).toEqual([]);
-          expect(request?.system).toContain("You are a crewmate");
+          // The backend's own crewmate opening (Antigravity's hands over a
+          // task instead of naming an identity) reaches the model.
+          const opening = spec.instructions.base.split("\n", 1)[0] ?? "";
+          expect(opening).toMatch(/crewmate|first mate/);
+          expect(request?.system).toContain(opening);
           // ACP offers the program’s own built-ins, not a list on the wire.
           if (harness.backend !== "antigravity") expect(request?.coding).toBe(true);
           expect(request?.tools).toBeGreaterThanOrEqual(1);

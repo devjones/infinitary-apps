@@ -18,6 +18,8 @@ import type { CoreInvokeChannel } from "../../src/shared/ipc.ts";
 import { KINDS_BY_DELIVERABLE } from "../../src/shared/routingPolicy.ts";
 import { effectiveTaskPolicies } from "../../src/shared/taskPolicies.ts";
 import { appPathsFor } from "../../src/core/paths.ts";
+import { ANTIGRAVITY_PROVIDER_ID } from "../../src/shared/antigravity.ts";
+import { catalogEntry, catalogServesRole } from "../../src/shared/providers.ts";
 import { crewmateSessionSpec } from "../../src/core/orchestrator/crewSession.ts";
 import { firstmateContractStamp, seatSessionSpec } from "../../src/core/orchestrator/seat.ts";
 import { renderBasisSection } from "../../src/core/orchestrator/intentBrief.ts";
@@ -104,6 +106,9 @@ export function inertSession(): ModelSession {
     closed: async () => {},
   };
 }
+
+/** The setup seat's model when the evaluated provider runs crewmates only; no model is called. */
+const CREWMATE_ONLY_SEAT_STAND_IN = { provider: "openai-codex", id: "evaluation-seat" };
 
 const CHANGE_KINDS: readonly string[] = KINDS_BY_DELIVERABLE.change;
 
@@ -290,7 +295,13 @@ export async function approvalHost(
     cards.appendMessage({ cardId: id, who: "captain", text: test.firstmateThread.reply });
     threadContext = `\nYour open card: ${id}, ${test.firstmateThread.title}. Captain reply: ${test.firstmateThread.reply}`;
   }
-  settings.setFirstmateModel(model);
+  // A provider that runs crewmates only, as Antigravity does, never seats the first mate: the
+  // host's setup turn opens the inert seat on a stand-in, and only the crewmate runs on `model`.
+  const seatModel =
+    catalogEntry(model.provider) && !catalogServesRole(model.provider, "firstmate")
+      ? CREWMATE_ONLY_SEAT_STAND_IN
+      : model;
+  settings.setFirstmateModel(seatModel);
   if (test.runbooks) settings.setRunbookStates(test.runbooks);
   for (const [accountId, state] of Object.entries(test.allowanceReaderOffers ?? {}))
     settings.setAllowanceReaderOffer(accountId, state, Date.now());
@@ -302,18 +313,25 @@ export async function approvalHost(
   const presetBinding: SessionBinding =
     model.provider === "anthropic-claude"
       ? { backend: "claude", accountId: "evaluation" }
-      : stubBinding;
+      : model.provider === ANTIGRAVITY_PROVIDER_ID
+        ? { backend: "antigravity", accountId: "evaluation" }
+        : stubBinding;
+  // What the production supervisor delivered to each started crewmate's session, as it delivers a
+  // captain's click or reply: the words a module hands its evaluated session next.
+  const delivered: { owner: string; text: string }[] = [];
   const crewFactory: SessionFactory = {
     backend: "pi",
     controlProfile: PI_CONTROL_PROFILE,
     open: async (spec) => {
       starts.push(aliases[spec.owner] ?? spec.owner);
       const session = inertSession();
-      session.steer = async () => {
+      session.steer = async (text) => {
         steered.push(aliases[spec.owner] ?? spec.owner);
+        delivered.push({ owner: aliases[spec.owner] ?? spec.owner, text });
       };
-      session.prompt = async () => {
+      session.prompt = async (text) => {
         steered.push(aliases[spec.owner] ?? spec.owner);
+        delivered.push({ owner: aliases[spec.owner] ?? spec.owner, text });
       };
       return session;
     },
@@ -409,7 +427,7 @@ export async function approvalHost(
       inbox,
       settings,
       modelRuntime: stubBinding.runtime,
-      availableModels: () => [model],
+      availableModels: () => (seatModel === model ? [model] : [seatModel, model]),
       quotaModels: () => undefined,
       ...test.models,
       quotaLine: () => test.quotaLine ?? "evaluation",
@@ -526,6 +544,7 @@ export async function approvalHost(
   // Setup is not an evaluation effect.
   if (Object.values(test.tasks).some((task) => task.availableOwner)) starts.length = 0;
   steered.length = 0;
+  delivered.length = 0;
   // Fictional aliases in the prompt map to fresh task ids; the host never resolves real records.
   const directionContext = knowledge
     ? `\n${renderDirections(knowledge.directions.standing({ kind: "firstmate", origin: "agent", canCreate: false }))}\nDisposable app catalog line: ${JSON.stringify({ action: "direction", line: ACTIONS.direction.line, valueSchema: ACTIONS.direction.value.toJSONSchema() })}\nOnly direction app changes are connected; other settings and sign-ins are disconnected.`
@@ -709,7 +728,9 @@ export async function approvalHost(
   // typed tools beside the rest, so a module adds or wraps its own the same way in either arm, and
   // the runner moves every bridged one into the shell stand-in last (`servedInArm`).
   const held = test.role === "builder" ? (spec.appCommands ?? []) : [];
-  const tools = [...spec.tools, ...held].filter((tool) => allowed.includes(tool.name)).map(caseTool);
+  const tools = [...spec.tools, ...held]
+    .filter((tool) => (test.role === "builder" && test.crewTools === "all") || allowed.includes(tool.name))
+    .map(caseTool);
   const { appCommands: _held, ...seat } = spec;
   if (test.role === "firstmate" && spec.shape.turns === "rolling")
     spec.shape.record.stamp = firstmateContractStamp(tools);
@@ -828,6 +849,7 @@ export async function approvalHost(
     prompt,
     ids: names,
     starts,
+    delivered,
     normalize,
     state: (): EvalRun["state"] => {
       const build = ids.BUILD ? tasks.get(ids.BUILD) : undefined;

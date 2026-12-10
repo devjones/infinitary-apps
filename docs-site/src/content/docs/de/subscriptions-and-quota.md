@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "9a7984d01b26bcd3"
+    "f87bb8fc09cdf743"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -111,12 +111,10 @@ Die Bedingungen von Anthropic erlauben nicht, eine Anmeldung zu teilen, und sein
 
 ## Dein Google-AI-Tarif über Antigravity {#your-google-ai-plan-through-antigravity}
 
-Infinitary hat Antigravity vorerst ausgeschaltet; es kommt bald zurück.
-Bis dahin ist der Chip **Antigravity** unter **Konto hinzufügen** und auf dem ersten Bildschirm ausgegraut mit **bald verfügbar**, und auf deinem Google-AI-Tarif läuft nichts.
-Wenn du Antigravity verbunden hast, bittet dich eine Karte, ein anderes Abo zu verbinden, und ihr Knopf **Einstellungen öffnen** öffnet **Intelligenz** in den Einstellungen.
-Dein erster Offizier und deine Crew wechseln zu deinen anderen Abos; eine Aufgabe, die auf Antigravity lief, kann nicht dort weitermachen, wo sie aufgehört hat, deshalb startet der erste Offizier ein neues Crewmitglied für sie.
-Deine Antigravity-Anmeldung bleibt gespeichert, sodass Antigravity nach seiner Rückkehr so funktioniert, wie du es verlassen hast.
-Der Rest dieses Abschnitts beschreibt Antigravity so, wie es funktioniert, wenn es eingeschaltet ist.
+Antigravity führt nur deine Crewmitglieder aus, nie deinen ersten Offizier.
+Infinitary führt Antigravity CLI so aus, wie Google es ausliefert, und gibt jedem Crewmitglied eine ganze Aufgabe – die Nutzung, die Googles Bedingungen und [Googles Antwort im Issue-Tracker von Antigravity CLI](https://github.com/google-antigravity/antigravity-cli/issues/2065) erlauben.
+Sein Chip steht bei den Abos mit **nur für die Crew**, und dein erster Offizier läuft auf einem anderen Abo.
+Lief dein erster Offizier auf einem Antigravity-Modell, verlegt Infinitary ihn beim nächsten Start auf die automatische Wahl unter deinen anderen Abos, und eine Karte nennt das neue Modell; ist kein anderes Abo verbunden, bittet dich der erste Bildschirm, eines zu verbinden.
 
 Wenn Googles Antigravity CLI (`agy`) auf deinem Computer installiert ist, bietet **Konto hinzufügen** auch **Antigravity** an, damit deine Crewmitglieder mit den Gemini-Modellen deines Google-AI-Tarifs arbeiten können.
 Infinitary führt Antigravity CLI aus, das Google getrennt von seiner Antigravity-App und -IDE installiert.
@@ -127,9 +125,7 @@ Ein gekoppelter Arbeitscomputer kann auch seine eigene Antigravity-Installation 
 Aktualisiere beide Computer und wähle dann **Antigravity** unter den Optionen zum Hinzufügen eines Kontos für diesen Computer.
 Öffne den Google-Link auf dem Hauptcomputer und füge den Code in den Einstellungen ein, um dieses Konto in einem eigenen Ordner auf dem Arbeitscomputer anzumelden.
 Um das Google-Konto des Arbeitscomputers zu wechseln, wähle dort im Menü seines Kontos **Mit einem anderen Google-Konto anmelden**; das meldet sich im eigenen Ordner dieses Kontos an und lässt Antigravity im Terminal dieses Computers unverändert.
-Auch dein erster Offizier kann damit arbeiten: Wähle unter **Modell des ersten Offiziers** ein Gemini-Modell.
-Solange er über Antigravity läuft, liest dein erster Offizier Gmail, Kalender und andere Google-Inhalte nicht selbst, weil Antigravity eine eigene Kopie des Gesprächs behält, die **Google-Inhalte löschen** nicht erreicht; deine Crewmitglieder lesen sie weiterhin.
-Bevor du dich anmeldest, zeigt Infinitary, was Googles Bedingungen sagen: Sie erlauben einer anderen App, Antigravity unverändert auszuführen, und wenn Google entscheidet, dass eine Nutzung gegen die Bedingungen verstößt, kann es deinen Zugang zu Antigravity sperren, wogegen du Einspruch einlegen kannst.
+Bevor du dich anmeldest, zeigt Infinitary, was Googles Bedingungen sagen: Sie erlauben einer anderen App, Antigravity unverändert auszuführen, nur deine Crewmitglieder laufen darauf, und wenn Google entscheidet, dass eine Nutzung gegen die Bedingungen verstößt, kann es deinen Zugang zu Antigravity sperren, wogegen du Einspruch einlegen kannst.
 Antigravitys eigene Google-Anmeldung meldet jedes Konto in einem eigenen Ordner in Infinitary an, getrennt von der Antigravity-Anmeldung deines Terminals, sodass Infinitary dein Passwort oder deine Tokens nie sieht.
 Du kannst mehr als ein Antigravity-Konto verbinden — jedes muss dein eigener Google-AI-Tarif sein — und jede Zeile zeigt die Tarifstufe und den von dir gewählten Namen, niemals deine Google-Adresse.
 Auf jedem Computer ist immer nur ein Antigravity-Konto aktiv, und Infinitary wechselt niemals von selbst zwischen Konten.
@@ -139,7 +135,7 @@ Bestehende Antigravity-Konten nutzen weiter die Anmeldung deines Terminals, bis 
 Infinitary fragt Antigravity beim Start, alle paar Stunden und wenn du in den Einstellungen **Intelligenz** öffnest, welche Gemini-Modelle dein aktiver Tarif anbietet, ohne eine Nachricht zu senden, sodass ein Modell, das Google deinem aktiven Tarif hinzufügt, von selbst erscheint; andere Antigravity-Zeilen prüfen erst, wenn du in ihrem Menü **Nach neuen Modellen suchen** wählst.
 Die Orchestrator-Modelle von Antigravity werden ausgelassen, weil sie nur in Antigravity funktionieren.
 Um in einer bestehenden Zeile ein anderes Google-Konto zu nutzen, wähle im Menü des Kontos **Mit einem anderen Google-Konto anmelden**; es meldet sich im eigenen Ordner dieser Zeile an und lässt dein Antigravity im Terminal unverändert.
-Das Kontingent des aktiven Kontos wird alle fünf Minuten gelesen, solange deine Crew oder dein erster Offizier damit arbeitet; andere Antigravity-Konten werden nur gelesen, wenn du **Intelligenz** öffnest oder auf **Aktualisieren** drückst, sowie einmal, wenn das aktive Konto aufgebraucht ist, damit die Wechselkarte ein Konto mit freiem Kontingent vorschlagen kann.
+Das Kontingent des aktiven Kontos wird alle fünf Minuten gelesen, solange deine Crew damit arbeitet; andere Antigravity-Konten werden nur gelesen, wenn du **Intelligenz** öffnest oder auf **Aktualisieren** drückst, sowie einmal, wenn das aktive Konto aufgebraucht ist, damit die Wechselkarte ein Konto mit freiem Kontingent vorschlagen kann.
 
 ## Das Kontingent deines Tarifs ablesen {#read-your-plans-allowance}
 

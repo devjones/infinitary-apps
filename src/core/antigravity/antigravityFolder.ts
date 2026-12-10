@@ -38,7 +38,6 @@ export const ANTIGRAVITY_TOKEN_FILE_NAME = "antigravity-oauth-token";
 /** Every agy launcher kind the app starts for a folder account. */
 export const AGY_LAUNCHER_KINDS = [
   "crewmate",
-  "seat",
   "login",
   "sign-in-check",
   "offer-check",
@@ -182,7 +181,7 @@ function isNotFound(error: unknown): boolean {
 /**
  * Links `link.from` (`<hostGeminiDir>/antigravity-cli/antigravity-oauth-token`)
  * to `link.to` (`<accountGeminiDir>/antigravity-cli/antigravity-oauth-token`) so
- * a seat or crewmate keeps its own real `antigravity-cli` folder and conversations
+ * a crewmate keeps its own real `antigravity-cli` folder and conversations
  * while sharing only the account's sign-in file without copying it.
  * Uses a file symlink on POSIX and a hard link on Windows (no admin/Developer Mode).
  */
@@ -259,15 +258,6 @@ export type AgyFolderLaunchInput =
       platform?: NodeJS.Platform;
     }
   | {
-      kind: "seat";
-      baseArgs: readonly string[];
-      geminiDir: string;
-      seatHome: string;
-      seatAgent: string;
-      env: NodeJS.ProcessEnv;
-      platform?: NodeJS.Platform;
-    }
-  | {
       kind: "login";
       baseArgs: readonly string[];
       geminiDir: string;
@@ -292,14 +282,14 @@ export type AgyFolderLaunchInput =
 export type AgyFolderLaunch = {
   args: string[];
   env: NodeJS.ProcessEnv;
-  /** Present for `seat` and `crewmate`: the token-file link connecting their folder to the account's sign-in. */
+  /** Present for `crewmate`: the token-file link connecting its folder to the account's sign-in. */
   link?: { from: string; to: string };
 };
 
 /**
  * The single launch builder for every agy run on a folder account.
  * Guarantees that every launcher kind carries the account's folder (via
- * `--gemini-dir`, an `antigravity-oauth-token` link for seat/crewmate, or
+ * `--gemini-dir`, an `antigravity-oauth-token` link for a crewmate, or
  * `HOME`/`USERPROFILE` for the allowance read, which adds its own arguments), `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1`,
  * and `usageEnv`'s auto-update/account-info switches.
  */
@@ -317,15 +307,6 @@ export function buildAgyFolderLaunch(input: AgyFolderLaunchInput): AgyFolderLaun
         env: baseEnv,
         link: {
           from: antigravityTokenFile(input.crewHome),
-          to: antigravityTokenFile(input.geminiDir),
-        },
-      };
-    case "seat":
-      return {
-        args: [...input.baseArgs, "--gemini-dir", input.seatHome, "--agent", input.seatAgent],
-        env: baseEnv,
-        link: {
-          from: antigravityTokenFile(input.seatHome),
           to: antigravityTokenFile(input.geminiDir),
         },
       };

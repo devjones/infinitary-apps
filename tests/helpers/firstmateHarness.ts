@@ -360,8 +360,6 @@ export function setup(
     flagship?: (settings: SettingsStore) => Flagship;
     /** A Claude seat factory's open beside the Pi one (the seat seam); absent = none. */
     claudeSeat?: (spec: SessionSpec) => Promise<ModelSession>;
-    /** An Antigravity seat factory's open beside the Pi one; absent = none. */
-    antigravitySeat?: (spec: SessionSpec) => Promise<ModelSession>;
     piSeat?: (spec: SessionSpec) => Promise<ModelSession>;
     /** The home's captain-turn level, as its settings file names it; absent = medium. */
     captainThinking?: ConstructorParameters<typeof FirstmateAgent>[0]["captainThinking"];
@@ -530,9 +528,6 @@ export function setup(
           return options.piSeat ? options.piSeat(spec) : session;
         }),
         ...(options.claudeSeat ? { claude: seatFactory("claude", options.claudeSeat) } : {}),
-        ...(options.antigravitySeat
-          ? { antigravity: seatFactory("antigravity", options.antigravitySeat) }
-          : {}),
       },
     },
     { silent: options.silent },

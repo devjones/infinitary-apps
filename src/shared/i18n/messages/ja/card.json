@@ -253,6 +253,10 @@
   "cardFilesSavedAll": "「ダウンロード」のフォルダ {folder} に保存しました",
   "cardFilesShowAll": "すべて表示",
   "cardFilesShowFewer": "表示を減らす",
+  "cardFirstmateCrewOnlyBody": "{provider} は乗組員だけを動かすようになったため、Infinitary は一等航海士を別のサブスクリプションの {model} に移しました。最近の会話の続きから再開します。",
+  "cardFirstmateCrewOnlyChoose": "一等航海士の別のモデルを選ぶには、設定 → インテリジェンス を開いてください。",
+  "cardFirstmateCrewOnlyOpen": "設定を開く",
+  "cardFirstmateCrewOnlyTitle": "一等航海士が {model} に移りました",
   "cardHeadMoreProjects": "+{count}",
   "cardHeadMoreProjectsLabel": {
     "plural": "count",

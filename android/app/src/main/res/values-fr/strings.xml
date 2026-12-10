@@ -6,6 +6,7 @@
     <string name="accountsAntigravityInstallFirst">installez d’abord Antigravity CLI</string>
     <string name="accountsAntigravityInstallLink">Installer Antigravity CLI</string>
     <string name="accountsAntigravityLinkFaq">FAQ de Google</string>
+    <string name="accountsAntigravityLinkReply">La réponse de Google au ticket 2065</string>
     <string name="accountsAntigravityLinkTerms">Conditions de Google</string>
     <string name="accountsAntigravityLoginChecking">Vérification de la connexion d\'Antigravity sur cet ordinateur...</string>
     <string name="accountsAntigravityLoginCode">Collez le code que la page affiche une fois connecté.</string>
@@ -22,14 +23,13 @@
     <string name="accountsAntigravityModelUnconfirmed">Antigravity n’a pas confirmé le modèle Gemini, donc Infinitary ne lui a envoyé aucun travail.</string>
     <string name="accountsAntigravityNoGemini">Antigravity ne propose aucun modèle Gemini avec cette connexion.</string>
     <string name="accountsAntigravityNoModel">Antigravity n’a proposé aucun modèle à choisir.</string>
-    <string name="accountsAntigravityNoOneShot">Antigravity fait tourner les équipiers et le second, pas les questions ponctuelles de l’app.</string>
+    <string name="accountsAntigravityNoOneShot">Antigravity ne fait tourner que les équipiers, ni le second ni les questions ponctuelles de l’app.</string>
     <string name="accountsAntigravityNoReader">Antigravity ne peut pas exécuter un équipier qui lit des données extérieures, car ses outils ne peuvent pas être limités à la lecture.</string>
     <string name="accountsAntigravityNoTools">L’Antigravity de %1$s ne peut pas atteindre les outils d’Infinitary. Mettez à jour Antigravity, puis relancez la tâche.</string>
     <string name="accountsAntigravityNotGemini">Infinitary n’utilise Antigravity qu’avec des modèles Gemini, et %1$s n’en est pas un.</string>
     <string name="accountsAntigravityNotNow">Pas maintenant</string>
     <string name="accountsAntigravityOrchestrator">%1$s ne fonctionne que dans Antigravity, Infinitary ne peut donc pas l’exécuter.</string>
     <string name="accountsAntigravityRepositorySkillsOff">Votre organisation a désactivé les compétences du projet, et Antigravity charge lui-même les compétences d’un projet : il ne lance donc aucun équipier sur %1$s. Les modèles Claude et ceux des autres fournisseurs fonctionnent toujours.</string>
-    <string name="accountsAntigravitySeatNotIsolated">L’Antigravity de %1$s a proposé à votre second des outils qu’Infinitary ne lui a pas donnés, alors Infinitary a arrêté le tour. Mettez à jour Antigravity, puis réessayez.</string>
     <string name="accountsAntigravitySignInGo">Se connecter avec Google</string>
     <string name="accountsAntigravitySignedOut">Antigravity n’est pas connecté sur %1$s. Connectez-vous à Antigravity, puis relancez la tâche.</string>
     <string name="accountsAntigravitySpent">Google a mis fin au tour, car le quota de votre forfait pour Antigravity est épuisé.</string>
@@ -41,6 +41,7 @@
     <string name="accountsAntigravityTurnLimit">Antigravity a arrêté le tour à sa propre limite (%1$s).</string>
     <string name="accountsAntigravityTurnLimitUnknown">aucune raison donnée</string>
     <string name="accountsAntigravityWarningAllowed">Les conditions de Google autorisent d’autres apps à exécuter Antigravity sans le modifier, par exemple comme sous-agent, et c’est ainsi qu’Infinitary l’utilise.</string>
+    <string name="accountsAntigravityWarningCrewOnly">Seuls les équipiers tournent sur Antigravity, chacun avec une tâche entière, comme le permet la réponse de Google dans son suivi des tickets. Votre second tourne sur un autre abonnement.</string>
     <string name="accountsAntigravityWarningFaq">La FAQ de Google dit la même chose que ses conditions.</string>
     <string name="accountsAntigravityWarningRuns">Les équipiers utilisent les modèles Gemini de votre forfait, via Antigravity sur %1$s et votre propre connexion Google.</string>
     <string name="accountsAntigravityWarningSignIn">C’est le programme de Google qui vous connecte, et Infinitary ne voit jamais votre mot de passe ni vos jetons.</string>
@@ -959,6 +960,10 @@
     <string name="cardFilesSavedAll">enregistré dans Téléchargements, dans le dossier %1$s</string>
     <string name="cardFilesShowAll">Tout afficher</string>
     <string name="cardFilesShowFewer">Afficher moins</string>
+    <string name="cardFirstmateCrewOnlyBody">%2$s ne fait plus travailler que votre équipage, alors Infinitary a passé votre second à %1$s, sur un autre de vos abonnements. Il reprend là où votre conversation récente s’est arrêtée.</string>
+    <string name="cardFirstmateCrewOnlyChoose">Pour choisir un autre modèle pour votre second, ouvrez Réglages → Intelligence.</string>
+    <string name="cardFirstmateCrewOnlyOpen">Ouvrir les Réglages</string>
+    <string name="cardFirstmateCrewOnlyTitle">Votre second est passé à %1$s</string>
     <string name="cardHeadMoreProjects">+%1$s</string>
     <plurals name="cardHeadMoreProjectsLabel">
         <item quantity="one">%1$s autre projet</item>

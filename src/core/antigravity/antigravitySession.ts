@@ -48,28 +48,15 @@ import {
   hasAntigravityTokenFile,
   unlinkAntigravityToken,
 } from "./antigravityFolder";
-import {
-  ANTIGRAVITY_SEAT_AGENT,
-  antigravityCrewHome,
-  writeAntigravitySeatHome,
-} from "./antigravityHomes";
+import { antigravityCrewHome } from "./antigravityHomes";
 import { antigravityInstructionsText } from "./antigravityInstructions";
-import {
-  addedUsage,
-  commandNames,
-  currentModelOf,
-  promptBlocks,
-  seatBlock,
-  updatedModelChoice,
-} from "./antigravityPrompts";
+import { currentModelOf, promptBlocks, updatedModelChoice } from "./antigravityPrompts";
 import { AntigravityRecord } from "./antigravityRecord";
-import { AGY_OLDEST_SERVED, AGY_SEAT_OLDEST, ANTIGRAVITY_WORDS } from "./antigravityWords";
-import { withoutKeptAnswers } from "./seatOutsideWords";
+import { AGY_OLDEST_SERVED, ANTIGRAVITY_WORDS } from "./antigravityWords";
 import { agyCut, agyFieldGuide, agyNotEnabled } from "./toolBudget";
 
-export { ANTIGRAVITY_SEAT_AGENT } from "./antigravityHomes";
 export { ANTIGRAVITY_WINDOWS_SHELL } from "./antigravityInstructions";
-export { AGY_OLDEST_SERVED, AGY_SEAT_OLDEST, ANTIGRAVITY_WORDS } from "./antigravityWords";
+export { AGY_OLDEST_SERVED, ANTIGRAVITY_WORDS } from "./antigravityWords";
 
 /**
  * One Antigravity crewmate's conversation, run by the Antigravity program
@@ -86,56 +73,37 @@ export { AGY_OLDEST_SERVED, AGY_SEAT_OLDEST, ANTIGRAVITY_WORDS } from "./antigra
  * the protocol, so the app's arrive at the head of the conversation's first
  * prompt, and again at the head of the next prompt after they change.
  *
- * The first mate's seat (`builtins: "none"`) runs as a custom agent of the
- * program's own, in a folder the app owns (`seatHome`, the program's
- * `--gemini-dir`), never the person's own Antigravity folder: the agent
- * leaves out the program's own tools and the person's rules, hooks and
- * servers, its system prompt is the seat's base prompt, and the app's tools
- * are its one MCP server, named in that folder's config with every tool
- * loaded up front. A server named in `session/new` stays hidden from such
- * an agent, and the config's headers are read literally, so the key is
- * written into the file, readable by this user alone. The seat opens only
- * on the version that shape was checked on, and a tool it was not given -
- * the sign of the program falling back to an agent of its own - is refused
- * and stops the turn.
+ * The program runs as Google ships it: its default agent, with its own
+ * tools and its own system prompt, never a custom agent of the app's and
+ * never a word added to that prompt (docs/antigravity-client.md, "Google's
+ * terms"). Antigravity serves crewmates only; the first mate, which needs
+ * no tool but the app's, never runs on it, so a spec with no built-in tools
+ * is refused.
  *
- * What it can honestly deliver (`ANTIGRAVITY_CONTROL_PROFILE`): on the seat,
- * a steer is another `session/prompt` sent while a turn runs, which the
- * program takes into the running turn - it answers the earlier prompt at
- * once with `end_turn` and no usage, and answers the steer as the turn goes
- * on - and a crewmate's waits for its next turn (`ANTIGRAVITY_CREW_PROFILE`); a
- * turn is stopped with `session/cancel`; background work runs inside the
- * program, out of the host's sight; and only a spent plan arrives typed, as
- * the `refusal` stop, so every other failure is prose.
+ * What it can honestly deliver (`ANTIGRAVITY_CONTROL_PROFILE`): a steer
+ * waits for the next turn; a turn is stopped with `session/cancel`;
+ * background work runs inside the program, out of the host's sight; and
+ * only a spent plan arrives typed, as the `refusal` stop, so every other
+ * failure is prose.
  */
 
 /**
  * The longest tool answer the program hands its model whole, in bytes. The
  * program cuts a longer one to its two ends, about 9,800 bytes in all, and
- * saves the whole in its own folder, which the seat has no tool to open.
- * Measured on the seat's sessions with program 1.5.23: the largest answer
- * served whole was 9,280 bytes and the smallest cut one 10,709. The
- * program's documented settings name no such limit for an MCP server.
+ * saves the whole in its own folder. Measured with program 1.5.23: the
+ * largest answer served whole was 9,280 bytes and the smallest cut one
+ * 10,709. The program's documented settings name no such limit for an MCP
+ * server.
  */
 export const ANTIGRAVITY_TOOL_ANSWER_WHOLE = 9_000;
 
+/** A steer waits for the next turn: nothing proved one into a running crewmate's turn. */
 export const ANTIGRAVITY_CONTROL_PROFILE: ControlProfile = {
-  steer: "native",
+  steer: "followup-queue",
   interruptGranularity: "turn",
   quotaEvents: false,
   backgroundWork: "client",
   failureSignals: "text",
-  toolAnswerWhole: ANTIGRAVITY_TOOL_ANSWER_WHOLE,
-};
-
-/**
- * A crewmate's profile: its steer waits for the next turn, as it did before
- * the seat proved a steer into a running turn; that proof covers the seat's
- * custom agent alone.
- */
-export const ANTIGRAVITY_CREW_PROFILE: ControlProfile = {
-  ...ANTIGRAVITY_CONTROL_PROFILE,
-  steer: "followup-queue",
 };
 
 /**
@@ -147,32 +115,6 @@ const OPEN_WAIT_MS = 120_000;
 
 /** The provider an Antigravity-served model is named under. */
 export const ANTIGRAVITY_MODEL_PROVIDER = "google-antigravity";
-
-/**
- * The tools the checked custom agent keeps beside the app's own, all on the
- * app's tool server or idle: its resource listing and reading, and its
- * background-task manager, which nothing in the seat can start a task for.
- */
-const SEAT_PROGRAM_TOOLS: ReadonlySet<string> = new Set([
-  "list_resources",
-  "read_resource",
-  "manage_task",
-]);
-
-/**
- * The slash commands the checked custom agent names, and nothing more: the
- * program's own agent, which it falls back to when it cannot load the custom
- * one, also names its default components and skills (`goal`, `browser`, ...).
- */
-const SEAT_COMMANDS: ReadonlySet<string> = new Set(["plan", "grill-me", "learn"]);
-
-/**
- * What the seat sends a new conversation before any work, cancelled at the
- * program's first update and before any model reads it: the program names
- * the agent's commands only once a prompt arrives.
- */
-// i18n-exempt: served to the model's conversation, never shown
-const SEAT_OPENING = "Infinitary is opening this conversation. There is nothing to answer.";
 
 /**
  * Characters of streamed answer and thinking taken as one output token, to
@@ -218,11 +160,6 @@ export type AntigravitySessionDeps = {
   /** The home the person's own instructions and skills are read from; this user's by default. */
   home?: string;
   /**
-   * The app-owned folder the first mate's seat runs the program in (its
-   * `--gemini-dir`); without it the seat is refused.
-   */
-  seatHome?: string;
-  /**
    * Returns the `.gemini` folder for a folder-isolated Antigravity account, or
    * undefined for a legacy terminal account.
    */
@@ -240,11 +177,6 @@ export type AntigravitySessionDeps = {
    * the account is withheld as a failed turn's cut-off would withhold it.
    */
   onCutOff?: (accountId: string, cutOff: CutOff) => void;
-  /**
-   * The fence labels of words the seat never receives, read at each send:
-   * the kinds the app keeps for a while (`IntegrationsService.kept`).
-   */
-  seatWithheld?: () => readonly string[];
   /** Platform override for tests; defaults to `hostPlatform()`. */
   platform?: NodeJS.Platform;
 };
@@ -269,15 +201,6 @@ type Live = {
    */
   reportsContext?: boolean;
 };
-/** One `session/prompt` of a turn: its own (no steer) or a steer's. */
-type Sent = {
-  steer?: { text: string; read: boolean };
-  answered: boolean;
-  /** The program answered it rather than refusing it. */
-  taken?: boolean;
-  /** Its answer, kept: a turn's end can come before a later prompt is refused. */
-  answer?: unknown;
-};
 type Running = {
   kind: "running";
   resolve: () => void;
@@ -293,13 +216,9 @@ type Running = {
   cancel?: { cut?: string };
   ended: Set<string>;
   started: Set<string>;
-  /** The conversation the turn's prompts went to, once its own was sent. */
+  /** The conversation the turn's prompt went to, once sent. */
   live?: Live;
-  /** The turn's prompts in the order sent; the last one unanswered carries the turn. */
-  sent: Sent[];
-  /** Steers that arrived before the turn's own prompt went out. */
-  queued: { text: string; images?: SessionImage[] }[];
-  /** Usage the answered prompts reported, added up. */
+  /** Usage the turn's answer reported. */
   usage?: FmUsage;
   /** Model requests this turn: its first, and one after each round of tool answers. */
   requests: number;
@@ -317,7 +236,7 @@ export const defaultAgyLaunch: AgyLaunch = (env) => {
 
 export class AntigravitySession implements ModelSession {
   get controlProfile(): ControlProfile {
-    return this.seat ? ANTIGRAVITY_CONTROL_PROFILE : ANTIGRAVITY_CREW_PROFILE;
+    return ANTIGRAVITY_CONTROL_PROFILE;
   }
   private id: string | undefined;
   private live: Live | undefined;
@@ -336,10 +255,6 @@ export class AntigravitySession implements ModelSession {
   private instructionsHeld = false;
   /** The config option that chooses the model, when the program offers one. */
   private modelConfigId: string | undefined;
-  /** The thinking levels the conversation offers, and the value it runs at now. */
-  private thinking: { choice: ThinkingChoice; value: string | undefined } | undefined;
-  /** The level the owner asked for the next turn (`thinking.perTurn`). */
-  private wantedThinking: ThinkingLevel | undefined;
   /**
    * The model the program last said for each conversation, by its ID, while
    * an attachment is starting and no turn listens yet: its replies (each
@@ -359,15 +274,6 @@ export class AntigravitySession implements ModelSession {
          * `config_option_update`), in the same wire order as `models`.
          */
         levels: Map<string, ThinkingChoice | undefined>;
-        /**
-         * The slash commands each conversation's agent named, by conversation
-         * (`openSeat`); a list it named malformed is held as empty.
-         */
-        commands: Map<string, string[]>;
-        /** The conversations the program did any work in: words, thinking or a tool. */
-        worked: Set<string>;
-        /** Wakes `openSeat` once the program names commands or starts work. */
-        heard?: (sessionId: string) => void;
       }
     | undefined;
   private loading = false;
@@ -389,11 +295,7 @@ export class AntigravitySession implements ModelSession {
     private resumeId: string | undefined,
     private readonly deps: AntigravitySessionDeps,
   ) {
-    this.toolServer = new AcpToolServer(
-      spec.builtins === "none"
-        ? spec.tools.map((tool) => withoutKeptAnswers(tool, this.withheld))
-        : spec.tools,
-    );
+    this.toolServer = new AcpToolServer(spec.tools);
     this.own = new Set(spec.tools.map((tool) => tool.name));
     this.shells = new ShellCalls({ workingCopy: spec.cwd });
     this.fieldGuide = agyFieldGuide(spec.tools);
@@ -406,11 +308,11 @@ export class AntigravitySession implements ModelSession {
   }
 
   /**
-   * Opens a crewmate's or the first mate's conversation: the program
-   * started, the conversation new or reopened.
+   * Opens a crewmate's conversation: the program started, the conversation
+   * new or reopened.
    */
   static async open(spec: SessionSpec, deps: AntigravitySessionDeps): Promise<AntigravitySession> {
-    if (spec.shape.turns !== "rolling" || (spec.builtins === "none" && !deps.seatHome)) {
+    if (spec.shape.turns !== "rolling" || spec.builtins === "none") {
       throw new Error(ANTIGRAVITY_WORDS.noOneShot);
     }
     const record = spec.shape.record;
@@ -439,14 +341,6 @@ export class AntigravitySession implements ModelSession {
     }
     return session;
   }
-
-  /** The first mate's seat: the app's tools alone, as the program's custom agent. */
-  private get seat(): boolean {
-    return this.spec.builtins === "none";
-  }
-
-  /** The labels the seat never receives now (`AntigravitySessionDeps.seatWithheld`). */
-  private readonly withheld = (): readonly string[] => this.deps.seatWithheld?.() ?? [];
 
   private get openWaitMs(): number {
     return this.deps.openWaitMs ?? OPEN_WAIT_MS;
@@ -500,8 +394,6 @@ export class AntigravitySession implements ModelSession {
         read: false,
         ended: new Set(),
         started: new Set(),
-        sent: [],
-        queued: [],
         requests: 1,
         afterTool: false,
         streamed: 0,
@@ -512,22 +404,10 @@ export class AntigravitySession implements ModelSession {
     });
   }
 
-  /**
-   * On the seat, into the running turn as another prompt (`native`). One
-   * that arrives before the turn's own prompt went out follows it at once;
-   * a crewmate's, one with no turn running, and one the turn did not end
-   * well after are given back undelivered (`takeUndeliveredSteers`).
-   */
-  steer(text: string, images?: SessionImage[]): Promise<void> {
+  /** Held for the next turn, and given back undelivered (`takeUndeliveredSteers`). */
+  steer(text: string, _images?: SessionImage[]): Promise<void> {
     if (this.life !== "open") return Promise.reject(new Error(ANTIGRAVITY_WORDS.ended));
-    const turn = this.turn;
-    if (!this.seat || turn.kind !== "running" || turn.cancel) {
-      this.held.push(text);
-    } else if (!turn.live) {
-      turn.queued.push({ text, images });
-    } else {
-      this.sendSteer(turn, turn.live, text, images);
-    }
+    this.held.push(text);
     return Promise.resolve();
   }
 
@@ -537,13 +417,8 @@ export class AntigravitySession implements ModelSession {
     return held;
   }
 
-  /**
-   * The level the next turn runs at, when the spec asked for per-turn
-   * thinking (the first mate's seat); a crewmate's is fixed when it opens.
-   */
-  setThinkingLevel(level: ThinkingLevel): void {
-    if (this.spec.thinking.perTurn) this.wantedThinking = level;
-  }
+  /** A crewmate's level is fixed when its conversation opens; only the first mate asks per turn. */
+  setThinkingLevel(_level: ThinkingLevel): void {}
 
   reasoning(): Reasoning | undefined {
     return this.opened;
@@ -626,47 +501,17 @@ export class AntigravitySession implements ModelSession {
     let launchEnv = env;
     if (accountGeminiDir) {
       if (!hasAntigravityTokenFile(accountGeminiDir)) throw signedOut();
-      if (this.seat) {
-        const seatHome = await writeAntigravitySeatHome(
-          this.deps.seatHome,
-          this.toolServer,
-          this.spec,
-        );
-        const built = buildAgyFolderLaunch({
-          kind: "seat",
-          baseArgs: found.args,
-          geminiDir: accountGeminiDir,
-          seatHome,
-          seatAgent: ANTIGRAVITY_SEAT_AGENT,
-          env,
-        });
-        if (built.link) applyAntigravityLink(built.link);
-        launch = { command: found.command, args: built.args };
-        launchEnv = built.env;
-      } else {
-        const crewHome = await antigravityCrewHome(this.recordDir);
-        const built = buildAgyFolderLaunch({
-          kind: "crewmate",
-          baseArgs: found.args,
-          geminiDir: accountGeminiDir,
-          crewHome,
-          env,
-        });
-        if (built.link) applyAntigravityLink(built.link);
-        launch = { command: found.command, args: built.args };
-        launchEnv = built.env;
-      }
-    } else if (this.seat) {
-      const seatHome = await writeAntigravitySeatHome(
-        this.deps.seatHome,
-        this.toolServer,
-        this.spec,
-      );
-      unlinkAntigravityToken(seatHome);
-      launch = {
-        ...found,
-        args: [...found.args, "--gemini-dir", seatHome, "--agent", ANTIGRAVITY_SEAT_AGENT],
-      };
+      const crewHome = await antigravityCrewHome(this.recordDir);
+      const built = buildAgyFolderLaunch({
+        kind: "crewmate",
+        baseArgs: found.args,
+        geminiDir: accountGeminiDir,
+        crewHome,
+        env,
+      });
+      if (built.link) applyAntigravityLink(built.link);
+      launch = { command: found.command, args: built.args };
+      launchEnv = built.env;
     } else {
       const crewHome = await antigravityCrewHome(this.recordDir);
       unlinkAntigravityToken(crewHome);
@@ -678,13 +523,7 @@ export class AntigravitySession implements ModelSession {
     );
     acp.onNotification((method, params) => this.onNotification(acp, method, params));
     acp.onExit(() => this.onExit(acp));
-    this.startup = {
-      acp,
-      models: new Map(),
-      levels: new Map(),
-      commands: new Map(),
-      worked: new Set(),
-    };
+    this.startup = { acp, models: new Map(), levels: new Map() };
     try {
       return await this.handshake(acp);
     } catch (caught) {
@@ -724,11 +563,6 @@ export class AntigravitySession implements ModelSession {
     if (version && !versionAtLeast(version, AGY_OLDEST_SERVED)) {
       throw new Error(ANTIGRAVITY_WORDS.old);
     }
-    // The seat's isolation was checked on one version: an older or unnamed
-    // program may not know the custom agent and fall back to its own.
-    if (this.seat && !(version && versionAtLeast(version, AGY_SEAT_OLDEST))) {
-      throw new Error(ANTIGRAVITY_WORDS.oldSeat);
-    }
     const capabilities = isRecord(info.agentCapabilities) ? info.agentCapabilities : {};
     const mcp = isRecord(capabilities.mcpCapabilities) ? capabilities.mcpCapabilities : {};
     // The installed program (1.5.6) advertises no MCP capabilities at all,
@@ -738,12 +572,14 @@ export class AntigravitySession implements ModelSession {
     if (mcp.http === false) throw new Error(ANTIGRAVITY_WORDS.noTools);
     const advertised = mcp.http === true;
     const address = await this.toolServer.start();
-    // The seat's program may list its configured tool server before it
-    // answers `initialize`; `writeSeatHome` clears the listing before launch.
-    if (!this.seat) this.toolServer.takeListed();
-    // The seat's tool server is named in its own folder's config
-    // (`writeSeatHome`): one named here stays hidden from its agent.
-    const mcpServers = this.seat ? [] : [{ type: "http", ...address }];
+    this.toolServer.takeListed();
+    // The app's tools reach the program's default agent as a server named
+    // in `session/new`, the protocol's own way in. The program (1.5.26 on)
+    // otherwise hides a server's tools behind its own `call_mcp_tool` and a
+    // schema file per tool, which a crewmate reads first, spending its calls;
+    // naming the server eager lists each tool by its own name, as before.
+    const mcpServers = [{ type: "http", ...address }];
+    const _meta = { antigravity: { eagerMcpServers: [address.name] } };
     const cwd = this.spec.cwd;
     let opened: unknown;
     let sessionId: string | undefined;
@@ -766,7 +602,7 @@ export class AntigravitySession implements ModelSession {
         try {
           opened = await acp.request(
             method,
-            { sessionId: reopen, cwd, mcpServers },
+            { sessionId: reopen, cwd, mcpServers, _meta },
             this.openWaitMs,
             (result) => this.heardModel(acp, reopen, modelChoiceOf(result).current),
           );
@@ -787,24 +623,25 @@ export class AntigravitySession implements ModelSession {
       this.resumeId = undefined;
     }
     if (!sessionId) {
-      opened = await acp.request("session/new", { cwd, mcpServers }, this.openWaitMs, (result) => {
-        if (isRecord(result) && typeof result.sessionId === "string") {
-          this.heardModel(acp, result.sessionId, modelChoiceOf(result).current);
-        }
-      });
+      opened = await acp.request(
+        "session/new",
+        { cwd, mcpServers, _meta },
+        this.openWaitMs,
+        (result) => {
+          if (isRecord(result) && typeof result.sessionId === "string") {
+            this.heardModel(acp, result.sessionId, modelChoiceOf(result).current);
+          }
+        },
+      );
       sessionId = isRecord(opened) && typeof opened.sessionId === "string" ? opened.sessionId : "";
       if (!sessionId) throw new Error("Antigravity opened no conversation.");
       this.instructionsHeld = false;
     }
-    if (this.seat) await this.openSeat(acp, sessionId);
-    else if (!advertised && !this.toolServer.takeListed()) {
+    if (!advertised && !this.toolServer.takeListed()) {
       throw new Error(ANTIGRAVITY_WORDS.noTools);
     }
     const live: Live = { acp, sessionId };
     await this.chooseModel(live, opened);
-    // A call that reached the held tools while the model was chosen refuses
-    // the seat before it is recorded or attached.
-    if (this.seat && this.toolServer.refused) throw new Error(ANTIGRAVITY_WORDS.notIsolated);
     // No await from here to `this.live`: the model `chooseModel` confirmed is
     // the one the first prompt runs on.
     if (this.id !== sessionId || !this.record) {
@@ -819,65 +656,6 @@ export class AntigravitySession implements ModelSession {
     if (this.spec.shape.turns === "rolling") this.record.stamp(this.spec.shape.record.stamp);
     this.live = live;
     return live;
-  }
-
-  /**
-   * Establishes, before the seat sends any work, that the program runs the
-   * seat's custom agent and reached the app's tool server. At the same
-   * version a program that cannot load the custom agent falls back to its
-   * own with no other sign at startup; the commands it names tell them apart.
-   * A reopened conversation names them as it reopens, and keeps the agent it
-   * was made with; a new one only once a prompt arrives, so it gets the
-   * opening prompt, cancelled as soon as the commands arrive, which must end
-   * cancelled with no work done.
-   */
-  private async openSeat(acp: AcpConnection, sessionId: string): Promise<void> {
-    const startup = this.startup;
-    if (startup?.acp !== acp) throw new Error(acp.stoppedText());
-    if (!startup.commands.has(sessionId)) {
-      const heard = new Promise<void>((resolve) => {
-        startup.heard = (id) => {
-          if (id === sessionId) resolve();
-        };
-      });
-      const opening = acp
-        .request(
-          "session/prompt",
-          { sessionId, prompt: [{ type: "text", text: SEAT_OPENING }] },
-          this.openWaitMs,
-        )
-        .then(
-          (answer: unknown) => ({ answer }),
-          (caught: unknown) => ({ caught }),
-        );
-      await Promise.race([heard, opening]);
-      startup.heard = undefined;
-      acp.notify("session/cancel", { sessionId });
-      const ended = await opening;
-      if ("caught" in ended) {
-        const { caught } = ended;
-        if (caught instanceof AcpError && caught.code === ACP_AUTH_REQUIRED) throw signedOut();
-        if (!acp.alive) throw caught;
-        throw new Error(ANTIGRAVITY_WORDS.notIsolated);
-      }
-      const stop = isRecord(ended.answer) ? ended.answer.stopReason : undefined;
-      const usage = usageOf(ended.answer);
-      const used = [usage?.input, usage?.output, usage?.reasoning].some(
-        (count) => (count ?? 0) > 0,
-      );
-      if (stop !== "cancelled" || used || startup.worked.has(sessionId)) {
-        throw new Error(ANTIGRAVITY_WORDS.notIsolated);
-      }
-    }
-    const commands = startup.commands.get(sessionId);
-    if (
-      !commands?.length ||
-      commands.some((name) => !SEAT_COMMANDS.has(name)) ||
-      this.toolServer.refused
-    ) {
-      throw new Error(ANTIGRAVITY_WORDS.notIsolated);
-    }
-    if (!this.toolServer.takeListed()) throw new Error(ANTIGRAVITY_WORDS.noTools);
   }
 
   /** The Gemini model and the thinking level the conversation runs at, set once per attachment. */
@@ -931,7 +709,7 @@ export class AntigravitySession implements ModelSession {
     const choiceOfThinking = levels.get(live.sessionId);
     const thinking = openingThinking(
       choiceOfThinking,
-      this.wantedThinking ?? this.spec.thinking.level,
+      this.spec.thinking.level,
       this.spec.thinking.quick === true,
     );
     if (thinking.value !== undefined && choiceOfThinking) {
@@ -960,28 +738,7 @@ export class AntigravitySession implements ModelSession {
       );
     }
     this.opened = thinking.reasoning;
-    this.thinking = choiceOfThinking
-      ? { choice: choiceOfThinking, value: thinking.value }
-      : undefined;
     this.serve(chosen);
-  }
-
-  /**
-   * Sets the level the owner asked for this turn before its prompt goes
-   * out (`thinking.perTurn`), when the conversation offers levels and runs
-   * at another.
-   */
-  private async turnThinking(live: Live): Promise<void> {
-    const thinking = this.thinking;
-    if (!thinking || this.wantedThinking === undefined) return;
-    const value = openingThinking(thinking.choice, this.wantedThinking, false).value;
-    if (value === undefined || value === thinking.value) return;
-    await live.acp.request(
-      "session/set_config_option",
-      { sessionId: live.sessionId, configId: thinking.choice.configId, value },
-      this.openWaitMs,
-    );
-    thinking.value = value;
   }
 
   /** Asks the program for a model, by its model selector when it offers one; `onAnswer` hears its reply. */
@@ -1028,22 +785,6 @@ export class AntigravitySession implements ModelSession {
   private async answerRequest(method: string, params: unknown): Promise<unknown> {
     if (method === "session/request_permission" && isRecord(params)) {
       const options = Array.isArray(params.options) ? params.options.filter(isRecord) : [];
-      // While the seat is starting no tool may run: a question then is work
-      // the opening did, which refuses the seat (`openSeat`).
-      const starting = this.seat && this.startup !== undefined;
-      if (starting && typeof params.sessionId === "string") {
-        this.startup?.worked.add(params.sessionId);
-      }
-      if (
-        starting ||
-        (this.seat && !this.seatAllows(isRecord(params.toolCall) ? params.toolCall : {}))
-      ) {
-        if (!starting) void this.abort(ANTIGRAVITY_WORDS.notIsolated);
-        const no = options.find((option) => option.kind === "reject_once");
-        return no && typeof no.optionId === "string"
-          ? { outcome: { outcome: "selected", optionId: no.optionId } }
-          : { outcome: { outcome: "cancelled" } };
-      }
       // A command the program asks leave for is one the agent asked for,
       // whether or not it later reports the call.
       if (isRecord(params.toolCall)) this.noteShell(params.toolCall);
@@ -1081,19 +822,6 @@ export class AntigravitySession implements ModelSession {
     });
   }
 
-  /**
-   * Whether a tool the program runs for the seat is one the seat was given:
-   * the app's own, which the program names after its server, or one the
-   * checked custom agent keeps. Any other means the program fell back to an
-   * agent of its own, so the seat stops rather than run it.
-   */
-  private seatAllows(call: Record<string, unknown>): boolean {
-    const name = typeof call.name === "string" ? call.name : "";
-    const prefix = `mcp_${CLAUDE_SEAT_TOOL_SERVER}_`;
-    if (name.startsWith(prefix)) return this.own.has(name.slice(prefix.length));
-    return SEAT_PROGRAM_TOOLS.has(name);
-  }
-
   private onExit(acp: AcpConnection): void {
     if (this.live?.acp !== acp) return;
     this.live = undefined;
@@ -1119,18 +847,6 @@ export class AntigravitySession implements ModelSession {
             params.sessionId,
             thinkingChoiceOf({ configOptions: update.configOptions }),
           );
-        }
-        if (update.sessionUpdate === "available_commands_update") {
-          this.startup.commands.set(params.sessionId, commandNames(update.availableCommands));
-          this.startup.heard?.(params.sessionId);
-        } else if (
-          update.sessionUpdate === "agent_message_chunk" ||
-          update.sessionUpdate === "agent_thought_chunk" ||
-          update.sessionUpdate === "tool_call" ||
-          update.sessionUpdate === "tool_call_update"
-        ) {
-          this.startup.worked.add(params.sessionId);
-          this.startup.heard?.(params.sessionId);
         }
       }
       return;
@@ -1188,10 +904,6 @@ export class AntigravitySession implements ModelSession {
         if (!turn.started.has(callId)) {
           // An update for a call the model never began is no answer to this prompt.
           if (update.sessionUpdate !== "tool_call") return;
-          if (this.seat && !this.seatAllows(update)) {
-            void this.abort(ANTIGRAVITY_WORDS.notIsolated);
-            return;
-          }
           this.read(turn);
           turn.started.add(callId);
           const toolName = toolNameOf(update, this.own);
@@ -1294,7 +1006,6 @@ export class AntigravitySession implements ModelSession {
     let live: Live;
     try {
       live = await this.attach();
-      if (this.turn === turn && !turn.cancel) await this.turnThinking(live);
     } catch (caught) {
       this.fail(turn, caught);
       return;
@@ -1304,14 +1015,6 @@ export class AntigravitySession implements ModelSession {
       this.finish(turn, { cancelled: true, cut: turn.cancel.cut });
       return;
     }
-    // A call that reached the held tools while the conversation was set up
-    // (its model, its thinking) refuses the seat before any of the turn is sent.
-    if (this.seat && this.toolServer.refused) {
-      this.live = undefined;
-      void live.acp.close(500);
-      this.fail(turn, new Error(ANTIGRAVITY_WORDS.notIsolated));
-      return;
-    }
     const blocks: Record<string, unknown>[] = [];
     const lead = this.instructionsHeld ? undefined : this.instructionsText();
     if (lead) blocks.push({ type: "text", text: lead });
@@ -1319,66 +1022,34 @@ export class AntigravitySession implements ModelSession {
     this.emit({ type: "request_started" });
     this.sayModel();
     turn.live = live;
-    this.toolServer.hold(false);
-    const own = this.send(turn, live, blocks, { answered: false });
-    const queued = turn.queued;
-    turn.queued = [];
-    for (const steer of queued) this.sendSteer(turn, live, steer.text, steer.images);
-    if (await own) {
+    if (await this.send(turn, live, blocks)) {
       if (lead) this.instructionsHeld = true;
     }
   }
 
-  private sendSteer(turn: Running, live: Live, text: string, images?: SessionImage[]): void {
-    this.record?.user(text, images);
-    void this.send(turn, live, promptBlocks(text, images), {
-      steer: { text, read: false },
-      answered: false,
-    });
-  }
-
-  /**
-   * Sends one of the turn's prompts and reads its answer: answers whether the
-   * program took it. A prompt answered while a later one is still out was
-   * cut short by that later one, which the program took into the turn; the
-   * last one out carries the turn's end.
-   */
+  /** Sends the turn's prompt and reads its answer: answers whether the program took it. */
   private async send(
     turn: Running,
     live: Live,
     blocks: Record<string, unknown>[],
-    sent: Sent,
   ): Promise<boolean> {
-    turn.sent.push(sent);
     let answer: unknown;
     try {
       answer = await live.acp.request("session/prompt", {
         sessionId: live.sessionId,
-        prompt: this.seat ? blocks.map((block) => seatBlock(block, this.withheld())) : blocks,
+        prompt: blocks,
       });
     } catch (caught) {
-      sent.answered = true;
       if (this.turn !== turn) return false;
-      // A steer the program refused is given back when the turn ends (`finish`).
-      if (turn.sent.some((other) => !other.answered)) return false;
       if (!live.acp.alive) {
         this.finish(turn, { error: live.acp.stoppedText(), cut: cutOf(turn) });
         return false;
       }
-      // An earlier prompt the program already ended with usage carries the
-      // turn's end: the work it did stays done, and only this one is given back.
-      const ended = turn.sent.findLast((other) => other.taken && usageOf(other.answer));
-      if (ended) this.settle(turn, ended.answer);
-      else this.fail(turn, caught);
+      this.fail(turn, caught);
       return false;
     }
-    sent.answered = true;
-    sent.taken = true;
-    sent.answer = answer;
     if (this.turn !== turn) return true;
-    turn.usage = addedUsage(turn.usage, usageOf(answer));
-    // A later prompt still out carries the turn's end.
-    if (turn.sent.slice(turn.sent.indexOf(sent) + 1).some((other) => !other.answered)) return true;
+    turn.usage = usageOf(answer);
     this.settle(turn, answer);
     return true;
   }
@@ -1391,21 +1062,6 @@ export class AntigravitySession implements ModelSession {
     switch (stop) {
       case "end_turn":
         this.read(turn);
-        // On the seat every answered model request reports usage; a turn
-        // the program ended with none ended on a failure it told in words.
-        if (this.seat && !usageOf(answer)) {
-          this.finish(turn, {
-            error:
-              this.record?.openText().trim() ||
-              m.accountsAntigravityTurnLimit({ reason: m.accountsAntigravityTurnLimitUnknown() }),
-          });
-          return;
-        }
-        // A turn that ended well read every steer the program took: one cut
-        // short answered at once, and the rest ran in this turn.
-        if (cutOf(turn) === undefined) {
-          for (const each of turn.sent) if (each.steer && each.taken) this.readSteer(each.steer);
-        }
         this.finish(turn, { usage });
         return;
       case "cancelled":
@@ -1461,11 +1117,6 @@ export class AntigravitySession implements ModelSession {
     const end = cut !== undefined ? { usage: ending.usage, cancelled: true, cut } : ending;
     this.turn = { kind: "idle" };
     this.deps.onTurn?.(false);
-    // Steers the program never took in stay the owner's.
-    for (const sent of turn.sent)
-      if (sent.steer && !sent.steer.read) this.held.push(sent.steer.text);
-    for (const steer of turn.queued) this.held.push(steer.text);
-    turn.queued = [];
     const taskId = this.spec.owner;
     const text = this.record?.openText().trim() || undefined;
     const failure = end.cancelled ? end.cut : (end.error ?? end.cut);
@@ -1501,12 +1152,6 @@ export class AntigravitySession implements ModelSession {
     });
   }
 
-  private readSteer(steer: { text: string; read: boolean }): void {
-    if (steer.read) return;
-    steer.read = true;
-    this.emitRead(steer.text);
-  }
-
   private emitRead(text: string, at: { entry?: string; order?: string } = {}): void {
     this.emit({
       type: "input_read",
@@ -1517,9 +1162,15 @@ export class AntigravitySession implements ModelSession {
 
   // ---- instructions -----------------------------------------------------------
 
+  /**
+   * The app's instructions as the head of a prompt: the role's base, the
+   * served text, the working copy's own instruction file, read now, the
+   * person's own instructions under the personal opt-in, and the skills -
+   * the working copy's, the person's under the opt-in, then the runbook
+   * skills none of them names (FI3-789, as Pi and Claude serve them).
+   */
   private instructionsText(): string | undefined {
     return antigravityInstructionsText({
-      seat: this.seat,
       spec: this.spec,
       instructions: this.instructions,
       fieldGuide: this.fieldGuide,

@@ -4,7 +4,6 @@
   "src/core/antigravity/antigravityHome.integration.test.ts": 2.3,
   "src/core/antigravity/antigravityOffers.integration.test.ts": 82.7,
   "src/core/antigravity/antigravityPlaced.integration.test.ts": 10.4,
-  "src/core/antigravity/antigravitySeat.integration.test.ts": 18.8,
   "src/core/antigravity/antigravitySession.integration.test.ts": 20.4,
   "src/core/antigravity/antigravityThinking.integration.test.ts": 1.2,
   "src/core/antigravity/antigravityTools.live.test.ts": 0.1,

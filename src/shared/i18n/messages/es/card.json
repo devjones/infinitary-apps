@@ -287,6 +287,10 @@
   "cardFilesSavedAll": "guardado en Descargas en la carpeta {folder}",
   "cardFilesShowAll": "Mostrar todo",
   "cardFilesShowFewer": "Mostrar menos",
+  "cardFirstmateCrewOnlyBody": "{provider} ahora solo ejecuta a tu tripulación, así que Infinitary pasó a tu primer oficial a {model}, en otra de tus suscripciones. Sigue desde tu conversación reciente.",
+  "cardFirstmateCrewOnlyChoose": "Para elegir otro modelo para tu primer oficial, abre Configuración → Inteligencia.",
+  "cardFirstmateCrewOnlyOpen": "Abrir Configuración",
+  "cardFirstmateCrewOnlyTitle": "Tu primer oficial pasó a {model}",
   "cardHeadMoreProjects": "+{count}",
   "cardHeadMoreProjectsLabel": {
     "plural": "count",

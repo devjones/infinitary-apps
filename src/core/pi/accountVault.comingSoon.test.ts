@@ -1,17 +1,29 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
-import { CLAUDE_PROVIDER_ID, CODEX_PROVIDER_ID, runComingSoonProviders } from "@shared/providers";
+import {
+  CLAUDE_PROVIDER_ID,
+  CODEX_PROVIDER_ID,
+  runComingSoonProviders,
+  setComingSoonProviders,
+} from "@shared/providers";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { AccountBackend } from "../accounts/accountBackend";
 import { appPathsFor } from "../paths";
 import { AccountVault } from "./accountVault";
 
-// The ask: turn Antigravity off for now. Nothing runs on a saved Antigravity
+// An earlier ask, kept for the next provider turned off (these cases turn
+// Antigravity off themselves): turn Antigravity off for now. Nothing runs on a saved Antigravity
 // sign-in, and the sign-in stays saved for when Antigravity comes back.
-beforeEach(() => runComingSoonProviders(false));
-afterEach(() => runComingSoonProviders(true));
+beforeEach(() => {
+  setComingSoonProviders([ANTIGRAVITY_PROVIDER_ID]);
+  runComingSoonProviders(false);
+});
+afterEach(() => {
+  setComingSoonProviders([]);
+  runComingSoonProviders(true);
+});
 
 const ACCOUNT = "acct_antigravity_personal";
 

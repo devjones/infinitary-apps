@@ -14,18 +14,12 @@ import { firstmateSeat, firstmateTools } from "../../../tests/helpers/firstmateT
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { readTaskQueryText } from "../../../tests/helpers/taskQueryText";
-import {
-  ANTIGRAVITY_CONTROL_PROFILE,
-  ANTIGRAVITY_TOOL_ANSWER_WHOLE,
-} from "../antigravity/antigravitySession";
 import { crewmateHandoverDir } from "../paths";
 import { toolsFingerprint } from "../pi/piResources";
 import { piToolsOf } from "../pi/toolSpec";
-import { parseAnswerPage } from "../session/answerPages";
 import { FIRSTMATE_TOOLS } from "../session/tools";
 import { CardStore } from "../storage/cardStore";
 import { keepHandoverFiles } from "../tasks/handoverFiles";
-import { seedTask } from "../tasks/seedTask";
 import { queryTasks, taskResolutionBody } from "../tasks/taskQuery";
 import { formatFlagshipError } from "./firstmateSeat";
 
@@ -86,42 +80,6 @@ describe("the Firstmate's served tool surface", () => {
       }),
     ).not.toBe(fingerprint);
     expect(toolsFingerprint([...served].reverse())).not.toBe(fingerprint);
-  });
-
-  // INF-8950 finding 1: on Antigravity the first mate read a cut middle of
-  // long answers. A seat pages inside what its client says it takes whole.
-  it("pages a long task list inside the Antigravity client's whole answer, read in one round of calls", async () => {
-    const { tools, tasks } = await firstmateSeat({ controlProfile: ANTIGRAVITY_CONTROL_PROFILE });
-    for (let index = 0; index < 60; index += 1) {
-      seedTask(tasks, {
-        id: `harbour-${index}`,
-        title: `Chart the harbour soundings for berth ${index}`,
-        status: "queued",
-      });
-    }
-    const run = (name: string, params: unknown) => {
-      const tool = tools.find((each) => each.name === name);
-      if (!tool) throw new Error(`${name} is not served`);
-      return tool.run(params);
-    };
-    const firstText = (await run("tasks", { limit: 60 })).text;
-    expect(Buffer.byteLength(firstText)).toBeLessThanOrEqual(ANTIGRAVITY_TOOL_ANSWER_WHOLE);
-    const first = parseAnswerPage(firstText);
-    if (!first) throw new Error("the first page has no page line");
-    // One round of calls, as the first page's list allows.
-    const rest = await Promise.all(
-      first.pageOffsets.map((offset) => run("read_more", { answer: first.answer, offset })),
-    );
-    for (const each of rest) {
-      expect(Buffer.byteLength(each.text)).toBeLessThanOrEqual(ANTIGRAVITY_TOOL_ANSWER_WHOLE);
-    }
-    const pages = [first, ...rest.map((each) => parseAnswerPage(each.text))];
-    expect(pages.length).toBeGreaterThan(1);
-    const whole = pages.map((each) => each?.text).join("");
-    expect(whole).toMatch(/^60 of 60 matching tasks:/);
-    for (let index = 0; index < 60; index += 1) {
-      expect(whole).toContain(`Chart the harbour soundings for berth ${index}"`);
-    }
   });
 });
 

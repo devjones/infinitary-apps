@@ -1,4 +1,3 @@
-import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { FmEvent } from "@shared/events";
 import type { AntigravityHome } from "../antigravity/antigravityHome";
 import type { Batches } from "../batches/batches";
@@ -130,8 +129,8 @@ export function startHomeFirstmate({
   auth: Pick<PiAuthService, "modelRuntime">;
   flagship: Flagship;
   quota: Pick<QuotaService, "refresh" | "latestModels">;
-  /** Its allowance, read only on the person's press (docs/quota.md), and its seat's withheld words. */
-  antigravity: Pick<AntigravityHome, "press" | "withholdFromSeat">;
+  /** Its allowance, read only on the person's press (docs/quota.md). */
+  antigravity: Pick<AntigravityHome, "press">;
   vault: Pick<AccountVault, "get" | "codexSignedIn">;
   /** Late-bound: the credits cards are built after the first mate. */
   setKeepGoingOnCredits: CoreServices["setKeepGoingOnCredits"];
@@ -299,11 +298,5 @@ export function startHomeFirstmate({
     changeProject: (action, value, actor) => projectChanges.request(action, value, actor),
   });
   askToConfirmDirections({ knowledge, inbox, notify: (wake) => firstmate.notifyOp(wake, "agent") });
-  // Antigravity keeps the first mate's conversation in its own history,
-  // which deleting words from outside cannot reach.
-  integrations.withholdFromFirstmateWhile(
-    () => firstmate.modelRef()?.provider === ANTIGRAVITY_PROVIDER_ID,
-  );
-  antigravity.withholdFromSeat(integrations);
   return firstmate;
 }

@@ -11,10 +11,10 @@ import type { AgyCommandScenario } from "../helpers/agyCommandStandIn";
 import { scratchDir } from "../helpers/scratchDirs";
 
 /**
- * The setting that runs Antigravity, off for now for everyone, in a launched
- * app's core (`readStandIns`, `runComingSoonProviders`), for a journey of its
- * dormant code. A journey that runs a computer in its own process turns it
- * on there with `runComingSoonProviders(true)`.
+ * The setting that runs a provider turned off for now in a launched app's
+ * core (`readStandIns`, `runComingSoonProviders`), so Antigravity's journeys
+ * still run should it be turned off again. A journey that runs a computer in
+ * its own process turns it on there with `runComingSoonProviders(true)`.
  */
 export const ANTIGRAVITY_ON = { INFINITARY_COMING_SOON_RUNS: "1" } as const;
 

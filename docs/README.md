@@ -94,7 +94,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `claude-client.md`: the Claude client the person installed, and how it is found, checked and run.
 - `claude-model-probe.md`: the live Claude model-catalog probe.
 - `claude-renew-probe.md`: Claude's idle renewal through the client's own usage read.
-- `antigravity-client.md`: crewmates and the first mate on a Google AI plan through the Antigravity program the person installed: its sign-in, Google's terms, models and allowance.
+- `antigravity-client.md`: crewmates, never the first mate, on a Google AI plan through the Antigravity program the person installed: its sign-in, Google's terms, models and allowance.
 - `codex-client.md`: using a saved Codex reset through the Codex CLI the person installed.
 - `web-search.md`: the Web search list, which source a crewmate's search uses, and what each source receives.
 - `account-evaluation.md`: signed-in account evaluations, a developer tool.

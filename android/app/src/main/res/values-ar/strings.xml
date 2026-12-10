@@ -6,6 +6,7 @@
     <string name="accountsAntigravityInstallFirst">ثبّت Antigravity CLI أولًا</string>
     <string name="accountsAntigravityInstallLink">ثبّت Antigravity CLI</string>
     <string name="accountsAntigravityLinkFaq">الأسئلة الشائعة من Google</string>
+    <string name="accountsAntigravityLinkReply">ردّ Google على المشكلة 2065</string>
     <string name="accountsAntigravityLinkTerms">شروط Google</string>
     <string name="accountsAntigravityLoginChecking">جارٍ التحقق مما إذا كان Antigravity على هذا الحاسوب قد سجّل الدخول بالفعل...</string>
     <string name="accountsAntigravityLoginCode">الصق الرمز الذي تعرضه الصفحة بعد تسجيل الدخول.</string>
@@ -22,14 +23,13 @@
     <string name="accountsAntigravityModelUnconfirmed">لم يؤكد Antigravity نموذج Gemini، لذلك لم يرسل إليه Infinitary أي عمل.</string>
     <string name="accountsAntigravityNoGemini">لا يقدّم Antigravity أي نموذج Gemini مع تسجيل الدخول هذا.</string>
     <string name="accountsAntigravityNoModel">لم يقدّم Antigravity أي نموذج للاختيار.</string>
-    <string name="accountsAntigravityNoOneShot">يشغّل Antigravity أفراد الطاقم ونائب القبطان، لا أسئلة التطبيق المنفردة.</string>
+    <string name="accountsAntigravityNoOneShot">يشغّل Antigravity أفراد الطاقم فقط، لا نائب القبطان ولا أسئلة التطبيق المنفردة.</string>
     <string name="accountsAntigravityNoReader">لا يستطيع Antigravity تشغيل فرد طاقم يقرأ بيانات من الخارج، لأن أدواته لا يمكن قصرها على القراءة.</string>
     <string name="accountsAntigravityNoTools">لا يستطيع Antigravity على %1$s الوصول إلى أدوات Infinitary. حدّث Antigravity، ثم ابدأ المهمة من جديد.</string>
     <string name="accountsAntigravityNotGemini">يشغّل Infinitary ‏Antigravity على نماذج Gemini فقط، و%1$s ليس منها.</string>
     <string name="accountsAntigravityNotNow">ليس الآن</string>
     <string name="accountsAntigravityOrchestrator">يعمل %1$s داخل Antigravity فقط، لذا لا يستطيع Infinitary تشغيله.</string>
     <string name="accountsAntigravityRepositorySkillsOff">أوقفت مؤسستك مهارات المشروع، وAntigravity يحمّل مهارات المشروع بنفسه، لذا لا يشغّل أي فرد طاقم على %1$s. ما زالت نماذج Claude ونماذج المزوّدين الآخرين تعمل.</string>
-    <string name="accountsAntigravitySeatNotIsolated">قدّم Antigravity على %1$s لنائب القبطان أدوات لم يعطه إياها Infinitary، لذلك أوقف Infinitary الدور. حدّث Antigravity ثم حاول مرة أخرى.</string>
     <string name="accountsAntigravitySignInGo">سجّل الدخول باستخدام Google</string>
     <string name="accountsAntigravitySignedOut">لم يُسجَّل الدخول إلى Antigravity على %1$s. سجّل الدخول إلى Antigravity، ثم ابدأ المهمة من جديد.</string>
     <string name="accountsAntigravitySpent">أنهت Google الدور لأن حصة خطتك في Antigravity قد نفدت.</string>
@@ -41,6 +41,7 @@
     <string name="accountsAntigravityTurnLimit">أوقف Antigravity الدور عند حدّه الخاص (%1$s).</string>
     <string name="accountsAntigravityTurnLimitUnknown">بلا سبب مذكور</string>
     <string name="accountsAntigravityWarningAllowed">تسمح شروط Google للتطبيقات الأخرى بتشغيل Antigravity دون تعديل، مثلًا كوكيل فرعي، وهكذا يستخدمه Infinitary.</string>
+    <string name="accountsAntigravityWarningCrewOnly">يعمل على Antigravity أفراد الطاقم فقط، ويُسلَّم كل منهم مهمة كاملة، كما يسمح ردّ Google على متتبّع المشكلات الخاص به. يعمل نائب القبطان على اشتراك آخر.</string>
     <string name="accountsAntigravityWarningFaq">تقول الأسئلة الشائعة من Google الشيء نفسه الذي تقوله شروطها.</string>
     <string name="accountsAntigravityWarningRuns">يعمل أفراد الطاقم على نماذج Gemini في خطتك، عبر Antigravity على %1$s وتسجيل دخولك إلى Google.</string>
     <string name="accountsAntigravityWarningSignIn">يسجّل برنامج Google نفسه دخولك، ولا يرى Infinitary كلمة مرورك أو رموزك أبدًا.</string>
@@ -1085,6 +1086,10 @@
     <string name="cardFilesSavedAll">حُفظ في التنزيلات في المجلد %1$s</string>
     <string name="cardFilesShowAll">عرض الكل</string>
     <string name="cardFilesShowFewer">عرض أقل</string>
+    <string name="cardFirstmateCrewOnlyBody">صار %2$s يشغّل طاقمك فقط، لذلك نقل Infinitary نائب القبطان إلى %1$s على اشتراك آخر من اشتراكاتك. يكمل من محادثتك الأخيرة.</string>
+    <string name="cardFirstmateCrewOnlyChoose">لاختيار نموذج آخر لنائب القبطان، افتح الإعدادات ← الذكاء.</string>
+    <string name="cardFirstmateCrewOnlyOpen">افتح الإعدادات</string>
+    <string name="cardFirstmateCrewOnlyTitle">انتقل نائب القبطان إلى %1$s</string>
     <string name="cardHeadMoreProjects">+%1$s</string>
     <plurals name="cardHeadMoreProjectsLabel">
         <item quantity="zero">%1$s مشروع آخر</item>

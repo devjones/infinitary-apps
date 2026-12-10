@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "9a7984d01b26bcd3"
+    "f87bb8fc09cdf743"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -111,12 +111,10 @@ Les conditions d’Anthropic n’autorisent pas le partage d’une connexion, et
 
 ## Votre forfait Google AI via Antigravity {#your-google-ai-plan-through-antigravity}
 
-Infinitary a désactivé Antigravity pour l’instant ; il reviendra bientôt.
-D’ici là, la puce **Antigravity** sous **Ajouter un compte** et sur le premier écran est grisée avec **bientôt disponible**, et rien ne tourne sur votre forfait Google AI.
-Si vous avez connecté Antigravity, une carte vous demande de connecter un autre abonnement, et son bouton **Ouvrir les Réglages** ouvre **Intelligence** dans les Réglages.
-Votre second et votre équipage passent à vos autres abonnements ; une tâche qui tournait sur Antigravity ne peut pas reprendre là où elle s’était arrêtée, donc votre second lance un nouvel équipier pour elle.
-Votre connexion Antigravity reste enregistrée, si bien qu’à son retour Antigravity fonctionnera comme vous l’avez laissé.
-La suite de cette section décrit Antigravity tel qu’il fonctionne quand il est activé.
+Antigravity ne fait tourner que vos équipiers, jamais votre second.
+Infinitary exécute Antigravity CLI tel que Google le distribue et confie à chaque équipier une tâche entière, l’usage que permettent les conditions de Google et [la réponse de Google dans le suivi des tickets d’Antigravity CLI](https://github.com/google-antigravity/antigravity-cli/issues/2065).
+Sa puce figure parmi les abonnements marqués **équipage seulement**, et votre second tourne sur un autre abonnement.
+Si votre second était sur un modèle Antigravity, Infinitary le passe à son prochain démarrage au choix automatique parmi vos autres abonnements, et une carte nomme le nouveau modèle ; sans autre abonnement connecté, le premier écran vous demande d’en connecter un.
 
 Si Antigravity CLI (`agy`) de Google est installé sur votre ordinateur, **Ajouter un compte** propose aussi **Antigravity**, pour que vos équipiers travaillent avec les modèles Gemini de votre forfait Google AI.
 Infinitary lance Antigravity CLI, que Google installe à part de son app et de son IDE Antigravity.
@@ -127,9 +125,7 @@ Un ordinateur de travail jumelé peut aussi utiliser sa propre installation d’
 Mettez les deux ordinateurs à jour, puis choisissez **Antigravity** dans les commandes d’ajout de compte de cet ordinateur.
 Ouvrez le lien Google sur l'ordinateur principal et collez le code dans les réglages pour connecter ce compte dans son propre dossier sur l'ordinateur de travail.
 Pour changer le compte Google de l’ordinateur de travail, choisissez **Se connecter avec un autre compte Google** dans le menu de son compte ; cela connecte le dossier propre à ce compte et laisse inchangé l’Antigravity du terminal de cet ordinateur.
-Votre second peut aussi l’utiliser : choisissez un modèle Gemini sous **Modèle du second**.
-Tant qu’il fonctionne avec Antigravity, votre second ne lit pas lui-même Gmail, Agenda ni d’autres contenus Google, car Antigravity garde sa propre copie de la conversation, que **Supprimer le contenu Google** n’atteint pas ; vos équipiers continuent de les lire.
-Avant la connexion, Infinitary affiche ce que disent les conditions de Google : elles permettent à une autre app d’exécuter Antigravity sans modification, et si Google estime qu’un usage enfreint ses conditions, il peut suspendre votre accès à Antigravity, ce dont vous pouvez faire appel.
+Avant la connexion, Infinitary affiche ce que disent les conditions de Google : elles permettent à une autre app d’exécuter Antigravity sans modification, seuls vos équipiers tournent dessus, et si Google estime qu’un usage enfreint ses conditions, il peut suspendre votre accès à Antigravity, ce dont vous pouvez faire appel.
 La propre connexion Google d'Antigravity connecte chaque compte dans son propre dossier dans Infinitary, séparé de la connexion Antigravity de votre terminal, de sorte qu'Infinitary ne voit jamais votre mot de passe ni vos jetons.
 Vous pouvez connecter plusieurs comptes Antigravity — chacun doit être votre propre forfait Google AI — et chaque ligne affiche le niveau du forfait et le nom que vous lui donnez, jamais votre adresse Google.
 Un seul compte Antigravity est actif à la fois sur chaque ordinateur, et Infinitary ne bascule jamais tout seul d’un compte à l’autre.
@@ -139,7 +135,7 @@ Les comptes Antigravity existants continuent d'utiliser la connexion de votre te
 Infinitary demande à Antigravity quels modèles Gemini votre forfait actif propose au démarrage, toutes les quelques heures et quand vous ouvrez **Intelligence** dans les Réglages, sans envoyer de message, donc un modèle que Google ajoute à votre forfait actif apparaît tout seul ; les autres lignes Antigravity ne sont vérifiées que lorsque vous choisissez **Rechercher de nouveaux modèles** dans leur menu.
 Les modèles Orchestrator d’Antigravity sont écartés car ils ne fonctionnent que dans Antigravity.
 Pour utiliser un autre compte Google sur une ligne existante, choisissez **Se connecter avec un autre compte Google** dans le menu du compte ; cela se connecte dans le dossier propre à cette ligne et laisse l'Antigravity de votre terminal inchangé.
-L’allocation du compte actif est lue toutes les cinq minutes pendant que votre équipage ou votre second y travaille ; les autres comptes Antigravity ne sont lus que lorsque vous ouvrez **Intelligence** ou appuyez sur **Actualiser**, et une fois lorsque le compte actif est épuisé afin que la carte de changement puisse en proposer un qui a de la marge.
+L’allocation du compte actif est lue toutes les cinq minutes pendant que votre équipage y travaille ; les autres comptes Antigravity ne sont lus que lorsque vous ouvrez **Intelligence** ou appuyez sur **Actualiser**, et une fois lorsque le compte actif est épuisé afin que la carte de changement puisse en proposer un qui a de la marge.
 
 ## Lire l’allocation de votre forfait {#read-your-plans-allowance}
 

@@ -4,6 +4,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
 import { Value } from "typebox/value";
 import { hostEnv } from "../../src/core/hostEnv.ts";
@@ -16,6 +17,10 @@ import { ClaudeAuthBackend } from "../../src/core/claude/claudeAuth.ts";
 import { AccountVault } from "../../src/core/pi/accountVault.ts";
 import { claudeStoreDirOf } from "../../src/core/quota/homeQuota.ts";
 import { CLAUDE_PROVIDER_ID } from "../../src/shared/providers.ts";
+import { ANTIGRAVITY_PROVIDER_ID } from "../../src/shared/antigravity.ts";
+import { AntigravityAuthBackend } from "../../src/core/antigravity/antigravityAuth.ts";
+import { resolveAgyExecutable } from "../../src/core/antigravity/agyExecutable.ts";
+import { createAntigravitySessionFactory } from "../../src/core/antigravity/session.ts";
 import { PiAccountBackend } from "../../src/core/pi/piAccountBackend.ts";
 import { toolsFingerprint } from "../../src/core/pi/piResources.ts";
 import { createPiSessionFactory } from "../../src/core/pi/session.ts";
@@ -59,7 +64,7 @@ export type AccountModel = {
   accountLabel: string;
   provider: string;
   model: string;
-  backend: "pi" | "claude";
+  backend: "pi" | "claude" | "antigravity";
 };
 export type Limits = {
   calls: number;
@@ -154,7 +159,15 @@ export type WorkspaceHost = EvalHost & {
   promptImages?: SessionImage[];
   /** Keep what the score reads in `keep`, then delete the working copy and scratch home. */
   cleanup?: (keep: string) => Promise<void>;
+  /**
+   * The next message the case's own session takes after its turn ended, such as the production
+   * words a captain's click or reply delivers, or none to end the case. Asked at most
+   * `FOLLOW_UPS` times, each on the same session, as a running crewmate takes them.
+   */
+  followUp?: () => Promise<string | undefined>;
 };
+/** How many follow-up messages one case's session may take after its first turn. */
+export const FOLLOW_UPS = 3;
 export type EvaluationModule = {
   name: string;
   cases: ApprovalCase[];
@@ -382,7 +395,7 @@ function evaluationVault(userData: string): AccountVault {
   return readOnlyVault(
     AccountVault.create(paths, {
       pi: new PiAccountBackend({ modelsPath: paths.modelsPath }),
-      backends: [new ClaudeAuthBackend()],
+      backends: [new ClaudeAuthBackend(), new AntigravityAuthBackend()],
     }),
   );
 }
@@ -426,7 +439,12 @@ export function accountModels(
     return {
       ...ref,
       accountLabel: account.label,
-      backend: ref.provider === "anthropic-claude" ? "claude" : "pi",
+      backend:
+        ref.provider === CLAUDE_PROVIDER_ID
+          ? "claude"
+          : ref.provider === ANTIGRAVITY_PROVIDER_ID
+            ? "antigravity"
+            : "pi",
     };
   };
   return { firstmate: choose(firstmate), builder: choose(builder) };
@@ -857,7 +875,10 @@ export async function runEvaluation(
         }[] = [];
         const frames: unknown[] = [];
         const turnUsages: TokenUsage[] = [];
-        const usageSource = options.roles[test.role].backend === "claude" ? "turn_end" : "native";
+        // Claude's client and Antigravity's program each report a turn's usage when it ends;
+        // Antigravity's record keeps none of its own.
+        const usageSource = options.roles[test.role].backend === "pi" ? "native" : "turn_end";
+        const followUps: string[] = [];
         let caseUsage = sumUsage([]);
         checkClient();
         let bounded = stop;
@@ -938,6 +959,7 @@ export async function runEvaluation(
                   clock,
                   folder,
                   workspace ? workspaceClaudeEnv : evaluationClaudeEnv,
+                  options.version,
                 );
             const executeHost = host;
             const tools = host.spec.tools.map(
@@ -1120,6 +1142,18 @@ export async function runEvaluation(
             });
             const images = (host as WorkspaceHost).promptImages;
             if (!clientEnded) await session.prompt(host.prompt, images?.length ? images : undefined);
+            const followUp = (host as WorkspaceHost).followUp;
+            for (let n = 0; followUp && n < FOLLOW_UPS && !bounded && !clientEnded && !endedAtStory; n++) {
+              // A turn's usage arrives when it ends: a case already past its input cap takes no more.
+              if (workspace && inputSpent(turnUsages).spent >= workspace.inputTokens) {
+                cut("input token limit");
+                break;
+              }
+              const next = await followUp();
+              if (next === undefined) break;
+              followUps.push(next);
+              await session.prompt(next);
+            }
             if (requestCount === 0) bounded = "no observed model request";
             if (
               !endedAtStory &&
@@ -1184,8 +1218,13 @@ export async function runEvaluation(
                 message.stopReason !== "error",
             ).length;
             const rows = usageSource === "turn_end" ? turnUsages : assistantUsage;
+            const turnsSent = (session && requestsBegun > 0 ? 1 : 0) + followUps.length;
             const uncounted =
-              usageSource === "turn_end" ? finished < requestsBegun : nativeRequest < requestCount;
+              options.roles[test.role].backend === "antigravity"
+                ? turnUsages.length < turnsSent
+                : usageSource === "turn_end"
+                  ? finished < requestsBegun
+                  : nativeRequest < requestCount;
             caseUsage = sumUsage([
               ...rows,
               ...(!rows.length || uncounted ? [tokenUsage(undefined)] : []),
@@ -1208,6 +1247,8 @@ export async function runEvaluation(
             approvedTurnSha: intended.turnSha,
             turnSha: hash(host.prompt),
             userTurn: host.prompt,
+            ...(followUps.length ? { followUps } : {}),
+            ...agyToolCallsOf(dir),
             frames,
             native,
             usageTotals: caseUsage,
@@ -1335,6 +1376,42 @@ export function claudeConnection(
   };
 }
 
+/** The tool calls Antigravity's program announced in a case (`agyTap.ts`), in a case's scratch folder. */
+export const AGY_TOOL_CALLS = "agy-tool-calls.jsonl";
+/** What `agyTap.ts` keeps of each announced call: never its arguments or answer. */
+export type AgyToolCall = { title?: string; kind?: string; name?: string; server?: string };
+
+/** The program as shipped, `agy acp`, run through the tap that keeps each announced tool call. */
+export function agyTapLaunch(
+  env: NodeJS.ProcessEnv,
+  log: string,
+): { command: string; args: string[] } | undefined {
+  const program = resolveAgyExecutable(env);
+  if (!program) return undefined;
+  return {
+    command: process.execPath,
+    args: [fileURLToPath(new URL("./agyTap.ts", import.meta.url)), log, program, "acp"],
+  };
+}
+
+/** The case's announced tool calls, for its case file; nothing for a case that ran no program. */
+export function agyToolCallsOf(dir: string): { agyToolCalls?: AgyToolCall[] } {
+  const path = join(dir, AGY_TOOL_CALLS);
+  if (!existsSync(path)) return {};
+  return {
+    agyToolCalls: readFileSync(path, "utf8")
+      .split("\n")
+      .filter(Boolean)
+      .flatMap((line) => {
+        try {
+          return [JSON.parse(line) as AgyToolCall];
+        } catch {
+          return [];
+        }
+      }),
+  };
+}
+
 async function productionFactory(
   role: AccountModel,
   userData: string,
@@ -1342,6 +1419,7 @@ async function productionFactory(
   clock: Ticker,
   folder: string | undefined,
   env: () => NodeJS.ProcessEnv,
+  version: string,
 ): Promise<{ factory: SessionFactory; binding: SessionBinding }> {
   const vault = evaluationVault(userData);
   const account = vault.get(role.accountId);
@@ -1353,6 +1431,17 @@ async function productionFactory(
     // CLAUDE_CODE_TMPDIR names a folder; this one goes with the case's folder.
     const clientTmp = join(dir, "claude-code-tmp");
     return claudeConnection(role, folder, clock, () => ({ ...env(), CLAUDE_CODE_TMPDIR: clientTmp }));
+  }
+  if (role.backend === "antigravity") {
+    const binding = vault.binding(role.accountId);
+    return {
+      factory: createAntigravitySessionFactory({
+        clientVersion: version,
+        launch: (launchEnv) => agyTapLaunch(launchEnv, join(dir, AGY_TOOL_CALLS)),
+        accountFolder: () => (binding.via === "antigravity-folder" ? binding.geminiDir : undefined),
+      }),
+      binding: { backend: "antigravity", accountId: role.accountId },
+    };
   }
   return {
     factory: createPiSessionFactory({ agentDir: join(dir, "pi-agent") }),
