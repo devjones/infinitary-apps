@@ -221294,7 +221294,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     scope: string().trim().min(1).max(4e3).optional(),
     rigor: rigorSchema.optional(),
     requireChecks: boolean().optional(),
-    workingBranch: workingBranchSchema.optional()
+    workingBranch: workingBranchSchema.optional(),
+    ownPlaceCommands: array(string().trim().min(1)).optional()
   });
   const PROJECT_FILE_SETTING_KEYS = [
     "scope",

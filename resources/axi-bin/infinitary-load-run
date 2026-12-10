@@ -216,6 +216,28 @@ while [ "$#" -gt 0 ]; do
 done
 [ -n "$cpu" ] && [ -n "$memory" ] && [ -n "$separator" ] && [ "$#" -gt 0 ] || invalid 'Name processors, memory and the program after --.'
 
+# A program whose leading words match a command the working copy's project
+# lists as taking its own place (.infinitary/settings.json, ownPlaceCommands)
+# starts at once, with no hold: it asks the line for its own needs, and a hold
+# here would first wait for this declaration and then let it ride that one.
+# An app that answers no list, or a failed request, leaves the wait as it was.
+if [ -z "$group" ]; then
+  listed=$(INFINITARY_SHELL_CAP_MS= FM3000_SHELL_CAP_MS= INFINITARY_SHELL_ID= \
+    /bin/sh "${0%/*}/infinitary-load-axi" own 2>/dev/null) || listed=
+  while IFS= read -r line; do
+    words=()
+    read -r -a words <<< "$line"
+    [ "${#words[@]}" -gt 0 ] && [ "${#words[@]}" -le "$#" ] || continue
+    at=0
+    for word in "${words[@]}"; do
+      at=$((at + 1))
+      [ "${!at}" = "$word" ] || continue 2
+    done
+    printf 'state: started at once with no hold, since its project lists "%s" as taking its own place in this computer'"'"'s line\n' "$line" >&2
+    exec -- "$@"
+  done <<< "$listed"
+fi
+
 # A nested wrapper stays in the already admitted group. The app checks its
 # identity and refuses a demand larger than the outer declaration.
 if [ -z "$group" ] && [ -z "${INFINITARY_LOAD_HOLD:-}" ]; then

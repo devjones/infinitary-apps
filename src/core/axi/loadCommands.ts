@@ -12,7 +12,8 @@ export type LoadOp =
   | "load.receipt"
   | "load.groups"
   | "load.cancel"
-  | "load.peak";
+  | "load.peak"
+  | "load.own";
 export type LoadConnection = {
   call: (
     command: string,
@@ -124,6 +125,21 @@ export function loadAxi(
           return `${peakLine(
             answered(await connection.call(`peak:${caller}`, "load.peak", { caller })) as LoadPeak,
           )}\n`;
+        },
+      },
+      // i18n-exempt: command help served to a model in English
+      own: {
+        usage: "own",
+        description:
+          "The run wrapper's request, before it asks the line, for the commands the working copy's .infinitary/settings.json lists as taking their own place (ownPlaceCommands), one per line, its words joined by single spaces. The wrapper starts a program whose leading words match one at once, with no hold.",
+        flags: {},
+        run: async (args, connection) => {
+          if (args.positional.length)
+            throw new AxiError("own takes no arguments.", "VALIDATION_ERROR");
+          const { commands } = answered(await connection.call("own", "load.own", {})) as {
+            commands: string[];
+          };
+          return commands.map((command) => `${command}\n`).join("");
         },
       },
       // i18n-exempt: command help served to a model in English
