@@ -238,15 +238,22 @@ test("connects two Antigravity accounts, runs the active one out, clicks the swi
 
     await test.step("run a task on Personal, exhaust Personal, click switch card, and see work move to Work", async () => {
       // Keep first mate on mockProvider while routing crewmate tasks to Antigravity.
+      // Antigravity runs crewmates only (INF-11256's plan), and its starter
+      // models alone would leave the stand-in model out of routing and the
+      // first-launch gate up, so both models take a slot as a person places them.
       await page.evaluate(
-        async ([fmProvider, fmModel, modelId]) => {
+        async ([fmProvider, fmModel, agyProvider, modelId]) => {
+          for (const key of [`${fmProvider}/${fmModel}`, `${agyProvider}/${modelId}`])
+            await window.infinitary.models.setSlotMembership(key, "medium", true);
           await window.infinitary.settings.setFirstmateModel({ provider: fmProvider, id: fmModel });
           await window.infinitary.settings.setRouting({
             dynamicRouting: true,
-            pins: [{ provider: "antigravity", id: modelId }],
+            pins: [{ provider: agyProvider, id: modelId }],
           });
+          // The window re-reads the gate on a quota push; a model choice pushes none.
+          await window.infinitary.quota.refresh();
         },
-        [MOCK_PROVIDER_ID, MOCK_MODEL_ID, model.id] as const,
+        [MOCK_PROVIDER_ID, MOCK_MODEL_ID, ANTIGRAVITY_PROVIDER_ID, model.id] as const,
       );
 
       // Close Settings back to the main stage.
