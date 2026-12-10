@@ -9,8 +9,9 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { cardBody } from "./frames";
 import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
+import { readInMain } from "./mainProcess";
 import { expandDock, nowRow, openGroup, pressRow } from "./rails";
-import { shownCard } from "./stack";
+import { clickInBody, shownCard } from "./stack";
 
 /**
  * A step only the captain can do that runs in their own terminal (the #399
@@ -106,6 +107,16 @@ test("Run in Terminal runs the step's command after Return and completes it on e
     const body = cardBody(page, TITLE);
     await expect(body.locator("pre")).toHaveText("printf 'switched\\n'");
     await expect(body.getByRole("button", { name: "Copy" })).toBeVisible();
+    // Native Copy is exercised only on the disposable Linux CI desktop, never this computer's clipboard.
+    if (process.platform === "linux" && process.env.CI === "true") {
+      const clipboard = () =>
+        readInMain(() => launched.app.evaluate(({ clipboard }) => clipboard.readText()));
+      await readInMain(() =>
+        launched.app.evaluate(({ clipboard }) => clipboard.writeText("before Copy")),
+      );
+      await clickInBody(body.getByRole("button", { name: "Copy" }));
+      await expect.poll(clipboard).toBe("printf 'switched\\n'");
+    }
     await card.getByRole("button", { name: /^Run in Terminal/ }).click();
     await expect
       .poll(() => thread(page, row.id))

@@ -182,6 +182,11 @@ export const captainActionSchema = z.object({
   cancelledReason: z.string().optional(),
   /** A terminal step the captain ran: which run exited 0, and on which computer. */
   ran: z.object({ runId: z.string(), computer: z.string() }).optional(),
+  /**
+   * A Run in Terminal whose result the home still waits for. One left at a
+   * start can no longer arrive, so that start offers the step again.
+   */
+  opened: z.object({ runId: z.string(), computer: z.string() }).optional(),
 });
 export type CaptainAction = z.infer<typeof captainActionSchema>;
 export type RequiredActionOffer = {

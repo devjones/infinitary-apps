@@ -27,6 +27,8 @@ export type TerminalStepsHost = {
   ) => { key: string; status: string; action: CaptainAction | undefined } | undefined;
   ready: (id: string) => boolean;
   complete: (id: string, generation: number, ran: { runId: string; computer: string }) => boolean;
+  /** Keeps the run still out on the step, or drops it once heard (`CaptainAction.opened`). */
+  opened: (id: string, run: { runId: string; computer: string } | undefined) => void;
   /** Offers the step's card again, as It failed does. */
   offerAgain: (id: string) => void;
   /** A host line in the card's thread. */
@@ -139,6 +141,7 @@ export class TerminalSteps {
     };
     const computer = this.name(computerId);
     this.running.set(press.task, computerId);
+    this.host.opened(press.task, { runId: run.runId, computer: computerId });
     this.host.say(action.cardId, m.cardRequiredActionTerminalOpened({ computer }));
     let result: TerminalStepResult;
     try {
@@ -151,13 +154,27 @@ export class TerminalSteps {
     this.heard(press.task, action, run, computerId, result);
   }
 
+  /**
+   * A run a start found still out: the app that waited for it is gone, so its
+   * result can no longer arrive, and the step is offered again as unknown.
+   */
+  lost(taskId: string): void {
+    const action = this.host.task(taskId)?.action;
+    if (!action?.opened) return;
+    const { runId, computer } = action.opened;
+    this.heard(taskId, action, { runId, generation: action.generation }, computer, {
+      status: "unknown",
+    });
+  }
+
   private heard(
     taskId: string,
     action: CaptainAction,
-    run: TerminalStepRun,
+    run: Pick<TerminalStepRun, "runId" | "generation">,
     computerId: string,
     result: TerminalStepResult,
   ): void {
+    this.host.opened(taskId, undefined);
     const computer = this.name(computerId);
     const say = (text: string) => this.host.say(action.cardId, text);
     const completes = action.requirements.every(

@@ -2,7 +2,7 @@ import type { CaptainAction } from "@shared/requiredActions";
 import type { TerminalStepResult, TerminalStepRun } from "@shared/terminalStep";
 import { describe, expect, it } from "vitest";
 import type { TypedWake } from "../orchestrator/wakes";
-import { type TerminalStepComputer, TerminalSteps } from "./terminalSteps";
+import { type TerminalStepComputer, TerminalSteps, type TerminalStepsHost } from "./terminalSteps";
 
 // The #399 plan (docs/required-actions.md, "A step that runs in your
 // terminal"): Run in Terminal opens only from a window in front of a
@@ -45,7 +45,8 @@ function action(on: string[], completion: "terminal" | "manual" = "terminal"): C
 function setup(options: {
   on: string[];
   front: string[];
-  result?: TerminalStepResult | Error;
+  /** "out": the run's result never arrives. */
+  result?: TerminalStepResult | Error | "out";
   computers?: TerminalStepComputer[];
   completion?: "terminal" | "manual";
 }) {
@@ -55,12 +56,17 @@ function setup(options: {
   const told: TypedWake[] = [];
   const completed: unknown[] = [];
   const opened: { computer: string; run: TerminalStepRun }[] = [];
-  const steps = new TerminalSteps({
+  const host: TerminalStepsHost = {
     task: (id) => (id === "task-1" ? { key: "INF-7", status: "open", action: step } : undefined),
     ready: () => true,
     complete: (id, generation, ran) => {
       completed.push({ id, generation, ran });
       return true;
+    },
+    // As the task record keeps it across a restart.
+    opened: (_id, run) => {
+      if (run) step.opened = run;
+      else delete step.opened;
     },
     offerAgain: (id) => offered.push(id),
     say: (_card, text) => said.push(text),
@@ -73,12 +79,14 @@ function setup(options: {
     open: async (computer, run) => {
       opened.push({ computer, run });
       if (options.result instanceof Error) throw options.result;
+      if (options.result === "out") return new Promise<TerminalStepResult>(() => {});
       return options.result ?? { status: "ran", exit: 0, output: "done" };
     },
     tell: (wake) => told.push(wake),
-  });
+  };
+  const steps = new TerminalSteps(host);
   const press = JSON.stringify({ task: "task-1", generation: 2, on: options.on });
-  return { steps, press, said, offered, told, completed, opened };
+  return { steps, host, step, press, said, offered, told, completed, opened };
 }
 
 describe("Run in Terminal", () => {
@@ -206,6 +214,7 @@ describe("Run in Terminal", () => {
       task: () => ({ key: "INF-7", status: "open", action: action(["this-mac"]) }),
       ready: () => true,
       complete: () => true,
+      opened: () => {},
       offerAgain: () => {},
       say: () => {},
       computers: () => [{ id: "this-mac", name: "Studio", opens: true }],
@@ -222,5 +231,37 @@ describe("Run in Terminal", () => {
     finish({ status: "not-run", reason: "declined" });
     await running;
     expect(steps.check(f.press, "task-1")).toBeUndefined();
+  });
+
+  // Review finding F4: the press takes the step's card down, so a run whose
+  // result can no longer arrive must bring the card back.
+  it("offers a step again at the next start when the app stopped while its run was out", async () => {
+    const f = setup({ on: ["dev-1"], front: ["dev-1"], result: "out" });
+    f.steps.check(f.press, "task-1");
+    void f.steps.start(f.press);
+    await Promise.resolve();
+    expect(f.step.opened).toEqual({ runId: f.opened[0]?.run.runId, computer: "dev-1" });
+    expect(f.offered).toEqual([]);
+
+    new TerminalSteps(f.host).lost("task-1");
+    expect(f.said.at(-1)).toBe(
+      "The result did not come back from Build box, so the step still waits.",
+    );
+    expect(f.offered).toEqual(["task-1"]);
+    expect(f.step.opened).toBeUndefined();
+    expect(f.completed).toEqual([]);
+  });
+
+  it("clears the run once its result is heard, so a later start offers nothing twice", async () => {
+    const f = setup({
+      on: ["this-mac"],
+      front: ["this-mac"],
+      result: { status: "ran", exit: 3, output: "" },
+    });
+    f.steps.check(f.press, "task-1");
+    await f.steps.start(f.press);
+    expect(f.step.opened).toBeUndefined();
+    new TerminalSteps(f.host).lost("task-1");
+    expect(f.offered).toEqual(["task-1"]);
   });
 });

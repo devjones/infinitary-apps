@@ -13,9 +13,10 @@ export const TERMINAL_STEP = contractChange("terminal-step");
  */
 export type TerminalStepReads = { reads: boolean; here: readonly string[] };
 
-const MARKS = [TERMINAL_STEP_OP, '"terminal"'];
+// A step's `terminal` and a captain action's `ran` and `opened` are objects, and JSON.stringify writes no spaces.
+const MARKS = [TERMINAL_STEP_OP, '"terminal":{', '"ran":{', '"opened":{'];
 
-/** Whether `text` may hold anything this window reads differently. */
+/** Whether a serialized frame may hold anything this window reads differently. */
 export function carriesTerminalStep(text: string): boolean {
   return MARKS.some((mark) => text.includes(mark));
 }
@@ -35,26 +36,36 @@ function shownHere(action: { effect?: { arg?: unknown } }, reads: TerminalStepRe
 /**
  * `value` as this window reads it: Run in Terminal only where it would open,
  * and for a window from before the change, each terminal step as a step the
- * captain confirms by hand, its command the last instruction.
+ * captain confirms by hand, its command the last instruction. A part with
+ * nothing to change comes back as the same object, so a reply without a
+ * terminal step costs one walk and no copy.
  */
 export function terminalStepFor(value: unknown, reads: TerminalStepReads): unknown {
-  if (Array.isArray(value))
-    return value
-      .filter(
-        (item) =>
-          !(
-            item &&
-            typeof item === "object" &&
-            (item as { effect?: { op?: unknown } }).effect?.op === TERMINAL_STEP_OP &&
-            !shownHere(item as { effect?: { arg?: unknown } }, reads)
-          ),
-      )
-      .map((item) => terminalStepFor(item, reads));
+  if (Array.isArray(value)) {
+    let changed = false;
+    const kept: unknown[] = [];
+    for (const item of value) {
+      if (
+        item &&
+        typeof item === "object" &&
+        (item as { effect?: { op?: unknown } }).effect?.op === TERMINAL_STEP_OP &&
+        !shownHere(item as { effect?: { arg?: unknown } }, reads)
+      ) {
+        changed = true;
+        continue;
+      }
+      const next = terminalStepFor(item, reads);
+      if (next !== item) changed = true;
+      kept.push(next);
+    }
+    return changed ? kept : value;
+  }
   if (!value || typeof value !== "object") return value;
-  const entries = Object.entries(value as Record<string, unknown>).map(
-    ([key, inner]) => [key, terminalStepFor(inner, reads)] as const,
-  );
-  const object = Object.fromEntries(entries) as Record<string, unknown>;
+  let object = value as Record<string, unknown>;
+  for (const [key, inner] of Object.entries(object)) {
+    const next = terminalStepFor(inner, reads);
+    if (next !== inner) object = { ...object, [key]: next };
+  }
   if (reads.reads) return object;
   const completion = object.completion as { kind?: unknown } | undefined;
   if (
@@ -75,8 +86,8 @@ export function terminalStepFor(value: unknown, reads: TerminalStepReads): unkno
         : {}),
     };
   }
-  if (Array.isArray(object.requirements) && "ran" in object) {
-    const { ran: _ran, ...rest } = object;
+  if (Array.isArray(object.requirements) && ("ran" in object || "opened" in object)) {
+    const { ran: _ran, opened: _opened, ...rest } = object;
     return rest;
   }
   return object;

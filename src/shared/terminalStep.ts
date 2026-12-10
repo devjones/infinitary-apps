@@ -14,25 +14,22 @@ export const TERMINAL_OUTPUT_LINES = 200;
 /** Characters of the run's output the step's thread keeps, from its end. */
 export const TERMINAL_OUTPUT_CHARS = 16_000;
 
+/** Unicode's default-ignorable characters, which a terminal or a card draws as nothing or not at all. */
+const INVISIBLE = /^\p{Default_Ignorable_Code_Point}$/u;
+
 /**
  * Why a character may not stand in a command, folder or title a terminal
  * prints, or undefined when it may: one that moves the cursor, hides text
  * or reorders it would let the terminal show something other than what runs.
  * Newline and tab stay in a command; nothing else below space, DEL, the C1
- * controls, zero-width marks, the byte-order mark and the direction marks.
+ * controls, the direction marks, every default-ignorable character (zero-width
+ * marks, the byte-order mark, the soft hyphen, fillers, variation selectors
+ * and tag characters among them) and a lone surrogate.
  */
 export function refusedCharacter(code: number, allowLines: boolean): string | undefined {
   if ((code === 0x0a || code === 0x09) && allowLines) return undefined;
   if (code < 0x20 || code === 0x7f || (code >= 0x80 && code <= 0x9f)) return "a control character"; // i18n-exempt: a refusal served to the model stays English
-  if (
-    code === 0x200b ||
-    code === 0x200c ||
-    code === 0x200d ||
-    code === 0x2060 ||
-    code === 0xfeff ||
-    code === 0x180e
-  )
-    return "a zero-width character";
+  // The direction marks are default-ignorable too; they are named for what they do.
   if (
     code === 0x200e ||
     code === 0x200f ||
@@ -42,6 +39,7 @@ export function refusedCharacter(code: number, allowLines: boolean): string | un
   )
     return "a direction-changing character";
   if (code >= 0xd800 && code <= 0xdfff) return "a lone surrogate"; // i18n-exempt: a refusal served to the model stays English
+  if (INVISIBLE.test(String.fromCodePoint(code))) return "an invisible character"; // i18n-exempt: a refusal served to the model stays English
   return undefined;
 }
 
@@ -79,7 +77,7 @@ function refuseCharacters(
   ctx.addIssue({
     code: "custom",
     path,
-    message: `character ${found.position} (${hex(found.code)}) is ${found.why}; ${allowLines ? "a command may hold newlines and tabs, but no other control, zero-width or direction-changing character" : "it may hold no control, zero-width or direction-changing character"}, so the terminal shows exactly what runs`,
+    message: `character ${found.position} (${hex(found.code)}) is ${found.why}; ${allowLines ? "a command may hold newlines and tabs, but no other control, invisible or direction-changing character" : "it may hold no control, invisible or direction-changing character"}, so the terminal shows exactly what runs`,
   });
 }
 

@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
 import { outputTail, type TerminalStepResult, type TerminalStepRun } from "@shared/terminalStep";
+import { getWorkDisplay } from "../helper/workDisplay";
 import { hostEnv } from "../hostEnv";
 import { posixWrapper, powershellWrapper, readStatus, type WrapperWords } from "./wrapper";
 
@@ -40,7 +41,8 @@ export type OpenCommand = { program: string; args: string[] };
  * file; Linux starts `$TERMINAL` or the first terminal it finds while a
  * display is there; a Windows PC opens PowerShell in Windows Terminal, or in
  * a console window of its own when Windows Terminal is missing. Undefined:
- * no terminal here.
+ * no terminal here (`terminalEnv` has already left out the work mode's own
+ * display, where a terminal would wait unseen).
  */
 export function openCommand(
   file: string,
@@ -76,6 +78,17 @@ export function openCommand(
     if (program) return { program, args: args(program) };
   }
   return undefined;
+}
+
+/**
+ * The environment a person's terminal opens with: the work mode's own
+ * display and its key file are the app's, so a terminal never draws there;
+ * the person's session display, when there is one, stays.
+ */
+export function terminalEnv(env: NodeJS.ProcessEnv, workDisplay?: string): NodeJS.ProcessEnv {
+  if (!workDisplay || env.DISPLAY !== workDisplay) return env;
+  const { DISPLAY: _display, XAUTHORITY: _xauthority, ...rest } = env;
+  return rest;
 }
 
 /** The first `name` on PATH, or `name` itself when it is already a path to a program. */
@@ -114,7 +127,7 @@ export async function runInTerminal(
   run: TerminalStepRun,
   options: OpenerOptions,
 ): Promise<TerminalStepResult> {
-  const env = hostEnv();
+  const env = terminalEnv(hostEnv(), getWorkDisplay());
   const dir = await mkdtemp(join(tmpdir(), "infinitary-step-"));
   try {
     await chmod(dir, 0o700);
@@ -174,20 +187,51 @@ async function waitForResult(dir: string, options: OpenerOptions): Promise<Termi
   const deadline = Date.now() + (options.waitMs ?? DAY_MS);
   const poll = options.pollMs ?? 1_000;
   while (Date.now() < deadline && !options.signal?.aborted) {
-    const text = await readFile(join(dir, "status"), "utf8").catch(() => undefined);
-    if (text !== undefined) {
-      const status = readStatus(text);
-      if (!status || status.status === "unknown") return { status: "unknown" };
-      if (status.status === "not-run")
-        return {
-          status: "not-run",
-          reason: status.reason as Extract<TerminalStepResult, { status: "not-run" }>["reason"],
-          ...(status.head ? { head: status.head } : {}),
-        };
-      const output = await readFile(join(dir, "output"), "utf8").catch(() => "");
-      return { status: "ran", exit: status.exit, output: outputTail(output) };
+    const result = await readResult(dir);
+    if (result) return result;
+    if (await ended(dir)) {
+      // The wrapper may have written its word just before it ended.
+      const late = await readResult(dir);
+      if (late) return late;
+      return existsSync(join(dir, "running"))
+        ? { status: "unknown" }
+        : { status: "not-run", reason: "closed" };
     }
     await new Promise((resolve) => setTimeout(resolve, poll));
   }
   return { status: "unknown" };
+}
+
+/** What the wrapper wrote to `status`, or undefined before it wrote anything. */
+async function readResult(dir: string): Promise<TerminalStepResult | undefined> {
+  const text = await readFile(join(dir, "status"), "utf8").catch(() => undefined);
+  if (text === undefined) return undefined;
+  const status = readStatus(text);
+  if (!status || status.status === "unknown") return { status: "unknown" };
+  if (status.status === "not-run")
+    return {
+      status: "not-run",
+      reason: status.reason as Extract<TerminalStepResult, { status: "not-run" }>["reason"],
+      ...(status.head ? { head: status.head } : {}),
+    };
+  const output = await readFile(join(dir, "output"), "utf8").catch(() => "");
+  return { status: "ran", exit: status.exit, output: outputTail(output) };
+}
+
+/**
+ * Whether the wrapper's own process, named in `pid`, has ended: a terminal
+ * killed, or a window closed with no hang-up signal, writes no word of its
+ * own. False while the wrapper has not started yet.
+ */
+async function ended(dir: string): Promise<boolean> {
+  const text = await readFile(join(dir, "pid"), "utf8").catch(() => undefined);
+  const pid = text === undefined ? Number.NaN : Number(text.trim());
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return false;
+  } catch (error) {
+    // EPERM: the process is there but belongs to someone else.
+    return (error as NodeJS.ErrnoException).code === "ESRCH";
+  }
 }

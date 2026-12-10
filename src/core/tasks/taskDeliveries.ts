@@ -1659,11 +1659,12 @@ export class TaskDeliveries {
     return next;
   }
 
-  /** "blocked" sends a shown step back to waiting for work it needs; the sweep shows it again. */
-  deferCaptainAction(id: string, state: "deferred" | "blocked" = "deferred"): void {
+  /** "blocked" waits for work it needs; `opened` marks a Run in Terminal still out. */
+  deferCaptainAction(id: string, to?: Pick<CaptainAction, "state" | "opened">): void {
     const action = this.tasks.get(id)?.delivery?.captainAction;
     if (!action || this.tasks.get(id)?.status !== "open") return;
-    this.writer.writeDeliveryRecords(id, { captainAction: { ...action, state } });
+    const { opened: _out, ...kept } = action;
+    this.writer.writeDeliveryRecords(id, { captainAction: { ...kept, state: "deferred", ...to } });
   }
 
   /** Only the captain's button, a fresh typed observation or their terminal's exit 0 finish this. */

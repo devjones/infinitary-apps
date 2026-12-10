@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { hostEnv } from "../hostEnv";
-import { posixWrapper, type WrapperWords } from "./wrapper";
+import { posixWrapper, powershellQuote, powershellWrapper, type WrapperWords } from "./wrapper";
 
 // The #399 plan's two rules for a step that runs in the captain's terminal
 // (docs/required-actions.md, "A step that runs in your terminal"): what the
@@ -208,5 +208,69 @@ describe.skipIf(process.platform === "win32")("a terminal step's wrapper", () =>
     });
     expect(readFileSync(join(root, "status"), "utf8")).toBe("ran 3\n");
     expect(readFileSync(join(root, "output"), "utf8")).toBe("first\nsecond\n");
+  });
+});
+
+// Review finding F1: Windows PowerShell 5.1 reads a script with no byte-order
+// mark in the system's code page and keeps Tee-Object's file as UTF-16, so
+// words outside ASCII showed and ran as other text. Each case runs the
+// shipped PowerShell wrapper under the real powershell.exe; its command
+// prints its own text, so what ran comes back as what it printed.
+const WINDOWS_PIECES = [
+  "Привет, мир",
+  "Tiếng Việt có dấu",
+  "中文字符",
+  "日本語のテキスト",
+  "한국어",
+  "‘curly’",
+  "“double”",
+  "'",
+  "$HOME",
+  "$(1+1)",
+  "`n",
+  "%PATH%",
+  "é",
+  "🙂",
+  " ",
+  "x",
+];
+
+function windowsText(next: () => number): string {
+  const parts = 1 + Math.floor(next() * 6);
+  let text = "";
+  for (let index = 0; index < parts; index++)
+    text += WINDOWS_PIECES[Math.floor(next() * WINDOWS_PIECES.length)];
+  return text.trim() === "" ? `x${text}` : text;
+}
+
+const WINDOWS_CASES = 12;
+
+describe.runIf(process.platform === "win32")("a terminal step's PowerShell wrapper", () => {
+  it("shows the command as it is and runs exactly what it showed, after Return", {
+    timeout: 240_000,
+  }, () => {
+    const next = random(SEED);
+    for (let index = 0; index < WINDOWS_CASES; index++) {
+      const text = windowsText(next);
+      const command = `Write-Output ${powershellQuote(text)}`;
+      const root = scratchDir("infinitary-terminal-step-");
+      const wrapper = join(root, "step.ps1");
+      writeFileSync(wrapper, powershellWrapper({ dir: root, command, words: WORDS }));
+      const result = spawnSync(
+        "powershell.exe",
+        ["-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", wrapper],
+        { input: "\r\n", env: hostEnv(), encoding: "utf8" },
+      );
+      const stdout = result.stdout.replaceAll("\r\n", "\n");
+      const lead = `\n${WORDS.command}\n\n`;
+      const start = stdout.indexOf(lead);
+      const end = stdout.lastIndexOf(`\n\n${WORDS.press} `);
+      const label = `case ${index}: ${JSON.stringify(text)}\n${stdout}\n${result.stderr}`;
+      expect(start >= 0 && end >= 0 ? stdout.slice(start + lead.length, end) : "", label).toBe(
+        command,
+      );
+      expect(readFileSync(join(root, "status"), "utf8"), label).toBe("ran 0\n");
+      expect(readFileSync(join(root, "output"), "utf8"), label).toBe(`${text}\n`);
+    }
   });
 });

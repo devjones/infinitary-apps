@@ -86,14 +86,14 @@ The served fleet-work text tells the crew to seek a way without administrator ri
 
 A required action may carry `terminal` (`requiredActionTerminalSchema`, `src/shared/terminalStep.ts`):
 
-- `command`: the exact text to run, newlines and tabs allowed, at most 4,000 characters.
-- `on`: the ids of the computers where it may open, at most eight: `this-mac` for the first mate's own computer and a paired computer that runs work by its device id.
+- `command`: the exact text to run, newlines and tabs allowed.
+- `on`: the ids of the computers where it may open: `this-mac` for the first mate's own computer and a paired computer that runs work by its device id.
   A phone is never one.
 - `folder`: optional, an absolute folder it runs in.
 - `version`: optional, the full commit the folder must be at; it needs `folder`.
 
 Its completion can be `{ kind: "terminal" }`, which the command's exit status 0 completes; a step with manual completion and a `terminal` keeps its own completion button and offers Run in Terminal beside it.
-The declaration check refuses, naming the character's position and code, any control character other than newline and tab, any zero-width or direction-changing character and any lone surrogate in the command, and the same, newline and tab included, in the folder: such a character would let a terminal show something other than what runs.
+The declaration check refuses, naming the character's position and code, any control character other than newline and tab, any direction-changing or other invisible (Unicode default-ignorable) character and any lone surrogate in the command, and the same, newline and tab included, in the folder: such a character would let a terminal show something other than what runs.
 It also refuses a relative folder, a version without a folder or that is not a full commit id, a computer named twice, completion `terminal` without a `terminal`, and a computer id the first mate's device list does not hold, listing every id it does with its name (`TaskDeliveries.validateRequiredActions`).
 A correction of a step's words never changes its `terminal`, and two filings of one shared step must declare the same one.
 
@@ -110,8 +110,8 @@ Run in Terminal shows only in a window in front of a computer the step names (`t
 | Infinitary's window on a named computer, or a view on the first mate's Mac when `this-mac` is named | Run in Terminal, the command and Copy | The terminal opens where the captain sits. |
 | A window on another computer | The command, Copy, and the computers where Run in Terminal opens it | A terminal opened elsewhere would wait where nobody sees it. |
 | A phone | The command, Copy, and where to press | A phone runs no terminal step. |
-| A window from an Infinitary before this change | The command as the last instruction, with I ran it | It cannot read the step's `terminal` (`src/shared/contract-changes/terminal-step.md`). |
-| A named computer with no display, or no terminal the app can find | Copy, after a host line says no terminal opened | Nothing can show the command there. |
+| A window from an Infinitary before this change | The command and Copy, with no Run in Terminal; a step with completion `terminal` offers no completing button there and completes from an updated window | It cannot read the step's `terminal` (`src/shared/contract-changes/terminal-step.md`). |
+| A named computer with no display, only a computer that runs work's own display, or no terminal the app can find | Copy, after a host line says no terminal opened | Nothing can show the command there. |
 
 The press is checked again before the card closes (`TerminalSteps.check`): the step must be the generation the card shows, the window must stand in front of one of its computers (`askedInFrontOf`, the same check the file change service's restart uses), and a computer that runs work must list the change; otherwise the card stays up and says where to press, or to update that computer.
 
@@ -121,9 +121,10 @@ The home opens the step itself when `this-mac` was pressed, and sends a computer
 The opener writes a fixed wrapper, the command embedded as data, into a fresh private folder only the person can read, and hands it to the system's own opener, with no Apple Events, typed keys or administrator prompt of its own (`runInTerminal`, `src/core/terminalStep/opener.ts`):
 
 - A Mac opens the `.command` file through `/usr/bin/open`, which LaunchServices hands to the person's terminal for that kind of file.
-- A Linux computer with a display starts `$TERMINAL`, then the first of `x-terminal-emulator`, `gnome-terminal`, `konsole`, `xfce4-terminal`, `kitty`, `alacritty` and `xterm` it finds.
+- A Linux computer with a display of the person's own starts `$TERMINAL`, then the first of `x-terminal-emulator`, `gnome-terminal`, `konsole`, `xfce4-terminal`, `kitty`, `alacritty` and `xterm` it finds.
 - A Windows PC opens the PowerShell wrapper in Windows Terminal, or in a console window of its own when Windows Terminal is missing.
   A command that needs elevation carries it in its own text, such as `Start-Process -Verb RunAs`.
+  The wrapper starts with a UTF-8 byte-order mark, sets its console to UTF-8 and appends the output as UTF-8, since Windows PowerShell 5.1 reads a script without the mark in the system's code page.
 
 The wrapper is one function called on its last line, so the shell has read all of it before anything runs (`posixWrapper`, `powershellWrapper`).
 It prints the step's title, folder and version, refuses a folder that is missing, at another commit or with uncommitted edits before asking anything, prints the command and runs exactly that text in the person's login shell only after Return.
@@ -131,7 +132,8 @@ End of input, a closed window or anything typed before Return runs nothing.
 The thread hears that it opened, then how it ended: the exit status and the last 200 lines of output, or why nothing ran; the private folder goes once the result is read.
 Exit 0 completes a step with completion `terminal`, as "Ran in your terminal" (`TaskDeliveries.completeCaptainAction`).
 Any other outcome offers the step again, as It failed does; a non-zero exit and a folder that was not ready also wake the first mate once with the outcome (the `terminal-step` wake), while the captain's own no, a closed window or typed text, wakes no one.
-A result that never comes back leaves the step waiting.
+A terminal that ends with no word of its own, such as a killed one or a window closed without a hang-up signal, reads as a closed window before Return and as unknown once the command started; the wrapper's process number and a mark it leaves before the command tell the two apart.
+A run whose result can no longer arrive, because the app restarted while it waited, is offered again at the next start with an unknown outcome.
 
 ## Confirmation and deferral
 

@@ -211307,14 +211307,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   ]);
   const deviceMakeSchema = _enum(["link", "command", "user-command"]);
   const TERMINAL_OUTPUT_CHARS = 16e3;
+  const INVISIBLE = new RegExp("^\\p{Default_Ignorable_Code_Point}$", "u");
   function refusedCharacter(code, allowLines) {
     if ((code === 10 || code === 9) && allowLines) return void 0;
     if (code < 32 || code === 127 || code >= 128 && code <= 159) return "a control character";
-    if (code === 8203 || code === 8204 || code === 8205 || code === 8288 || code === 65279 || code === 6158)
-      return "a zero-width character";
     if (code === 8206 || code === 8207 || code === 1564 || code >= 8234 && code <= 8238 || code >= 8294 && code <= 8297)
       return "a direction-changing character";
     if (code >= 55296 && code <= 57343) return "a lone surrogate";
+    if (INVISIBLE.test(String.fromCodePoint(code))) return "an invisible character";
     return void 0;
   }
   function firstRefusedCharacter(text, allowLines) {
@@ -211338,7 +211338,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     ctx.addIssue({
       code: "custom",
       path,
-      message: `character ${found.position} (${hex(found.code)}) is ${found.why}; ${allowLines ? "a command may hold newlines and tabs, but no other control, zero-width or direction-changing character" : "it may hold no control, zero-width or direction-changing character"}, so the terminal shows exactly what runs`
+      message: `character ${found.position} (${hex(found.code)}) is ${found.why}; ${allowLines ? "a command may hold newlines and tabs, but no other control, invisible or direction-changing character" : "it may hold no control, invisible or direction-changing character"}, so the terminal shows exactly what runs`
     });
   }
   const computerId = string().min(1).max(128);
@@ -211886,7 +211886,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     completedAt: number().optional(),
     cancelledReason: string().optional(),
     /** A terminal step the captain ran: which run exited 0, and on which computer. */
-    ran: object({ runId: string(), computer: string() }).optional()
+    ran: object({ runId: string(), computer: string() }).optional(),
+    /**
+     * A Run in Terminal whose result the home still waits for. One left at a
+     * start can no longer arrive, so that start offers the step again.
+     */
+    opened: object({ runId: string(), computer: string() }).optional()
   });
   const requiredActionStatusSchema = object({
     cardId: string(),

@@ -66,7 +66,7 @@ export class CardRequiredActions {
     const action = this.host.tasks.get(taskId)?.delivery?.captainAction;
     if (!action || !this.cards.has(action.cardId)) return;
     if (this.host.tasks.delivery.captainActionReady(taskId)) return;
-    this.host.tasks.delivery.deferCaptainAction(taskId, "blocked");
+    this.host.tasks.delivery.deferCaptainAction(taskId, { state: "blocked" });
     this.seams.takeDown(action.cardId, "waiting-on-work-it-needs");
   }
 

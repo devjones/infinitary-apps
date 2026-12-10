@@ -62,6 +62,8 @@ export function startTerminalSteps({
     ready: (id) => tasks.delivery.captainActionReady(id),
     complete: (id, generation, ran) =>
       tasks.delivery.completeCaptainAction(id, generation, "ran", ran),
+    opened: (id, run) =>
+      tasks.delivery.deferCaptainAction(id, run ? { state: "deferred", opened: run } : undefined),
     offerAgain: (id) => {
       supervisor.cards.presentRequiredAction(id);
     },
@@ -83,5 +85,7 @@ export function startTerminalSteps({
     tell,
   });
   supervisor.hostOps.setTerminalSteps(steps);
+  for (const task of tasks.listOpen())
+    if (task.delivery?.captainAction?.opened) steps.lost(task.id);
   return steps;
 }

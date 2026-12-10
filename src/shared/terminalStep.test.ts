@@ -34,14 +34,30 @@ describe("a terminal step's declaration", () => {
   });
 
   it.each([
-    ["a zero-width space", "sudo\u200b rm", 5, "U+200B", "zero-width"],
-    ["a right-to-left override", "echo \u202esafe", 6, "U+202E", "direction-changing"],
-    ["an escape", "echo \u001b[2Jhi", 6, "U+001B", "control"],
-    ["a carriage return", "echo hi\rrm -rf ~", 8, "U+000D", "control"],
-    ["a byte-order mark after an emoji", "🙂\ufeffecho", 2, "U+FEFF", "zero-width"],
+    ["a zero-width space", "sudo\u200b rm", 5, "U+200B", "an invisible"],
+    ["a right-to-left override", "echo \u202esafe", 6, "U+202E", "a direction-changing"],
+    ["an escape", "echo \u001b[2Jhi", 6, "U+001B", "a control"],
+    ["a carriage return", "echo hi\rrm -rf ~", 8, "U+000D", "a control"],
+    ["a byte-order mark after an emoji", "🙂\ufeffecho", 2, "U+FEFF", "an invisible"],
+    // Review finding F6: every default-ignorable range, one character each.
+    ["a soft hyphen", "rm -\u00adrf", 5, "U+00AD", "an invisible"],
+    ["a combining grapheme joiner", "echo \u034fx", 6, "U+034F", "an invisible"],
+    ["a Hangul choseong filler", "echo \u115fx", 6, "U+115F", "an invisible"],
+    ["a Hangul jungseong filler", "echo \u1160x", 6, "U+1160", "an invisible"],
+    ["a Khmer inherent vowel", "echo \u17b4x", 6, "U+17B4", "an invisible"],
+    ["a Mongolian variation selector", "echo \u180bx", 6, "U+180B", "an invisible"],
+    ["an invisible function application", "echo \u2061x", 6, "U+2061", "an invisible"],
+    ["a deprecated format character", "echo \u206ax", 6, "U+206A", "an invisible"],
+    ["a Hangul filler", "echo \u3164x", 6, "U+3164", "an invisible"],
+    ["a variation selector", "echo \ufe0fx", 6, "U+FE0F", "an invisible"],
+    ["a halfwidth Hangul filler", "echo \uffa0x", 6, "U+FFA0", "an invisible"],
+    ["a shorthand format control", "echo \u{1bca0}x", 6, "U+1BCA0", "an invisible"],
+    ["a musical symbol format character", "echo \u{1d173}x", 6, "U+1D173", "an invisible"],
+    ["a tag character", "echo \u{e0041}x", 6, "U+E0041", "an invisible"],
+    ["a supplementary variation selector", "echo \u{e0100}x", 6, "U+E0100", "an invisible"],
   ])("refuses %s in the command by its position", (_name, command, position, code, kind) => {
     const [message] = refusal({ command, on: ["this-mac"] });
-    expect(message).toContain(`character ${position} (${code}) is a ${kind}`);
+    expect(message).toContain(`character ${position} (${code}) is ${kind} character`);
   });
 
   it("refuses a newline in the folder, a relative folder, and a version without a folder or not a full commit", () => {

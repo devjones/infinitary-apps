@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { openCommand } from "./opener";
+import { openCommand, terminalEnv } from "./opener";
 
 // The #399 plan's openers (docs/required-actions.md, "Opening it"): each
 // system's own file opener or terminal, or none, so the card keeps Copy.
@@ -55,5 +55,24 @@ describe("the terminal a step opens in", () => {
       args: powershell,
     });
     expect(openCommand(script, "win32", {}, found())).toBeUndefined();
+  });
+
+  // Review finding F2: in work mode the app's own Xvfb is DISPLAY, and a
+  // terminal opened there would wait where nobody sees it.
+  it("never opens a terminal on the work mode's own display", () => {
+    const work = { DISPLAY: ":99", XAUTHORITY: "/run/infinitary/xauth", PATH: "/usr/bin" };
+    const env = terminalEnv(work, ":99");
+    expect(env).toEqual({ PATH: "/usr/bin" });
+    expect(openCommand(FILE, "linux", env, found("xterm"))).toBeUndefined();
+  });
+
+  it("keeps the person's own session display", () => {
+    const session = { DISPLAY: ":0", XAUTHORITY: "/home/sam/.Xauthority" };
+    expect(terminalEnv(session, ":99")).toBe(session);
+    expect(terminalEnv(session, undefined)).toBe(session);
+    expect(openCommand(FILE, "linux", terminalEnv(session, ":99"), found("xterm"))).toEqual({
+      program: "/usr/bin/xterm",
+      args: ["-e", "/bin/sh", FILE],
+    });
   });
 });

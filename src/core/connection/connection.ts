@@ -987,10 +987,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           client.cardReads.fileKinds || !carriesFileKinds(channel) ? read : withoutFileKinds(read);
         reply({
           ok: true,
-          value:
-            client.role === "view" && carriesTerminalStep(JSON.stringify(kinds) ?? "")
-              ? terminalStepFor(kinds, terminalReadsOf(client))
-              : kinds,
+          value: client.role === "view" ? terminalStepFor(kinds, terminalReadsOf(client)) : kinds,
         });
       } catch (error) {
         reply({ ok: false, error: error instanceof Error ? error.message : String(error) });

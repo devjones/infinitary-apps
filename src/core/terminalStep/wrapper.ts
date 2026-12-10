@@ -73,7 +73,9 @@ export function shellQuote(text: string): string {
  * the first one runs and reads none after it. Only an empty line, the
  * person's Return, runs the command; end of input, other text or a closed
  * window runs nothing. The result goes to `status` in the private folder by
- * a rename, so the app never reads half of it.
+ * a rename, so the app never reads half of it. `pid` and `running` let the
+ * app tell a terminal that ended with no word (killed, or its window gone
+ * with no hang-up signal) before the command from one that ended while it ran.
  */
 export function posixWrapper(input: WrapperInput): string {
   refuseUnprintable(input);
@@ -103,6 +105,7 @@ export function posixWrapper(input: WrapperInput): string {
     `  finish() { printf '%s\\n' "$1" > "$dir/status.tmp" && mv -f "$dir/status.tmp" "$dir/status"; }`,
     `  close_prompt() { printf '\\n%s' "$w_close"; IFS= read -r _ || true; }`,
     `  trap 'finish "not-run closed"; exit 129' HUP`,
+    `  printf '%s\\n' "$$" > "$dir/pid"`,
     `  printf '\\n%s\\n' "$w_from"`,
     `  if [ -n "$folder" ]; then`,
     `    printf '%s\\n' "$w_folder"`,
@@ -122,6 +125,7 @@ export function posixWrapper(input: WrapperInput): string {
     `  if [ -n "$answer" ]; then printf '%s\\n' "$w_not_run"; finish "not-run declined"; close_prompt; return; fi`,
     // A window closed while the command runs leaves its outcome unknown, never a guess.
     `  trap 'finish unknown; exit 129' HUP`,
+    `  : > "$dir/running"`,
     `  shell_path=\${SHELL:-/bin/sh}`,
     `  { "$shell_path" -l -c "$command"; printf '%s\\n' "$?" > "$dir/exit"; } 2>&1 | tee "$dir/output"`,
     `  code=$(cat "$dir/exit" 2>/dev/null) || code=""`,
@@ -146,7 +150,12 @@ export function powershellQuote(text: string): string {
  * The wrapper a Windows PC's PowerShell runs. PowerShell reads a whole
  * script before running any of it. The command goes to a fresh PowerShell of
  * the same kind as one encoded argument, so Windows' argument quoting never
- * touches its text; its elevation, if any, is its own.
+ * touches its text; its elevation, if any, is its own. Windows PowerShell 5.1
+ * reads a script with no byte-order mark in the system's code page, and its
+ * console and `Tee-Object` speak that page or UTF-16, so the script starts
+ * with a UTF-8 mark, the console speaks UTF-8, and each output line is
+ * appended as UTF-8 by hand: any other text would show or keep one command
+ * and run another.
  */
 export function powershellWrapper(input: WrapperInput): string {
   refuseUnprintable(input);
@@ -155,8 +164,9 @@ export function powershellWrapper(input: WrapperInput): string {
   const line = (name: string, text: string | undefined) =>
     `  $${name} = ${q(text === undefined ? "" : printable(text))}`;
   // i18n-exempt: PowerShell code; every word a person reads comes from `words`.
-  return [
+  const lines = [
     "function Invoke-InfinitaryStep {",
+    "  [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false",
     `  $dir = ${q(input.dir)}`,
     `  $command = ${q(input.command)}`,
     `  $folder = ${q(input.folder ?? "")}`,
@@ -176,6 +186,7 @@ export function powershellWrapper(input: WrapperInput): string {
     `    [IO.File]::WriteAllText((Join-Path $dir 'status.tmp'), "$text\`n")`,
     `    Move-Item -LiteralPath (Join-Path $dir 'status.tmp') -Destination (Join-Path $dir 'status') -Force`,
     "  }",
+    "  [IO.File]::WriteAllText((Join-Path $dir 'pid'), \"$PID\")",
     "  function Close-Prompt { Write-Host ''; Write-Host -NoNewline $wClose; [void][Console]::ReadLine() }",
     "  Write-Host ''",
     "  Write-Host $wFrom",
@@ -200,9 +211,11 @@ export function powershellWrapper(input: WrapperInput): string {
     "  $answer = [Console]::ReadLine()",
     "  if ($null -eq $answer) { Finish 'not-run closed'; return }",
     "  if ($answer -ne '') { Write-Host $wNotRun; Finish 'not-run declined'; Close-Prompt; return }",
+    "  $output = Join-Path $dir 'output'",
+    "  [IO.File]::WriteAllText((Join-Path $dir 'running'), '')",
     "  $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($command))",
     "  $shell = (Get-Process -Id $PID).Path",
-    "  & $shell -NoLogo -EncodedCommand $encoded 2>&1 | Tee-Object -FilePath (Join-Path $dir 'output')",
+    `  & $shell -NoLogo -EncodedCommand $encoded 2>&1 | ForEach-Object { $line = "$_"; Write-Host $line; [IO.File]::AppendAllText($output, "$line\`n") }`,
     "  $code = $LASTEXITCODE",
     '  Finish "ran $code"',
     "  Write-Host ''",
@@ -211,7 +224,8 @@ export function powershellWrapper(input: WrapperInput): string {
     "}",
     "Invoke-InfinitaryStep; exit 0",
     "",
-  ].join("\r\n");
+  ];
+  return `\uFEFF${lines.join("\r\n")}`;
 }
 
 /** What a wrapper's `status` file says, or undefined for text no wrapper writes. */

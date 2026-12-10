@@ -1,6 +1,6 @@
 import { TERMINAL_STEP_OP } from "@shared/terminalStep";
 import { describe, expect, it } from "vitest";
-import { terminalStepFor } from "./terminalStepCompatibility";
+import { carriesTerminalStep, terminalStepFor } from "./terminalStepCompatibility";
 
 // The #399 plan (docs/required-actions.md, "A step that runs in your
 // terminal"; src/shared/contract-changes/terminal-step.md): Run in Terminal
@@ -65,5 +65,30 @@ describe("a terminal step as each window reads it", () => {
     expect(terminalStepFor({ captainAction }, { reads: false, here: [] })).toEqual({
       captainAction: { requirements: [], state: "confirmed" },
     });
+  });
+
+  it("drops a run still out from a captain action for a window from before the change", () => {
+    const captainAction = {
+      requirements: [],
+      state: "deferred",
+      opened: { runId: "r", computer: "dev-1" },
+    };
+    const frame = JSON.stringify({ captainAction });
+    expect(carriesTerminalStep(frame)).toBe(true);
+    expect(terminalStepFor(JSON.parse(frame), { reads: false, here: [] })).toEqual({
+      captainAction: { requirements: [], state: "deferred" },
+    });
+  });
+
+  // Review finding F8: a reply with no terminal step is neither copied nor serialized.
+  it("hands back a reply with no terminal step as the same object", () => {
+    const board = { tasks: [{ key: "INF-1", title: "Open a terminal window", status: "open" }] };
+    expect(terminalStepFor(board, { reads: false, here: [] })).toBe(board);
+    expect(terminalStepFor(cards, { reads: true, here: ["dev-1"] })).toBe(cards);
+  });
+
+  it("reads a frame as carrying a step only by its fields, never by the word terminal in prose", () => {
+    expect(carriesTerminalStep(JSON.stringify({ text: 'Open "terminal" and run it' }))).toBe(false);
+    expect(carriesTerminalStep(JSON.stringify(cards))).toBe(true);
   });
 });

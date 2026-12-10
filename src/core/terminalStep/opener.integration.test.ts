@@ -24,6 +24,34 @@ function opener(answer: string | undefined): { program: string; record: string }
   return { program, record };
 }
 
+/**
+ * A stand-in terminal whose input stays open after `typed`, so the wrapper
+ * waits as it would in a window, until the test ends its process.
+ */
+function heldOpener(typed: string): { program: string; record: string } {
+  const root = scratchDir("infinitary-terminal-opener-");
+  const record = join(root, "opened");
+  const program = join(root, "open");
+  writeFileSync(
+    program,
+    `#!/bin/sh\nprintf '%s' "$1" > '${record}'\n( { printf '${typed}'; sleep 5; } | SHELL=/bin/sh /bin/sh "$1" > /dev/null 2>&1 & )\n`,
+    { mode: 0o700 },
+  );
+  return { program, record };
+}
+
+/** Ends the wrapper's process with no word of its own, once `mark` is in its folder. */
+async function killWrapper(record: string, mark: "pid" | "running"): Promise<void> {
+  for (;;) {
+    const wrapper = existsSync(record) ? readFileSync(record, "utf8") : undefined;
+    if (wrapper && existsSync(join(dirname(wrapper), mark))) {
+      process.kill(Number(readFileSync(join(dirname(wrapper), "pid"), "utf8")), "SIGKILL");
+      return;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+}
+
 const RUN = {
   runId: "run-1",
   task: "task-1",
@@ -66,5 +94,24 @@ describe.skipIf(process.platform === "win32")("opening a step in a terminal", ()
     ).toEqual({
       status: "no-terminal",
     });
+  });
+
+  // Review finding F3: a terminal that ends with no word of its own, such as a
+  // killed one, must not leave the step waiting a day for a result.
+  it("hears that nothing ran when the terminal ended before Return with no word", async () => {
+    const { program, record } = heldOpener("");
+    const result = runInTerminal(RUN, { platform: process.platform, standIn: program, pollMs: 50 });
+    await killWrapper(record, "pid");
+    expect(await result).toEqual({ status: "not-run", reason: "closed" });
+  });
+
+  it("calls the outcome unknown when the terminal ended while the command ran", async () => {
+    const { program, record } = heldOpener("\\n");
+    const result = runInTerminal(
+      { ...RUN, command: "sleep 3" },
+      { platform: process.platform, standIn: program, pollMs: 50 },
+    );
+    await killWrapper(record, "running");
+    expect(await result).toEqual({ status: "unknown" });
   });
 });
