@@ -49,10 +49,4 @@ class PhonePartsTest {
         assertTrue("Four emoji are 16 bytes", overLimit("😀".repeat(4), limit))
         assertFalse(overLimit("😀".repeat(3), limit))
     }
-
-    // A frame is weighed in UTF-8 bytes against the frame limit before it is sent, without encoding the frame.
-    @Test fun aFrameIsWeighedInUtf8Bytes() {
-        assertEquals(10, PhoneJson.utf8Bytes("aé€😀"))
-        assertEquals("A lone surrogate is written as one ?", 2, PhoneJson.utf8Bytes("a\uD83D"))
-    }
 }

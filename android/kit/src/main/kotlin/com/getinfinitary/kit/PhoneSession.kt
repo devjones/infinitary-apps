@@ -978,7 +978,7 @@ class PhoneSession(
         nextId += 1
         val id = nextId
         val text = PhoneJson.write(PhoneJson.obj("t" to JsonPrimitive("invoke"), "id" to JsonPrimitive(id), "channel" to JsonPrimitive(channel), "args" to JsonArray(args)))
-        if (PhoneJson.utf8Bytes(text) > minOf(PhoneContract.maxFrameBytes, PhoneSocket.MOST_BYTES)) throw PhoneError.Refused(PhoneMessages.`phoneComposerTooLong`())
+        if (overLimit(text, minOf(PhoneContract.maxFrameBytes, PhoneSocket.MOST_BYTES))) throw PhoneError.Refused(PhoneMessages.`phoneComposerTooLong`())
         return suspendCancellableCoroutine { continuation ->
             calls[id] = changes to continuation
             waitingSince[id] = now()

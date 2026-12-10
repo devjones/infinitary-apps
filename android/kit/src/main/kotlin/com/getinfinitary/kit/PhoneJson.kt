@@ -18,28 +18,6 @@ object PhoneJson {
 
     fun write(value: JsonElement): String = format.encodeToString(JsonElement.serializer(), value)
 
-    /**
-     * `text`'s length in UTF-8 bytes, counted without encoding it: a message's photo set makes a frame of tens of
-     * megabytes, and encoding it only to weigh it would hold another copy of up to three times its length at once.
-     * A lone surrogate counts one byte, as the encoder writes it as `?`.
-     */
-    fun utf8Bytes(text: String): Int {
-        var bytes = 0
-        var index = 0
-        while (index < text.length) {
-            val char = text[index]
-            bytes += when {
-                char.code < 0x80 -> 1
-                char.code < 0x800 -> 2
-                char.isHighSurrogate() && index + 1 < text.length && text[index + 1].isLowSurrogate() -> { index += 1; 4 }
-                char.isSurrogate() -> 1
-                else -> 3
-            }
-            index += 1
-        }
-        return bytes
-    }
-
     fun obj(vararg pairs: Pair<String, JsonElement?>): JsonObject =
         JsonObject(pairs.mapNotNull { (key, value) -> value?.let { key to it } }.toMap())
 
