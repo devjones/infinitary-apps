@@ -75,6 +75,15 @@
   "feedClaudeBypassWithheld": "سياسة Claude Code لا تترك لفرد الطاقم هذا تجاوز الأذونات ولا الوضع التلقائي، لذا لا يستطيع تشغيل الأوامر أو تعديل الملفات",
   "feedComputerControlOff": "لم يعد بإمكان {name} التحكم في نائب القبطان.{where}",
   "feedComputerControlOn": "يمكن لـ {name} التحكم في نائب القبطان الآن.{where}",
+  "feedComputerCopiesKept": {
+    "plural": "count",
+    "zero": "{name}: {count} مهمة مغلقة تحتفظ بنسخ عملها لأن عملها تعذّر حفظه أولًا: {titles}.",
+    "one": "{name}: مهمة مغلقة واحدة تحتفظ بنسخة عملها لأن عملها تعذّر حفظه أولًا: {titles}.",
+    "two": "{name}: مهمتان مغلقتان تحتفظان بنسختي عملهما لأن عملهما تعذّر حفظه أولًا: {titles}.",
+    "few": "{name}: {count} مهام مغلقة تحتفظ بنسخ عملها لأن عملها تعذّر حفظه أولًا: {titles}.",
+    "many": "{name}: {count} مهمة مغلقة تحتفظ بنسخ عملها لأن عملها تعذّر حفظه أولًا: {titles}.",
+    "other": "{name}: {count} مهمة مغلقة تحتفظ بنسخ عملها لأن عملها تعذّر حفظه أولًا: {titles}."
+  },
   "feedComputerJoinedControlOnly": "انضم {name}. يمكنه التحكم في نائب القبطان ولا يأخذ أي عمل. وتبقى مهام نائب القبطان ومحادثته على {computer}.",
   "feedComputerJoinedControlOnlyLocal": "انضم {name}. يمكنه التحكم في نائب القبطان ولا يأخذ أي عمل. وتبقى مهام نائب القبطان ومحادثته على {computer}. وصل إلى {computer} على هذه الشبكة.",
   "feedComputerJoinedControlOnlyPrivate": "انضم {name}. يمكنه التحكم في نائب القبطان ولا يأخذ أي عمل. وتبقى مهام نائب القبطان ومحادثته على {computer}. وصل إلى {computer} على شبكتك الخاصة.",

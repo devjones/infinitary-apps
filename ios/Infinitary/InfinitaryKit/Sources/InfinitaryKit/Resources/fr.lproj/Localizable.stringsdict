@@ -1209,6 +1209,24 @@
       <string>%3$@ : %2$@ a été fusionné avec %1$ld modifications, un commit chacune.</string>
     </dict>
   </dict>
+  <key>feedComputerCopiesKept</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%2$@ : %1$ld tâche fermée garde sa copie de travail, car son travail n’a pas pu être enregistré d’abord : %3$@.</string>
+      <key>many</key>
+      <string>%2$@ : %1$ld de tâches fermées gardent leurs copies de travail, car leur travail n’a pas pu être enregistré d’abord : %3$@.</string>
+      <key>other</key>
+      <string>%2$@ : %1$ld tâches fermées gardent leurs copies de travail, car leur travail n’a pas pu être enregistré d’abord : %3$@.</string>
+    </dict>
+  </dict>
   <key>feedRepairsCapped</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

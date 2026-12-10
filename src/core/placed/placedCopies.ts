@@ -9,8 +9,10 @@ import { computerForgeName } from "@shared/deviceSetup";
 import type { FmEvent } from "@shared/events";
 import { forgeOf } from "@shared/forge";
 import * as m from "@shared/i18n/messages.generated";
+import { said, saidLine } from "@shared/i18n/said";
 import type { AwayCopy } from "@shared/placement";
 import {
+  CHECKED_FILES_MAX_PER_ORDER,
   PLACED_COPY_CHUNK_BYTES,
   SOURCE_REF_FROM,
   type WorkingCopyBase,
@@ -19,8 +21,14 @@ import {
   workOrders,
 } from "@shared/work";
 import type { BundledRef, CheckedOut, ReadableRef, Unpushed } from "@shared/workCopies";
-import { type ComputerCopiesSide, retireCopy } from "../computers/copies";
-import { retireClosedCopy } from "../computers/copyClose";
+import {
+  type CheckedFile,
+  type ComputerCopiesSide,
+  copyShapeOf,
+  type FileCheck,
+  retireCopy,
+} from "../computers/copies";
+import { type ClosedCopy, retireClosedCopy } from "../computers/copyClose";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { ComputerBehindError, contractChange, listsChange } from "../connection/contractChanges";
 import { writePiece } from "../files/pieces";
@@ -118,6 +126,11 @@ export type PlacedCopiesOptions = {
   copyRecordThere: (deviceId: string, taskId: string) => Promise<void>;
   /** The tasks that computer holds a folder for, as it says now; absent, none are listed. */
   heldThere?: (deviceId: string) => Promise<string[]>;
+  /**
+   * The task's working copy folder there as that computer's roster names it,
+   * for a computer older than `working-copy-shape.md`, whose status names none.
+   */
+  copyFolder?: (deviceId: string, taskId: string) => string | undefined;
 };
 
 /** The most commits the home names as ones it has when it asks for a bundle. */
@@ -127,6 +140,8 @@ const HAVE_MAX = 64;
 const WORKING_COPY_UNPUSHED = contractChange("working-copy-unpushed");
 /** A placed start uses the project's working branch (`working-branch-prepare.md`). */
 const WORKING_BRANCH_PREPARE = contractChange("working-branch-prepare");
+/** A keep there saves always, a retire there discards, and files are checked there (`working-copy-shape.md`). */
+const WORKING_COPY_SHAPE = contractChange("working-copy-shape");
 
 export class PreparationUnknown extends Error {}
 export class PreparationFailed extends Error {}
@@ -145,6 +160,10 @@ export class PlacedCopies {
   private readonly retiredThere = new Set<string>();
   /** Leftover working copies the feed said stay there, by computer and task: said once. */
   private readonly saidLeftover = new Set<string>();
+  /** Closed tasks whose copy the feed said stays there at its close: said once. */
+  private readonly saidKept = new Set<string>();
+  /** Closed tasks whose kept copy a contact listed: listed once while this Mac runs, as its own are at boot. */
+  private readonly listedKept = new Set<string>();
 
   constructor(private readonly options: PlacedCopiesOptions) {}
 
@@ -652,27 +671,49 @@ export class PlacedCopies {
    * (`../computers/copies.ts`): each step an order there, and its kept work
    * brought here as a bundle. That computer checks the copy holds nothing
    * beyond the kept commit before it deletes it (`WorkingCopies.retire`).
-   * A keep there always answers what is unmerged now, so `keepAlways` has
-   * nothing to add.
+   * A computer older than `working-copy-shape.md` saves only what is
+   * unmerged, whatever `keepAlways` asks, names no folder, which the
+   * roster's then does, and cannot discard.
    */
   copiesOn(deviceId: string): ComputerCopiesSide {
+    const shaped = () =>
+      listsChange(this.options.devices.version(deviceId)?.changes, WORKING_COPY_SHAPE);
+    const status: ComputerCopiesSide["status"] = async (taskId) => {
+      const answer = await this.ask(deviceId, "inf:working-copy:status", [{ task: taskId }]);
+      if (!answer.present) return { present: false };
+      const folder =
+        answer.folder !== undefined
+          ? answer.folder
+          : (this.options.copyFolder?.(deviceId, taskId) ?? null);
+      return {
+        present: true,
+        dirty: answer.dirty,
+        unlandedCommits: answer.unlandedCommits,
+        folder,
+        ...(answer.leftoverBranch ? { leftoverBranch: answer.leftoverBranch } : {}),
+        ...(answer.origin !== undefined ? { origin: answer.origin } : {}),
+        ...(answer.checkedOut ? { branch: answer.checkedOut.branch } : {}),
+      };
+    };
     return {
       list: async () => (await this.options.heldThere?.(deviceId)) ?? [],
-      status: async (taskId) => {
-        const status = await this.ask(deviceId, "inf:working-copy:status", [{ task: taskId }]);
-        if (!status.present) return { present: false };
-        return {
-          present: true,
-          dirty: status.dirty,
-          unlandedCommits: status.unlandedCommits,
-          ...(status.origin !== undefined ? { origin: status.origin } : {}),
-          ...(status.checkedOut ? { branch: status.checkedOut.branch } : {}),
-        };
-      },
-      keep: async (taskId) =>
+      status,
+      shape: (taskId) =>
+        copyShapeOf(taskId, {
+          status,
+          closed: (id) => {
+            const record = this.options.tasks.get(id);
+            return record?.deviceId === deviceId && TaskService.isClosed(record);
+          },
+        }),
+      keep: async (taskId, options) =>
         (
           await this.ask(deviceId, "inf:working-copy:keep", [
-            { orderId: `keep:${taskId}`, task: taskId },
+            {
+              orderId: `keep:${taskId}`,
+              task: taskId,
+              ...(options?.keepAlways && shaped() ? { always: true as const } : {}),
+            },
           ])
         ).kept,
       take: async (taskId, kept, repoDir) => {
@@ -684,7 +725,50 @@ export class PlacedCopies {
           { orderId: `retire:${taskId}`, task: taskId, kept },
         ]);
       },
+      checkFiles: (taskId, files) => this.checkFiles(deviceId, taskId, files),
+      discard: async (taskId) => {
+        this.refuseDiscard(deviceId);
+        await this.ask(deviceId, "inf:working-copy:retire", [
+          { orderId: `discard:${taskId}`, task: taskId, kept: null, discard: true },
+        ]);
+      },
     };
+  }
+
+  /**
+   * File sources checked in the task's working copy there, in order: what a
+   * crewmate there reads of a kept source is its own copy's file, never this
+   * Mac's checkout. Undefined while that computer is out of reach or older
+   * than `working-copy-shape.md`.
+   */
+  async checkFiles(
+    deviceId: string,
+    taskId: string,
+    files: readonly CheckedFile[],
+  ): Promise<readonly FileCheck[] | undefined> {
+    if (
+      !this.options.devices.inReach(deviceId) ||
+      !listsChange(this.options.devices.version(deviceId)?.changes, WORKING_COPY_SHAPE)
+    )
+      return undefined;
+    const checks: FileCheck[] = [];
+    for (let at = 0; at < files.length; at += CHECKED_FILES_MAX_PER_ORDER) {
+      const sent = files.slice(at, at + CHECKED_FILES_MAX_PER_ORDER);
+      const answer = await this.ask(deviceId, "inf:working-copy:check-files", [
+        {
+          task: taskId,
+          files: sent.map(({ path, fileDigest, commit, dirty }) => ({
+            path,
+            fileDigest,
+            commit,
+            dirty,
+          })),
+        },
+      ]);
+      if (answer.checks.length !== sent.length) return undefined;
+      checks.push(...answer.checks);
+    }
+    return checks;
   }
 
   private sendsCheckedOut(deviceId: string): boolean {
@@ -695,44 +779,146 @@ export class PlacedCopies {
    * A closed task's working copy there goes, once its work is here: that
    * computer saves what never merged as one commit on the task's kept ref,
    * the commit crosses as a bundle and is fetched here, and only then is
-   * the working copy deleted there. Out of reach, it waits for the next
-   * time that computer is back; a step that fails is tried again then.
+   * the working copy deleted there. A superseded attempt's work is saved
+   * even when all of it merged, so the retry's brief names a kept ref that
+   * exists (`supersedeAttempt`). A copy whose save fails stays there and,
+   * with `noteKept`, the feed says so once, as a copy here does. Answers
+   * `waiting` while that computer is out of reach or a step failed: it is
+   * tried again the next time that computer is back.
    */
-  retire(taskId: string): Promise<void> {
+  retire(
+    taskId: string,
+    options: { noteKept?: boolean } = {},
+  ): Promise<ClosedCopy["outcome"] | "waiting"> {
     return this.serial(taskId, async () => {
       const record = this.options.tasks.get(taskId);
       const deviceId = record?.deviceId;
       // A closed record, whatever it says of the working copy: a start that
       // failed after that computer made one leaves it there all the same.
-      if (!record || !deviceId || !TaskService.isClosed(record)) return;
-      if (this.retiredThere.has(taskId) || !this.options.devices.inReach(deviceId)) return;
+      if (!record || !deviceId || !TaskService.isClosed(record)) return "none";
+      if (this.retiredThere.has(taskId)) return "removed";
+      if (!this.options.devices.inReach(deviceId)) return "waiting";
       try {
         const repoDir = await this.options.homeRepo(record.repoId ?? null);
-        // Kept there, it is tried again the next time that computer is back,
-        // so the feed says nothing each time.
+        const noteKept = options.noteKept === true && !this.saidKept.has(taskId);
         const closed = await retireClosedCopy(
           this.options.tasks,
           taskId,
-          () => retireCopy(this.copiesOn(deviceId), taskId, { home: async () => repoDir }),
-          { noteKept: false, there: { deviceId, name: this.options.deviceName(deviceId) } },
+          () =>
+            retireCopy(this.copiesOn(deviceId), taskId, {
+              keepAlways: record.closedReason === "superseded",
+              home: async () => repoDir,
+            }),
+          { noteKept, there: { deviceId, name: this.options.deviceName(deviceId) } },
         );
-        if (closed.outcome !== "removed")
-          throw new Error(
-            closed.outcome === "kept" ? closed.reason : "its work could not be kept here first",
-          );
-        this.retiredThere.add(taskId);
-        // A task that waits to branch from this one starts now, not at the next tick.
-        this.options.workHome?.(taskId);
-        // This Mac's copy of the branch goes with it, as a local task's does.
-        if (repoDir && record.branch) await this.forgetBranch(repoDir, record.branch);
-        if (repoDir)
-          await git(repoDir, ["update-ref", "-d", checkedOutRefFor(taskId)]).catch(() => {});
+        if (closed.outcome === "kept") {
+          if (noteKept) this.saidKept.add(taskId);
+          // i18n-exempt: the developer log
+          this.options.log(`kept ${taskId}'s working copy there: ${closed.reason}`);
+          return "kept";
+        }
+        if (closed.outcome === "removed") await this.retiredHere(taskId, repoDir, record.branch);
+        return closed.outcome;
       } catch (caught) {
         this.options.log(
+          // i18n-exempt: the developer log
           `could not retire ${taskId}'s working copy there yet: ${messageOf(caught)}`,
         );
+        return "waiting";
       }
     });
+  }
+
+  /**
+   * The person's own discard of a closed task's working copy there, one the
+   * rule kept: its conversation there closes, the rule runs once more, and
+   * a copy it keeps again is removed with what it holds. Throws while that
+   * computer is out of reach or older than `working-copy-shape.md`, and the
+   * record keeps naming the copy.
+   */
+  discard(taskId: string): Promise<"removed" | "none"> {
+    return this.serial(taskId, async () => {
+      const record = this.options.tasks.get(taskId);
+      const deviceId = record?.deviceId;
+      if (!record || !deviceId || !TaskService.isClosed(record)) return "none";
+      if (record.workspaceState !== "present") return "none";
+      if (this.retiredThere.has(taskId)) return "removed";
+      this.refuseDiscard(deviceId);
+      const side = this.copiesOn(deviceId);
+      await this.options.closeThere(deviceId, taskId);
+      const repoDir = await this.options.homeRepo(record.repoId ?? null);
+      const closed = await retireClosedCopy(
+        this.options.tasks,
+        taskId,
+        () =>
+          retireCopy(side, taskId, {
+            keepAlways: record.closedReason === "superseded",
+            home: async () => repoDir,
+          }).catch((caught: unknown) => ({
+            outcome: "kept" as const,
+            reason: messageOf(caught),
+          })),
+        {
+          discard: () => side.discard(taskId),
+          there: { deviceId, name: this.options.deviceName(deviceId) },
+        },
+      );
+      if (closed.outcome !== "removed") return "none";
+      await this.retiredHere(taskId, repoDir, record.branch);
+      return "removed";
+    });
+  }
+
+  /**
+   * The closed tasks' copies a contact with that computer found kept there,
+   * named in one feed line the first time this Mac meets each, as a boot
+   * names this Mac's own (`CrewWatch.reconcileFleetHygiene`).
+   */
+  listKept(deviceId: string, taskIds: readonly string[]): void {
+    const fresh = taskIds.filter((taskId) => !this.listedKept.has(taskId));
+    if (fresh.length === 0) return;
+    for (const taskId of fresh) this.listedKept.add(taskId);
+    const titles = fresh.map((taskId) => `"${this.options.tasks.get(taskId)?.title ?? taskId}"`);
+    this.options.broadcastEvent({
+      type: "firstmate_note",
+      ...saidLine(
+        said("feedComputerCopiesKept", {
+          name: this.options.deviceName(deviceId),
+          count: fresh.length,
+          titles: titles.join(", "),
+        }),
+      ),
+    });
+  }
+
+  /** A discard there needs that computer in reach and on `working-copy-shape.md`. */
+  private refuseDiscard(deviceId: string): void {
+    const name = this.options.deviceName(deviceId);
+    if (!this.options.devices.inReach(deviceId))
+      throw new DeviceOutOfReachError(
+        `${name} is out of reach, so its working copy stays until it is back.`,
+        { deviceId },
+      );
+    if (!listsChange(this.options.devices.version(deviceId)?.changes, WORKING_COPY_SHAPE))
+      throw new ComputerBehindError(
+        `${name} must be updated before its working copy can be discarded.`,
+        deviceId,
+        WORKING_COPY_SHAPE,
+      );
+  }
+
+  /** What this Mac keeps of a copy retired there goes with it. */
+  private async retiredHere(
+    taskId: string,
+    repoDir: string | undefined,
+    branch: string | null | undefined,
+  ): Promise<void> {
+    this.retiredThere.add(taskId);
+    // A task that waits to branch from this one starts now, not at the next tick.
+    this.options.workHome?.(taskId);
+    // This Mac's copy of the branch goes with it, as a local task's does.
+    if (repoDir && branch) await this.forgetBranch(repoDir, branch);
+    if (repoDir) await git(repoDir, ["update-ref", "-d", checkedOutRefFor(taskId)]).catch(() => {});
   }
 
   /**

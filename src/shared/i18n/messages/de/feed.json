@@ -67,6 +67,11 @@
   "feedClaudeBypassWithheld": "eine Claude-Code-Richtlinie lässt diesem Crewmitglied weder das Umgehen von Berechtigungen noch den automatischen Modus, daher kann es keine Befehle ausführen und keine Dateien bearbeiten",
   "feedComputerControlOff": "{name} kann deinen ersten Offizier nicht mehr steuern.{where}",
   "feedComputerControlOn": "{name} kann deinen ersten Offizier jetzt steuern.{where}",
+  "feedComputerCopiesKept": {
+    "plural": "count",
+    "one": "{name}: {count} geschlossene Aufgabe behält ihre Arbeitskopie, weil ihre Arbeit nicht zuerst gesichert werden konnte: {titles}.",
+    "other": "{name}: {count} geschlossene Aufgaben behalten ihre Arbeitskopien, weil ihre Arbeit nicht zuerst gesichert werden konnte: {titles}."
+  },
   "feedComputerJoinedControlOnly": "{name} ist beigetreten. Er kann deinen ersten Offizier steuern und übernimmt keine Arbeit. Die Aufgaben und die Unterhaltung deines ersten Offiziers bleiben auf {computer}.",
   "feedComputerJoinedControlOnlyLocal": "{name} ist beigetreten. Er kann deinen ersten Offizier steuern und übernimmt keine Arbeit. Die Aufgaben und die Unterhaltung deines ersten Offiziers bleiben auf {computer}. Er hat sich in diesem Netzwerk mit {computer} verbunden.",
   "feedComputerJoinedControlOnlyPrivate": "{name} ist beigetreten. Er kann deinen ersten Offizier steuern und übernimmt keine Arbeit. Die Aufgaben und die Unterhaltung deines ersten Offiziers bleiben auf {computer}. Er hat sich in deinem privaten Netzwerk mit {computer} verbunden.",

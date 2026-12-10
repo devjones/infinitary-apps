@@ -91,7 +91,7 @@ A new file excerpt is refused: a file in the project stays with the project.
 An article already kept is still checked as kept, not re-fetched.
 A digest proves what was kept, never that it is true.
 
-Reading a finding looks again at each cited file where the reader works - a crewmate's working copy on this Mac, else the project's own folder here, as for the first mate and a crewmate on another computer - and says whether it is unchanged, changed, missing, or unknown when there is nothing to compare.
+Reading a finding looks again at each cited file where the reader works - a crewmate's working copy on this Mac or on the computer that runs its task, else the project's own folder here, as for the first mate - and says whether it is unchanged, changed, missing, or unknown when there is nothing to compare.
 A changed source does not make a finding false; it makes it worth checking again.
 
 ## Checks and disagreements
@@ -129,7 +129,7 @@ Recording edits no project file, commits nothing and grants no permission.
 A crewmate on a computer that runs work (`docs/helper.md`, "Holding a conversation") holds the same pair, bound by this Mac to the same actor: its task and its project, without a saving grant.
 That computer serves both tools and asks this Mac to run each call (`inf:work:knowledge`, `inf:work:record-knowledge`); this Mac answers with that binding and keeps the answer, so a call asked again after a drop is answered from what it kept.
 Its brief carries the same saved-knowledge line, written here.
-Its working copy there is no folder of this Mac's, so its actor names none: a kept file source reads against the project's own folder here, as the first mate's reads do, and a new file citation is refused there as it is here.
+Its working copy there is no folder of this Mac's, so its actor names none: a kept file source is checked in that working copy by that computer (`inf:working-copy:check-files`, `docs/helper.md`, "Its working copies"), and reads as unknown while that computer cannot check it; a new file citation is refused there as it is here.
 A computer on a contract older than `KNOWLEDGE_THERE_SINCE` (`src/shared/contractFeatures.ts`) is given neither the tool pair nor the saved-knowledge line; applicable directions still ride its served turns.
 
 | Bound | Size |

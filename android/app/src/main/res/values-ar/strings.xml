@@ -2241,6 +2241,14 @@
     <string name="feedClaudeBypassWithheld">سياسة Claude Code لا تترك لفرد الطاقم هذا تجاوز الأذونات ولا الوضع التلقائي، لذا لا يستطيع تشغيل الأوامر أو تعديل الملفات</string>
     <string name="feedComputerControlOff">لم يعد بإمكان %1$s التحكم في نائب القبطان.%2$s</string>
     <string name="feedComputerControlOn">يمكن لـ %1$s التحكم في نائب القبطان الآن.%2$s</string>
+    <plurals name="feedComputerCopiesKept">
+        <item quantity="zero">%2$s: %1$s مهمة مغلقة تحتفظ بنسخ عملها لأن عملها تعذّر حفظه أولًا: %3$s.</item>
+        <item quantity="one">%2$s: مهمة مغلقة واحدة تحتفظ بنسخة عملها لأن عملها تعذّر حفظه أولًا: %3$s.</item>
+        <item quantity="two">%2$s: مهمتان مغلقتان تحتفظان بنسختي عملهما لأن عملهما تعذّر حفظه أولًا: %3$s.</item>
+        <item quantity="few">%2$s: %1$s مهام مغلقة تحتفظ بنسخ عملها لأن عملها تعذّر حفظه أولًا: %3$s.</item>
+        <item quantity="many">%2$s: %1$s مهمة مغلقة تحتفظ بنسخ عملها لأن عملها تعذّر حفظه أولًا: %3$s.</item>
+        <item quantity="other">%2$s: %1$s مهمة مغلقة تحتفظ بنسخ عملها لأن عملها تعذّر حفظه أولًا: %3$s.</item>
+    </plurals>
     <string name="feedComputerJoinedControlOnly">انضم %2$s. يمكنه التحكم في نائب القبطان ولا يأخذ أي عمل. وتبقى مهام نائب القبطان ومحادثته على %1$s.</string>
     <string name="feedComputerJoinedControlOnlyLocal">انضم %2$s. يمكنه التحكم في نائب القبطان ولا يأخذ أي عمل. وتبقى مهام نائب القبطان ومحادثته على %1$s. وصل إلى %1$s على هذه الشبكة.</string>
     <string name="feedComputerJoinedControlOnlyPrivate">انضم %2$s. يمكنه التحكم في نائب القبطان ولا يأخذ أي عمل. وتبقى مهام نائب القبطان ومحادثته على %1$s. وصل إلى %1$s على شبكتك الخاصة.</string>

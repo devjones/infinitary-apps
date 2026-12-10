@@ -65,6 +65,10 @@
   "feedClaudeBypassWithheld": "Claude Code のポリシーにより権限のバイパスも自動モードも使えないため、この乗組員はコマンドの実行やファイルの編集ができません",
   "feedComputerControlOff": "{name} は一等航海士を操作できなくなりました。{where}",
   "feedComputerControlOn": "{name} が一等航海士を操作できるようになりました。{where}",
+  "feedComputerCopiesKept": {
+    "plural": "count",
+    "other": "{name}: 閉じたタスク {count} 件は、作業を先に保存できなかったため作業コピーを残しています: {titles}。"
+  },
   "feedComputerJoinedControlOnly": "{name} が参加しました。一等航海士を操作でき、作業は引き受けません。一等航海士のタスクと会話は{computer}に残ります。",
   "feedComputerJoinedControlOnlyLocal": "{name} が参加しました。一等航海士を操作でき、作業は引き受けません。一等航海士のタスクと会話は{computer}に残ります。このネットワーク経由で{computer}に接続しました。",
   "feedComputerJoinedControlOnlyPrivate": "{name} が参加しました。一等航海士を操作でき、作業は引き受けません。一等航海士のタスクと会話は{computer}に残ります。プライベートネットワーク経由で{computer}に接続しました。",

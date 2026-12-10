@@ -1,4 +1,4 @@
-import { writeFileSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { AllowanceReaderCheck } from "@shared/allowanceReader";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
@@ -8,6 +8,7 @@ import { type AccountBackend, statusFromHealth } from "../../src/core/accounts/a
 import type { Computer } from "../../src/core/computers/computers";
 import { createAccountStore } from "../../src/core/models/accountStore";
 import type { AccountVault } from "../../src/core/pi/accountVault";
+import { git } from "../../src/core/workspace/git";
 import { NO_POLICY } from "../../src/shared/managedPolicy";
 import { scratchDir } from "./scratchDirs";
 
@@ -31,8 +32,19 @@ export type LoginFlowControl = {
   };
 };
 
+/** The computer's own working copies, made over real git for a case. */
+export type CopyFixture = {
+  /** Makes the task's working copy on that computer, on its task branch, and answers its folder. */
+  prepare: (taskId: string) => Promise<string>;
+  /** The home's record of the task closes. */
+  close: (taskId: string) => void;
+  /** That computer starts again, finding what a removal cut short left. */
+  started?: () => Promise<void>;
+};
+
 export type ComputerWorld = {
   computer: Computer;
+  copyFixture: CopyFixture;
   /** The store the computer's own sign-ins live in. */
   vault: AccountVault;
   /** Controls the next Claude login so answer and cancel can be tested against a live flow. */
@@ -489,6 +501,67 @@ export function computerContract(
       await cancelling.catch(() => {});
     });
 
+    // INF-11366's plan, part copy-shape: one typed shape of a task's working
+    // copy, built by one function on every computer and read through the
+    // port's copies side.
+    it("reads a working copy's shape: its folder, what it holds unmerged, and kept once its task closed", async () => {
+      const { world: w } = await world();
+      const folder = await w.copyFixture.prepare("t-shape");
+      writeFileSync(join(folder, "footer.html"), "<footer>blue</footer>\n");
+      await commitAll(folder, "feat: a blue footer");
+      writeFileSync(join(folder, "draft.txt"), "a draft\n");
+
+      expect(await w.computer.copies.shape("t-shape")).toEqual({
+        folder,
+        unmerged: { dirty: true, unlandedCommits: 1 },
+        kept: false,
+        leftoverBranches: [],
+      });
+      w.copyFixture.close("t-shape");
+      expect((await w.computer.copies.shape("t-shape")).kept).toBe(true);
+      expect(await w.computer.copies.shape("t-none")).toEqual({
+        folder: null,
+        unmerged: null,
+        kept: false,
+        leftoverBranches: [],
+      });
+    });
+
+    it("reads a task branch whose folder is gone as a copy with no folder and that branch left", async () => {
+      const { world: w } = await world();
+      const folder = await w.copyFixture.prepare("t-branch");
+      writeFileSync(join(folder, "footer.html"), "<footer>blue</footer>\n");
+      await commitAll(folder, "feat: a blue footer");
+      const branch = await git(folder, ["symbolic-ref", "--short", "HEAD"]);
+      const repo = await git(folder, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
+      await git(repo, ["worktree", "remove", "--force", folder]);
+      await w.copyFixture.started?.();
+
+      expect(await w.computer.copies.shape("t-branch")).toEqual({
+        folder: null,
+        unmerged: { dirty: false, unlandedCommits: 1 },
+        kept: false,
+        leftoverBranches: [branch],
+      });
+    });
+
+    it("discards a closed task's copy with what it holds, its branch included", async () => {
+      const { world: w } = await world();
+      const folder = await w.copyFixture.prepare("t-discard");
+      writeFileSync(join(folder, "draft.txt"), "a draft\n");
+      const branch = await git(folder, ["symbolic-ref", "--short", "HEAD"]);
+      const repo = await git(folder, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
+      w.copyFixture.close("t-discard");
+
+      await w.computer.copies.discard("t-discard");
+
+      expect(existsSync(folder)).toBe(false);
+      await expect(
+        git(repo, ["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`]),
+      ).rejects.toThrow();
+      expect((await w.computer.copies.shape("t-discard")).folder).toBeNull();
+    });
+
     it("cancels a forge sign-in on that computer through the port", async () => {
       const { world: w } = await world();
       await w.computer.signIns.fresh();
@@ -501,4 +574,12 @@ export function computerContract(
       }
     });
   });
+}
+
+async function commitAll(dir: string, message: string): Promise<void> {
+  await git(dir, ["add", "-A"]);
+  await git(dir, [
+    ...["-c", "user.name=Crewmate", "-c", "user.email=crew@localhost"],
+    ...["commit", "-q", "-m", message],
+  ]);
 }

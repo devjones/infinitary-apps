@@ -2040,6 +2040,11 @@
     <string name="feedClaudeBypassWithheld">une politique Claude Code ne laisse à cet équipier ni le contournement des autorisations ni le mode automatique, donc il ne peut ni exécuter de commandes ni modifier de fichiers</string>
     <string name="feedComputerControlOff">%1$s ne peut plus contrôler votre second.%2$s</string>
     <string name="feedComputerControlOn">%1$s peut maintenant contrôler votre second.%2$s</string>
+    <plurals name="feedComputerCopiesKept">
+        <item quantity="one">%2$s : %1$s tâche fermée garde sa copie de travail, car son travail n’a pas pu être enregistré d’abord : %3$s.</item>
+        <item quantity="many">%2$s : %1$s de tâches fermées gardent leurs copies de travail, car leur travail n’a pas pu être enregistré d’abord : %3$s.</item>
+        <item quantity="other">%2$s : %1$s tâches fermées gardent leurs copies de travail, car leur travail n’a pas pu être enregistré d’abord : %3$s.</item>
+    </plurals>
     <string name="feedComputerJoinedControlOnly">%2$s a rejoint. Il peut contrôler votre second et ne prend aucun travail. Les tâches et la conversation de votre second restent sur %1$s.</string>
     <string name="feedComputerJoinedControlOnlyLocal">%2$s a rejoint. Il peut contrôler votre second et ne prend aucun travail. Les tâches et la conversation de votre second restent sur %1$s. Il a joint %1$s sur ce réseau.</string>
     <string name="feedComputerJoinedControlOnlyPrivate">%2$s a rejoint. Il peut contrôler votre second et ne prend aucun travail. Les tâches et la conversation de votre second restent sur %1$s. Il a joint %1$s sur votre réseau privé.</string>

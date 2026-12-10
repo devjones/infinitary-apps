@@ -1775,6 +1775,7 @@ object PhoneMessages {
     fun `feedClaudeBypassWithheld`(): String = PhoneWords.format("feedClaudeBypassWithheld", listOf())
     fun `feedComputerControlOff`(`name`: String, `where`: String): String = PhoneWords.format("feedComputerControlOff", listOf(`name`, `where`))
     fun `feedComputerControlOn`(`name`: String, `where`: String): String = PhoneWords.format("feedComputerControlOn", listOf(`name`, `where`))
+    fun `feedComputerCopiesKept`(`count`: Int, `name`: String, `titles`: String): String = PhoneWords.format("feedComputerCopiesKept", listOf(`count`, `name`, `titles`), count = `count`)
     fun `feedComputerJoinedControlOnly`(`computer`: String, `name`: String): String = PhoneWords.format("feedComputerJoinedControlOnly", listOf(`computer`, `name`))
     fun `feedComputerJoinedControlOnlyLocal`(`computer`: String, `name`: String): String = PhoneWords.format("feedComputerJoinedControlOnlyLocal", listOf(`computer`, `name`))
     fun `feedComputerJoinedControlOnlyPrivate`(`computer`: String, `name`: String): String = PhoneWords.format("feedComputerJoinedControlOnlyPrivate", listOf(`computer`, `name`))

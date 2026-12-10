@@ -686,7 +686,12 @@ export class SessionHost {
   private roster(): WorkOrderResponse<"inf:session:roster"> {
     const open = [...this.held.values()].filter((held) => held.session).map((held) => held.task);
     const copies = this.options.copies;
-    const tasks = new Set([...this.options.tasks.list(), ...open, ...(copies?.list() ?? [])]);
+    const tasks = new Set([
+      ...this.options.tasks.list(),
+      ...open,
+      ...(copies?.list() ?? []),
+      ...(copies?.leftovers() ?? []),
+    ]);
     const personal = this.options.personal?.held();
     return {
       tasksDir: this.options.tasks.tasksDir,
@@ -712,7 +717,7 @@ export class SessionHost {
           seq: held.state.seq,
           ...(state ? { state } : {}),
           ...(account ? { accountId: account } : {}),
-          ...(copies ? { workingCopy: copies.has(task) } : {}),
+          ...(copies ? { workingCopy: copies.has(task) || copies.leftover(task) } : {}),
         };
       }),
     };
