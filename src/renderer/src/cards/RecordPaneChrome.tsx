@@ -53,9 +53,12 @@ export function RecordPaneChrome({
   tabs,
   middle,
   pin,
+  startInFlight = false,
 }: {
   pillTone: RecordPillTone;
   reading: TaskStatusReading | null;
+  /** The reason is a start in flight's (`recordStartOf`), drawn plain rather than quiet. */
+  startInFlight?: boolean;
   taskKey: string | null;
   /** The key drawn as its record's own key (`RecordTaskKey`), in place of `taskKey`'s words. */
   keyLink?: React.ReactNode;
@@ -121,11 +124,7 @@ export function RecordPaneChrome({
           <span
             data-record-status-reason=""
             style={{
-              color:
-                reading.reason === "Checking whether it started" ||
-                reading.reason === "Still starting. You can keep working."
-                  ? "var(--fg-2)"
-                  : "var(--fg-3)",
+              color: startInFlight ? "var(--fg-2)" : "var(--fg-3)",
               fontSize: "var(--text-sm)",
               minWidth: 0,
               whiteSpace: "normal",
