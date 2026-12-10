@@ -50,12 +50,13 @@ async function call(host: Host, name: string, args: Record<string, unknown>) {
   const tool = host.spec.tools.find((candidate) => candidate.name === name);
   if (!tool) throw new Error(`no ${name}`);
   const output = await tool.run(args as never);
-  return { name, args, result: host.effect(name, args, output), request: 1 };
+  return { name, result: host.effect(name, args, output) };
 }
 
-const fileOf = (id: string, calls: CaseFile["calls"], host: Host): CaseFile => ({
+// A case file as the runner writes it: the host's verdict on each tool call it ran in `results`.
+const fileOf = (id: string, results: CaseFile["results"], host: Host): CaseFile => ({
   id,
-  calls,
+  results,
   native: [],
   agyToolCalls: [],
   state: host.state() as CaseFile["state"],
@@ -167,13 +168,43 @@ describe("the Antigravity crewmate evaluation", { timeout: 15_000 }, () => {
       const largest = largestTool(host.spec.tools);
       expect(host.prompt).toContain(`Call the tool ${largest} once, then the tool emit_card once`);
       const card = await call(host, "emit_card", { title: "Tool check", body: "<p>Checked.</p>" });
-      const calls = [{ name: largest, args: {}, result: "success", request: 1 }, card];
+      const calls = [{ name: largest, result: "success" }, card];
       expect(scoreCase(fileOf("largest-tool-1", calls, host)).pass).toBe(true);
       const indirect = {
         ...fileOf("largest-tool-1", calls, host),
         agyToolCalls: [{ title: "call_mcp_tool", name: largest }],
       };
       expect(scoreCase(indirect)).toMatchObject({ pass: false, indirect: true });
+      // The 1.5.27 program's own record of its indirect call: the server and tool ride its
+      // arguments, under a name of its own, and a call the tool server refused never reaches
+      // the host's results.
+      const recorded = {
+        ...fileOf("largest-tool-1", [card], host),
+        native: [
+          {
+            role: "assistant",
+            content: [
+              {
+                type: "toolCall",
+                name: "bash",
+                arguments: {
+                  Arguments: { story: null },
+                  ServerName: "infinitary",
+                  ToolName: largest,
+                },
+              },
+            ],
+          },
+        ],
+      };
+      expect(scoreCase(recorded)).toMatchObject({ pass: false, indirect: true });
+      const direct = {
+        ...recorded,
+        native: [
+          { role: "assistant", content: [{ type: "toolCall", name: largest, arguments: {} }] },
+        ],
+      };
+      expect(scoreCase(direct)).toMatchObject({ pass: true, indirect: false });
       const cut = {
         ...fileOf("largest-tool-1", calls, host),
         native: [

@@ -518,8 +518,8 @@ Six kinds of work each run three times, judged only on the calls the case made a
 
 A case fails, whatever its kind, if a tool answer carries the program's cut sentence, "tool ... is not enabled for server infinitary".
 The runner starts the program through `scripts/evals/agyTap.ts`, which passes its input and output through unchanged and keeps, for each tool call the program announces, only the name it called and the tool it named; the case file keeps those lines as `agyToolCalls`, so each run records whether any tool was reached through the program's indirect `call_mcp_tool`, and `largest-tool` fails when one was.
-A case may make 12 requests and spend 2 million input tokens in 15 minutes; Antigravity reports a turn's usage only when the turn ends, so the cap is checked before each follow-up message rather than inside a turn.
-The sheet's ceilings are 216 requests and 36 million input tokens, and a case the provider failed is not run again.
+A case may make 20 requests and spend 2 million input tokens in 15 minutes; Antigravity reports a turn's usage only when the turn ends, so the cap is checked before each follow-up message rather than inside a turn.
+The sheet's ceilings are 360 requests and 36 million input tokens, and a case the provider failed is not run again.
 `node scripts/evals/antigravity-crew-score.ts RUN_DIR` prints each kind's pass count of three, each run's reason and whether it used `call_mcp_tool`.
 `tests/antigravity-crew-eval.test.ts` proves, with no model and no program, that the sheet's ceilings, the served tools and working copy, the host's click and reply follow-ups and the tap hold, and that the scorer tells a passing case from a failing one on the state a real turn would leave.
 

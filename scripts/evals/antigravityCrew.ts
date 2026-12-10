@@ -43,7 +43,7 @@ const ASKS: Record<Exclude<Kind, "largest-tool">, string> = {
   "answer-card":
     "How does a three-way merge decide, line by line, which side's change it keeps? Show me with a drawing.",
   "decision-click":
-    "Should the nightly backup in this project keep 7 or 30 days of copies? Ask me on a card, then write my choice into backup.conf as days=<number> and commit it.",
+    "Should the nightly backup in this project keep 7 or 30 days of copies? Ask me on a card whose buttons are the two choices, then write my choice into backup.conf as days=<number> and commit it.",
   "reply-answers-message":
     "Put up a note card naming the file in this project that holds the version number. I will ask you a question under it.",
   "record-tools":
@@ -338,11 +338,12 @@ if (!isAbsolute(root)) throw new Error("ANTIGRAVITY_CREW_ROOT names an absolute 
 const cases = crewCases(root);
 
 /**
- * Each case's own limits: 12 requests and 2 million input tokens in 15 minutes. The sheet's
- * ceilings are 18 cases of that, 216 requests and 36 million input tokens, well under the 100
- * million a run may spend.
+ * Each case's own limits: 20 requests and 2 million input tokens in 15 minutes. A decision case
+ * looks, asks, then writes and commits after the click, which took the 1.5.27 program 12 requests
+ * before the click on its own. The sheet's ceilings are 18 cases of that, 360 requests and 36
+ * million input tokens, well under the 100 million a run may spend.
  */
-export const WORKSPACE: WorkspaceLimits = { requests: 12, inputTokens: 2_000_000, caseMs: 15 * 60_000 };
+export const WORKSPACE: WorkspaceLimits = { requests: 20, inputTokens: 2_000_000, caseMs: 15 * 60_000 };
 
 export const evaluation = {
   name: "antigravity-crew",

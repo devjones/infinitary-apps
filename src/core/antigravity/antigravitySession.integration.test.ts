@@ -183,6 +183,11 @@ describe("an Antigravity crewmate", () => {
         headers: [{ name: "Authorization", value: "(present)" }],
       },
     ]);
+    // Intent: the approved plan lets the app name its server eager only when the
+    // program hides its tools behind call_mcp_tool, which the 1.5.27 program did.
+    expect((created?.params as { _meta?: unknown } | undefined)?._meta).toEqual({
+      antigravity: { eagerMcpServers: ["infinitary"] },
+    });
 
     await session.prompt("Run the tests and note the result.");
     expect(session.isStreaming()).toBe(false);

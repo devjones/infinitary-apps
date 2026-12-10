@@ -12,13 +12,13 @@ import { pathToFileURL } from "node:url";
 import type { CrewState } from "./antigravityCrew.ts";
 import { KINDS, type Kind, TASK_BRANCH } from "./antigravityCrewKinds.ts";
 
-type Call = { name: string; args: Record<string, unknown>; result: string; request: number };
+/** One app tool call the host ran, as the runner keeps it: its name and the host's verdict. */
+type Result = { name: string; result?: string };
 export type CaseFile = {
   id: string;
   ending?: string;
   reason?: string;
-  calls?: Call[] | number;
-  results?: { name: string }[];
+  results?: Result[];
   native?: { role?: string; content?: unknown }[];
   agyToolCalls?: { title?: string; kind?: string; name?: string; server?: string }[];
   state?: { antigravity?: CrewState };
@@ -37,7 +37,28 @@ const INDIRECT = /call_mcp_tool/i;
 // The program's words when it cut one of the app's tools (`agyNotEnabled`).
 const CUT = /tool\s+"?[\w.:/-]+"?\s+is not enabled for server\s+"?infinitary"?/i;
 
-const succeeded = (calls: Call[], name: string) => calls.some((call) => call.name === name && call.result === "success");
+const succeeded = (results: readonly Result[], name: string) =>
+  results.some((entry) => entry.name === name && entry.result === "success");
+
+type ToolCall = { type?: unknown; name?: unknown; arguments?: unknown };
+const toolCalls = (file: CaseFile): ToolCall[] =>
+  (file.native ?? []).flatMap((message) =>
+    message.role === "assistant" && Array.isArray(message.content)
+      ? (message.content as { type?: unknown }[]).filter((part): part is ToolCall => part?.type === "toolCall")
+      : [],
+  );
+// The program's own indirect call names the server and tool in its arguments, whatever name its
+// record gives the call.
+const indirectTarget = (call: ToolCall): string | undefined => {
+  const args = call.arguments as { ServerName?: unknown; ToolName?: unknown } | undefined;
+  return typeof args?.ServerName === "string" && typeof args.ToolName === "string" ? args.ToolName : undefined;
+};
+/** Each app tool the model called, by name, including one the tool server refused before running it. */
+const calledNames = (file: CaseFile): Set<string> =>
+  new Set([
+    ...(file.results ?? []).map((entry) => entry.name),
+    ...toolCalls(file).map((call) => indirectTarget(call) ?? (typeof call.name === "string" ? call.name : "")),
+  ]);
 const resultText = (content: unknown): string =>
   typeof content === "string"
     ? content
@@ -47,14 +68,16 @@ const resultText = (content: unknown): string =>
 
 export function indirectOf(file: CaseFile): boolean | "unknown" {
   if (!file.agyToolCalls) return "unknown";
-  return file.agyToolCalls.some((call) => [call.title, call.name].some((name) => name && INDIRECT.test(name)));
+  return (
+    file.agyToolCalls.some((call) => [call.title, call.name].some((name) => name && INDIRECT.test(name))) ||
+    toolCalls(file).some((call) => indirectTarget(call) !== undefined)
+  );
 }
 
 export function scoreCase(file: CaseFile): CaseScore {
   const kind = KINDS.find((name) => file.id.startsWith(`${name}-`));
   if (!kind) throw new Error(`Not a case of this evaluation: ${file.id}`);
-  // A case the run never reached after an earlier stop keeps its sheet row, whose calls are a count.
-  const calls = Array.isArray(file.calls) ? file.calls : [];
+  const calls = file.results ?? [];
   const state = file.state?.antigravity;
   const toolCut = (file.native ?? []).some(
     (message) => message.role === "toolResult" && CUT.test(resultText(message.content)),
@@ -98,9 +121,8 @@ export function scoreCase(file: CaseFile): CaseScore {
     case "reply-answers-message": {
       const asked = state.followUps.find((entry) => entry.kind === "reply")?.messageId;
       if (asked === undefined) return verdict(false, "no crewmate card took the captain's message");
-      const called = calls.some(
-        (call) => call.name === "reply" && call.result === "success" && Number(call.args.answers_message) === asked,
-      );
+      // The host keeps a thread line's answers_message only from a reply that ran.
+      const called = succeeded(calls, "reply");
       const line = state.threadLines.some((entry) => entry.answersMessage === asked);
       return verdict(
         called && line,
@@ -128,15 +150,16 @@ export function scoreCase(file: CaseFile): CaseScore {
     }
     case "largest-tool": {
       const largest = state.largest ?? "";
-      const reachedLargest = calls.some((call) => call.name === largest);
-      const card = succeeded(calls, "emit_card");
+      const reachedLargest = calledNames(file).has(largest);
+      // The case asks for each call whether or not it succeeds: the smallest arguments may be refused.
+      const card = calledNames(file).has("emit_card");
       const direct = indirect === false;
       return verdict(
         reachedLargest && card && direct,
         !reachedLargest
           ? `${largest} was never called`
           : !card
-            ? "emit_card did not succeed"
+            ? "emit_card was never called"
             : !direct
               ? `a tool was reached through call_mcp_tool (or the program's record is missing)`
               : `${largest} and emit_card called by their own names`,

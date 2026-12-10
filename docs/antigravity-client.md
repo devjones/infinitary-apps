@@ -66,6 +66,7 @@ A stop is `session/cancel`; a program that does not end the turn within ten seco
 ## The app's tools
 
 The app's tools reach the program as an MCP server on this computer's loopback (`acpToolServer.ts`), named `infinitary`, with the same names and descriptions Pi and Claude serve, and their schemas without field descriptions ("The tool budget").
+The same requests name that server in `_meta.antigravity.eagerMcpServers`, the program's own setting for a server whose tools it lists by their own names: without it, the 1.5.26 program and later serve a server's tools only through their `call_mcp_tool` and a schema file per tool, which a crewmate reads before each first call, spending its requests.
 Each session's server has its own 256-bit key, handed to a crewmate's program only inside `session/new`, `session/resume` or `session/load`, never on a command line.
 A request without the key, one naming another host, or one carrying an origin is refused before it is read, the task channel's rules (`docs/axi-commands.md`).
 Each call is checked against its tool's whole schema before it runs.

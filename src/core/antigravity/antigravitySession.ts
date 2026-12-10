@@ -574,8 +574,12 @@ export class AntigravitySession implements ModelSession {
     const address = await this.toolServer.start();
     this.toolServer.takeListed();
     // The app's tools reach the program's default agent as a server named
-    // in `session/new`, the protocol's own way in.
+    // in `session/new`, the protocol's own way in. The program (1.5.26 on)
+    // otherwise hides a server's tools behind its own `call_mcp_tool` and a
+    // schema file per tool, which a crewmate reads first, spending its calls;
+    // naming the server eager lists each tool by its own name, as before.
     const mcpServers = [{ type: "http", ...address }];
+    const _meta = { antigravity: { eagerMcpServers: [address.name] } };
     const cwd = this.spec.cwd;
     let opened: unknown;
     let sessionId: string | undefined;
@@ -598,7 +602,7 @@ export class AntigravitySession implements ModelSession {
         try {
           opened = await acp.request(
             method,
-            { sessionId: reopen, cwd, mcpServers },
+            { sessionId: reopen, cwd, mcpServers, _meta },
             this.openWaitMs,
             (result) => this.heardModel(acp, reopen, modelChoiceOf(result).current),
           );
@@ -619,11 +623,16 @@ export class AntigravitySession implements ModelSession {
       this.resumeId = undefined;
     }
     if (!sessionId) {
-      opened = await acp.request("session/new", { cwd, mcpServers }, this.openWaitMs, (result) => {
-        if (isRecord(result) && typeof result.sessionId === "string") {
-          this.heardModel(acp, result.sessionId, modelChoiceOf(result).current);
-        }
-      });
+      opened = await acp.request(
+        "session/new",
+        { cwd, mcpServers, _meta },
+        this.openWaitMs,
+        (result) => {
+          if (isRecord(result) && typeof result.sessionId === "string") {
+            this.heardModel(acp, result.sessionId, modelChoiceOf(result).current);
+          }
+        },
+      );
       sessionId = isRecord(opened) && typeof opened.sessionId === "string" ? opened.sessionId : "";
       if (!sessionId) throw new Error("Antigravity opened no conversation.");
       this.instructionsHeld = false;
