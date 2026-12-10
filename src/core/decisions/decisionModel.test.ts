@@ -587,6 +587,9 @@ describe("an adapted question's requests in the usage ledger", () => {
 describe("a question pinned to a crewmate's own account", () => {
   const PICKED_JEV = answering("jev", true, "right");
 
+  /** The home's account store: account id to its provider. */
+  const HELD: Record<string, string> = { acct_codex: "openai-codex" };
+
   function adapter(runtimeFor: (accountId: string) => Promise<never>) {
     const opened: { model: string; accountId?: string }[] = [];
     const session = {
@@ -599,9 +602,24 @@ describe("a question pinned to a crewmate's own account", () => {
       abort: async () => {},
       dispose: () => {},
     };
+    const open = async (spec: { model: { id: string }; binding: { accountId?: string } }) => {
+      opened.push({
+        model: spec.model.id,
+        ...(spec.binding.accountId ? { accountId: spec.binding.accountId } : {}),
+      });
+      return session as never;
+    };
+    const controlProfile = {
+      steer: "native",
+      interruptGranularity: "turn",
+      quotaEvents: false,
+      backgroundWork: "host",
+      failureSignals: "text",
+    };
     const adapted = new AdaptedDecisionModel({
       homeDir: "/synthetic",
       availableModels: () => [
+        { provider: "anthropic-claude", id: "claude-haiku-4-5", slot: "low" },
         { provider: "xai", id: "grok-cheap", slot: "low" },
         { provider: "openai-codex", id: "gpt-5.4-mini", slot: "low" },
         { provider: "openai-codex", id: "gpt-5.4", slot: "high" },
@@ -610,36 +628,25 @@ describe("a question pinned to a crewmate's own account", () => {
       selectAccount: () => "acct_other",
       flagshipAccountId: () => null,
       runtimeFor,
+      holdsAccount: (accountId, provider) => HELD[accountId] === provider,
       sessions: {
-        pi: {
-          backend: "pi",
-          controlProfile: {
-            steer: "native",
-            interruptGranularity: "turn",
-            quotaEvents: false,
-            backgroundWork: "host",
-            failureSignals: "text",
-          },
-          open: async (spec: { model: { id: string }; binding: { accountId?: string } }) => {
-            opened.push({
-              model: spec.model.id,
-              ...(spec.binding.accountId ? { accountId: spec.binding.accountId } : {}),
-            });
-            return session as never;
-          },
-        } as never,
+        pi: { backend: "pi", controlProfile, open } as never,
+        claude: { backend: "claude", controlProfile, open } as never,
       },
     });
     return { opened, service: serviceWith(adapted, PICKED_JEV, NATIVE_SETTINGS) };
   }
 
-  const ask = (service: DecisionModels, on: { provider: string; model: string }) =>
+  const ask = (
+    service: DecisionModels,
+    on: { provider: string; model: string; accountId?: string },
+  ) =>
     service.decide(
       {
         purpose: "action-review",
         use: "kind",
         taskId: "t",
-        on: { ...on, accountId: "acct_codex" },
+        on: { accountId: "acct_codex", ...on },
       },
       { facts: {} },
       { q: QUESTION },
@@ -658,6 +665,19 @@ describe("a question pinned to a crewmate's own account", () => {
       throw new Error("the account store is locked");
     });
     const answers = await ask(service, { provider: "openai-codex", model: "gpt-5.4" });
+    expect(answers.q).toMatchObject({ outcome: "failed", reason: "no-model" });
+    expect(opened).toEqual([]);
+  });
+
+  it("fails for a Claude crewmate whose account this home does not hold", async () => {
+    // A Claude binding on an id the store lacks would answer on this
+    // computer's default Claude login, another person's account.
+    const { opened, service } = adapter(async () => ({}) as never);
+    const answers = await ask(service, {
+      provider: "anthropic-claude",
+      model: "claude-sonnet-4-5",
+      accountId: "acct_claude_elsewhere",
+    });
     expect(answers.q).toMatchObject({ outcome: "failed", reason: "no-model" });
     expect(opened).toEqual([]);
   });

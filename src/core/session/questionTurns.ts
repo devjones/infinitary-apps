@@ -66,6 +66,13 @@ export type QuestionTurnsOptions = {
   /** The flagship account answers only as a last resort. */
   flagshipAccountId: () => string | null;
   runtimeFor: (accountId: string) => Promise<ModelRuntime>;
+  /**
+   * Whether this home's own account store holds the account for that
+   * provider. A pinned question binds only such an account: a Claude
+   * binding on an id the store lacks falls back to this computer's default
+   * Claude login, another person's account. Absent: no pin binds.
+   */
+  holdsAccount?: (accountId: string, provider: string) => boolean;
   /** Unneeded when the candidate pool is Claude-only. */
   baseRuntime?: ModelRuntime;
   /**
@@ -307,8 +314,13 @@ export class QuestionTurns {
    * model, each on the crewmate's account (or the base runtime for a
    * crewmate on none). Never another account or provider, and never the
    * walk, so no words reach a provider the work was not already sent to.
+   * An account this home's store does not hold for that provider binds
+   * nothing.
    */
   private async bindOn(on: DecisionPin): Promise<BoundCandidate | undefined> {
+    if (on.accountId !== null && !this.options.holdsAccount?.(on.accountId, on.provider)) {
+      return undefined;
+    }
     const models = [
       ...this.candidateModels().filter((model) => model.provider === on.provider),
       { provider: on.provider, id: on.model },

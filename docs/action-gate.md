@@ -68,7 +68,7 @@ The first mate's seat on Antigravity calls only the app's tools and is not gated
 Under Automatic review a call with no first-step pass goes to the reviewer, a decision model use, `action-review` (`src/core/decisions/actionReview.ts`, [decision models](decision-models.md)).
 It answers only on the crewmate's own account and provider (`DecisionCaller.on`, `crewmatePin`): the provider of the task's routed model, on the account the crewmate is bound to, on that provider's cheapest model in the routable pool and then the crewmate's own model (`QuestionTurns.bindOn`), so no words reach a provider the work was not already sent to.
 A native model or provider the person picked for decisions never answers it, and nothing walks on to another account or provider.
-When that account cannot answer - a crewmate with no routed model, an account this home cannot answer on, such as one signed in only on the computer that runs the task, or an Antigravity crewmate, whose program answers no question - the review is `failed` and the call runs only on the captain's yes.
+When that account cannot answer - a crewmate with no routed model, an account this home's own account store does not hold for that provider (`holdsAccount`), such as one signed in only on the computer that runs the task, which would otherwise answer on this computer's default Claude login, or an Antigravity crewmate, whose program answers no question - the review is `failed` and the call runs only on the captain's yes.
 It is handed:
 
 - the call's tool and its exact input, up to 100,000 characters (`GATE_INPUT_MAX`), which fits beside the rest of the question in a 64,000-token window, the smallest among the models that answer decision questions by default;

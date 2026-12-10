@@ -40,7 +40,10 @@ export function startHomeDecisions(options: {
     | "getDecisionRefusals"
     | "setDecisionRefusals"
   >;
-  vault: Pick<AccountVault, "runtimeFor" | "list" | "connectedSync" | "piModelRuntimes" | "renew">;
+  vault: Pick<
+    AccountVault,
+    "runtimeFor" | "get" | "list" | "connectedSync" | "piModelRuntimes" | "renew"
+  >;
   baseRuntime: ModelRuntime;
   adapted: Pick<
     AdaptedDecisionModelOptions,
@@ -61,6 +64,7 @@ export function startHomeDecisions(options: {
     selectAccount,
     flagshipAccountId: () => settings.getFirstmateAccount(),
     runtimeFor: (accountId) => vault.runtimeFor(accountId),
+    holdsAccount: (accountId, provider) => vault.get(accountId)?.providerId === provider,
     baseRuntime,
     offering: () => {
       const answerer = settings.getDecisions().answerer;
