@@ -582,6 +582,11 @@ declare module "@infinitary/contracts" {
       stale: boolean;
       /** The declared fixes for its hold, by key. */
       fixKeys: string[];
+      /**
+       * Ready to merge, the members whose crewmates have not yet answered your newer words, each
+       * since the batch first waited for it; absent with none, and from an older home.
+       */
+      waits?: (PanelBatchTask & { since: number })[];
       checks: PanelBatchChecks | null;
       /**
        * The task repairing its hold: the one recorded as its repair, or a held batch of one's own

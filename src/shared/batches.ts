@@ -324,8 +324,22 @@ export const openBatchSchema = z.object({
   generated: z.string().optional(),
   /** Legacy read-only field mapped into `BatchRecord.repairSet.fixes[].trial` on read. */
   trial: batchTrialSchema.optional(),
+  /**
+   * Its members whose crewmates had not yet answered the captain's newer words when the batch
+   * was ready to merge at this version, each since the first pass that found it so (docs/forge.md,
+   * "Words to a change's crewmate"): nothing is sent while one stands, and one still standing
+   * `WORDS_WAIT_MS` later leaves the batch. A combine starts without it.
+   */
+  waits: z.array(z.object({ taskId: z.string(), since: z.number() })).optional(),
 });
 export type OpenBatch = z.infer<typeof openBatchSchema>;
+
+/**
+ * How long a batch ready to merge waits for a member's crewmate to answer the captain's newer
+ * words before that member leaves it: the captain's answer on the plan that kept such a change
+ * in its batch, "Wait up to 30 minutes for the answer, then leave that change out".
+ */
+export const WORDS_WAIT_MS = 30 * 60 * 1000;
 
 /**
  * The merge an open batch waits on while its host still reads it as running
@@ -922,6 +936,10 @@ export const BATCH_STATUS_WORDS = {
   refused: (reason: string) => `Could not be carried in the held batch: ${reason}`,
   sentBack: (reason: string) => `Sent back from its batch: ${reason}`,
   merged: "Merged with its batch",
+  /** Its batch passed and waits for a member whose crewmate owes an answer to the captain's words. */
+  // i18n-exempt: a batch check's status words are served to models, which read English.
+  waitsFor: (task: string) =>
+    `In a batch whose checks passed; it waits for ${task}, whose crewmate has not yet answered the captain's newer words`,
 } as const;
 
 /**
@@ -1146,6 +1164,11 @@ export const batchesViewSchema = z.object({
           stale: z.boolean(),
           /** The declared fixes for its hold, by key. */
           fixKeys: z.array(z.string()),
+          /**
+           * The members it waits for, ready to merge, whose crewmates have not yet answered the
+           * captain's newer words (`OpenBatch.waits`); absent with none, and from an older home.
+           */
+          waits: z.array(batchTaskSchema.extend({ since: z.number() })).optional(),
           /** Its checks as last read at its version; null before the first reading. */
           checks: batchChecksReadingSchema.nullable(),
           /**

@@ -16,6 +16,12 @@ export const BATCH_WORDS = {
       ? said("feedBatchHeldChecks", { project, label, checks: checks.join(", ") })
       : said("feedBatchHeldUnnamed", { project, label }),
   noWay: (project: string, label: string): Said => said("feedBatchHeldNoWay", { project, label }),
+  /** Ready to merge, it waits for a member's crewmate to answer the captain's newer words. */
+  waitsForWords: (project: string, label: string, task: string): Said =>
+    said("feedBatchWaitsForWords", { project, label, task }),
+  /** That member's crewmate did not answer in time: it left, and the rest combine again. */
+  leftForWords: (project: string, label: string, task: string): Said =>
+    said("feedBatchLeftForWords", { project, label, task }),
   /** The host's own words on a refused merge, kept as it gave them. */
   refused: (project: string, label: string, detail: string): Said =>
     said("feedBatchHeldRefused", { project, label, detail }),

@@ -517,6 +517,7 @@ batchesPanelStateChecking	time
 batchesPanelStateCombining		
 batchesPanelStateOpening		
 batchesPanelStateQueue		
+batchesPanelStateWaitsForWords	key,time	
 batchesPanelStop		
 batchesPanelStopAsk	number	
 batchesPanelStopConfirm		
@@ -536,6 +537,7 @@ batchesPanelWaitsBatch	number
 batchesPanelWaitsFits		
 batchesPanelWaitsFitsAfter	key	
 batchesPanelWaitsFix		
+batchesPanelWaitsForWords	duration,key	
 batchesPanelWaitsGap	time	
 batchesPanelWaitsNow		
 batchesPanelWaitsPaused		
@@ -1750,6 +1752,7 @@ feedBatchHeldRemovedHost	label,project
 feedBatchHeldUnanswered	label,place,project	
 feedBatchHeldUnansweredHost	label,project	
 feedBatchHeldUnnamed	label,project	
+feedBatchLeftForWords	label,project,task	
 feedBatchMergeRunning	label,place,project	
 feedBatchMergeRunningHost	label,project	
 feedBatchMergedMany	count,label,project	count
@@ -1762,6 +1765,7 @@ feedBatchSentBack	project,reason,title
 feedBatchTrial	label,project	
 feedBatchTrialFailed	checks,label,project	
 feedBatchTrialFailedUnnamed	label,project	
+feedBatchWaitsForWords	label,project,task	
 feedBranchPushed		
 feedBuildRowKept	task,title	
 feedBuildRowNotFiled	title	
@@ -1822,6 +1826,7 @@ feedFirstMateSaid	text
 feedFirstMateSet	text	
 feedFirstmateStepFiled	change	
 feedFirstmateStepFiledWhy	change,why	
+feedGuidanceKeepsPlace	task	
 feedHandedToFirstmate		
 feedMerged		
 feedMergesOnItsOwn		
