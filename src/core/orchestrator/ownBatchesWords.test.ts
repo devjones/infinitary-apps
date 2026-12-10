@@ -293,7 +293,8 @@ describe("no batch merges a member whose crewmate has not declared the captain's
         for (const change of of("before")) words(change);
         await settled();
         await at.pass();
-        const leftAtForming = MEMBERS.filter((change) => !at.members().includes(change.id)).map(
+        const formed = at.members() ?? [];
+        const leftAtForming = MEMBERS.filter((change) => !formed.includes(change.id)).map(
           (change) => change.id,
         );
         for (const [index, state] of states.entries()) {
