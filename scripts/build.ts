@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { passHold, takeHeavyRunPlace } from "./heavy-run-place.ts";
+import { passHold, takeHeavyRunPlace, thisRun } from "./heavy-run-place.ts";
 
 /**
  * `pnpm build` after its `prebuild` steps: electron-vite's build, started in this
@@ -9,7 +9,8 @@ import { passHold, takeHeavyRunPlace } from "./heavy-run-place.ts";
  * 4 GiB heap bound is the one the build has always run with.
  */
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const place = await takeHeavyRunPlace("build");
+// The build runs inside this run's own hold, where the line measures it.
+const place = await takeHeavyRunPlace("build", { rerun: thisRun() });
 const child = spawn(
   process.execPath,
   [
