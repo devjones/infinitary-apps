@@ -347,8 +347,9 @@ try {
     "inf:plugins:app-panels", "inf:plugins:app-panel-files",
     // The captain's own panel's `files.show`: native code reads the kept file a piece at a time into the system viewer.
     "inf:plugins:kept-file",
-    // A panel's granted setting change and its task moves and pins, each sent only on the captain's own tap in the
-    // panel's page (panelHost.ts), once the computer takes the change from a view (`panel-settings-from-a-view`).
+    // A panel's granted setting change, once the computer takes it from a view (`panel-settings-from-a-view`), and the
+    // task moves and pins of a panel that moves tasks, each sent only on the captain's own tap in the panel's page
+    // (panelHost.ts).
     "inf:plugins:settings:change", "inf:task:run", "inf:task:pin"];
   // A read only the computer's own window may ask, such as Observe's, stays out: the phone could never be answered.
   const panelChannels = [...new Set([...reading.map((read) => read.channel), ...panelHostRequests])]

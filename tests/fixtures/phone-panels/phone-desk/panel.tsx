@@ -5,8 +5,8 @@ import { useEffect, useState } from "react";
 /**
  * The phone's desk fixture (ios/Infinitary/InfinitaryUITests/PhoneJourney+Panels.swift): a panel granted the
  * computer's notifications setting and task moves. As it opens it turns notifications off with no tap of the
- * captain's, and says what it was answered; its button queues the first task on the board waiting for the
- * captain's word, and says what that answered.
+ * captain's, and says what it was answered; its button queues the desk's own task (`phone-desk-task`, which the test home
+ * seeds waiting for the captain's word) once the board says queuing it is allowed, and says what that answered.
  */
 type Answer = { ok: true } | { ok: false; text: string };
 const say = (answer: Answer) => (answer.ok ? "done" : answer.text);
@@ -22,7 +22,10 @@ export default function Panel({ reads, settings, tasks }: PanelProps) {
       .change("notifications", { enabled: false })
       .then((answer) => setUnasked(say(answer)));
   }, [settings]);
-  const waiting = board?.tasks.find((task) => task.moves?.["queue-task"]);
+  // The test home seeds other tasks too, and a move's entry is there even when it is refused.
+  const waiting = board?.tasks.find(
+    (task) => task.id === "phone-desk-task" && task.moves?.["queue-task"]?.ok,
+  );
   return (
     <div style={{ display: "grid", gap: "var(--space-2)" }}>
       <p style={{ margin: 0 }}>{settings ? "Settings granted" : "No settings"}</p>
