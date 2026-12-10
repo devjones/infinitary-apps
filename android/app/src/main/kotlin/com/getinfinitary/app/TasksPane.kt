@@ -102,6 +102,9 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Int, openTa
     val board by session.taskBoard.collectAsState()
     val cards by session.cards.collectAsState()
     val reach by session.reach.collectAsState()
+    // Changes go off the moment the computer leaves reach, well before the reach line says so; the rows follow them.
+    val changesOff by session.changesOff.collectAsState()
+    val canChange = changesOff == null
     var query by rememberSaveable { mutableStateOf("") }
     var tag by rememberSaveable { mutableStateOf<String?>(null) }
     var searchOpen by rememberSaveable { mutableStateOf(false) }
@@ -223,7 +226,7 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Int, openTa
             text = { Text(ask.sentence, style = PhoneFonts.callout, color = LocalPalette.current.text, modifier = Modifier.testTag("row-ask")) },
             dismissButton = { PhoneButton(PhoneMessages.`phoneCommonCancel`()) { asking = null } },
             confirmButton = {
-                PhoneButton(ask.confirm, danger = ask.op == "drop-task" || ask.op == "stop-task", enabled = session.canChange, tag = "row-ask-confirm") { confirm(ask) }
+                PhoneButton(ask.confirm, danger = ask.op == "drop-task" || ask.op == "stop-task", enabled = canChange, tag = "row-ask-confirm") { confirm(ask) }
             },
         )
     }
@@ -285,7 +288,7 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Int, openTa
                             Text(rest.title.uppercase(), style = PhoneFonts.micro, color = palette.muted,
                                 modifier = Modifier.padding(top = PhoneTheme.space2, bottom = 2.dp).semantics { heading() }.testTag("subline-${rest.raw}"))
                         }
-                        TaskRow(session, session.canChange, row, part, list, { open(it) }, ::act, { start(it, "start-task") }, row == part.rows.last() && part.aside.isEmpty())
+                        TaskRow(session, canChange, row, part, list, { open(it) }, ::act, { start(it, "start-task") }, row == part.rows.last() && part.aside.isEmpty())
                     }
                     items(part.aside, key = { "aside-${part.id}-${it.id}" }) { card ->
                         Row(

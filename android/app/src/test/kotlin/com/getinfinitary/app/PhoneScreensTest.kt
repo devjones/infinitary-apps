@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -19,6 +20,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.input.key.Key
@@ -43,9 +45,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import com.getinfinitary.kit.PhoneJson
+import com.getinfinitary.kit.PhoneTaskGroup
+import com.getinfinitary.kit.PhoneTaskList
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -366,8 +372,8 @@ class PhoneScreensTest {
     }
 
     /**
-     * docs/android.md, back closes the topmost surface: one Back from the keyboard or the system closes a record a row
-     * opened, though the record holds focus for its own keys.
+     * The layouts-keyboard scenario: Back closes the topmost surface. One Back from the keyboard or the system closes a
+     * record a row opened, though the record holds focus for its own keys.
      */
     @Test fun oneBackClosesARecordARowOpened() {
         val board = reading("several projects")["board"]!!
@@ -384,6 +390,58 @@ class PhoneScreensTest {
         compose.waitForIdle()
         compose.onNodeWithTag("task-record").assertDoesNotExist()
         compose.onNodeWithTag("task-${task["id"].text}").assertIsDisplayed()
+    }
+
+    /**
+     * Review finding: on a compact phone a record opened under Tasks stays set while Home shows, so Escape on Home must
+     * leave it for Tasks, and Back on Home must reach the system rather than close a record nobody can see.
+     */
+    @Test fun keysOnHomeLeaveTheRecordUnderTasks() {
+        val board = reading("several projects")["board"]!!
+        val task = board["tasks"].list.first { it["activity"].text == "running" && it["waitingCardId"].text == null }
+        inReach(StandInComputer(mapOf(PhoneRequest.`board`.raw to board, PhoneRequest.`detail`.raw to task)))
+        compose.onNodeWithTag("tab-tasks").performClick()
+        compose.onNodeWithTag("task-${task["id"].text}").performClick()
+        compose.onNodeWithTag("task-record").assertIsDisplayed()
+        compose.onNodeWithTag("tab-home").performClick()
+        compose.waitForIdle()
+        val activity = (compose as androidx.compose.ui.test.junit4.AndroidComposeTestRule<*, *>).activity
+        fun key(code: Int) = compose.runOnUiThread {
+            for (action in listOf(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.ACTION_UP))
+                activity.window.decorView.dispatchKeyEvent(android.view.KeyEvent(action, code))
+        }
+        key(android.view.KeyEvent.KEYCODE_ESCAPE)
+        compose.waitForIdle()
+        compose.onNodeWithTag("tab-tasks").performClick()
+        compose.onNodeWithTag("task-record").assertIsDisplayed()
+        compose.onNodeWithTag("tab-home").performClick()
+        compose.waitForIdle()
+        key(android.view.KeyEvent.KEYCODE_BACK)
+        compose.waitForIdle()
+        assertTrue("Back on Home reaches the system", activity.isFinishing)
+    }
+
+    /**
+     * Review finding: a row's controls go off the moment changes do, not when the reach words come 20 seconds later.
+     */
+    @Test fun leavingReachTurnsTheRowsOff() {
+        val several = reading("several projects")["board"]!!
+        val free = StandInComputer.recorded("PhoneRowMoves.generated.json")["readings"].list
+            .single { it["name"].text == "backlog, free to start" }["row"]!!
+        val board = JsonObject(several.jsonObject + ("tasks" to JsonArray(several["tasks"].list + free)))
+        val computer = StandInComputer(mapOf(PhoneRequest.`board`.raw to board))
+        val session = inReach(computer)
+        compose.onNodeWithTag("tab-tasks").performClick()
+        val group = "group-${PhoneTaskList.Section.group(PhoneTaskGroup.backlog).id}"
+        compose.onNodeWithTag("tasks-list").performScrollToNode(hasTestTag(group))
+        compose.onNodeWithTag(group).performClick()
+        val tag = "row-start-${free["id"].text}"
+        compose.onNodeWithTag("tasks-list").performScrollToNode(hasTestTag(tag))
+        val start = compose.onNodeWithTag(tag, useUnmergedTree = true)
+        start.assertIsEnabled()
+        computer.cancel(1001)
+        until { session.changesOff.value != null }
+        start.assertIsNotEnabled()
     }
 
     /**

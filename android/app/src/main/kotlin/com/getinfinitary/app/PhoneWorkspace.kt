@@ -33,6 +33,7 @@ import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -122,6 +123,9 @@ fun PhoneWorkspace(home: PhoneHome, session: PhoneSession, appearance: PhoneAppe
     var rail by rememberSaveable { mutableStateOf(PhoneTab.Tasks) }
     var record by rememberSaveable { mutableStateOf<String?>(null) }
     var sheet by rememberSaveable { mutableStateOf(PhoneSheet.None) }
+    // Whether the window is wide, as the layout below last measured it: on a compact phone a record stays set while
+    // Home is shown, and Back or Escape there must not close a record nobody can see.
+    var wideWindow by remember { mutableStateOf(false) }
     // Compose hands key events only to a focused node and its ancestors: when the focused field leaves with its tab or
     // record, the workspace itself takes focus so its shortcuts keep working. An open record takes focus itself, inside
     // the workspace, so its own keys (Ctrl+C, Escape) and the workspace's both reach it.
@@ -168,16 +172,17 @@ fun PhoneWorkspace(home: PhoneHome, session: PhoneSession, appearance: PhoneAppe
                 command && event.key == Key.I -> { sheet = PhoneSheet.Computer; true }
                 // Escape closes what is on top: a record; a sheet closes itself. With nothing open it does nothing,
                 // so the app is never left by Escape.
-                event.key == Key.Escape && record != null && sheet == PhoneSheet.None -> { record = null; true }
+                event.key == Key.Escape && record != null && (wideWindow || tab != PhoneTab.Home) && sheet == PhoneSheet.None -> { record = null; true }
                 // A Back key reaching Compose while the record holds focus would only move focus out of it (Compose
                 // reads Back as leaving the focused node), so the first Back would close nothing.
-                event.key == Key.Back && record != null && sheet == PhoneSheet.None -> { record = null; true }
+                event.key == Key.Back && record != null && (wideWindow || tab != PhoneTab.Home) && sheet == PhoneSheet.None -> { record = null; true }
                 else -> false
             }
         }.focusRequester(keys).focusable(),
     ) {
         val wide = PhoneLayout.wide(maxWidth.value.toInt(), maxHeight.value.toInt())
         val shown = if (wide) PhoneTab.Home else tab
+        SideEffect { wideWindow = wide }
         val recordShown = record != null && (wide || tab != PhoneTab.Home)
         LaunchedEffect(tab, record, recordShown) { if (!recordShown) runCatching { keys.requestFocus() } }
 
