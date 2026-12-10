@@ -190,14 +190,19 @@ function carryStartAtLogin(move: FolderMove): void {
  */
 function viewChannelPolicy(): ChannelPolicy {
   // A view runs no core and no work run writes its profile, so this reader
-  // alone keeps its addresses' last good copies there.
-  const owner = createManagedPolicy({
-    standIns: readStandIns(app.isPackaged, process.env),
-    address: {
-      folder: join(app.getPath("userData"), POLICY_ADDRESS_FOLDER),
-      userAgent: policyUserAgent(app.getVersion()),
-    },
-  });
+  // alone keeps its addresses' last good copies there. An address read builds
+  // its certificate list from the computer's, so it waits for the background
+  // read of that list rather than reading it on the main thread at launch.
+  const standIns = readStandIns(app.isPackaged, process.env);
+  const owner = computerTrustSettled().then(() =>
+    createManagedPolicy({
+      standIns,
+      address: {
+        folder: join(app.getPath("userData"), POLICY_ADDRESS_FOLDER),
+        userAgent: policyUserAgent(app.getVersion()),
+      },
+    }),
+  );
   app.once(
     "will-quit",
     () =>
