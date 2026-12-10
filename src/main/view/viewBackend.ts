@@ -685,6 +685,7 @@ export class ViewBackend {
                       args,
                       options.reachDial ?? pinnedReach,
                       options.dialTailscale ? pinnedReachThrough(options.dialTailscale) : null,
+                      options.remoteAccessSignal,
                     )
                   : WINDOW_ONLY_CHANNELS.has(asked)
                     ? Promise.resolve(answerKeyReminders(options.keyReminders?.(), asked, args))

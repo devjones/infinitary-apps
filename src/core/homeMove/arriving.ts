@@ -129,7 +129,7 @@ export type IncomingHomeMoveOptions = {
    * This computer's side of your devices' check of another computer a first
    * mate moves to (`inf:home:dial`, `answerDial`); absent where it cannot dial.
    */
-  dial?: (ask: HomeDialAsk) => Promise<HomeDialAnswer>;
+  dial?: (ask: HomeDialAsk, signal?: AbortSignal) => Promise<HomeDialAnswer>;
   /** Reads a disk's free space; `statfsFree` unless a test stands in a disk of known room. */
   free?: FreeBytes;
   /** Starts the first mate here in the background; answers whether it started. */
@@ -260,7 +260,7 @@ export class IncomingHomeMove {
         const [ask] = homeMoveOrders[HOME_DIAL_ORDER].request.parse(args);
         if (!this.options.dial)
           return Promise.reject(new Error("This computer cannot dial for a move's check."));
-        return this.options.dial(ask);
+        return this.options.dial(ask, signal);
       }
       case HOME_RECEIVE_ORDER:
         return this.receive(homeMoveOrders[HOME_RECEIVE_ORDER].request.parse(args)[0], signal);

@@ -802,6 +802,10 @@ export async function startApp(
       }
       const policy = await createManagedPolicy({
         standIns: readStandIns(app.isPackaged, process.env),
+        address: {
+          folder: join(dataDir, POLICY_ADDRESS_FOLDER),
+          userAgent: policyUserAgent(app.getVersion()),
+        },
       });
       app.once("will-quit", () => policy.stop());
       const remoteAccessDisabled = () => policy.current().effective.disableRemoteAccess;

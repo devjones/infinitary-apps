@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CONNECTION_PORT } from "@shared/connection";
 import { PAIRING_LINK_ALSO_MAX } from "@shared/devices";
+import { REMOTE_ACCESS_DISABLED } from "@shared/managedPolicy";
 import { tailscaleTargetsOf } from "@shared/tailscale";
 import { afterEach, describe, expect, it } from "vitest";
 import { claimedPort } from "../../../tests/helpers/claimedPort";
@@ -348,6 +349,34 @@ describe("the reach check before a move", () => {
 });
 
 describe("a device's own dial for your devices' check", () => {
+  // The managed switch stops other devices' pending checks before they can report a route.
+  it("closes the window's pending pinned dial on policy suspension", async () => {
+    const port = await claimedPort();
+    const server = createServer();
+    servers.push(server);
+    await new Promise<void>((resolve) => server.listen(port, "127.0.0.1", resolve));
+    const accepted = once(server, "connection");
+    const policy = new AbortController();
+    const refusal = new Error(REMOTE_ACCESS_DISABLED);
+    const answer = answerReachAsk(
+      [{ addresses: [`127.0.0.1:${port}`], pin: createKeyIdentity("New home").pin }],
+      pinnedReach,
+      null,
+      policy.signal,
+    );
+    const refused = expect(answer).rejects.toBe(refusal);
+    const [socket] = (await accepted) as [Socket];
+    try {
+      await once(socket, "data");
+      const closed = once(socket, "close", { signal: AbortSignal.timeout(2_000) });
+      policy.abort(refusal);
+      await refused;
+      await closed;
+    } finally {
+      socket.destroy();
+    }
+  });
+
   it("answers each address with why where the pinned key did not answer, as a window answers the home's ask", async () => {
     const [own, silent, closed] = await Promise.all([claimedPort(), claimedPort(), claimedPort()]);
     await silentAt(silent);

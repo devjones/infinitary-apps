@@ -9,7 +9,7 @@ The shape and the merge are `src/shared/managedPolicy.ts`; the reader is `src/co
 | Key | Kind | What it does |
 | --- | --- | --- |
 | `disableBrowser` | switch | `true` turns off the crew's browser (`docs/task-browser.md`). |
-| `disableRemoteAccess` | switch | `true` turns off connections from other devices, and built-in Tailscale (`docs/connection.md`, `docs/devices.md`). |
+| `disableRemoteAccess` | switch | `true` turns off remote connections in both directions, including joins, built-in Tailscale, SSH, standby and the phone push relay (`docs/connection.md`, `docs/devices.md`). |
 | `restrictLoopbackMcp` | switch | `true` limits an MCP server, or its sign-in, on this computer to `localhost` or `127.0.0.1` with a written port from 1024 to 65535 (`docs/integrations.md`, "MCP servers"). |
 | `disableDiagnostics` | switch | `true` turns off Diagnostics: its install ID, the events waiting and every paired phone's events are dropped, and nothing is kept or sent (`docs/sharing.md`, "The administrator's policy"). |
 | `disableUsageConnection` | switch | `true` turns off the person's own reporting connection in Settings > Intelligence: none can be added or edited, and a saved one sends nothing and drops what waits, while it stays saved with Remove still offered (`docs/usage-report.md`, "Under an administrator's policy"). A company's Claude Code reporting setup is not this connection and keeps reporting. |

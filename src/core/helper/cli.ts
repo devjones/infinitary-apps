@@ -25,7 +25,11 @@ import { JoinedHome } from "../devices/joinedHome";
 import { shellWord } from "../devices/shellWord";
 import type { HostCapabilities, HostChildSpawner, HostTaskBrowser } from "../host";
 import { hostPlatform } from "../platform";
-import { createManagedPolicy, keepsStableNow, type ManagedPolicyOwner } from "../policy/managedPolicy";
+import {
+  createManagedPolicy,
+  keepsStableNow,
+  type ManagedPolicyOwner,
+} from "../policy/managedPolicy";
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "../policy/policyAddress";
 import type { StandbyLockHost } from "../standby/lock";
 import { readStandIns } from "../standIns";
@@ -385,6 +389,10 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
   const owner = await createManagedPolicy({
     env: context.env,
     standIns: readStandIns(context.place.packaged, context.env),
+    address: {
+      folder: join(context.place.dataDir, POLICY_ADDRESS_FOLDER),
+      userAgent: policyUserAgent(context.version),
+    },
   });
   const recorded = command === "run" ? readInstalled(context.place.dataDir).service : null;
   let service = recorded;

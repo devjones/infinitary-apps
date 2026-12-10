@@ -1,5 +1,5 @@
 import { statSync } from "node:fs";
-import { dirname } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { armWatchdog, isFreezeRecorderEnabled } from "../core/freeze/watchdog";
 import { hostPlatform } from "../core/platform";
@@ -183,9 +183,17 @@ if (word) {
   const { app } = await import("electron");
   if (hostPlatform() === "darwin") app.setActivationPolicy("prohibited");
   const { readManagedPolicy } = await import("../core/policy/managedPolicy");
+  const { POLICY_ADDRESS_FOLDER, policyUserAgent } = await import("../core/policy/policyAddress");
   const { readStandIns } = await import("../core/standIns");
-  const result = await runLinkCommand(link, await commandDataDir(), undefined, async () => {
-    const policy = await readManagedPolicy({ standIns: readStandIns(app.isPackaged, process.env) });
+  const dataDir = await commandDataDir();
+  const result = await runLinkCommand(link, dataDir, undefined, async () => {
+    const policy = await readManagedPolicy({
+      standIns: readStandIns(app.isPackaged, process.env),
+      address: {
+        folder: join(dataDir, POLICY_ADDRESS_FOLDER),
+        userAgent: policyUserAgent(app.getVersion()),
+      },
+    });
     return policy.effective.disableRemoteAccess;
   });
   if (result.out) await new Promise((done) => process.stdout.write(result.out, done));

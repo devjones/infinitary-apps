@@ -186,13 +186,15 @@ export async function createServices(
   if (standIns.comingSoonRuns) runComingSoonProviders(true);
   // The administrator's policy, read whole before any browser or listener
   // below starts, and followed from here on (docs/managed-policy.md).
-  const policy = options.policy ?? (await createManagedPolicy({
-    standIns,
-    address: {
-      folder: join(paths.userData, POLICY_ADDRESS_FOLDER),
-      userAgent: policyUserAgent(host.app.version),
-    },
-  }));
+  const policy =
+    options.policy ??
+    (await createManagedPolicy({
+      standIns,
+      address: {
+        folder: join(paths.userData, POLICY_ADDRESS_FOLDER),
+        userAgent: policyUserAgent(host.app.version),
+      },
+    }));
   const stopPolicyPush = policy.subscribe((current) => emit("inf:policy", current));
   const saidPolicies = new SaidPolicies();
   // A journey's Claude Code policy, read where the organization's

@@ -131,7 +131,14 @@ export async function dialReach(
       } catch (caught) {
         // Its own reason says more than the dial's, another key's included: it could not listen there.
         if (failure) return { kind: "listen", failure };
-        const why = await againThroughTailscale(address, pin, caught, timeoutMs, throughTailscale, signal);
+        const why = await againThroughTailscale(
+          address,
+          pin,
+          caught,
+          timeoutMs,
+          throughTailscale,
+          signal,
+        );
         return why ? { kind: why } : null;
       }
     }),
@@ -192,13 +199,16 @@ export async function answerDial(
   dial: ReachDial,
   timeoutMs = REACH_DIAL_MS,
   throughTailscale?: ReachDial | null,
+  signal?: AbortSignal,
 ): Promise<HomeDialAnswer> {
+  signal?.throwIfAborted();
   const addresses = await Promise.all(
     ask.addresses.map(async (address) => {
-      const why = await dialEitherWay(address, ask.pin, dial, timeoutMs, throughTailscale);
+      const why = await dialEitherWay(address, ask.pin, dial, timeoutMs, throughTailscale, signal);
       return why ? { address, why } : { address };
     }),
   );
+  signal?.throwIfAborted();
   return { addresses };
 }
 
@@ -219,6 +229,7 @@ function dialEitherWay(
   throughTailscale: ReachDial | null | undefined,
   signal?: AbortSignal,
 ): Promise<HomeDialWhy | null> {
+  signal?.throwIfAborted();
   const ways = [dial];
   if (throughTailscale && isTailscaleDialTarget(address)) ways.push(throughTailscale);
   return new Promise((resolve) => {
@@ -228,6 +239,7 @@ function dialEitherWay(
       if (done) return;
       done = true;
       clearTimeout(deadline);
+      signal?.removeEventListener("abort", stopped);
       resolve(why);
     };
     const verdict = (): HomeDialWhy => {
@@ -236,8 +248,10 @@ function dialEitherWay(
     };
     const deadline = setTimeout(() => finish(verdict()), timeoutMs);
     deadline.unref?.();
+    const stopped = () => finish("refused");
+    signal?.addEventListener("abort", stopped, { once: true });
     ways.forEach((way, index) => {
-      way(address, pin, timeoutMs).then(
+      way(address, pin, timeoutMs, signal).then(
         () => finish(null),
         (caught: unknown) => {
           failed[index] = caught ?? new Error("The dial failed.");
@@ -253,9 +267,10 @@ export async function answerReachAsk(
   args: readonly unknown[],
   dial: ReachDial = pinnedReach,
   throughTailscale?: ReachDial | null,
+  signal?: AbortSignal,
 ): Promise<HomeDialAnswer> {
   const [ask] = parseInvokeRequest("inf:devices:reach", args);
-  return answerDial(ask, dial, REACH_DIAL_MS, throughTailscale);
+  return answerDial(ask, dial, REACH_DIAL_MS, throughTailscale, signal);
 }
 
 /** `addresses` with those in `first` ahead, each side in its own order. */
