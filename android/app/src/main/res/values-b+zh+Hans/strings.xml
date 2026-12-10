@@ -1050,6 +1050,18 @@
     <string name="cardRevisedRevised">%1$s 修改</string>
     <string name="cardRevisedRewritten">%1$s 重写</string>
     <string name="cardRevisionAreaGone">当前卡片中已没有这个区域。</string>
+    <string name="cardRevisionLineCard">卡片</string>
+    <string name="cardRevisionLineChanged">修改了%1$s</string>
+    <string name="cardRevisionLineChoices">选项</string>
+    <plurals name="cardRevisionLineMoreSections">
+        <item quantity="other">另外 %1$s 个小节</item>
+    </plurals>
+    <string name="cardRevisionLineNamed">“%1$s”</string>
+    <string name="cardRevisionLinePreview">预览</string>
+    <string name="cardRevisionLineQuestion">问题</string>
+    <string name="cardRevisionLineQuiet">修改了%1$s；问题和选项没有变化</string>
+    <string name="cardRevisionLineText">正文</string>
+    <string name="cardRevisionLineTitle">标题</string>
     <string name="cardRevisionLinksUnavailable">改动链接不可用</string>
     <string name="cardRevisionMore">还有 %1$s 个</string>
     <string name="cardRevisionShowFewer">收起</string>

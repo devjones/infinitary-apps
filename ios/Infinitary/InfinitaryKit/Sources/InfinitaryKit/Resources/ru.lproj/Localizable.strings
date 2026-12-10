@@ -895,6 +895,15 @@
 "cardRevisedRevised" = "Изменено %1$@";
 "cardRevisedRewritten" = "Переписано %1$@";
 "cardRevisionAreaGone" = "Этой области больше нет в текущей версии карточки.";
+"cardRevisionLineCard" = "карточка";
+"cardRevisionLineChanged" = "Изменено: %1$@";
+"cardRevisionLineChoices" = "варианты ответа";
+"cardRevisionLineNamed" = "«%1$@»";
+"cardRevisionLinePreview" = "предпросмотр";
+"cardRevisionLineQuestion" = "вопрос";
+"cardRevisionLineQuiet" = "Изменено: %1$@; вопрос и варианты ответа не изменились";
+"cardRevisionLineText" = "текст";
+"cardRevisionLineTitle" = "заголовок";
 "cardRevisionLinksUnavailable" = "Ссылки на изменения недоступны";
 "cardRevisionMore" = "ещё %1$@";
 "cardRevisionShowFewer" = "Показать меньше";

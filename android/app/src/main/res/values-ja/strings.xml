@@ -1050,6 +1050,18 @@
     <string name="cardRevisedRevised">%1$s に改訂</string>
     <string name="cardRevisedRewritten">%1$s に書き直し</string>
     <string name="cardRevisionAreaGone">この箇所は現在のカードにはもうありません。</string>
+    <string name="cardRevisionLineCard">カード</string>
+    <string name="cardRevisionLineChanged">%1$sを変更</string>
+    <string name="cardRevisionLineChoices">選択肢</string>
+    <plurals name="cardRevisionLineMoreSections">
+        <item quantity="other">ほか%1$sセクション</item>
+    </plurals>
+    <string name="cardRevisionLineNamed">「%1$s」</string>
+    <string name="cardRevisionLinePreview">プレビュー</string>
+    <string name="cardRevisionLineQuestion">質問</string>
+    <string name="cardRevisionLineQuiet">%1$sを変更。質問と選択肢は変わっていません</string>
+    <string name="cardRevisionLineText">本文</string>
+    <string name="cardRevisionLineTitle">タイトル</string>
     <string name="cardRevisionLinksUnavailable">変更箇所へのリンクは利用できません</string>
     <string name="cardRevisionMore">ほか%1$s件</string>
     <string name="cardRevisionShowFewer">表示を減らす</string>

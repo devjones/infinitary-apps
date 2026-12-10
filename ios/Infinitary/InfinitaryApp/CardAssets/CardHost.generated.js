@@ -34376,6 +34376,398 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `This area is no longer available in the current card.`;
   }
+  function cardRevisionLineCard() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البطاقة`;
+      case "de":
+        return `Karte`;
+      case "es":
+        return `la tarjeta`;
+      case "fr":
+        return `la carte`;
+      case "ja":
+        return `カード`;
+      case "ko":
+        return `카드`;
+      case "pt-BR":
+        return `o cartão`;
+      case "ru":
+        return `карточка`;
+      case "vi":
+        return `thẻ`;
+      case "zh-Hans":
+        return `卡片`;
+      case "zh-Hant":
+        return `卡片`;
+      case "en-XA":
+        return `[ţĥé çáŕð ~~~]`;
+      case "ar-XB":
+        return `‮the card‬`;
+    }
+    return `the card`;
+  }
+  function cardRevisionLineChanged(input2) {
+    const parts = input2.parts;
+    switch (currentLanguage()) {
+      case "ar":
+        return `عُدِّل: ${parts}`;
+      case "de":
+        return `${parts} geändert`;
+      case "es":
+        return `Cambios en ${parts}`;
+      case "fr":
+        return `Modifications : ${parts}`;
+      case "ja":
+        return `${parts}を変更`;
+      case "ko":
+        return `변경: ${parts}`;
+      case "pt-BR":
+        return `Alterações: ${parts}`;
+      case "ru":
+        return `Изменено: ${parts}`;
+      case "vi":
+        return `Đã sửa ${parts}`;
+      case "zh-Hans":
+        return `修改了${parts}`;
+      case "zh-Hant":
+        return `修改了${parts}`;
+      case "en-XA":
+        return `[Çĥáñĝéð ${parts} ~~~]`;
+      case "ar-XB":
+        return `‮Changed ‬${parts}`;
+    }
+    return `Changed ${parts}`;
+  }
+  function cardRevisionLineChoices() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الخيارات`;
+      case "de":
+        return `Auswahl`;
+      case "es":
+        return `las opciones`;
+      case "fr":
+        return `les choix`;
+      case "ja":
+        return `選択肢`;
+      case "ko":
+        return `선택지`;
+      case "pt-BR":
+        return `as opções`;
+      case "ru":
+        return `варианты ответа`;
+      case "vi":
+        return `các lựa chọn`;
+      case "zh-Hans":
+        return `选项`;
+      case "zh-Hant":
+        return `選項`;
+      case "en-XA":
+        return `[ţĥé çĥöîçéš ~~~~]`;
+      case "ar-XB":
+        return `‮the choices‬`;
+    }
+    return `the choices`;
+  }
+  function cardRevisionLineMoreSections(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `${count} قسم آخر`;
+          case "one":
+            return `${count} قسم آخر`;
+          case "two":
+            return `${count} قسمان آخران`;
+          case "few":
+            return `${count} أقسام أخرى`;
+          case "many":
+            return `${count} قسمًا آخر`;
+          default:
+            return `${count} قسم آخر`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} weiterer Abschnitt`;
+          default:
+            return `${count} weitere Abschnitte`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} sección más`;
+          case "many":
+            return `${count} de secciones más`;
+          default:
+            return `${count} secciones más`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} autre section`;
+          case "many":
+            return `${count} autres sections`;
+          default:
+            return `${count} autres sections`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `ほか${count}セクション`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `그 밖의 섹션 ${count}개`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `mais ${count} seção`;
+          case "many":
+            return `mais ${count} seções`;
+          default:
+            return `mais ${count} seções`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `ещё ${count} раздел`;
+          case "few":
+            return `ещё ${count} раздела`;
+          case "many":
+            return `ещё ${count} разделов`;
+          default:
+            return `ещё ${count} раздела`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} mục khác`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `另外 ${count} 个小节`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `另外 ${count} 個小節`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} ɱöŕé šéçţîöñ ~~~~~]`;
+          default:
+            return `[${count} ɱöŕé šéçţîöñš ~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ more section‬`;
+          default:
+            return `${count}‮ more sections‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} more section`;
+      default:
+        return `${count} more sections`;
+    }
+  }
+  function cardRevisionLineNamed(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `«${name}»`;
+      case "de":
+        return `„${name}“`;
+      case "es":
+        return `«${name}»`;
+      case "fr":
+        return `« ${name} »`;
+      case "ja":
+        return `「${name}」`;
+      case "ko":
+        return `‘${name}’`;
+      case "pt-BR":
+        return `“${name}”`;
+      case "ru":
+        return `«${name}»`;
+      case "vi":
+        return `“${name}”`;
+      case "zh-Hans":
+        return `“${name}”`;
+      case "zh-Hant":
+        return `「${name}」`;
+      case "en-XA":
+        return `[“${name}” ~]`;
+      case "ar-XB":
+        return `‮“‬${name}‮”‬`;
+    }
+    return `“${name}”`;
+  }
+  function cardRevisionLinePreview() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المعاينة`;
+      case "de":
+        return `Vorschau`;
+      case "es":
+        return `la vista previa`;
+      case "fr":
+        return `l’aperçu`;
+      case "ja":
+        return `プレビュー`;
+      case "ko":
+        return `미리 보기`;
+      case "pt-BR":
+        return `a prévia`;
+      case "ru":
+        return `предпросмотр`;
+      case "vi":
+        return `bản xem trước`;
+      case "zh-Hans":
+        return `预览`;
+      case "zh-Hant":
+        return `預覽`;
+      case "en-XA":
+        return `[ţĥé þŕéṽîéŵ ~~~~]`;
+      case "ar-XB":
+        return `‮the preview‬`;
+    }
+    return `the preview`;
+  }
+  function cardRevisionLineQuestion() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `السؤال`;
+      case "de":
+        return `Frage`;
+      case "es":
+        return `la pregunta`;
+      case "fr":
+        return `la question`;
+      case "ja":
+        return `質問`;
+      case "ko":
+        return `질문`;
+      case "pt-BR":
+        return `a pergunta`;
+      case "ru":
+        return `вопрос`;
+      case "vi":
+        return `câu hỏi`;
+      case "zh-Hans":
+        return `问题`;
+      case "zh-Hant":
+        return `問題`;
+      case "en-XA":
+        return `[ţĥé ǫûéšţîöñ ~~~~]`;
+      case "ar-XB":
+        return `‮the question‬`;
+    }
+    return `the question`;
+  }
+  function cardRevisionLineQuiet(input2) {
+    const parts = input2.parts;
+    switch (currentLanguage()) {
+      case "ar":
+        return `عُدِّل: ${parts}؛ السؤال وخياراته لم تتغيّر`;
+      case "de":
+        return `${parts} geändert; Frage und Auswahl unverändert`;
+      case "es":
+        return `Cambios en ${parts}; la pregunta y sus opciones no cambiaron`;
+      case "fr":
+        return `Modifications : ${parts} ; la question et ses choix sont inchangés`;
+      case "ja":
+        return `${parts}を変更。質問と選択肢は変わっていません`;
+      case "ko":
+        return `변경: ${parts}; 질문과 선택지는 그대로임`;
+      case "pt-BR":
+        return `Alterações: ${parts}; a pergunta e as opções não mudaram`;
+      case "ru":
+        return `Изменено: ${parts}; вопрос и варианты ответа не изменились`;
+      case "vi":
+        return `Đã sửa ${parts}; câu hỏi và các lựa chọn không đổi`;
+      case "zh-Hans":
+        return `修改了${parts}；问题和选项没有变化`;
+      case "zh-Hant":
+        return `修改了${parts}；問題和選項沒有變化`;
+      case "en-XA":
+        return `[Çĥáñĝéð ${parts}; ţĥé ǫûéšţîöñ áñð îţš çĥöîçéš áŕé ûñçĥáñĝéð ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Changed ‬${parts}‮; the question and its choices are unchanged‬`;
+    }
+    return `Changed ${parts}; the question and its choices are unchanged`;
+  }
+  function cardRevisionLineText() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `النص`;
+      case "de":
+        return `Text`;
+      case "es":
+        return `el texto`;
+      case "fr":
+        return `le texte`;
+      case "ja":
+        return `本文`;
+      case "ko":
+        return `본문`;
+      case "pt-BR":
+        return `o texto`;
+      case "ru":
+        return `текст`;
+      case "vi":
+        return `văn bản`;
+      case "zh-Hans":
+        return `正文`;
+      case "zh-Hant":
+        return `內文`;
+      case "en-XA":
+        return `[ţĥé ţéẋţ ~~~]`;
+      case "ar-XB":
+        return `‮the text‬`;
+    }
+    return `the text`;
+  }
+  function cardRevisionLineTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `العنوان`;
+      case "de":
+        return `Titel`;
+      case "es":
+        return `el título`;
+      case "fr":
+        return `le titre`;
+      case "ja":
+        return `タイトル`;
+      case "ko":
+        return `제목`;
+      case "pt-BR":
+        return `o título`;
+      case "ru":
+        return `заголовок`;
+      case "vi":
+        return `tiêu đề`;
+      case "zh-Hans":
+        return `标题`;
+      case "zh-Hant":
+        return `標題`;
+      case "en-XA":
+        return `[ţĥé ţîţļé ~~~]`;
+      case "ar-XB":
+        return `‮the title‬`;
+    }
+    return `the title`;
+  }
   function cardRevisionLinksUnavailable() {
     switch (currentLanguage()) {
       case "ar":
@@ -198900,6 +199292,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardRevisedRevised,
     cardRevisedRewritten,
     cardRevisionAreaGone,
+    cardRevisionLineCard,
+    cardRevisionLineChanged,
+    cardRevisionLineChoices,
+    cardRevisionLineMoreSections,
+    cardRevisionLineNamed,
+    cardRevisionLinePreview,
+    cardRevisionLineQuestion,
+    cardRevisionLineQuiet,
+    cardRevisionLineText,
+    cardRevisionLineTitle,
     cardRevisionLinksUnavailable,
     cardRevisionMore,
     cardRevisionShowFewer,
@@ -204582,6 +204984,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardRevisedRevised": ["time"],
     "cardRevisedRewritten": ["time"],
     "cardRevisionAreaGone": [],
+    "cardRevisionLineCard": [],
+    "cardRevisionLineChanged": ["parts"],
+    "cardRevisionLineChoices": [],
+    "cardRevisionLineMoreSections": ["count"],
+    "cardRevisionLineNamed": ["name"],
+    "cardRevisionLinePreview": [],
+    "cardRevisionLineQuestion": [],
+    "cardRevisionLineQuiet": ["parts"],
+    "cardRevisionLineText": [],
+    "cardRevisionLineTitle": [],
     "cardRevisionLinksUnavailable": [],
     "cardRevisionMore": ["count"],
     "cardRevisionShowFewer": [],

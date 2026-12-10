@@ -945,6 +945,16 @@ cardRevisedRemoved	count
 cardRevisedRevised	time	
 cardRevisedRewritten	time	
 cardRevisionAreaGone		
+cardRevisionLineCard		
+cardRevisionLineChanged	parts	
+cardRevisionLineChoices		
+cardRevisionLineMoreSections	count	count
+cardRevisionLineNamed	name	
+cardRevisionLinePreview		
+cardRevisionLineQuestion		
+cardRevisionLineQuiet	parts	
+cardRevisionLineText		
+cardRevisionLineTitle		
 cardRevisionLinksUnavailable		
 cardRevisionMore	count	
 cardRevisionShowFewer		

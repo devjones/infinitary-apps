@@ -895,6 +895,15 @@
 "cardRevisedRevised" = "Révisée %1$@";
 "cardRevisedRewritten" = "Réécrite %1$@";
 "cardRevisionAreaGone" = "Cette zone n’est plus disponible dans la carte actuelle.";
+"cardRevisionLineCard" = "la carte";
+"cardRevisionLineChanged" = "Modifications : %1$@";
+"cardRevisionLineChoices" = "les choix";
+"cardRevisionLineNamed" = "« %1$@ »";
+"cardRevisionLinePreview" = "l’aperçu";
+"cardRevisionLineQuestion" = "la question";
+"cardRevisionLineQuiet" = "Modifications : %1$@ ; la question et ses choix sont inchangés";
+"cardRevisionLineText" = "le texte";
+"cardRevisionLineTitle" = "le titre";
 "cardRevisionLinksUnavailable" = "Liens de modification indisponibles";
 "cardRevisionMore" = "%1$@ de plus";
 "cardRevisionShowFewer" = "Afficher moins";

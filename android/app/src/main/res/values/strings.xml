@@ -1101,6 +1101,19 @@
     <string name="cardRevisedRevised">Revised %1$s</string>
     <string name="cardRevisedRewritten">Rewritten %1$s</string>
     <string name="cardRevisionAreaGone">This area is no longer available in the current card.</string>
+    <string name="cardRevisionLineCard">the card</string>
+    <string name="cardRevisionLineChanged">Changed %1$s</string>
+    <string name="cardRevisionLineChoices">the choices</string>
+    <plurals name="cardRevisionLineMoreSections">
+        <item quantity="one">%1$s more section</item>
+        <item quantity="other">%1$s more sections</item>
+    </plurals>
+    <string name="cardRevisionLineNamed">“%1$s”</string>
+    <string name="cardRevisionLinePreview">the preview</string>
+    <string name="cardRevisionLineQuestion">the question</string>
+    <string name="cardRevisionLineQuiet">Changed %1$s; the question and its choices are unchanged</string>
+    <string name="cardRevisionLineText">the text</string>
+    <string name="cardRevisionLineTitle">the title</string>
     <string name="cardRevisionLinksUnavailable">Change links unavailable</string>
     <string name="cardRevisionMore">%1$s more</string>
     <string name="cardRevisionShowFewer">Show fewer</string>

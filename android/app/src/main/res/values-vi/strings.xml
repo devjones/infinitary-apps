@@ -1050,6 +1050,18 @@
     <string name="cardRevisedRevised">Đã sửa lại %1$s</string>
     <string name="cardRevisedRewritten">Đã viết lại %1$s</string>
     <string name="cardRevisionAreaGone">Khu vực này không còn trong thẻ hiện tại.</string>
+    <string name="cardRevisionLineCard">thẻ</string>
+    <string name="cardRevisionLineChanged">Đã sửa %1$s</string>
+    <string name="cardRevisionLineChoices">các lựa chọn</string>
+    <plurals name="cardRevisionLineMoreSections">
+        <item quantity="other">%1$s mục khác</item>
+    </plurals>
+    <string name="cardRevisionLineNamed">“%1$s”</string>
+    <string name="cardRevisionLinePreview">bản xem trước</string>
+    <string name="cardRevisionLineQuestion">câu hỏi</string>
+    <string name="cardRevisionLineQuiet">Đã sửa %1$s; câu hỏi và các lựa chọn không đổi</string>
+    <string name="cardRevisionLineText">văn bản</string>
+    <string name="cardRevisionLineTitle">tiêu đề</string>
     <string name="cardRevisionLinksUnavailable">Không có liên kết thay đổi</string>
     <string name="cardRevisionMore">Thêm %1$s</string>
     <string name="cardRevisionShowFewer">Thu gọn</string>
