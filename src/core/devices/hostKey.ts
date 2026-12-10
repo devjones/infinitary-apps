@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { createConnection } from "node:net";
+import { createConnection, isIP } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { addressParts, type RemoteLoginReach, type RemoteLoginRefusal } from "@shared/remoteLogin";
@@ -20,8 +20,11 @@ import { type SshProgram, sshEnv, systemSshTool } from "./ssh";
  * is a refusal, never a key to trust.
  */
 
-const SCAN_TIMEOUT_MS = 15_000;
+/** The longest one read of the key waits, a name's lookup included. */
+export const SCAN_TIMEOUT_MS = 15_000;
 const PROBE_TIMEOUT_MS = 3_000;
+/** How long the port probe waits for the name to find an address before it says nothing of the port. */
+const LOOKUP_TIMEOUT_MS = 5_000;
 const KEY_TYPES = "ed25519,ecdsa-sha2-nistp256,rsa";
 /** The same keys, in the same order, as SSH names their signatures. */
 const PROXY_KEY_ALGORITHMS = `ssh-ed25519,ecdsa-sha2-nistp256,${RSA_HOST_KEY_ALGORITHMS}`;
@@ -306,34 +309,37 @@ function readWithSystemSsh(host: string, port: number): Promise<HostKeyRead> {
  * What `host` answers at `port`: `refused` when nothing listens there,
  * `open` when something took the connection, `silent` when nothing came
  * back in time or the network said it cannot be reached, `unknown` when
- * the name found no address, which says nothing of the port.
+ * the name found no address, or none in time, which says nothing of the port.
  */
 function portAnswer(
   host: string,
   port: number,
 ): Promise<"refused" | "open" | "silent" | "unknown"> {
   return new Promise((resolve) => {
-    // A refusal comes at once; anything slower is no answer, which the scan already waited out.
-    const socket = createConnection({
-      host,
-      port,
-      timeout: PROBE_TIMEOUT_MS,
-      autoSelectFamily: false,
-    });
+    const socket = createConnection({ host, port, autoSelectFamily: false });
+    let settled = false;
     const done = (answer: "refused" | "open" | "silent" | "unknown") => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(lookingUp);
       socket.destroy();
       resolve(answer);
     };
+    // The lookup has a wait of its own, and the port's starts once it found an address: one
+    // wait over both read a slow lookup of a name with no address as a silent port.
+    const lookingUp = setTimeout(() => done("unknown"), LOOKUP_TIMEOUT_MS);
+    // A refusal comes at once; anything slower is no answer, which the scan already waited out.
+    const dial = () => {
+      clearTimeout(lookingUp);
+      if (!settled) socket.setTimeout(PROBE_TIMEOUT_MS);
+    };
+    // Node looks up no IP address, so no lookup event comes for one.
+    if (isIP(host)) dial();
+    else socket.once("lookup", (error: Error | null) => (error ? done("unknown") : dial()));
     socket.once("connect", () => done("open"));
     socket.once("timeout", () => done("silent"));
     socket.once("error", (error: NodeJS.ErrnoException) =>
-      done(
-        error.code === "ECONNREFUSED"
-          ? "refused"
-          : error.code === "ENOTFOUND" || error.code === "EAI_AGAIN"
-            ? "unknown"
-            : "silent",
-      ),
+      done(error.code === "ECONNREFUSED" ? "refused" : "silent"),
     );
   });
 }
