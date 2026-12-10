@@ -133,9 +133,9 @@ class SceneGovernor(start: SceneLevel = SceneLevel.FULL, now: Double = 0.0) {
         const val COOL = 0.5
 
         /**
-         * Android 10 has no headroom reading, only a thermal status; each status stands for the headroom it is reached
-         * at, so the same thresholds apply: none is cool, light is warm but under the step-down, moderate and above
-         * step down.
+         * Android 10, and a phone whose thermal service gives no forecast, has only a thermal status; each status stands
+         * for the headroom it is reached at, so the same thresholds apply: none is cool, light is warm but under the
+         * step-down, moderate and above step down.
          */
         fun headroomOfStatus(status: Int): Double = when {
             status <= 0 -> 0.0

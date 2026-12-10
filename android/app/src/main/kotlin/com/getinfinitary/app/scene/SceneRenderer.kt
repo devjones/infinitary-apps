@@ -287,12 +287,11 @@ class SceneRenderer(
         governor.animatorsOn = ValueAnimator.areAnimatorsEnabled()
         displays.getDisplay(Display.DEFAULT_DISPLAY)?.refreshRate?.takeIf { it > 0f }?.let { deliveredNanos = (1e9 / it).toLong() }
         val now = seconds()
-        val headroom = if (Build.VERSION.SDK_INT >= 30) {
-            power.getThermalHeadroom(HEADROOM_FORECAST_SECONDS).takeIf { !it.isNaN() }?.toDouble()
-        } else {
-            SceneGovernor.headroomOfStatus(power.currentThermalStatus)
-        }
-        if (headroom != null) governor.headroom(now, headroom) else governor.tick(now)
+        // A phone whose thermal service gives no forecast answers NaN; its status still tells heat, so the scene steps
+        // down there too.
+        val forecast = if (Build.VERSION.SDK_INT >= 30) power.getThermalHeadroom(HEADROOM_FORECAST_SECONDS) else Float.NaN
+        val headroom = if (forecast.isNaN()) SceneGovernor.headroomOfStatus(power.currentThermalStatus) else forecast.toDouble()
+        governor.headroom(now, headroom)
     }
 
     private fun vote(surface: Surface, level: SceneLevel) {
