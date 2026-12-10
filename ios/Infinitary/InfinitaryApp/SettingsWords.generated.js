@@ -20470,7 +20470,12 @@ ${events}` : prompt;
             /** Latest waiting-line practice result for this version, when known. */
             practice: _enum(["fits", "rebuilding", "waiting-repair"]).optional(),
             /** Key of the change ahead it clashed with or waits on in practice, when known. */
-            practiceAheadKey: string().nullable().optional()
+            practiceAheadKey: string().nullable().optional(),
+            /**
+             * Key of the unmerged change it is built on, or that its rebuilt version carries, that
+             * practice skipped it for, with no `practice` result of its own.
+             */
+            practiceWaitsKey: string().optional()
           })
         ),
         open: object({
