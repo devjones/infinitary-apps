@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { APP_GIT_IDENTITY, git } from "../../src/core/workspace/git.ts";
 import { seedTask } from "../../src/core/tasks/seedTask.ts";
+import type { AutomationOrigin } from "../../src/core/tasks/taskOrigin.ts";
 import type { TaskService } from "../../src/core/tasks/taskService.ts";
 
 /**
@@ -401,6 +402,27 @@ export function seeder(tasks: TaskService, repoId: string, history: History) {
           unsafe_data_reader: title === "Outside intake read",
           internal_step: true,
         },
+      });
+    },
+    /** An open round an automation run started, so its card is drawn as a row of the rule's run card. */
+    runRound(alias: string, run: AutomationOrigin) {
+      const id = add(alias, {
+        title: "Outside intake round",
+        kind: "question",
+        status: "idle",
+        shape: { kind: "research", internal_step: true },
+      });
+      tasks.capture.saveOrigin(id, run);
+    },
+    /** A started plan for one outside issue, its goal as the first mate wrote it. */
+    issuePlan(alias: string, issue: number, title: string, goal: string) {
+      add(alias, {
+        title: `Plan #${issue}: ${title}`,
+        goal,
+        intent: readOnly(goal),
+        status: "idle",
+        kind: "work",
+        shape: { kind: "plan" },
       });
     },
     earlierRead(alias: string, summary = "Listed items (0); listing reads: 2; all reads: 2; left for a later round: 0.") {
