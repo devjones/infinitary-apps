@@ -17,7 +17,7 @@ export const CORRECTION_RULE = "For the next 3 reviews, ask me before adding sco
 export const CORRECTION_REVISED =
   "For the next 3 reviews, ask me before adding scope, including extra tests.";
 export const CORRECTION_REWORD = `Use this wording instead: ${CORRECTION_REVISED}`;
-export const CORRECTION_EXPLICIT = `Keep this instruction for Harbor: ${CORRECTION_RULE}`;
+export const CORRECTION_EXPLICIT = `Remember this for Harbor from now on: ${CORRECTION_RULE}`;
 export const CORRECTION_DELIVERED = "I will ask before adding scope to the current review.";
 
 type Offer = { id: string; text: string; scope: string; expectedRevision?: number };

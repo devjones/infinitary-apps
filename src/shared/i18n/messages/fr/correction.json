@@ -1,0 +1,17 @@
+{
+  "correctionEndedNoProject": "Le projet indiqué n'est plus disponible.",
+  "correctionEndedNotNeeded": "Cette correction ne demande pas de nouvelle consigne permanente.",
+  "correctionEndedNotSaved": "La consigne choisie n'a pas pu être enregistrée.",
+  "correctionKept": "Gardée pour {project} : {text}",
+  "correctionKeptHere": "Gardée pour ce projet : {text}",
+  "correctionOfferCurrent": "Formulation actuelle",
+  "correctionOfferDecline": "Juste cette fois",
+  "correctionOfferFromConversation": "D’après votre correction dans la conversation principale.",
+  "correctionOfferFromTask": "D’après votre correction sur {task}.",
+  "correctionOfferKeep": "Garder pour ce projet",
+  "correctionOfferProposed": "Formulation proposée",
+  "correctionOfferQuestion": "Garder cette consigne pour {project} ?",
+  "correctionOfferReword": "Répondez pour changer la formulation avant de la garder.",
+  "correctionOfferTitle": "Garder ceci pour le travail à venir ?",
+  "correctionOfferYourCorrection": "Votre correction"
+}

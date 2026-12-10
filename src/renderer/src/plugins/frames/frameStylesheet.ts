@@ -71,6 +71,15 @@ export const FRAME_BASE_STYLE = `
     background: var(--accent-dim); border-radius: var(--radius-s); color: var(--fg-1);
   }
   .inf-quote-k { display: block; font-size: var(--text-xs); color: var(--fg-3); letter-spacing: var(--tracking-label); text-transform: uppercase; margin-bottom: 2px; }
+  /* Two wordings of one passage (src/shared/wordingMarks.ts): side by side while each keeps
+     20rem, stacked on a narrower card; removed words struck on the danger tint, added words
+     on the ok tint, the tints the crew's edit lines use. Spaces stay as written. */
+  .inf-wording { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-2) var(--space-4); }
+  .inf-wording > * { min-width: 0; }
+  .inf-wording blockquote { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .inf-wording :is(del, ins) { color: var(--fg-1); border-radius: var(--radius-xs); }
+  .inf-wording del { background: var(--danger-dim); text-decoration: line-through; }
+  .inf-wording ins { background: var(--ok-dim); text-decoration: none; }
   mark { color: var(--fg-1); background: var(--accent-dim); border-radius: var(--radius-xs); padding: 0 var(--space-1); }
   kbd {
     font-family: var(--font-mono); font-size: var(--text-sm); color: var(--fg-2);
