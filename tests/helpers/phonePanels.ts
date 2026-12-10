@@ -375,12 +375,16 @@ export function phonePanelControls(
       await until((panel) => Boolean(panel?.frame), "The desk panel was not built", PHONE_DESK_ID);
       return { ok: true };
     },
-    /** Whether the computer's notifications are on, and whether the desk's task waits or is queued. */
+    /** Whether the computer's notifications are on, whether the desk's task waits or is queued, and the panel its newest move names. */
     async deskState() {
       const task = core.services.tasks.get(PHONE_DESK_TASK);
+      const moved = core.services.tasks
+        .timeline(PHONE_DESK_TASK)
+        .findLast((event) => typeof event.data?.panel === "string");
       return {
         notifications: await core.dispatch("inf:settings:notifications:get", []),
         startPolicy: task?.startPolicy ?? null,
+        panel: moved?.data?.panel ?? null,
       };
     },
     async deskRemove() {

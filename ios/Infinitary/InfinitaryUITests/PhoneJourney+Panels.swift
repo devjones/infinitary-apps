@@ -195,7 +195,8 @@ extension PhoneJourney {
     /// granted the computer's notifications setting and task moves, with one task waiting for the captain's word.
     /// Completion: the Batches panel draws Start now and Pause; a tap on Pause makes the computer's record read paused,
     /// names the panel on Activity and shows Resume; a tap on Resume clears it. The desk's change asked as it opened, with
-    /// no tap, is answered the desktop's words and leaves notifications on; its tap queues the task.
+    /// no tap, is answered the desktop's words and leaves notifications on; its tap queues the task, and the task's record names
+    /// the Desk panel.
     private func verifyPanelPresses(panelsTab: XCUIElement) async throws {
         _ = try await home("panel-desk-seed")
         XCTAssertTrue(panelsTab.waitForPresence(timeout: 30), app.debugDescription)
@@ -219,6 +220,7 @@ extension PhoneJourney {
         XCTAssertTrue(app.webViews.staticTexts["Queued: done"].waitForPresence(timeout: 20), app.debugDescription)
         let queued = try await home("panel-desk-state", method: "GET")
         XCTAssertEqual(queued["startPolicy"] as? String, "when-ready", "The tap queued the task: \(queued)")
+        XCTAssertEqual(queued["panel"] as? String, "Desk", "The task's record names the panel the tap came from: \(queued)")
         _ = try await home("panel-desk-remove")
         XCTAssertTrue(panelsTab.waitForAbsence(timeout: 30), "The tab leaves with the desk")
 
