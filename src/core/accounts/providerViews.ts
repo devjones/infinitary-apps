@@ -1,5 +1,6 @@
 import type { ProviderView } from "@shared/providers";
-import { comingSoonUnavailable, isComingSoonProvider, PROVIDER_CATALOG } from "@shared/providers";
+import { isComingSoonProvider, PROVIDER_CATALOG } from "@shared/providers";
+import { comingSoonUnavailable } from "../models/piAccountLists";
 import type { AccountVault } from "../pi/accountVault";
 import type { AccountBackend } from "./accountBackend";
 

@@ -1,9 +1,10 @@
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { CrewSpeed } from "@shared/crewSpeed";
+import * as m from "@shared/i18n/messages.generated";
 import {
   backendForProvider,
-  comingSoonUnavailable,
   isComingSoonProvider,
+  type ProviderUnavailable,
   type ProviderView,
 } from "@shared/providers";
 import type { ComputerSignIns } from "@shared/signIns";
@@ -86,6 +87,20 @@ export function railVerdict(input: {
   const pi = new Set(input.piIds);
   const missing = input.protectedIds.filter((id) => pi.has(id) && !named.has(id));
   return missing.length > 0 ? { ok: false, detail: `omits ${missing.join(", ")}` } : { ok: true };
+}
+
+/**
+ * The greyed-out chip's words for a coming-soon provider, on this computer
+ * (`buildProviderViews`) and on a work computer built before it went off
+ * (`withoutComingSoon`). They live in the core, so the phone's bundles of
+ * the shared code carry none.
+ */
+export function comingSoonUnavailable(provider: string): ProviderUnavailable {
+  return {
+    note: m.accountsComingSoonNote(),
+    detail: m.accountsComingSoonDetail({ provider }),
+    comingSoon: true,
+  };
 }
 
 /**

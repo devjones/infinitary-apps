@@ -1785,13 +1785,7 @@ export class CrewSessions {
 
 export function retiredResumeText(taskId: string, provider: string): string {
   if (isComingSoonProvider(provider))
+    // i18n-exempt: served to the first mate, a model
     return `Task ${taskId} ran on ${catalogEntry(provider)?.name ?? provider}, which Infinitary has turned off for now, so its session cannot be resumed. Spawn a follow-up crewmate instead.`;
   return `Task ${taskId} ran on a subscription Infinitary no longer offers, so its session cannot be resumed. Spawn a follow-up crewmate instead.`;
-}
-
-/** Why a restart left a task stopped when its provider is off (`retiredProviderOf`). */
-export function retiredRestartReason(provider: string): string {
-  return isComingSoonProvider(provider)
-    ? "it ran on a subscription Infinitary has turned off for now"
-    : "it ran on a subscription no longer offered";
 }

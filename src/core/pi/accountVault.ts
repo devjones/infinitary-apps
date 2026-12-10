@@ -220,9 +220,8 @@ export class AccountVault {
   }
 
   /**
-   * One registered account. A retired or coming-soon provider's row reads as
-   * unknown, the way a removed account does: nothing binds, routes or
-   * resumes onto it.
+   * One registered account. A retired or coming-soon provider's row reads as unknown, the
+   * way a removed account does: nothing binds, routes or resumes onto it.
    */
   get(accountId: string): AccountRecord | undefined {
     const account = this.liveAccounts().find((entry) => entry.id === accountId);
@@ -1672,25 +1671,13 @@ export class AccountVault {
     };
   }
 
-  /**
-   * The coming-soon providers this computer holds a saved sign-in for
-   * (`isComingSoonProvider`): rows no live read sees, kept on disk until the
-   * provider is on again.
-   */
+  /** Coming-soon providers with a saved sign-in here, which no live read lists until on again. */
   comingSoonHeld(): string[] {
-    return [
-      ...new Set(
-        this.registry.accounts
-          .filter((account) => isComingSoonProvider(account.providerId))
-          .map((account) => account.providerId),
-      ),
-    ];
+    const held = this.registry.accounts.map((account) => account.providerId);
+    return [...new Set(held.filter(isComingSoonProvider))];
   }
 
-  /**
-   * Registry rows for providers this build runs. A retired or coming-soon
-   * provider's rows stay on disk.
-   */
+  /** Registry rows for providers this build runs. Retired and coming-soon rows stay on disk. */
   private liveAccounts(): AccountRecord[] {
     return this.registry.accounts.filter((account) => !isProviderOff(account.providerId));
   }

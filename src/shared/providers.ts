@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { ANTIGRAVITY_PROVIDER_ID, ANTIGRAVITY_SIGN_IN_WARNING } from "./antigravity.ts";
-import * as m from "./i18n/messages.generated.ts";
 
 /**
  * The offered provider catalog: Codex, xAI, Claude, Kimi Code, GitHub
@@ -338,15 +337,6 @@ export function runComingSoonProviders(on: boolean): void {
 /** Whether a provider is in the catalog but off for now, greyed out as coming soon. */
 export function isComingSoonProvider(id: string): boolean {
   return !comingSoonRuns && COMING_SOON_PROVIDER_IDS.includes(id);
-}
-
-/** The greyed-out chip's words for a coming-soon provider (`buildProviderViews`). */
-export function comingSoonUnavailable(provider: string): ProviderUnavailable {
-  return {
-    note: m.accountsComingSoonNote(),
-    detail: m.accountsComingSoonDetail({ provider }),
-    comingSoon: true,
-  };
 }
 
 /**
