@@ -219419,7 +219419,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     /**
      * A running run's quiet stretch: milliseconds over which its processes used
      * almost no processor (`QUIET_CPU`), read on the computer that owns the line;
-     * absent when its processor time could not be read, and from an older computer.
+     * absent until its processes have been seen working, when their processor time
+     * could not be read, and from an older computer.
      */
     quietMs: number().int().nonnegative().optional()
   });
