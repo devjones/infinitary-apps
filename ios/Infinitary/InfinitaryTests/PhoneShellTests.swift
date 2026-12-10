@@ -1,4 +1,5 @@
 import SwiftUI
+import WebKit
 import XCTest
 @testable import Infinitary
 @testable import InfinitaryKit
@@ -314,6 +315,57 @@ import XCTest
         XCTAssertTrue(phoneFocusTakesText(), "The app reads it in whichever window holds the field")
         XCTAssertTrue(field.resignFirstResponder())
         XCTAssertFalse(window.phoneFocusTakesText)
+    }
+
+    /// INF-10207: TestFlight run 48521035203's fold journey tapped the words of a card's body, which gave WebKit's own view
+    /// the focus with no field in the page focused. The iPhone Duo's side turn then posted a will-show carrying the book's
+    /// 264-point keyboard into the turned window, and Done stayed up with no keyboard. A page takes text only while a field
+    /// in it holds the focus. The page has a card body's shape: the cards fixture's choice card's words and its labelled
+    /// note, "A note" holding "Morning tide", in a frame of the page.
+    func testAWebPageTakesTextOnlyWhileAFieldInItHoldsTheFocus() async throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        let web = WKWebView(frame: CGRect(x: 0, y: 0, width: 360, height: 400))
+        defer { _ = web.resignFirstResponder(); window.isHidden = true; window.rootViewController = nil }
+        let root = UIViewController()
+        root.view.addSubview(web)
+        window.rootViewController = root
+        window.makeKeyAndVisible()
+        let body = "<p>Your answer stays on your Mac.</p><label>A note <input value='Morning tide'></label>"
+        web.loadHTMLString("<iframe srcdoc=\"\(body)\"></iframe>", baseURL: nil)
+        func page(_ script: String) async throws -> Bool {
+            try await web.callAsyncJavaScript(script, contentWorld: .page) as? Bool == true
+        }
+        var deadline = PhoneWaitDeadline(20)
+        while try await !page("return !!frames[0]?.document?.querySelector('input')") {
+            if deadline.expired() { XCTFail("The page never loaded its note"); return }
+            try await Task.sleep(for: .seconds(PhoneWaitDeadline.tick))
+        }
+        XCTAssertTrue(web.becomeFirstResponder())
+        let focus = try XCTUnwrap(window.phoneFirstResponder(), "WebKit's view holds the focus")
+        XCTAssertTrue(focus is UITextInput, "WebKit's view is a text input with no field focused, which the run read as a field")
+        XCTAssertFalse(window.phoneFocusTakesText, "A page with no field focused takes no text")
+        let turned = Notification(name: UIResponder.keyboardWillShowNotification, object: nil, userInfo: [
+            UIResponder.keyboardFrameEndUserInfoKey: NSValue(cgRect: CGRect(x: 0, y: 669, width: 669, height: 264)),
+        ])
+        XCTAssertFalse(phoneKeyboardArrives(turned), "The run's turned notice brings no keyboard for the tapped page")
+        let focused = try await page("frames[0].document.querySelector('input').focus(); return true")
+        XCTAssertTrue(focused, "The page ran the focus")
+        deadline = PhoneWaitDeadline(10)
+        while !window.phoneFocusTakesText {
+            if deadline.expired() { break }
+            try await Task.sleep(for: .seconds(PhoneWaitDeadline.tick))
+        }
+        XCTAssertTrue(window.phoneFocusTakesText, "A field in the page takes text")
+        XCTAssertTrue(phoneKeyboardArrives(turned), "A keyboard up for the field through the turn stays up")
+        let blurred = try await page("frames[0].document.activeElement.blur(); return true")
+        XCTAssertTrue(blurred, "The page ran the blur")
+        deadline = PhoneWaitDeadline(10)
+        while window.phoneFocusTakesText {
+            if deadline.expired() { break }
+            try await Task.sleep(for: .seconds(PhoneWaitDeadline.tick))
+        }
+        XCTAssertFalse(window.phoneFocusTakesText, "The page takes no text once its field lets the focus go")
     }
 
     /// INF-10756: the notices iOS 27's simulator posted in phone run 48124849302 while the card-questions journey pressed
