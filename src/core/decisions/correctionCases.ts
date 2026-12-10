@@ -259,7 +259,9 @@ export class CorrectionCases {
           : "") +
         `<blockquote style="white-space:pre-wrap">${escapeCardText(offer.text)}</blockquote>` +
         (untilTask
-          ? `<p>It applies now and is kept until <a href="#" data-inf-task="${escapeCardText(untilTask.key)}">${escapeCardText(untilTask.key)}</a> ${shipsNothing(untilTask) ? `is done (${escapeCardText(untilTask.title)})` : "merges"}, when the app retires it.</p>`
+          ? shipsNothing(untilTask)
+            ? `<p>It applies now and is kept until <a href="#" data-inf-task="${escapeCardText(untilTask.key)}">${escapeCardText(untilTask.key)}</a> is done (${escapeCardText(untilTask.title)}), when the app retires it.</p>`
+            : `<p>It applies now and is kept until <a href="#" data-inf-task="${escapeCardText(untilTask.key)}">${escapeCardText(untilTask.key)}</a> merges, when the app retires it.</p>`
           : "") +
         "<p>Reply to change the wording before keeping it.</p>" +
         `<details><summary>Your correction</summary><p>${escapeCardText(quote)}</p></details>`,

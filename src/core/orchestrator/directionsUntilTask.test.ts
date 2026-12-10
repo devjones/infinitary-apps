@@ -27,7 +27,12 @@ const RULE =
   "Careful review runs only before the captain's approval; later rebases and repairs skip it.";
 
 /** A task that waits for a tag holding the build's merge, assigned to the first mate. */
-const RELEASE_WAIT: WorkShape = { side_effect: true, side_effect_moment: "tag", doer: "firstmate" };
+const RELEASE_WAIT: WorkShape = {
+  kind: "chore",
+  side_effect: true,
+  side_effect_moment: "tag",
+  doer: "firstmate",
+};
 
 function fixture(shape?: WorkShape) {
   const tasks = new TaskService({ db: openInMemoryDatabase(), strict: true });
@@ -106,8 +111,8 @@ describe("a direction kept until a task is done", () => {
   const kinds = [
     { name: "build", shape: undefined },
     { name: "release wait", shape: RELEASE_WAIT },
-    { name: "first mate task", shape: { doer: "firstmate" } as WorkShape },
-    { name: "side-effect task", shape: { side_effect: true } as WorkShape },
+    { name: "first mate task", shape: { kind: "chore", doer: "firstmate" } },
+    { name: "side-effect task", shape: { kind: "chore", side_effect: true } },
   ];
   for (const kind of kinds)
     for (const reason of reasons)

@@ -228,7 +228,7 @@ describe("independent correction offers", () => {
 
   it("offers a rule until a release, naming the waiting task and what it waits for on the card", async () => {
     const { h, build } = await offeredUntilBuild(
-      { side_effect: true, side_effect_moment: "tag", doer: "firstmate" },
+      { kind: "chore", side_effect: true, side_effect_moment: "tag", doer: "firstmate" },
       "Wait for a release holding the scope rule",
     );
     const offer = h.consumer.input(h.inputId)?.offer;
