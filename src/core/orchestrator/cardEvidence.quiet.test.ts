@@ -1,6 +1,7 @@
 import type { CardAction } from "@shared/cards";
 import { describe, expect, it } from "vitest";
 import { setup } from "../../../tests/helpers/cardServiceHarness";
+import type { CardService } from "./cardService";
 
 /**
  * The rule behind quiet revisions (INF-11335), checked on the real card
@@ -47,7 +48,11 @@ type Expected = { read: boolean; aside: boolean; lines: boolean };
 function expected(state: Expected, event: Event): Expected {
   switch (event) {
     case "recheck":
-      return { read: state.read && !state.lines, aside: state.aside && !state.lines, lines: false };
+      return {
+        read: state.read && !state.lines,
+        aside: state.aside && !state.lines,
+        lines: false,
+      };
     case "choices":
     case "question":
     case "ask":
@@ -66,8 +71,20 @@ function expected(state: Expected, event: Event): Expected {
 }
 
 function run(events: readonly Event[]): void {
-  const { make } = setup();
+  // Each order gets its own in-memory database. Left open, the 6,561 of them
+  // hold native memory the garbage collector does not count, enough to end a
+  // CI runner's machine.
+  const { make, db } = setup();
   const cards = make();
+  try {
+    check(cards, events);
+  } finally {
+    cards.dispose();
+    db.close();
+  }
+}
+
+function check(cards: CardService, events: readonly Event[]): void {
   let round = 0;
   let version = 0;
   let legend = "What should happen with the finding?";
@@ -75,7 +92,13 @@ function run(events: readonly Event[]): void {
   const body = () =>
     `<h2>Findings</h2><p>The export skips empty rows.</p><h2>Checked</h2><p>Reviewed at version ${version}.</p>${question(legend)}`;
   const again = (more: { reply?: string; answersMessage?: number } = {}) =>
-    cards.addFirstmateCard({ id: "review", title, body: body(), actions, ...more });
+    cards.addFirstmateCard({
+      id: "review",
+      title,
+      body: body(),
+      actions,
+      ...more,
+    });
   const write = (more: { reply?: string; answersMessage?: number } = {}) => {
     version = round;
     return again(more);
@@ -85,7 +108,11 @@ function run(events: readonly Event[]): void {
     const card = cards.snapshot().find((shown) => shown.id === id);
     if (!card?.lifecycleId || !card.currentUpdateId)
       throw new Error("the card has no released update");
-    return { ...card, lifecycleId: card.lifecycleId, currentUpdateId: card.currentUpdateId };
+    return {
+      ...card,
+      lifecycleId: card.lifecycleId,
+      currentUpdateId: card.currentUpdateId,
+    };
   };
   let state: Expected = { read: false, aside: false, lines: false };
   for (const [step, event] of events.entries()) {
@@ -114,7 +141,6 @@ function run(events: readonly Event[]): void {
     expect(card.currentUpdateSeen, at).toBe(state.read);
     expect(card.minimized === true, at).toBe(state.aside);
   }
-  cards.dispose();
 }
 
 function* orders(length: number): Generator<Event[]> {
