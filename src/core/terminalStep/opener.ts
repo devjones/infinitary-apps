@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
 import { outputTail, type TerminalStepResult, type TerminalStepRun } from "@shared/terminalStep";
-import { getWorkDisplay } from "../helper/workDisplay";
+import { getWorkDisplay, type WorkDisplay } from "../helper/workDisplay";
 import { hostEnv } from "../hostEnv";
 import { posixWrapper, powershellWrapper, readStatus, type WrapperWords } from "./wrapper";
 
@@ -83,12 +83,13 @@ export function openCommand(
 /**
  * The environment a person's terminal opens with: the work mode's own
  * display and its key file are the app's, so a terminal never draws there;
- * the person's session display, when there is one, stays.
+ * it gets back the person's display and key file the work mode replaced,
+ * and with none it has no X display.
  */
-export function terminalEnv(env: NodeJS.ProcessEnv, workDisplay?: string): NodeJS.ProcessEnv {
-  if (!workDisplay || env.DISPLAY !== workDisplay) return env;
+export function terminalEnv(env: NodeJS.ProcessEnv, work?: WorkDisplay): NodeJS.ProcessEnv {
+  if (!work || env.DISPLAY !== work.display) return env;
   const { DISPLAY: _display, XAUTHORITY: _xauthority, ...rest } = env;
-  return rest;
+  return work.session.DISPLAY ? { ...rest, ...work.session } : rest;
 }
 
 /** The first `name` on PATH, or `name` itself when it is already a path to a program. */

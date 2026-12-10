@@ -178,9 +178,13 @@ export async function startOwnDisplay(options: {
   (errors as Socket | null)?.unref();
   keeper.unref();
   const display = `:${number}`;
+  const session = {
+    ...(env.DISPLAY ? { DISPLAY: env.DISPLAY } : {}),
+    ...(env.XAUTHORITY ? { XAUTHORITY: env.XAUTHORITY } : {}),
+  };
   env.DISPLAY = display;
   env.XAUTHORITY = auth;
-  setWorkDisplay(display);
+  setWorkDisplay({ display, session });
   return { kind: "started", display, stop };
 }
 

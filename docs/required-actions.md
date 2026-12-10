@@ -111,7 +111,7 @@ Run in Terminal shows only in a window in front of a computer the step names (`t
 | A window on another computer | The command, Copy, and the computers where Run in Terminal opens it | A terminal opened elsewhere would wait where nobody sees it. |
 | A phone | The command, Copy, and where to press | A phone runs no terminal step. |
 | A window from an Infinitary before this change | The command and Copy, with no Run in Terminal; a step with completion `terminal` offers no completing button there and completes from an updated window | It cannot read the step's `terminal` (`src/shared/contract-changes/terminal-step.md`). |
-| A named computer with no display, only a computer that runs work's own display, or no terminal the app can find | Copy, after a host line says no terminal opened | Nothing can show the command there. |
+| A named computer with no display of the person's own, or no terminal the app can find | Copy, after a host line says no terminal opened | Nothing can show the command there. |
 
 The press is checked again before the card closes (`TerminalSteps.check`): the step must be the generation the card shows, the window must stand in front of one of its computers (`askedInFrontOf`, the same check the file change service's restart uses), and a computer that runs work must list the change; otherwise the card stays up and says where to press, or to update that computer.
 
@@ -122,6 +122,7 @@ The opener writes a fixed wrapper, the command embedded as data, into a fresh pr
 
 - A Mac opens the `.command` file through `/usr/bin/open`, which LaunchServices hands to the person's terminal for that kind of file.
 - A Linux computer with a display of the person's own starts `$TERMINAL`, then the first of `x-terminal-emulator`, `gnome-terminal`, `konsole`, `xfce4-terminal`, `kitty`, `alacritty` and `xterm` it finds.
+  A computer that runs work opens it on the display and key file it started with, never on the hidden display it draws its own windows on (`terminalEnv`).
 - A Windows PC opens the PowerShell wrapper in Windows Terminal, or in a console window of its own when Windows Terminal is missing.
   A command that needs elevation carries it in its own text, such as `Start-Process -Verb RunAs`.
   The wrapper starts with a UTF-8 byte-order mark, sets its console to UTF-8 and appends the output as UTF-8, since Windows PowerShell 5.1 reads a script without the mark in the system's code page.
