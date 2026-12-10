@@ -485,6 +485,25 @@ class PhoneScreensTest {
         picture("conversation")
     }
 
+    /**
+     * The conversation-sheet scenario's adverse case: a computer from before the Conversation refuses its read, and the
+     * sheet says only part of the conversation shows, with the last turn's rounds, as the iPhone's sheet does.
+     */
+    @Test fun aComputerWithNoConversationShowsTheLastTurnAsPart() {
+        val computer = StandInComputer(mapOf(PhoneRequest.`lastTurn`.raw to conversation["lastTurn"]!!))
+        inReach(computer)
+        compose.onNodeWithTag("last-turn").performClick()
+        until { computer.invokes.any { it["channel"].text == PhoneRequest.`conversation`.raw } }
+        // Such a computer refuses the read, as it refuses any channel it does not know.
+        val read = computer.invokes.last { it["channel"].text == PhoneRequest.`conversation`.raw }
+        computer.frame("t" to "result", "id" to read["id"].whole, "ok" to false,
+            "error" to mapOf("message" to "Rejected ${PhoneRequest.`conversation`.raw}: unknown channel"))
+        until { compose.onAllNodesWithTag("conversation-partial").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText(PhoneMessages.`shellConversationPartial`()).assertIsDisplayed()
+        compose.onNode(androidx.compose.ui.test.hasText(conversation["lastTurn"]["you"].text!!) and
+            androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("conversation-scroll"))).assertExists()
+    }
+
     @Test fun settingsOffersTheComputerAppearanceAndVersion() {
         inReach(StandInComputer(), appearance = PhoneAppearance(PreferencesSaved(context)))
         compose.onNodeWithTag("settings-button").performClick()
