@@ -763,8 +763,6 @@ describe("a pinned task's parts in Pinned (INF-3512)", () => {
     expect(listed(rows, "working")).toEqual([["FI3-1400", 0]]);
   });
 
-  // The captain's answer on INF-11309's review: "Take closed plans out of Done
-  // after seven days unless pinned".
   // docs/task-record.md, "Minimized cards in Tasks": the board keeps a
   // finished task with a put-aside card however old, under Waiting on you.
   it("lists a task closed before the week under waiting on you while its card is put aside", () => {
@@ -781,6 +779,8 @@ describe("a pinned task's parts in Pinned (INF-3512)", () => {
     expect(listed(rows, "waiting")).toEqual([["FI3-1390", 0]]);
   });
 
+  // The captain's answer on INF-11309's review: "Take closed plans out of Done
+  // after seven days unless pinned".
   it("lists an unpinned plan answered before the week in no group, its live parts in their own", () => {
     const week = 7 * 24 * 60 * 60 * 1000;
     const at = 4 * week;
