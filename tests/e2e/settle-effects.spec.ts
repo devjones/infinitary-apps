@@ -47,6 +47,7 @@ import {
   cardReply,
   closeEndedCard,
   completionAction,
+  expectCardSeen,
   expectNoCard,
   showCard,
   shownCard,
@@ -947,6 +948,11 @@ for (const backend of CREW_BACKENDS) {
       // declares the newest guidance it read leaves the approved change as
       // it was, and the host merges the repaired head once.
       await showCard(page, GUIDED_MERGE_QUESTION);
+      // The crewmate closes the card as soon as it reads the reply, and the
+      // card stays up ended only if the window reported it seen first, which
+      // waits for its body to draw: on a busy Mac the body had not drawn by
+      // the close (INF-11608).
+      await expectCardSeen(page, GUIDED_MERGE_QUESTION);
       await cardReply(page).field.click();
       await cardReply(page).field.fill(GUIDED_MERGE_ANSWER);
       await cardReply(page).send.click();
