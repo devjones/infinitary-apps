@@ -72,6 +72,8 @@
   "devicesFirstMatesManage": "إدارة نواب القبطان",
   "devicesFirstMatesMenu": "نواب القبطان لديك",
   "devicesFirstMatesNotAnswering": "لا يستجيب من هنا",
+  "devicesFirstMatesRefusedBusy": "لم يتم التبديل: هناك تبديل أو انضمام آخر قيد التنفيذ. حاول مرة أخرى بعد قليل.",
+  "devicesFirstMatesRefusedNotKept": "لم يتم التبديل: لم يعد هذا الكمبيوتر يحتفظ بنائب القبطان هذا.",
   "devicesFirstMatesShownNow": "معروض الآن",
   "devicesFirstMatesSwitch": "تبديل نائب القبطان",
   "devicesFirstMatesSwitchNamed": "تبديل نائب القبطان، المعروض الآن {name}",

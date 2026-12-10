@@ -69,6 +69,8 @@
   "devicesFirstMatesManage": "Gérer les seconds",
   "devicesFirstMatesMenu": "Vos seconds",
   "devicesFirstMatesNotAnswering": "Ne répond pas d’ici",
+  "devicesFirstMatesRefusedBusy": "Pas de changement : un autre changement ou une connexion est en cours. Réessaie dans un instant.",
+  "devicesFirstMatesRefusedNotKept": "Pas de changement : cet ordinateur ne garde plus ce second.",
   "devicesFirstMatesShownNow": "Affiché maintenant",
   "devicesFirstMatesSwitch": "Changer de second",
   "devicesFirstMatesSwitchNamed": "Changer de second, {name} affiché",

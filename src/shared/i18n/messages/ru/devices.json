@@ -70,6 +70,8 @@
   "devicesFirstMatesManage": "Управлять старпомами",
   "devicesFirstMatesMenu": "Ваши старпомы",
   "devicesFirstMatesNotAnswering": "Не отвечает отсюда",
+  "devicesFirstMatesRefusedBusy": "Не переключено: уже идёт другое переключение или подключение. Повторите через минуту.",
+  "devicesFirstMatesRefusedNotKept": "Не переключено: этот компьютер больше не хранит этого старпома.",
   "devicesFirstMatesShownNow": "Показан сейчас",
   "devicesFirstMatesSwitch": "Сменить старпома",
   "devicesFirstMatesSwitchNamed": "Сменить старпома, сейчас показан {name}",

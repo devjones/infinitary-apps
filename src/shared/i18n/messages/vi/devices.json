@@ -67,6 +67,8 @@
   "devicesFirstMatesManage": "Quản lý thuyền phó",
   "devicesFirstMatesMenu": "Các thuyền phó của bạn",
   "devicesFirstMatesNotAnswering": "Không phản hồi từ đây",
+  "devicesFirstMatesRefusedBusy": "Chưa chuyển: một lần chuyển hoặc tham gia khác đang diễn ra. Hãy thử lại sau giây lát.",
+  "devicesFirstMatesRefusedNotKept": "Chưa chuyển: máy tính này không còn giữ thuyền phó này nữa.",
   "devicesFirstMatesShownNow": "Đang hiện",
   "devicesFirstMatesSwitch": "Chuyển thuyền phó",
   "devicesFirstMatesSwitchNamed": "Chuyển thuyền phó, đang hiện {name}",

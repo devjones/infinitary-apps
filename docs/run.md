@@ -280,6 +280,7 @@ The first mate stores each setting once and tells the window, the window applies
 - **No first mate of its own.**
   The window's process starts no core, connection or scheduler: every core request goes to the command's first mate through its local door, as the captain, and every push comes back the same way, as for the window of a first mate it runs itself (`docs/view.md`, "The window on the first mate's own computer"; `BesideMode`, `src/main/shellOptions.ts`).
   It is this computer's own window, not a device: it has no row in Settings -> Devices and nothing to leave.
+  It keeps every other first mate this computer keeps, with a link to each, and switches to one, back, and leaves one, as the window of a first mate it runs itself does, while the command's first mate keeps running (`docs/view.md`, "Several first mates").
 - **Drawn before the first welcome.**
   The window is made at once, drawn with the look it keeps, while the command's first mate is still starting, instead of after its welcome (`BesideWindow.start`).
   What the window asks the first mate before that welcome, a message typed meanwhile among them, waits and goes in the order it was asked once the welcome was read and the window said it is here (`held`).

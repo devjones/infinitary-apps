@@ -1397,6 +1397,8 @@
 "devicesFirstMatesManage" = "Erste Offiziere verwalten";
 "devicesFirstMatesMenu" = "Deine ersten Offiziere";
 "devicesFirstMatesNotAnswering" = "Antwortet von hier aus nicht";
+"devicesFirstMatesRefusedBusy" = "Nicht gewechselt: Ein anderer Wechsel oder Beitritt läuft gerade. Versuche es gleich noch einmal.";
+"devicesFirstMatesRefusedNotKept" = "Nicht gewechselt: Dieser Computer behält diesen Ersten Offizier nicht mehr.";
 "devicesFirstMatesShownNow" = "Wird gerade gezeigt";
 "devicesFirstMatesSwitch" = "Ersten Offizier wechseln";
 "devicesFirstMatesSwitchNamed" = "Ersten Offizier wechseln, gezeigt wird %1$@";

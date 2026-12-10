@@ -1588,6 +1588,8 @@
     <string name="devicesFirstMatesManage">管理大副</string>
     <string name="devicesFirstMatesMenu">你的大副</string>
     <string name="devicesFirstMatesNotAnswering">從這裡沒有回應</string>
+    <string name="devicesFirstMatesRefusedBusy">未切換：另一次切換或加入正在進行中。請稍後再試。</string>
+    <string name="devicesFirstMatesRefusedNotKept">未切換：這台電腦已不再保留這位大副。</string>
     <string name="devicesFirstMatesShownNow">正在顯示</string>
     <string name="devicesFirstMatesSwitch">切換大副</string>
     <string name="devicesFirstMatesSwitchNamed">切換大副，正在顯示 %1$s</string>
