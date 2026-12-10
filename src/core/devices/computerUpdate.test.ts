@@ -34,6 +34,7 @@ import {
 } from "../../../tests/helpers/computerUpdateWorld";
 import { deferred } from "../../../tests/helpers/deferred";
 import { macRelease } from "../../../tests/helpers/macRelease";
+import { updateLaunchd } from "../../../tests/helpers/macRollbackManager";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { forwardSocket } from "../../../tests/helpers/socketForward";
 import { trackChildTree } from "../../../tests/helpers/stopChildTree";
@@ -43,7 +44,6 @@ import { CoreEventBus } from "../events";
 import {
   type BackgroundContext,
   backgroundService,
-  launchctlAt,
   readInstalled,
   rewriteInBackground,
   startInBackground,
@@ -1458,31 +1458,22 @@ describe("a computer that reaches its home through the home's SSH connection", (
 describe("a computer whose update brought a copy that does not start", () => {
   /** A background whose launchctl is a stand-in program of the test's, writing down each ask. */
   function standInBackground(dataDir: string) {
-    const dir = scratchDir("infinitary-update-launchctl-");
-    const log = join(dir, "asked.log");
-    const program = join(dir, "launchctl");
-    // Once `loggedOut` runs, launchd knows no session there: agents start at the next login.
-    const away = join(dir, "logged-out");
-    writeFileSync(
-      program,
-      `#!/bin/sh\necho "$*" >> "${log}"\nif [ -e "${away}" ]; then case "$1" in bootstrap|print) exit 113;; esac; fi\n`,
-      { mode: 0o755 },
-    );
+    const manager = updateLaunchd();
     const context: BackgroundContext = {
       flavor: "release",
       dataDir,
       homeDir: scratchDir("infinitary-update-agents-"),
       uid: 502,
-      launchctl: launchctlAt(program),
+      launchctl: manager.launchctl,
     };
     const { app } = readInstalled(dataDir);
     const launcher = fetchedLauncher(app);
     if (launcher) {
       const service = backgroundService(context, workLabelOf("fm", context.flavor));
       rewriteInBackground(context, service, { launcher, env: {}, app });
+      manager.load(service.file);
     }
-    const asked = () => (existsSync(log) ? readFileSync(log, "utf8").trim().split("\n") : []);
-    return { context, asked, loggedOut: () => writeFileSync(away, "") };
+    return { context, asked: manager.asked, loggedOut: manager.loggedOut };
   }
 
   it("goes back to the copy it kept when the new one exits at start, and this Mac names that version and does not send it again", async () => {

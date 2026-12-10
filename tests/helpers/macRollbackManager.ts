@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { launchctlAt } from "../../src/core/helper/background";
+import { SETTING_PREFIXES } from "../../src/shared/envSettings";
 import { scratchDir } from "./scratchDirs";
 
 export const launchdPrintShell = `
@@ -18,6 +19,50 @@ print_job() {
   done
   printf '}\\nstate = running\\nruns = 1\\npid = 61\\n'
 }`;
+
+/** Snapshot loaded definitions separately from the files the updater can replace. */
+export function updateLaunchd() {
+  const dir = scratchDir("infinitary-update-launchctl-");
+  const log = join(dir, "asked.log");
+  const program = join(dir, "launchctl");
+  const away = join(dir, "logged-out");
+  writeFileSync(
+    program,
+    `#!/bin/sh
+${launchdPrintShell}
+if [ -e "${away}" ]; then case "$1" in bootstrap|print) exit 113;; esac; fi
+case "$1" in
+  print)
+    case "$2" in */*) ;; *) exit 0;; esac
+    job="${dir}/\${2##*/}.plist"
+    [ -f "$job" ] || exit 113
+    print_job "$(cat "$job.path")" "$job" || exit 1
+    for key in ${SETTING_PREFIXES.map((prefix) => `${prefix}HELPER_DATA_DIR`).join(" ")}; do
+      value=$(/usr/bin/plutil -extract "EnvironmentVariables.$key" raw -expect string -o - "$job" 2>/dev/null) || continue
+      printf '\t%s => %s\n' "$key" "$value"
+    done;;
+  bootout)
+    echo "$*" >> "${log}"
+    rm -f "${dir}/\${2##*/}.plist";;
+  bootstrap)
+    echo "$*" >> "${log}"
+    job="${dir}/\${3##*/}"
+    cp "$3" "$job" && printf '%s' "$3" > "$job.path";;
+esac
+`,
+    { mode: 0o755 },
+  );
+  return {
+    launchctl: launchctlAt(program),
+    asked: () => (existsSync(log) ? readFileSync(log, "utf8").trim().split("\n") : []),
+    loggedOut: () => writeFileSync(away, ""),
+    load: (file: string) => {
+      const job = join(dir, basename(file));
+      writeFileSync(job, readFileSync(file));
+      writeFileSync(`${job}.path`, file);
+    },
+  };
+}
 
 /** A detached watcher must see the same launchd state as its initiating process. */
 export function macRollbackManager(file: string) {
