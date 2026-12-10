@@ -61,6 +61,7 @@ import { IDLE_WORDS, type IdleFacts } from "./idleWakes";
 import { JOB_WORDS, type JobFacts } from "./jobWakes";
 import { NOTICE_WORDS, type NoticeFacts } from "./noticeWakes";
 import { OUTAGE_WORDS, type OutageFacts } from "./outageWakes";
+import { QUIET_LOOK_WORDS, type QuietLookFactsKind } from "./quietLook";
 import { REPORT_WORDS, type ReportFacts } from "./reportWakes";
 import { START_WORDS, type StartFacts } from "./startWakes";
 import { type TagSuggestionFacts, tagSuggestionNote } from "./tagSuggestionNote";
@@ -209,7 +210,8 @@ export type WakeFacts =
   | CaptainFacts
   | TurnFacts
   | StartFacts
-  | NoticeFacts;
+  | NoticeFacts
+  | QuietLookFactsKind;
 
 /**
  * A wake whose facts are typed, with the ways out when it is a hold. `once`
@@ -403,6 +405,7 @@ const WAKE_WORDS: KindWords<WakeFacts> = {
   ...TURN_WORDS,
   ...START_WORDS,
   ...NOTICE_WORDS,
+  ...QUIET_LOOK_WORDS,
 };
 
 /** Every wake kind, read off the map the compiler holds complete (`WAKE_WORDS`). */

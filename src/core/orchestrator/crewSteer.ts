@@ -1330,6 +1330,10 @@ export class CrewSteer {
     outcome: SteerDelivery,
     inboxId: number,
   ): void {
+    // A quiet look leaves the task as it was (docs/report-sort.md, "The quiet
+    // look"): a steered event would show on its timeline, touch its record's
+    // time and count as the first mate acting for the idle ladder.
+    if (this.core.options.inbox.get(inboxId)?.facts?.kind === "quiet-look") return;
     // The files block sits after the captain's words, so their span stands without it.
     const filesAt = source.filesBlock ? message.indexOf(`\n${source.filesBlock}`) : -1;
     const text =

@@ -4,6 +4,7 @@ import type { InboxStore } from "../storage/inboxStore";
 import type { RecordedRun, ScheduleStore } from "../storage/scheduleStore";
 import { FIRSTMATE_USAGE_TASK_ID, type UsageStore } from "../storage/usageStore";
 import type { TaskService } from "../tasks/taskService";
+import { COLD_CACHE_SHARE, cacheShare, inLookWindow } from "./cacheHour";
 import { type StandingWorkHost, standingWork, standingWorkText } from "./standingWork";
 
 /**
@@ -21,34 +22,11 @@ const MINUTE_MS = 60_000;
 export const HEARTBEAT_MINUTES = 55;
 
 /**
- * Minutes after the first mate's last request ended at which a quiet beat is
- * due. The Claude seat writes its cache for an hour, and each read restarts
- * that hour from when the request began; the usage ledger records a request
- * when it ended, so the beat comes 50 minutes after that end, which keeps
- * the plan's five minutes of margin for a request up to five minutes long.
- */
-export const QUIET_MINUTES = 50;
-
-/**
- * Minutes after the first mate's last request ended past which a quiet beat
- * no longer goes: the cache has ended, or ends before a beat could read it,
- * so a beat would pay a cold read to find nothing (the plan rules that out).
- * The hour runs from when the request began, before its recorded end, so
- * the two minutes short of the hour cover a request up to two minutes long;
- * a beat on a longer one may land cold, and the cold-beat rest stops the
- * ones after it.
- */
-export const QUIET_UNTIL_MINUTES = 58;
-
-/**
  * Quiet beats in a row, with no other first mate turn among them, after
  * which the heartbeat rests until the first mate's next turn: twelve quiet
  * beats cost about one cold read (the plan's measure).
  */
 export const REST_AFTER_BEATS = 12;
-
-/** A beat that read less than this share of its input from the cache found it cold. */
-export const COLD_CACHE_SHARE = 0.5;
 
 /** The fixed line a beat opens with, before the standing list. */
 // i18n-exempt: sent to the first mate in English; History and the phone's automation page show it as sent
@@ -96,8 +74,12 @@ export function heartbeatDue(facts: HeartbeatFacts, now: number): HeartbeatAnswe
   if (!beatPassed) return "wait";
   if (facts.newRow) return "deliver";
   if (!facts.hourCache || facts.lastRequestEndedAt === undefined) return "wait";
-  const quiet = now - facts.lastRequestEndedAt;
-  if (quiet < QUIET_MINUTES * MINUTE_MS || quiet >= QUIET_UNTIL_MINUTES * MINUTE_MS) return "wait";
+  // The ledger recorded the first mate's request when it ended, and the
+  // hour counts from when it began, so measured from the end the shared
+  // window (`cacheHour.ts`) keeps its margin for a request up to two
+  // minutes long; a beat on a longer one may land cold, and the cold-beat
+  // rest stops the ones after it.
+  if (!inLookWindow(now - facts.lastRequestEndedAt)) return "wait";
   const { quietBeats, lastBeatCacheShare } = facts.quiet();
   const cold =
     quietBeats > 0 && lastBeatCacheShare !== undefined && lastBeatCacheShare < COLD_CACHE_SHARE;
@@ -161,12 +143,10 @@ function quietFacts(host: HeartbeatHost, beats: RecordedRun[]): QuietFacts {
   const first = newest
     ? readings.find((reading) => reading.at >= newest.from && reading.at <= newest.to)
     : undefined;
-  const read = first?.cache_read ?? null;
-  const whole = (first?.input ?? 0) + (read ?? 0) + (first?.cache_write ?? 0);
-  return {
-    quietBeats,
-    ...(read !== null && whole > 0 ? { lastBeatCacheShare: read / whole } : {}),
-  };
+  const share = first
+    ? cacheShare({ input: first.input, cacheRead: first.cache_read, cacheWrite: first.cache_write })
+    : undefined;
+  return { quietBeats, ...(share !== undefined ? { lastBeatCacheShare: share } : {}) };
 }
 
 /** The beat due now, or undefined when none is. */

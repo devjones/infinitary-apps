@@ -449,7 +449,8 @@ export class TaskTurns {
       const record = this.writer.store.get(id);
       if (!record) return false;
       // A timed wait on started work - a check-back's or the first mate's
-      // hold - ends with any turn: the task is moving again, so the wait no
+      // hold - ends with any turn but a quiet look, which never calls here
+      // (`CrewTurns.beginTurn`): the task is moving again, so the wait no
       // longer stands and the idle reminders count from this turn (INF-5145).
       const timed = record.status === "active" && record.gate?.kind === "at-time";
       const declared = hasDeclaration(record);

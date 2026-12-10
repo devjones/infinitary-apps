@@ -1223,6 +1223,44 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         "Held batch member INF-42 at 3333333333333333333333333333333333333333 could not be carried in the held batch: its pushed branch is no longer at the approved version. Nothing was pushed and the batch stays held at 2222222222222222222222222222222222222222. Send INF-42 back from the held batch with check_change batch.sendBack, or ask the first mate with report needs_firstmate to try the held batch again if the cause can clear.",
     },
   ],
+  "quiet-look": [
+    {
+      name: "a check-back's look names it and when it is due (INF-11333's tried words)",
+      wake: {
+        facts: {
+          kind: "quiet-look",
+          wait: { kind: "check-back", waitingFor: "the release run", until: 5_400_000 },
+          dueMs: 2_160_000,
+        },
+      },
+      words:
+        'Nothing new has arrived; this message only keeps your conversation ready. You still wait for your check-back: "the release run", and the app wakes you in about 36 minutes, when your check-back is due. End this turn now with no tool call.',
+    },
+    {
+      name: "a look while the check watch waits on the change's own checks",
+      wake: { facts: { kind: "quiet-look", wait: { kind: "checks" } } },
+      words:
+        "Nothing new has arrived; this message only keeps your conversation ready. You still wait for the checks on your change, which the app watches, and the app wakes you when they finish. End this turn now with no tool call.",
+    },
+    {
+      name: "a look while a watched workflow run goes",
+      wake: { facts: { kind: "quiet-look", wait: { kind: "run", name: "Release", runId: 4211 } } },
+      words:
+        "Nothing new has arrived; this message only keeps your conversation ready. You still wait for Release (run 4211), which the app watches, and the app wakes you when that run ends. End this turn now with no tool call.",
+    },
+    {
+      name: "a look under the first mate's hold names its reason",
+      wake: {
+        facts: {
+          kind: "quiet-look",
+          wait: { kind: "hold", reason: "after the batch", until: 5_400_000 },
+          dueMs: 4_200_000,
+        },
+      },
+      words:
+        'Nothing new has arrived; this message only keeps your conversation ready. You still wait for the first mate\'s hold: "after the batch", and the app wakes you in about 70 minutes, when the hold ends. End this turn now with no tool call.',
+    },
+  ],
 };
 
 pinWakeWords("every wake a crewmate hears, byte for byte", CASES);

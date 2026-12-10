@@ -568,6 +568,7 @@ export class CrewToolHooks {
         } else if (event.type === "request_started") {
           task.unreadSteers = [];
           task.requestSince = this.core.now();
+          task.lastRequestStartedAt = task.requestSince;
         }
         this.core.steer.readInput(task, event);
         // The directions it read stay held until a fold (INF-2599).
