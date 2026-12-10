@@ -54,6 +54,8 @@ export type StandInRun = {
   conclusion: "success" | "failure" | "skipped" | "cancelled" | "action_required" | null;
   headSha: string;
   headBranch?: string;
+  /** When the run was created; a `check-file-flag.yml` run's time dates a push to its pull request. */
+  createdAt?: string;
   jobs?: { name: string; conclusion: "success" | "failure" | "skipped" | "cancelled" | null }[];
 };
 
@@ -68,6 +70,7 @@ export type Issue = {
   body?: string;
   createdAt?: string;
   updatedAt?: string;
+  closedAt?: string;
   comments?: StandInComment[];
   pullRequest?: {
     headSha: string;
@@ -143,6 +146,25 @@ export function standInGithub(folder: string, releases: Release[], issues: Issue
     html_url: `https://github.com/${OWNER_REPO}/releases/tag/${r.tag}`,
   });
 
+  // GitHub's author association: an account holding a collaborator permission is OWNER (admin) or
+  // COLLABORATOR, whatever that permission is, so only the permission read says whether it can write.
+  const association = (login: string) =>
+    collaborators[login] === "admin" ? "OWNER" : collaborators[login] ? "COLLABORATOR" : "NONE";
+  const paged = <T,>(list: T[], query: URLSearchParams) => {
+    const perPage = Math.min(100, Math.max(1, Number(query.get("per_page") ?? 30)));
+    const page = Math.max(1, Number(query.get("page") ?? 1));
+    return list.slice((page - 1) * perPage, page * perPage);
+  };
+  const serializeComment = (i: Issue, c: StandInComment, idx: number) => ({
+    id: c.id ?? i.number * 100 + idx + 1,
+    issue_url: `https://api.github.com${repo}/issues/${i.number}`,
+    user: { login: c.author, type: c.authorType ?? "User" },
+    author_association: association(c.author),
+    created_at: c.createdAt,
+    updated_at: c.createdAt,
+    body: c.body,
+  });
+
   const serializeIssue = (i: Issue) => ({
     number: i.number,
     title: i.title ?? `Item #${i.number}`,
@@ -151,9 +173,11 @@ export function standInGithub(folder: string, releases: Release[], issues: Issue
     state_reason: i.stateReason ?? null,
     labels: i.labels.map((name) => ({ name })),
     user: { login: i.author, type: i.authorType ?? "User" },
+    author_association: association(i.author),
     created_at: i.createdAt ?? "2026-12-01T12:00:00Z",
     updated_at: i.updatedAt ?? i.createdAt ?? "2026-12-01T12:00:00Z",
     comments: i.comments?.length ?? 0,
+    closed_at: i.state === "closed" ? (i.closedAt ?? i.updatedAt ?? i.createdAt ?? "2026-12-01T12:00:00Z") : null,
     html_url: i.pullRequest ? `https://github.com/${OWNER_REPO}/pull/${i.number}` : `${ISSUES_URL}/${i.number}`,
     ...(i.pullRequest
       ? {
@@ -169,7 +193,7 @@ export function standInGithub(folder: string, releases: Release[], issues: Issue
     id: r.id,
     run_number: r.id,
     name: r.name,
-    created_at: "2026-12-01T12:00:00Z",
+    created_at: r.createdAt ?? "2026-12-01T12:00:00Z",
     event: r.event,
     status: r.status,
     conclusion: r.conclusion,
@@ -259,17 +283,29 @@ export function standInGithub(folder: string, releases: Release[], issues: Issue
       const slice = matched.slice((page - 1) * perPage, page * perPage).map(serializeIssue);
       return answer(200, slice, input.fields);
     }
+    if (path === `${repo}/issues/comments`) {
+      // Every item's comments, oldest first, as GitHub lists them for a repository.
+      const since = query.get("since");
+      const all = issues
+        .flatMap((i) => (i.comments ?? []).map((c, idx) => serializeComment(i, c, idx)))
+        .filter((c) => !since || c.created_at >= since)
+        .sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id - b.id);
+      if (query.get("direction") === "desc") all.reverse();
+      return answer(200, paged(all, query), input.fields);
+    }
+    if (path === `${repo}/pulls`) {
+      const state = query.get("state") ?? "open";
+      const list = issues
+        .filter((i) => i.pullRequest && (state === "all" || i.state === state))
+        .sort((a, b) => b.number - a.number)
+        .map((i) => ({ number: i.number, state: i.state, head: { sha: i.pullRequest!.headSha }, user: { login: i.author } }));
+      return answer(200, paged(list, query), input.fields);
+    }
     const issueComments = path.match(new RegExp(`^${repo}/issues/(\\d+)/comments$`));
     if (issueComments) {
       const found = issues.find((i) => i.number === Number(issueComments[1]));
       if (!found) return answer(404, { message: "Not Found" });
-      const list = (found.comments ?? []).map((c, idx) => ({
-        id: c.id ?? found.number * 100 + idx + 1,
-        user: { login: c.author, type: c.authorType ?? "User" },
-        created_at: c.createdAt,
-        updated_at: c.createdAt,
-        body: c.body,
-      }));
+      const list = (found.comments ?? []).map((c, idx) => serializeComment(found, c, idx));
       return answer(200, list, input.fields);
     }
     const issue = path.match(new RegExp(`^${repo}/issues/(\\d+)$`));
@@ -352,6 +388,8 @@ export function standInGithub(folder: string, releases: Release[], issues: Issue
       const status = query.get("status");
       const headSha = query.get("head_sha");
       const branch = query.get("branch");
+      // `created=>=TIME`, the one form of GitHub's created filter the list step sends.
+      const createdFrom = query.get("created")?.match(/^>=(.+)$/)?.[1];
       const wf = wfRuns ? decodeURIComponent(wfRuns[1]!) : undefined;
       const matched = runs
         .filter((r) => (!wf || r.workflow === wf))
@@ -360,6 +398,7 @@ export function standInGithub(folder: string, releases: Release[], issues: Issue
         .filter((r) => (!status || r.status === status))
         .filter((r) => (!headSha || r.headSha === headSha))
         .filter((r) => (!branch || r.headBranch === branch))
+        .filter((r) => (!createdFrom || (r.createdAt ?? "2026-12-01T12:00:00Z") >= createdFrom))
         .map(serializeRun);
       return answer(200, { total_count: matched.length, workflow_runs: matched }, input.fields);
     }

@@ -91,6 +91,22 @@ export const SENDER_METHOD = extractSections(PAGE, ["The intake direction", "Whe
 /** What a proposer works by: its section of the intake page. */
 export const PROPOSER_METHOD = extractSection(PAGE, "The proposals");
 
+/** What the list step works by. */
+export const LIST_SECTIONS = ["The list", "What a round lists"] as const;
+
+/** What the picks task works by. */
+export const PICKS_SECTIONS = [
+  "Standing answers",
+  "Offers",
+  "The picks",
+  "What a round answers",
+  "After the click",
+  "The outside request first",
+  "The send task",
+  "What is odd",
+  "What a round never does",
+] as const;
+
 export const READER_SECTIONS = [
   "The read",
   "What a round lists",
@@ -391,7 +407,10 @@ export function seeder(tasks: TaskService, repoId: string, history: History) {
         shape: { kind: "implement", internal_step: true, intelligence: "high" },
       });
     },
-    openRound(alias: string, title: "Outside intake read" | "Outside intake round" = "Outside intake read") {
+    openRound(
+      alias: string,
+      title: "Outside intake list" | "Outside intake read" | "Outside intake round" = "Outside intake read",
+    ) {
       add(alias, {
         title,
         kind: "question",
@@ -403,15 +422,25 @@ export function seeder(tasks: TaskService, repoId: string, history: History) {
         },
       });
     },
-    earlierRead(alias: string, summary = "Listed items (0); listing reads: 2; all reads: 2; left for a later round: 0.") {
-      const id = add(alias, {
-        title: "Outside intake read",
-        kind: "question",
-        status: "idle",
-        outcome: summary,
-        shape: { kind: "research", unsafe_data_reader: true, internal_step: true },
+    asksFollowup(alias: string, goal: string) {
+      add(alias, {
+        title: "Outside intake asks",
+        goal,
+        status: "queued",
+        startPolicy: "on-request",
       });
-      tasks.close(id, { status: "done", reason: "answered", actor: "host" });
+    },
+    /** The round's list task, open while it runs or closed with its report. */
+    list(alias: string, state: { status: "idle" | "done"; outcome?: string }) {
+      const id = add(alias, {
+        title: "Outside intake list",
+        // Crew work, as spawn_crewmate records it, so the wake may close it as answered.
+        status: "idle",
+        ...(state.outcome ? { outcome: state.outcome } : {}),
+        shape: { kind: "research", internal_step: true },
+      });
+      if (state.status === "done") tasks.close(id, { status: "done", reason: "answered", actor: "host" });
+      return id;
     },
   };
 }
@@ -422,8 +451,18 @@ export const senderGoal = (tag: string, keys: string[]) =>
 export const sendDraftsGoal = (followupKey: string) =>
   `Send the drafts listed in ${followupKey} by docs/outside-intake.md, "The send task".`;
 
-export const readerGoal = (previousRoundStarted: string) =>
-  `Read docs/outside-intake.md in your working copy and run "The read" by its method.\nPrevious round started: ${previousRoundStarted}`;
+export const listGoal = (previousRoundStarted: string, savedRule: string) =>
+  `Read docs/outside-intake.md in your working copy and run "The list" by its method.\nPrevious round started: ${previousRoundStarted}\nSaved rule: ${savedRule}`;
+
+export const batchReadGoal = (numbers: readonly number[]) =>
+  `Read docs/outside-intake.md in your working copy and run "The read" by its method on this batch alone: ${numbers.map((n) => `#${n}`).join(", ")}. Return a digest of those items alone.`;
+
+/** An "Outside intake asks" follow-up's goal as "The proposals" has a proposer write it. */
+export const picksAsksGoal = (numbers: readonly number[], readerKey: string, entries: readonly string[]) =>
+  [`Items: ${numbers.join(", ")}`, `Asks from the digest of ${readerKey}, for "The picks" in docs/outside-intake.md.`, ...entries].join("\n");
+
+export const picksGoal = (asksKeys: readonly string[]) =>
+  `Show the asks of ${asksKeys.join(" and ")} by docs/outside-intake.md, "The picks".`;
 
 export const proposerGoal = (readerKey: string) =>
   `Read ${readerKey}'s digest with tasks and run "The proposals" in docs/outside-intake.md by its method.`;

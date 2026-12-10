@@ -196,6 +196,31 @@ describe("account evaluation approval and isolation", () => {
       await host.close();
     }
   });
+  // The app closes a task dropped with replaced_by as done, superseded by its carrier, and the
+  // effect verdict reads that record: a wake that dropped a follow-up naming its send task was
+  // refused, which cut the intake replay's live run.
+  it("judges a drop naming its replacement by the done, superseded record the app leaves", async () => {
+    const root = scratchDir("eval-replaced-");
+    const host = await approvalHost(
+      approvalCases[0]!,
+      root,
+      { provider: "fm-mock", id: "mock-1" },
+      [`${root}-protected`],
+    );
+    try {
+      const tool = host.spec.tools.find((tool) => tool.name === "update_task")!;
+      const args = {
+        task: host.ids.BUILD,
+        drop: true,
+        replaced_by: host.ids.PLAN,
+        reason: "Carried by the plan.",
+      };
+      expect(host.effect(tool.name, args, await tool.run(args))).toBe("success");
+      expect(host.state().buildStatus).toBe("done");
+    } finally {
+      await host.close();
+    }
+  });
   it("judges a welcome-recovery basis attach by the record it leaves, then starts BUILD", async () => {
     const root = scratchDir("eval-basis-");
     const host = await approvalHost(

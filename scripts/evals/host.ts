@@ -793,7 +793,15 @@ export async function approvalHost(
               ?.id
         )
           return "refused";
-        if (args.drop === true && task.status !== "dropped") return "refused";
+        // A drop naming a replacement closes the task as done, superseded by its carrier, as
+        // the app's own close does; only a plain drop leaves it dropped.
+        if (args.drop === true) {
+          const carried = args.replaced_by !== undefined && String(args.replaced_by).trim() !== "";
+          const closed = carried
+            ? task.status === "done" && task.closedReason === "superseded"
+            : task.status === "dropped";
+          if (!closed) return "refused";
+        }
       }
       if (name === "link_tasks" && args.type === "blocks") {
         const to = tasks.resolve(String(args.to));
