@@ -300,7 +300,13 @@ export class CorrectionCases {
         text: offer.text,
         scope: offer.projectId,
         expectedRevision: offer.expectedRevision,
-        ...(offer.until ? { until: { task: offer.until.key } } : {}),
+        // A replacement that keeps no task must clear the one the direction
+        // waits on: a revise naming no until keeps it (StandingDirections.change).
+        ...(offer.until
+          ? { until: { task: offer.until.key } }
+          : existing?.until
+            ? { until: null }
+            : {}),
       },
     };
   }
@@ -449,16 +455,18 @@ export class CorrectionCases {
       return { status: "not-kept", reason: "The project was removed." };
     const actual = this.options.direction(offer.directionId);
     const expectedNext = offer.expectedRevision === undefined ? 1 : offer.expectedRevision + 1;
-    // A save of the offer's own wording that dropped its task: like an
-    // unheard one, it is repaired by one more revise, never a stuck Keep.
-    const lacksUntil = offer.until !== undefined && actual?.until === undefined;
+    // A save of the offer's own wording whose task differs from the card's -
+    // dropped, kept from an older revision or another - is, like an unheard
+    // one, repaired by one more revise, never a stuck Keep.
+    const untilDiffers = actual !== undefined && !sameUntil(actual, offer);
+    const untilAnswer = offer.until ? { task: offer.until.key } : null;
     if (
       !offer.savedRevision &&
       actual &&
       actual.retired !== true &&
       actual.text === offer.text &&
       actual.scope === offer.projectId &&
-      (lacksUntil || (sameUntil(actual, offer) && !actual.heard)) &&
+      (untilDiffers || !actual.heard) &&
       (actual.revision === expectedNext || actual.revision === offer.expectedRevision)
     ) {
       // Advance expectedRevision once so the repairing revise lands as the next
@@ -470,12 +478,13 @@ export class CorrectionCases {
         directionId: offer.directionId,
         expectedRevision: actual.revision,
         cardId: offer.cardId,
-        ...(offer.until ? { until: { task: offer.until.key } } : {}),
+        ...(offer.until || untilDiffers ? { until: untilAnswer } : {}),
         // i18n-exempt: tool answer served to the first mate, never shown to a person
-        message:
-          offer.until && lacksUntil
+        message: untilDiffers
+          ? offer.until
             ? `Revision ${actual.revision} was saved without the offer's until, so the direction would never retire. Revise it with app_change direction using expectedRevision ${actual.revision}, until {task: "${offer.until.key}"} and from "${offer.cardId}".`
-            : `Revision ${actual.revision} was saved without citing the offer card, so it is not heard from the captain and passes no hold. Revise it with app_change direction using expectedRevision ${actual.revision} and from "${offer.cardId}".`,
+            : `Revision ${actual.revision} was saved with an until the offer does not keep. Revise it with app_change direction using expectedRevision ${actual.revision}, until null and from "${offer.cardId}".`
+          : `Revision ${actual.revision} was saved without citing the offer card, so it is not heard from the captain and passes no hold. Revise it with app_change direction using expectedRevision ${actual.revision} and from "${offer.cardId}".`,
       };
     }
     if (

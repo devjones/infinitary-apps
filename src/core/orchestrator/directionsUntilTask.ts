@@ -72,7 +72,8 @@ export function resolveDirectionUntil(
  * to ask the captain. The named task carries every wait a task can hold - a
  * build's merge, a tag that holds it, an outside event - so the direction
  * waits for whatever that task waits for. It reads only typed facts it holds
- * - the task's shape, status and close reason - and judges no wording.
+ * - the task's shape, status and close reason, and the graph's merged work -
+ * and judges no wording.
  */
 export class DirectionsUntilTask {
   constructor(

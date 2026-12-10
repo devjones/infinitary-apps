@@ -270,6 +270,55 @@ describe("independent correction offers", () => {
     });
   });
 
+  // A replacement offer that names no task keeps no end, so a save that
+  // carries the old direction's task over is repaired, never a stuck Keep.
+  it("repairs a replacement save that keeps the old direction's task, then confirms it cleared", async () => {
+    const h = await fixture();
+    const build = seedTask(h.tasks, {
+      id: "build-the-rule",
+      title: "Keep the proposed scope unchanged in review",
+      status: "running",
+      repoId: h.projects[0]?.id,
+    });
+    const existing = h.knowledge.directions.change({
+      op: "add",
+      scope: h.offer.projectId,
+      text: "Review the original scope.",
+      until: { task: build.id, key: build.key },
+      reason: "An existing project instruction, kept until its build.",
+    });
+    const offered = await h.cases.handle({
+      op: "offer",
+      inputId: h.inputId,
+      projectId: h.offer.projectId,
+      directionId: existing.direction.id,
+      expectedRevision: existing.direction.revision,
+      text: h.text,
+    });
+    expect(offered).toMatchObject({ direction: { until: null } });
+    h.supervisor.cardActions.act(h.offer.cardId, h.offer.keepActionId, "chrome");
+    const revise = (expectedRevision: number, until?: null) =>
+      h.knowledge.directions.change({
+        op: "revise",
+        id: existing.direction.id,
+        expectedRevision,
+        text: h.text,
+        ...(until === null ? { until } : {}),
+        reason: "The captain kept the replacement wording.",
+        heard: { from: "card", card: h.offer.cardId },
+      });
+    revise(1);
+    expect(await h.cases.handle({ op: "recover", inputId: h.inputId })).toMatchObject({
+      status: "not-kept",
+      expectedRevision: 2,
+      until: null,
+    });
+    revise(2, null);
+    const kept = await h.cases.handle({ op: "recover", inputId: h.inputId });
+    expect(kept).toMatchObject({ status: "kept", direction: { revision: 3 } });
+    expect(kept).not.toHaveProperty("direction.until");
+  });
+
   it("refuses an offer until a task that is closed or unknown", async () => {
     const h = await fixture();
     await expect(
