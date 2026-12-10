@@ -78,7 +78,8 @@ export type ComputerPick = {
   /**
    * The signals' answers read again against the computers' room now. The
    * signals ask nothing about room, so a kept answer follows a computer that
-   * frees up or drops out of reach without asking the model again.
+   * frees up or fills without asking the model again; a change in which
+   * computers are in reach asks again.
    */
   reread?: (computers: readonly ComputerChoiceComputer[]) => ComputerPick | undefined;
 };
