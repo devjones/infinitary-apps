@@ -356,7 +356,7 @@ It opens a labeled mono address field and "Check", with focus in the field; Ente
 Another key or no answer shows an alert under the field and keeps nothing.
 An answer with the destination’s key replaces the blocked line with a status instead of the note about offered addresses.
 The status says devices will try the address first after the move, and focus returns to Not now.
-Your other connected computers and windows dial the same addresses meanwhile, and the list adds plain `--fg-2` notes after the note naming where Mac mini answered: "MacBook Air and Studio reached Mac mini, so they can reach your first mate there after the move."; one note per device that reached none, in `--warn` and never blocking, "Linux box could not reach Mac mini at any address it would give your devices, so it may not reach your first mate there after the move.
+Your other connected computers, windows and phones dial the same addresses meanwhile, and the list adds plain `--fg-2` notes after the note naming where Mac mini answered: "MacBook Air and Studio reached Mac mini, so they can reach your first mate there after the move."; one note per device that reached none, in `--warn` and never blocking, "Linux box could not reach Mac mini at any address it would give your devices, so it may not reach your first mate there after the move.
 Move now still goes.", with the same mono rows of each address and why under it; and "Not checked: iPhone and Old laptop.
 Each is not connected now, or runs an Infinitary that cannot check whether it reaches Mac mini."
 Move now stays enabled whatever those notes say.

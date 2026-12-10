@@ -1573,6 +1573,10 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       windowAsked
         .sendTo(run?.clients, [device, "", null, change])
         .some(({ access, local, phone }) => access === "full" && !local && !phone),
+    phoneSupports: (device, change) =>
+      windowAsked
+        .sendTo(run?.clients, [device, "", null, change])
+        .some(({ access, phone }) => access === "full" && phone),
     onViewDevice: (listener) => {
       viewListeners.add(listener);
       return () => viewListeners.delete(listener);

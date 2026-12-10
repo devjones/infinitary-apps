@@ -170,6 +170,10 @@ See [Update and remove Infinitary](/update-and-remove/#your-other-computers-and-
 The phone needs your computer awake, with Infinitary open.
 If it cannot reach it, it says "Your computer is out of reach. Check that Infinitary is open and both devices share a network."
 
+If your computer now answers at another address, such as after your first mate moved, open the phone's Settings, tap **Your computer** and use **Reach it at another address**: type the address and tap **Try it**.
+The phone keeps the address only if your computer answers there with its own key, then connects there.
+Before your first mate moves to another computer, your phone also checks that it can reach that computer, as your other devices do.
+
 With notifications on, your phone shows a notification for each new card, even while Infinitary is closed there.
 While you are at a computer that shows your first mate, your phone stays quiet; the cards that came meanwhile reach it once you leave, after five minutes without the keyboard or mouse or as soon as the screen locks, and a card you already saw there never does.
 With more than one computer kept, each one sends its own, and the notification names the computer it came from; tapping it shows that computer and opens the card.

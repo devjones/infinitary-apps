@@ -25,7 +25,7 @@ source:
   "#files-on-another-computer":
     "d6e1536f63b7c2d1"
   "#move-your-first-mate":
-    "a472a0b6c57ac207"
+    "1135aea5a1ce72de"
   "#keep-a-copy-on-another-computer":
     "99f32f246ccf2f87"
   "#take-over":
@@ -232,7 +232,7 @@ Cuando ninguna responde, la lista nombra cada dirección y el motivo, y **Mudar 
 Si sabes de otra dirección para esa computadora, como un puerto redirigido, elige **Indicar otra dirección**, escríbela y selecciona **Comprobar**.
 Si la nueva computadora responde en esa dirección, tus dispositivos la prueban primero después de la mudanza.
 En un Mac donde macOS no ha dejado que Infinitary use tu red local, la lista lo dice y nombra dónde permitirlo: Configuración del Sistema › Privacidad y seguridad › Red local.
-Tus otras computadoras y ventanas conectadas también la llaman, cada una a través de su propio Tailscale integrado cuando está activado, y la lista nombra las que llegaron; una que no pudo aparece como aviso con cada dirección que probó, y **Mudar ahora** sigue disponible, ya que quizá llegues a tu primer oficial de otra forma después de la mudanza.
+Tus otras computadoras, ventanas y teléfonos conectados también la llaman, cada uno a través de su propio Tailscale integrado cuando está activado, y la lista nombra los que llegaron; uno que no pudo aparece como aviso con cada dirección que probó, y **Mudar ahora** sigue disponible, ya que quizá llegues a tu primer oficial de otra forma después de la mudanza.
 Una vez que se ejecuta ahí, esa computadora puede controlar y ejecutar a tu primer oficial.
 La computadora que dejó sigue aceptando trabajo, y mantiene **Puede controlar a tu primer oficial** y **Puede ejecutar a tu primer oficial** activados, a menos que hayas desactivado uno de ellos para empezar la mudanza.
 Tus [Secretos](/es/secrets/#when-your-first-mate-moves) se van con él una vez que confirmas en la computadora que deja, y vuelves a iniciar sesión ahí en tus suscripciones.

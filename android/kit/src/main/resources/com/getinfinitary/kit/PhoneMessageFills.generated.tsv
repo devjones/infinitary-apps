@@ -3096,13 +3096,23 @@ phonePushNotNow
 phonePushTurnOn		
 phoneReachCatchingUp		
 phoneReachChangesOff	computer	
+phoneReachHeading	name	
+phoneReachHint	name,port	
+phoneReachLabel	name	
 phoneReachLineSince	reach,time	
 phoneReachLive		
 phoneReachLiveTailscale		
+phoneReachNoAnswer	address	
+phoneReachNotAddress		
+phoneReachOtherKey	address,name	
 phoneReachOutOfReach		
+phoneReachPlaceholder		
+phoneReachReached	address,name	
 phoneReachReaching		
 phoneReachReadingAgain		
 phoneReachSince	time	
+phoneReachTry		
+phoneReachTrying		
 phoneRecordAttentionBlockedGuidance		
 phoneRecordAttentionDependencyDropped		
 phoneRecordAttentionDependencyDroppedGuidance		

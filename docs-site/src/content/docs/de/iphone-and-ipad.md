@@ -31,7 +31,7 @@ source:
   "#settings-on-the-phone":
     "7ff5290fa5aced0a"
   "#when-your-computer-is-out-of-reach":
-    "a7f9c33d0dd52724"
+    "0e0f4206a38beb13"
   "#tailscale-in-this-app":
     "92123e0341046ac6"
   "#leave-or-remove":
@@ -206,6 +206,10 @@ Siehe [Infinitary aktualisieren und entfernen](/de/update-and-remove/#your-other
 
 Das Telefon braucht deinen Computer wach und mit geöffnetem Infinitary.
 Wenn es ihn nicht erreicht, sagt es: „Dein Computer ist außer Reichweite. Prüfe, ob Infinitary geöffnet ist und beide Geräte im selben Netzwerk sind.“
+
+Wenn dein Computer jetzt unter einer anderen Adresse antwortet, etwa nachdem dein erster Offizier umgezogen ist, öffne die Einstellungen des Telefons, tipp auf **Dein Computer** und nutze **unter einer anderen Adresse erreichen**: Gib die Adresse ein und tipp auf **Ausprobieren**.
+Das Telefon behält die Adresse nur, wenn dein Computer dort mit seinem eigenen Schlüssel antwortet, und verbindet sich dann dort.
+Bevor dein erster Offizier auf einen anderen Computer umzieht, prüft auch dein Telefon, ob es diesen Computer erreicht, wie deine anderen Geräte.
 
 Mit eingeschalteten Mitteilungen zeigt dein Telefon für jede neue Karte eine Mitteilung, auch wenn Infinitary dort geschlossen ist.
 Während du an einem Computer bist, der deinen ersten Offizier zeigt, bleibt dein Telefon still; die Karten, die inzwischen kamen, erreichen es, sobald du gehst, nach fünf Minuten ohne Tastatur oder Maus oder sobald sich der Bildschirm sperrt, und eine Karte, die du dort schon gesehen hast, nie.

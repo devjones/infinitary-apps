@@ -25,7 +25,7 @@ source:
   "#files-on-another-computer":
     "d6e1536f63b7c2d1"
   "#move-your-first-mate":
-    "a472a0b6c57ac207"
+    "1135aea5a1ce72de"
   "#keep-a-copy-on-another-computer":
     "99f32f246ccf2f87"
   "#take-over":
@@ -232,7 +232,7 @@ Quand aucune ne répond, la liste nomme chaque adresse et la raison, et **Dépla
 Si vous connaissez une autre adresse pour cet ordinateur, par exemple un port redirigé, choisissez **Indiquer une autre adresse**, saisissez-la, puis sélectionnez **Vérifier**.
 Si le nouvel ordinateur répond à cette adresse, vos appareils l’essaient en premier après le déplacement.
 Sur un Mac où macOS n’a pas laissé Infinitary utiliser votre réseau local, la liste le dit et nomme où l’autoriser : Réglages Système › Confidentialité et sécurité › Réseau local.
-Vos autres ordinateurs et fenêtres connectés l’appellent aussi, chacun par son propre Tailscale intégré lorsqu’il est activé, et la liste nomme ceux qui l’ont joint ; un appareil qui n’a pas pu apparaît en avertissement avec chaque adresse essayée, et **Déplacer maintenant** reste possible, car vous joindrez peut-être votre second autrement après le déplacement.
+Vos autres ordinateurs, fenêtres et téléphones connectés l’appellent aussi, chacun par son propre Tailscale intégré lorsqu’il est activé, et la liste nomme ceux qui l’ont joint ; un appareil qui n’a pas pu apparaît en avertissement avec chaque adresse essayée, et **Déplacer maintenant** reste possible, car vous joindrez peut-être votre second autrement après le déplacement.
 Une fois qu’il y tourne, cet ordinateur peut contrôler et faire tourner votre second.
 L’ordinateur qu’il a quitté continue à prendre du travail, et garde **Peut contrôler votre second** et **Peut faire tourner votre second** activés, sauf si vous avez désactivé l’un d’eux pour lancer le déplacement.
 Vos [Secrets](/fr/secrets/#when-your-first-mate-moves) partent avec lui une fois que vous confirmez sur l’ordinateur qu’il quitte, et vous vous reconnectez là-bas à vos abonnements.

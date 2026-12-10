@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { subscribe, unsubscribe } from "node:diagnostics_channel";
-import { appendFileSync, copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage } from "node:http";
 import { createConnection, createServer as createTCPServer, type Socket } from "node:net";
 import { join } from "node:path";
@@ -81,6 +81,7 @@ import type {
 } from "./phoneKeyboard";
 import { LAUNCH_HOME_NAME, phoneLaunchWorld, prepareLaunchHome } from "./phoneLaunchWorld";
 import { raiseMoveCard, showMoveCardPast } from "./phoneMoveCard";
+import { phoneMoveReachControls } from "./phoneMoveReach";
 import { phoneNewCards } from "./phoneNewCards";
 import { phonePanelControls } from "./phonePanels";
 import { projectFilterCommand } from "./phoneProjectFilter";
@@ -106,6 +107,7 @@ import {
   seedPhoneAutomations,
   seedPhoneSettings,
 } from "./phoneSettings";
+import { phoneSshControls } from "./phoneSsh";
 import { phoneTakeOverControls } from "./phoneTakeOver";
 import { phoneTalkControls, TALK_WRITES } from "./phoneTalk";
 import { seedTaskList, updateTaskList } from "./phoneTaskFixtures";
@@ -113,7 +115,6 @@ import { tasksRestCommand } from "./phoneTasksRest";
 import { raiseConversationCard, seedReplyReading, THREAD_WORDS } from "./replyReading";
 import { startScriptedClient } from "./scriptedClient";
 import { bundleSqlProcess } from "./sqlProcessBundle";
-import { type SshServer, startSshServer } from "./sshServer";
 
 /** INF-3881: the map part as the Advanced architecture runbook ships it, which a card copies whole. */
 const MAP_PART = readFileSync(
@@ -169,7 +170,8 @@ export async function startPhoneHome(
   options: { settings?: boolean; name?: string; launch?: boolean } = {},
 ) {
   const homeName = options.name ?? (options.launch ? LAUNCH_HOME_NAME : "Test Mac mini");
-  const port = await claimedPort();
+  // The move-reach part opens the connection again at another port (`reach-another-start`).
+  let port = await claimedPort();
   process.env.INFINITARY_CONNECTION_LOOPBACK_PORT = String(port);
   process.env.INFINITARY_DNS_SD = standInDnsSd([]);
   const provider = await startMockProvider({ scenarios: [phoneRunCardCrew] });
@@ -671,6 +673,7 @@ export async function startPhoneHome(
             homeUpdate = { ...homeUpdate, step: "offered", waitingFor: [] };
           return homeUpdate as Awaited<ReturnType<typeof core.dispatch<typeof channel>>>;
         }
+        moveReach.heard(channel, args, actor);
         const result = await core.dispatch(channel, args, actor);
         const lost = channel === "inf:converse" ? loseNextReply : undefined;
         if (lost === "after" || typeof lost === "number") loseNextReply = undefined;
@@ -720,6 +723,16 @@ export async function startPhoneHome(
       await connection.settled();
     },
   });
+  const moveReach = phoneMoveReachControls({
+    services: core.services,
+    listenAt: async (at) => {
+      await connection.close();
+      port = at;
+      process.env.INFINITARY_CONNECTION_LOOPBACK_PORT = String(port);
+      connection = connect();
+      await connection.settled();
+    },
+  });
   const cardTitle = "Your phone is reading your Mac";
   const cardBody = "<p>This card belongs to the disposable test home.</p>";
   // The first mate's note that the phone reads this Mac, which `stream` revises and `stream-reset` brings back.
@@ -745,7 +758,7 @@ export async function startPhoneHome(
   let boardTasks = 0;
   const awayCards: string[] = [];
   const catchUpBoard: string[] = [];
-  let ssh: SshServer | undefined;
+  const ssh = phoneSshControls(root, userData);
   const control = createServer(async (request, response) => {
     const [_, supplied, command] = (request.url ?? "").split("/");
     if (supplied !== token) {
@@ -961,36 +974,6 @@ export async function startPhoneHome(
           losePairReply = command === "routing-lost-link";
           await connection.settled();
           result = { link: multiple.toString(), at: `127.0.0.1:${port}` };
-          break;
-        }
-        // INF-1183: the home as a phone joins it by its address. The Mac's own sshd,
-        // run as this user, signs the phone in to a home folder of its own and
-        // hands every session this home's data folder, where its door is open.
-        // It offers a password and takes none, as it can check none.
-        case "POST ssh-start": {
-          const sshHome = join(root, "ssh-home");
-          mkdirSync(join(sshHome, ".ssh"), { recursive: true });
-          ssh ??= await startSshServer({
-            passwords: true,
-            home: sshHome,
-            env: { HOME: sshHome, INFINITARY_USER_DATA_DIR: userData },
-          });
-          result = { address: ssh.address, port: ssh.port };
-          break;
-        }
-        // The person adds the key the phone showed to their account there.
-        case "POST ssh-authorize": {
-          let line = "";
-          for await (const chunk of request) {
-            line += chunk.toString();
-            if (line.length > 1024) throw new Error("A key line is too large");
-          }
-          if (!/^ecdsa-sha2-nistp256 [A-Za-z0-9+/=]+ infinitary-phone$/.test(line.trim()))
-            throw new Error("The phone showed no key line");
-          appendFileSync(join(root, "ssh-home", ".ssh", "authorized_keys"), `${line.trim()}\n`, {
-            mode: 0o600,
-          });
-          result = { authorized: true };
           break;
         }
         case "GET routing-state":
@@ -3329,6 +3312,8 @@ export async function startPhoneHome(
         // The stand-in Google (tests/helpers/phoneGoogle.ts) answers first; the appearance commands, the take-over, the brings, a computer that cannot confirm, the secret uses, the project filter, the tasks-rest part, the run card, the launch pictures, the panels' runbook, app panel and press controls and the new cards answer every other request.
         default:
           result = await phoneCrewCardCommand(core, `${request.method} ${command}`);
+          result ??= await moveReach.command(`${request.method} ${command}`);
+          result ??= await ssh.command(`${request.method} ${command}`, request);
           result ??=
             (await google.answer(`${request.method} ${command}`)) ??
             (await phoneAppearanceCommand(core, `${request.method} ${command}`, takeOver)) ??
@@ -3428,8 +3413,9 @@ export async function startPhoneHome(
       cardHold = undefined;
       releaseBoardHold();
       await new Promise<void>((resolve) => control.close(() => resolve()));
-      await ssh?.stop();
+      await ssh.stop();
       await takeOver.stop();
+      moveReach.stop();
       await secondHome.stop();
       await launch.close();
       unreach();

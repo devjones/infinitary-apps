@@ -23,8 +23,9 @@ import { HOME_MOVE_WORDS } from "./words";
  * `home-move-reach-devices`): while that computer listens for the reach
  * check, each connected computer that runs work and each connected window
  * dials the addresses where it listens, an address given on the Ready list
- * first, pinned to its key, and says which
- * answered. A device that cannot be asked, a phone among them, is not checked.
+ * first, pinned to its key, and says which answered. A connected phone
+ * answers the same ask once its hello lists `home-move-reach-phone`; a device
+ * that cannot be asked is not checked.
  */
 
 /**
@@ -57,6 +58,11 @@ export type DevicesReachHost = {
   };
   /** A window, connected now and listing the change, which `ask` reaches by `inf:devices:reach`. */
   window: {
+    speaks: (deviceId: string) => boolean;
+    ask: (deviceId: string, name: string, ask: HomeDialAsk) => Promise<unknown>;
+  };
+  /** A phone, connected now and listing `home-move-reach-phone`, which `ask` reaches by `inf:devices:reach`. */
+  phone: {
     speaks: (deviceId: string) => boolean;
     ask: (deviceId: string, name: string, ask: HomeDialAsk) => Promise<unknown>;
   };
@@ -103,8 +109,9 @@ export async function devicesReach(
         const id = device.id;
         const name = wordedDeviceLabel(device);
         const asks: Promise<unknown>[] = [];
-        // The phone answers in a later change; until then it is never asked.
-        if (!isPhone(device)) {
+        if (isPhone(device)) {
+          if (host.phone.speaks(id)) asks.push(host.phone.ask(id, name, ask));
+        } else {
           if (deviceRunsWork(device.kind) && host.work.speaks(id))
             asks.push(host.work.ask(id, ask));
           if (deviceControls(device.kind) && host.window.speaks(id))

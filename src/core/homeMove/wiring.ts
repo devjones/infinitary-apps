@@ -9,8 +9,10 @@ import {
   HOME_MOVE_PACKS_CHANGE,
   HOME_MOVE_REACH_CHANGE,
   HOME_MOVE_REACH_DEVICES_CHANGE,
+  HOME_MOVE_REACH_PHONE_CHANGE,
   HOME_MOVE_RESUME_CHANGE,
   HOME_MOVE_SECRETS_CHANGE,
+  type HomeDialAsk,
 } from "@shared/homeMove";
 import { forgeSignInHost } from "@shared/integrations";
 import { catalogEntry } from "@shared/providers";
@@ -29,7 +31,7 @@ import { hostPlatform } from "../platform";
 import { sealedFor } from "../standby/sealedSecrets";
 import { readStandIns } from "../standIns";
 import type { ViewWindows } from "../viewWindows";
-import { DEVICE_REACH_WAIT_MS, devicesReach } from "./devicesReach";
+import { DEVICE_REACH_WAIT_MS, type DevicesReachHost, devicesReach } from "./devicesReach";
 import { leaveBehind } from "./leaveBehind";
 import { type HomeHandOver, type LocalTask, OutgoingHomeMove } from "./outgoing";
 import { pinnedReach, pinnedReachThrough } from "./reach";
@@ -99,6 +101,49 @@ export function askSignInsAgainAt(
   });
 }
 
+/**
+ * Your other devices the move asks to check its new computer (`devicesReach`): computers that run work by
+ * `inf:home:dial`, and windows and phones by the home's own window ask, each listing its own change.
+ */
+export function devicesReachHost(
+  services: Pick<CoreServices, "computers" | "workDevices">,
+  viewWindows: Pick<ViewWindows, "ask"> | undefined,
+): DevicesReachHost {
+  const viewAsk =
+    (change: string) =>
+    async (deviceId: string, name: string, dialAsk: HomeDialAsk): Promise<unknown> =>
+      (
+        await viewWindows?.ask({ deviceId, name }, "inf:devices:reach", [dialAsk], undefined, {
+          change,
+          waitMs: DEVICE_REACH_WAIT_MS,
+        })
+      )?.result;
+  return {
+    devices: () => services.computers.list(),
+    work: {
+      speaks: (deviceId) =>
+        services.workDevices.inReach(deviceId) &&
+        (services.workDevices
+          .version(deviceId)
+          ?.changes?.includes(HOME_MOVE_REACH_DEVICES_CHANGE) ??
+          false),
+      ask: (deviceId, dialAsk) => services.workDevices.ask(deviceId, HOME_DIAL_ORDER, [dialAsk]),
+    },
+    window: {
+      speaks: (deviceId) =>
+        viewWindows !== undefined &&
+        services.workDevices.viewSupports(deviceId, HOME_MOVE_REACH_DEVICES_CHANGE),
+      ask: viewAsk(HOME_MOVE_REACH_DEVICES_CHANGE),
+    },
+    phone: {
+      speaks: (deviceId) =>
+        viewWindows !== undefined &&
+        services.workDevices.phoneSupports(deviceId, HOME_MOVE_REACH_PHONE_CHANGE),
+      ask: viewAsk(HOME_MOVE_REACH_PHONE_CHANGE),
+    },
+  };
+}
+
 /** Where the old home keeps a move's files and its mark, inside its data folder. */
 export function homeMoveStaging(userData: string): string {
   return join(userData, HOME_MOVING);
@@ -158,39 +203,7 @@ export function outgoingHomeMove(
       services.tailscale.status().state === "running"
         ? pinnedReachThrough((target, timeoutMs) => services.tailscale.dial(target, timeoutMs))
         : null,
-    devicesReach: (to, ask) =>
-      devicesReach(
-        {
-          devices: () => services.computers.list(),
-          work: {
-            speaks: (deviceId) =>
-              services.workDevices.inReach(deviceId) &&
-              (services.workDevices
-                .version(deviceId)
-                ?.changes?.includes(HOME_MOVE_REACH_DEVICES_CHANGE) ??
-                false),
-            ask: (deviceId, dialAsk) =>
-              services.workDevices.ask(deviceId, HOME_DIAL_ORDER, [dialAsk]),
-          },
-          window: {
-            speaks: (deviceId) =>
-              viewWindows !== undefined &&
-              services.workDevices.viewSupports(deviceId, HOME_MOVE_REACH_DEVICES_CHANGE),
-            ask: async (deviceId, name, dialAsk) =>
-              (
-                await viewWindows?.ask(
-                  { deviceId, name },
-                  "inf:devices:reach",
-                  [dialAsk],
-                  undefined,
-                  { change: HOME_MOVE_REACH_DEVICES_CHANGE, waitMs: DEVICE_REACH_WAIT_MS },
-                )
-              )?.result,
-          },
-        },
-        to,
-        ask,
-      ),
+    devicesReach: (to, ask) => devicesReach(devicesReachHost(services, viewWindows), to, ask),
     ...(dnsSd ? { localNetworkRefused: () => localNetworkRefused(runDnsSd(dnsSd)) } : {}),
     homeNumber: () => services.devices.homeNumber(),
     raiseHomeNumber: (homeNumber) => services.devices.raiseHomeNumber(homeNumber),

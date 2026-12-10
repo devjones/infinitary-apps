@@ -174,6 +174,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   ] },
   // INF-5608's plan, piece 2: the cards-carried part's card on the test home.
   { parts: ["cards-carried"], files: ["tests/helpers/phoneCarried.ts"] },
+  // INF-1183: the Mac's own sshd beside the test home, which joining by address signs in to.
+  { parts: ["address"], files: ["tests/helpers/phoneSsh.ts"] },
   // The made-up computer the first screen offers, which only the sample part opens.
   { parts: ["sample"], files: ["ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneSample.swift"] },
   // INF-9620 part 2: embedded Tailscale UI section, build script, tests, and stand-in journey.
@@ -299,9 +301,16 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   // INF-4207 piece 9: Take over on Settings' Your computer page, the link to a computer that keeps a copy and the test
   // home's computer that keeps a copy beside it; join-activity draws the page out of reach, without a copy kept.
   // INF-5265: the homes part lists the other kept computers on it and adds one; the sample part leaves the sample from it.
-  { parts: [...family("take"), ...family("join"), ...family("homes"), "sample"], files: [
+  { parts: [...family("take"), ...family("join"), ...family("homes"), ...family("move"), "sample"], files: [
     "ios/Infinitary/InfinitaryApp/PhoneComputerPage.swift",
     "ios/Infinitary/InfinitaryApp/PhoneTakeOverSection.swift",
+  ] },
+  // Outside request #386: a move's reach check answered from the phone, and Reach it at another address out of reach.
+  { parts: family("move"), files: [
+    "ios/Infinitary/InfinitaryApp/PhoneReachAnother.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneMoveReach.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/ReadOnlySession+MoveReach.swift",
+    "tests/helpers/phoneMoveReach.ts",
   ] },
   { parts: family("take"), files: [
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneTakeOver.swift",

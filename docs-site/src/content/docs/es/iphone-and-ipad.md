@@ -31,7 +31,7 @@ source:
   "#settings-on-the-phone":
     "7ff5290fa5aced0a"
   "#when-your-computer-is-out-of-reach":
-    "a7f9c33d0dd52724"
+    "0e0f4206a38beb13"
   "#tailscale-in-this-app":
     "92123e0341046ac6"
   "#leave-or-remove":
@@ -206,6 +206,10 @@ Consulta [Actualizar y quitar Infinitary](/es/update-and-remove/#your-other-comp
 
 El teléfono necesita tu computadora despierta, con Infinitary abierto.
 Si no puede alcanzarla, dice «Tu computadora está fuera de alcance. Comprueba que Infinitary esté abierto y que ambos dispositivos compartan una red».
+
+Si tu computadora ahora responde en otra dirección, por ejemplo después de que tu primer oficial se mudó, abre los Ajustes del teléfono, toca **Tu computadora** y usa **Llegar en otra dirección**: escribe la dirección y toca **Probar**.
+El teléfono guarda la dirección solo si tu computadora responde allí con su propia clave, y luego se conecta allí.
+Antes de que tu primer oficial se mude a otra computadora, tu teléfono también comprueba que puede alcanzarla, como tus otros dispositivos.
 
 Con las notificaciones activadas, tu teléfono muestra una notificación por cada tarjeta nueva, incluso mientras Infinitary está cerrado ahí.
 Mientras estás en un computador que muestra a tu primer oficial, tu teléfono se queda en silencio; las tarjetas que llegaron entretanto le llegan en cuanto te vas, tras cinco minutos sin teclado ni ratón o en cuanto se bloquea la pantalla, y una tarjeta que ya viste ahí nunca le llega.

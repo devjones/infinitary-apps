@@ -308,6 +308,7 @@ The ledger is empty when every row names a journey, which is the Phase 3 gate.
 | `panels` | `testPanelsTab` | Phase 2 |
 | `fold` | `testLayoutFollowsTheFold` | Phase 3 |
 | `take-over` | `testTakeOverFromThePhone` | Phase 2 |
+| `move-reach` | `testMoveReachFromThePhone` | Phase 2 |
 | `push` | `testCardPushes` | Phase 2 |
 | `homes` | `testSeveralComputers` | Phase 2 |
 | `weak-link` | `PhoneWeakLinkTests` (kit tests) | Phase 1, as JVM kit tests |

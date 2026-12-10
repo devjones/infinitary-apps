@@ -3102,13 +3102,23 @@ public enum PhoneMessages {
     public static func `phonePushTurnOn`() -> String { PhoneWords.format("phonePushTurnOn", []) }
     public static func `phoneReachCatchingUp`() -> String { PhoneWords.format("phoneReachCatchingUp", []) }
     public static func `phoneReachChangesOff`(`computer`: String) -> String { PhoneWords.format("phoneReachChangesOff", [`computer`]) }
+    public static func `phoneReachHeading`(`name`: String) -> String { PhoneWords.format("phoneReachHeading", [`name`]) }
+    public static func `phoneReachHint`(`name`: String, `port`: String) -> String { PhoneWords.format("phoneReachHint", [`name`, `port`]) }
+    public static func `phoneReachLabel`(`name`: String) -> String { PhoneWords.format("phoneReachLabel", [`name`]) }
     public static func `phoneReachLineSince`(`reach`: String, `time`: String) -> String { PhoneWords.format("phoneReachLineSince", [`reach`, `time`]) }
     public static func `phoneReachLive`() -> String { PhoneWords.format("phoneReachLive", []) }
     public static func `phoneReachLiveTailscale`() -> String { PhoneWords.format("phoneReachLiveTailscale", []) }
+    public static func `phoneReachNoAnswer`(`address`: String) -> String { PhoneWords.format("phoneReachNoAnswer", [`address`]) }
+    public static func `phoneReachNotAddress`() -> String { PhoneWords.format("phoneReachNotAddress", []) }
+    public static func `phoneReachOtherKey`(`address`: String, `name`: String) -> String { PhoneWords.format("phoneReachOtherKey", [`address`, `name`]) }
     public static func `phoneReachOutOfReach`() -> String { PhoneWords.format("phoneReachOutOfReach", []) }
+    public static func `phoneReachPlaceholder`() -> String { PhoneWords.format("phoneReachPlaceholder", []) }
+    public static func `phoneReachReached`(`address`: String, `name`: String) -> String { PhoneWords.format("phoneReachReached", [`address`, `name`]) }
     public static func `phoneReachReaching`() -> String { PhoneWords.format("phoneReachReaching", []) }
     public static func `phoneReachReadingAgain`() -> String { PhoneWords.format("phoneReachReadingAgain", []) }
     public static func `phoneReachSince`(`time`: String) -> String { PhoneWords.format("phoneReachSince", [`time`]) }
+    public static func `phoneReachTry`() -> String { PhoneWords.format("phoneReachTry", []) }
+    public static func `phoneReachTrying`() -> String { PhoneWords.format("phoneReachTrying", []) }
     public static func `phoneRecordAttentionBlockedGuidance`() -> String { PhoneWords.format("phoneRecordAttentionBlockedGuidance", []) }
     public static func `phoneRecordAttentionDependencyDropped`() -> String { PhoneWords.format("phoneRecordAttentionDependencyDropped", []) }
     public static func `phoneRecordAttentionDependencyDroppedGuidance`() -> String { PhoneWords.format("phoneRecordAttentionDependencyDroppedGuidance", []) }
@@ -10095,13 +10105,23 @@ extension PhoneWords {
         "phonePushTurnOn": [],
         "phoneReachCatchingUp": [],
         "phoneReachChangesOff": ["computer"],
+        "phoneReachHeading": ["name"],
+        "phoneReachHint": ["name", "port"],
+        "phoneReachLabel": ["name"],
         "phoneReachLineSince": ["reach", "time"],
         "phoneReachLive": [],
         "phoneReachLiveTailscale": [],
+        "phoneReachNoAnswer": ["address"],
+        "phoneReachNotAddress": [],
+        "phoneReachOtherKey": ["address", "name"],
         "phoneReachOutOfReach": [],
+        "phoneReachPlaceholder": [],
+        "phoneReachReached": ["address", "name"],
         "phoneReachReaching": [],
         "phoneReachReadingAgain": [],
         "phoneReachSince": ["time"],
+        "phoneReachTry": [],
+        "phoneReachTrying": [],
         "phoneRecordAttentionBlockedGuidance": [],
         "phoneRecordAttentionDependencyDropped": [],
         "phoneRecordAttentionDependencyDroppedGuidance": [],
