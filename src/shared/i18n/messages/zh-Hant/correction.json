@@ -1,4 +1,7 @@
 {
+  "correctionEndedNoProject": "所指的專案已無法使用。",
+  "correctionEndedNotNeeded": "這次更正不需要新的常設指示。",
+  "correctionEndedNotSaved": "無法保存所選的指示。",
   "correctionKept": "已為 {project} 保存：{text}",
   "correctionKeptHere": "已為此專案保存：{text}",
   "correctionOfferCurrent": "目前措辭",

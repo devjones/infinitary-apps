@@ -66,6 +66,29 @@ describe("markWordings", () => {
     });
   });
 
+  // Review of INF-11387's part 2: a changed skin tone or flag marks the whole
+  // emoji, never one code point of it.
+  it("marks a changed emoji whole", () => {
+    expect(markWordings("Ship it 👍🏽 today.", "Ship it 👍🏿 today.")).toEqual({
+      marked: true,
+      before: [
+        { text: "Ship it ", changed: false },
+        { text: "👍🏽", changed: true },
+        { text: " today.", changed: false },
+      ],
+      after: [
+        { text: "Ship it ", changed: false },
+        { text: "👍🏿", changed: true },
+        { text: " today.", changed: false },
+      ],
+    });
+    expect(markWordings("Ship from 🇺🇸 first.", "Ship from 🇺🇦 first.").after).toEqual([
+      { text: "Ship from ", changed: false },
+      { text: "🇺🇦", changed: true },
+      { text: " first.", changed: false },
+    ]);
+  });
+
   it("shows two wordings that share almost nothing as they are", () => {
     expect(
       markWordings(

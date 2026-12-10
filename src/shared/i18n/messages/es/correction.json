@@ -1,4 +1,7 @@
 {
+  "correctionEndedNoProject": "El proyecto indicado ya no está disponible.",
+  "correctionEndedNotNeeded": "Esta corrección no necesita una nueva instrucción permanente.",
+  "correctionEndedNotSaved": "No se pudo guardar la instrucción elegida.",
   "correctionKept": "Guardada para {project}: {text}",
   "correctionKeptHere": "Guardada para este proyecto: {text}",
   "correctionOfferCurrent": "Redacción actual",

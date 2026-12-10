@@ -1425,6 +1425,9 @@
     <string name="composerTooLargeForHome">このメッセージは長すぎて、別のコンピューターに一度に送れません。添える画像を減らすかファイルを短くするか、そちらの Infinitary を更新してください。</string>
     <string name="composerTooLongShorten">長すぎて送信できません。先に短くしてください。</string>
     <string name="composerWordsOnly">Infinitary が更新されるまで、送れるのは文字だけです。送るには画像とファイルを取り除いてください。</string>
+    <string name="correctionEndedNoProject">指定されたプロジェクトはもう利用できません。</string>
+    <string name="correctionEndedNotNeeded">この訂正には新しい常設の指示は必要ありません。</string>
+    <string name="correctionEndedNotSaved">選んだ指示を保存できませんでした。</string>
     <string name="correctionKept">%1$s 用に保存しました: %2$s</string>
     <string name="correctionKeptHere">このプロジェクト用に保存しました: %1$s</string>
     <string name="correctionOfferCurrent">現在の文言</string>

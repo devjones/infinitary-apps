@@ -1425,6 +1425,9 @@
     <string name="composerTooLargeForHome">这条消息太长，无法一次发送到另一台电脑。请少附一些图片或缩短文件，或者更新那边的 Infinitary。</string>
     <string name="composerTooLongShorten">太长了，无法发送。请先缩短。</string>
     <string name="composerWordsOnly">在 Infinitary 更新之前只能发送文字。请移除图片和文件后再发送。</string>
+    <string name="correctionEndedNoProject">所指的项目已不可用。</string>
+    <string name="correctionEndedNotNeeded">这次更正不需要新的常设指示。</string>
+    <string name="correctionEndedNotSaved">无法保存所选的指示。</string>
     <string name="correctionKept">已为 %1$s 保存：%2$s</string>
     <string name="correctionKeptHere">已为此项目保存：%1$s</string>
     <string name="correctionOfferCurrent">当前措辞</string>

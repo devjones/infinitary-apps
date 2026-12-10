@@ -1,4 +1,7 @@
 {
+  "correctionEndedNoProject": "Le projet indiqué n'est plus disponible.",
+  "correctionEndedNotNeeded": "Cette correction ne demande pas de nouvelle consigne permanente.",
+  "correctionEndedNotSaved": "La consigne choisie n'a pas pu être enregistrée.",
   "correctionKept": "Gardée pour {project} : {text}",
   "correctionKeptHere": "Gardée pour ce projet : {text}",
   "correctionOfferCurrent": "Formulation actuelle",

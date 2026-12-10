@@ -1483,6 +1483,9 @@
     <string name="composerTooLargeForHome">This message is too long to send to the other computer at once. Send fewer pictures or shorter files with it, or update Infinitary there.</string>
     <string name="composerTooLongShorten">Too long to send. Shorten it first.</string>
     <string name="composerWordsOnly">Only words can go until Infinitary is updated. Remove the pictures and files to send this.</string>
+    <string name="correctionEndedNoProject">The named project is no longer available.</string>
+    <string name="correctionEndedNotNeeded">This correction needs no new standing instruction.</string>
+    <string name="correctionEndedNotSaved">The chosen instruction could not be saved.</string>
     <string name="correctionKept">Kept for %1$s: %2$s</string>
     <string name="correctionKeptHere">Kept for this project: %1$s</string>
     <string name="correctionOfferCurrent">Current wording</string>

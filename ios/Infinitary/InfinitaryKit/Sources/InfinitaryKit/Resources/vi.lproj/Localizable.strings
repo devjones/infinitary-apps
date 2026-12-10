@@ -1249,6 +1249,9 @@
 "composerTooLargeForHome" = "Tin nhắn này quá dài để gửi cùng lúc đến máy tính kia. Hãy gửi ít ảnh hơn hoặc tệp ngắn hơn, hoặc cập nhật Infinitary trên máy tính đó.";
 "composerTooLongShorten" = "Quá dài để gửi. Hãy rút ngắn trước.";
 "composerWordsOnly" = "Chỉ có thể gửi chữ cho đến khi Infinitary được cập nhật. Hãy gỡ ảnh và tệp để gửi tin này.";
+"correctionEndedNoProject" = "Dự án được nêu không còn khả dụng.";
+"correctionEndedNotNeeded" = "Lần sửa này không cần chỉ thị thường trực mới.";
+"correctionEndedNotSaved" = "Không thể lưu chỉ thị đã chọn.";
 "correctionKept" = "Đã giữ cho %1$@: %2$@";
 "correctionKeptHere" = "Đã giữ cho dự án này: %1$@";
 "correctionOfferCurrent" = "Cách viết hiện tại";

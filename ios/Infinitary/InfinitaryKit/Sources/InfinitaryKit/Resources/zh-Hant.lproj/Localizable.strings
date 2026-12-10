@@ -1249,6 +1249,9 @@
 "composerTooLargeForHome" = "這則訊息太長，無法一次傳送到另一台電腦。請少附一些圖片或縮短檔案，或者更新那邊的 Infinitary。";
 "composerTooLongShorten" = "太長了，無法傳送。請先縮短。";
 "composerWordsOnly" = "在 Infinitary 更新之前只能傳送文字。請移除圖片和檔案後再傳送。";
+"correctionEndedNoProject" = "所指的專案已無法使用。";
+"correctionEndedNotNeeded" = "這次更正不需要新的常設指示。";
+"correctionEndedNotSaved" = "無法保存所選的指示。";
 "correctionKept" = "已為 %1$@ 保存：%2$@";
 "correctionKeptHere" = "已為此專案保存：%1$@";
 "correctionOfferCurrent" = "目前措辭";

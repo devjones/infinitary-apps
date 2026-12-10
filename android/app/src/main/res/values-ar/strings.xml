@@ -1715,6 +1715,9 @@
     <string name="composerTooLargeForHome">هذه الرسالة أطول من أن تُرسل إلى الحاسوب الآخر دفعة واحدة. أرسل معها صورًا أقل أو ملفات أقصر، أو حدّث Infinitary هناك.</string>
     <string name="composerTooLongShorten">النص أطول من أن يُرسل. اختصره أولًا.</string>
     <string name="composerWordsOnly">يمكن إرسال الكلمات فقط حتى يتم تحديث Infinitary. أزل الصور والملفات لإرسال هذه الرسالة.</string>
+    <string name="correctionEndedNoProject">المشروع المذكور لم يعد متاحًا.</string>
+    <string name="correctionEndedNotNeeded">هذا التصحيح لا يحتاج إلى تعليمة دائمة جديدة.</string>
+    <string name="correctionEndedNotSaved">تعذّر حفظ التعليمة المختارة.</string>
     <string name="correctionKept">حُفظ لـ %1$s: %2$s</string>
     <string name="correctionKeptHere">حُفظ لهذا المشروع: %1$s</string>
     <string name="correctionOfferCurrent">الصياغة الحالية</string>

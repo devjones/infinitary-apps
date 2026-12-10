@@ -1312,6 +1312,9 @@ public enum PhoneMessages {
     public static func `composerTooLargeForHome`() -> String { PhoneWords.format("composerTooLargeForHome", []) }
     public static func `composerTooLongShorten`() -> String { PhoneWords.format("composerTooLongShorten", []) }
     public static func `composerWordsOnly`() -> String { PhoneWords.format("composerWordsOnly", []) }
+    public static func `correctionEndedNoProject`() -> String { PhoneWords.format("correctionEndedNoProject", []) }
+    public static func `correctionEndedNotNeeded`() -> String { PhoneWords.format("correctionEndedNotNeeded", []) }
+    public static func `correctionEndedNotSaved`() -> String { PhoneWords.format("correctionEndedNotSaved", []) }
     public static func `correctionKept`(`project`: String, `text`: String) -> String { PhoneWords.format("correctionKept", [`project`, `text`]) }
     public static func `correctionKeptHere`(`text`: String) -> String { PhoneWords.format("correctionKeptHere", [`text`]) }
     public static func `correctionOfferCurrent`() -> String { PhoneWords.format("correctionOfferCurrent", []) }
@@ -8248,6 +8251,9 @@ extension PhoneWords {
         "composerTooLargeForHome": [],
         "composerTooLongShorten": [],
         "composerWordsOnly": [],
+        "correctionEndedNoProject": [],
+        "correctionEndedNotNeeded": [],
+        "correctionEndedNotSaved": [],
         "correctionKept": ["project", "text"],
         "correctionKeptHere": ["text"],
         "correctionOfferCurrent": [],

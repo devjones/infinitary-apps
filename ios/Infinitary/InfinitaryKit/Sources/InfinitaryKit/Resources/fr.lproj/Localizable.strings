@@ -1249,6 +1249,9 @@
 "composerTooLargeForHome" = "Ce message est trop long pour partir d’un coup vers l’autre ordinateur. Joignez-y moins d’images ou des fichiers plus courts, ou mettez à jour Infinitary là-bas.";
 "composerTooLongShorten" = "Trop long pour être envoyé. Raccourcissez-le d’abord.";
 "composerWordsOnly" = "Seuls des mots peuvent partir tant qu’Infinitary n’est pas mis à jour. Retirez les images et les fichiers pour envoyer ceci.";
+"correctionEndedNoProject" = "Le projet indiqué n'est plus disponible.";
+"correctionEndedNotNeeded" = "Cette correction ne demande pas de nouvelle consigne permanente.";
+"correctionEndedNotSaved" = "La consigne choisie n'a pas pu être enregistrée.";
 "correctionKept" = "Gardée pour %1$@ : %2$@";
 "correctionKeptHere" = "Gardée pour ce projet : %1$@";
 "correctionOfferCurrent" = "Formulation actuelle";

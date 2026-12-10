@@ -1,4 +1,7 @@
 {
+  "correctionEndedNoProject": "The named project is no longer available.",
+  "correctionEndedNotNeeded": "This correction needs no new standing instruction.",
+  "correctionEndedNotSaved": "The chosen instruction could not be saved.",
   "correctionKept": "Kept for {project}: {text}",
   "correctionKeptHere": "Kept for this project: {text}",
   "correctionOfferCurrent": "Current wording",

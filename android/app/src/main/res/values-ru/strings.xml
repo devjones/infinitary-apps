@@ -1599,6 +1599,9 @@
     <string name="composerTooLargeForHome">Это сообщение слишком большое, чтобы отправить его на другой компьютер за один раз. Приложите меньше изображений или более короткие файлы либо обновите Infinitary на том компьютере.</string>
     <string name="composerTooLongShorten">Слишком длинное для отправки. Сначала сократите его.</string>
     <string name="composerWordsOnly">Пока Infinitary не обновят, можно отправлять только текст. Удалите изображения и файлы, чтобы отправить это сообщение.</string>
+    <string name="correctionEndedNoProject">Указанный проект больше недоступен.</string>
+    <string name="correctionEndedNotNeeded">Этому исправлению не нужна новая постоянная инструкция.</string>
+    <string name="correctionEndedNotSaved">Не удалось сохранить выбранную инструкцию.</string>
     <string name="correctionKept">Сохранено для %1$s: %2$s</string>
     <string name="correctionKeptHere">Сохранено для этого проекта: %1$s</string>
     <string name="correctionOfferCurrent">Текущая формулировка</string>

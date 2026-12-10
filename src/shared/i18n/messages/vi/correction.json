@@ -1,4 +1,7 @@
 {
+  "correctionEndedNoProject": "Dự án được nêu không còn khả dụng.",
+  "correctionEndedNotNeeded": "Lần sửa này không cần chỉ thị thường trực mới.",
+  "correctionEndedNotSaved": "Không thể lưu chỉ thị đã chọn.",
   "correctionKept": "Đã giữ cho {project}: {text}",
   "correctionKeptHere": "Đã giữ cho dự án này: {text}",
   "correctionOfferCurrent": "Cách viết hiện tại",

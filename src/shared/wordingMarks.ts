@@ -34,6 +34,7 @@ type Piece = { text: string; word: boolean };
 // The locale only names the word rules; Intl's word breaks are the same for every
 // Latin-script language and use the dictionary for Chinese, Japanese and Thai.
 const SEGMENTER = new Intl.Segmenter("en", { granularity: "word" });
+const GRAPHEMES = new Intl.Segmenter("en", { granularity: "grapheme" });
 
 /** Words, single punctuation marks and runs of space, which together spell the text exactly. */
 function pieces(text: string): Piece[] {
@@ -44,7 +45,10 @@ function pieces(text: string): Piece[] {
       continue;
     }
     // Intl may keep a run such as "--" or "?!" as one segment: each mark stands on its own.
-    for (const mark of segment.segment) out.push({ text: mark, word: false });
+    // A mark is a grapheme, never a code point, so a skin tone or a flag's second letter
+    // is never marked apart from the emoji it belongs to.
+    for (const { segment: mark } of GRAPHEMES.segment(segment.segment))
+      out.push({ text: mark, word: false });
   }
   return out;
 }
@@ -177,7 +181,7 @@ export function markedWordingsHtml(
   const side = (key: "before" | "after", label: string, html: string) =>
     `<div data-inf-wording-side="${key}"><p class="inf-quote-k">${escapeHtml(label)}</p><blockquote>${html}</blockquote></div>`;
   return (
-    `<figure class="inf-wording"${marks.marked ? "" : ' data-inf-wording-unmarked=""'}>` +
+    '<figure class="inf-wording">' +
     side("before", labels.before, sideHtml(marks.before, "del")) +
     side("after", labels.after, sideHtml(marks.after, "ins")) +
     "</figure>"

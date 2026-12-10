@@ -1,4 +1,7 @@
 {
+  "correctionEndedNoProject": "Das genannte Projekt ist nicht mehr verfügbar.",
+  "correctionEndedNotNeeded": "Diese Korrektur braucht keine neue dauerhafte Anweisung.",
+  "correctionEndedNotSaved": "Die gewählte Anweisung konnte nicht gespeichert werden.",
   "correctionKept": "Für {project} behalten: {text}",
   "correctionKeptHere": "Für dieses Projekt behalten: {text}",
   "correctionOfferCurrent": "Aktuelle Formulierung",

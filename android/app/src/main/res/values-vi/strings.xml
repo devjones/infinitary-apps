@@ -1425,6 +1425,9 @@
     <string name="composerTooLargeForHome">Tin nhắn này quá dài để gửi cùng lúc đến máy tính kia. Hãy gửi ít ảnh hơn hoặc tệp ngắn hơn, hoặc cập nhật Infinitary trên máy tính đó.</string>
     <string name="composerTooLongShorten">Quá dài để gửi. Hãy rút ngắn trước.</string>
     <string name="composerWordsOnly">Chỉ có thể gửi chữ cho đến khi Infinitary được cập nhật. Hãy gỡ ảnh và tệp để gửi tin này.</string>
+    <string name="correctionEndedNoProject">Dự án được nêu không còn khả dụng.</string>
+    <string name="correctionEndedNotNeeded">Lần sửa này không cần chỉ thị thường trực mới.</string>
+    <string name="correctionEndedNotSaved">Không thể lưu chỉ thị đã chọn.</string>
     <string name="correctionKept">Đã giữ cho %1$s: %2$s</string>
     <string name="correctionKeptHere">Đã giữ cho dự án này: %1$s</string>
     <string name="correctionOfferCurrent">Cách viết hiện tại</string>

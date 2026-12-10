@@ -32,6 +32,16 @@ export const CORRECTION_OFFER_WORDS = {
   get yourCorrection() {
     return m.correctionOfferYourCorrection();
   },
+  /** Why the card ended without a keep, shown on the ended card. */
+  get endedNotSaved() {
+    return m.correctionEndedNotSaved();
+  },
+  get endedNotNeeded() {
+    return m.correctionEndedNotNeeded();
+  },
+  get endedNoProject() {
+    return m.correctionEndedNoProject();
+  },
 };
 
 /** The kept confirmation; a project the app no longer knows reads as this project. */

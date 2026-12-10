@@ -1,4 +1,7 @@
 {
+  "correctionEndedNoProject": "المشروع المذكور لم يعد متاحًا.",
+  "correctionEndedNotNeeded": "هذا التصحيح لا يحتاج إلى تعليمة دائمة جديدة.",
+  "correctionEndedNotSaved": "تعذّر حفظ التعليمة المختارة.",
   "correctionKept": "حُفظ لـ {project}: {text}",
   "correctionKeptHere": "حُفظ لهذا المشروع: {text}",
   "correctionOfferCurrent": "الصياغة الحالية",

@@ -46383,6 +46383,99 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Only words can go until Infinitary is updated. Remove the pictures and files to send this.`;
   }
+  function correctionEndedNoProject() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المشروع المذكور لم يعد متاحًا.`;
+      case "de":
+        return `Das genannte Projekt ist nicht mehr verfügbar.`;
+      case "es":
+        return `El proyecto indicado ya no está disponible.`;
+      case "fr":
+        return `Le projet indiqué n'est plus disponible.`;
+      case "ja":
+        return `指定されたプロジェクトはもう利用できません。`;
+      case "ko":
+        return `지정한 프로젝트를 더 이상 사용할 수 없습니다.`;
+      case "pt-BR":
+        return `O projeto indicado não está mais disponível.`;
+      case "ru":
+        return `Указанный проект больше недоступен.`;
+      case "vi":
+        return `Dự án được nêu không còn khả dụng.`;
+      case "zh-Hans":
+        return `所指的项目已不可用。`;
+      case "zh-Hant":
+        return `所指的專案已無法使用。`;
+      case "en-XA":
+        return `[Ţĥé ñáɱéð þŕöĵéçţ îš ñö ļöñĝéŕ áṽáîļáƀļé. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The named project is no longer available.‬`;
+    }
+    return `The named project is no longer available.`;
+  }
+  function correctionEndedNotNeeded() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا التصحيح لا يحتاج إلى تعليمة دائمة جديدة.`;
+      case "de":
+        return `Diese Korrektur braucht keine neue dauerhafte Anweisung.`;
+      case "es":
+        return `Esta corrección no necesita una nueva instrucción permanente.`;
+      case "fr":
+        return `Cette correction ne demande pas de nouvelle consigne permanente.`;
+      case "ja":
+        return `この訂正には新しい常設の指示は必要ありません。`;
+      case "ko":
+        return `이 정정에는 새 상시 지시가 필요하지 않습니다.`;
+      case "pt-BR":
+        return `Esta correção não precisa de uma nova instrução permanente.`;
+      case "ru":
+        return `Этому исправлению не нужна новая постоянная инструкция.`;
+      case "vi":
+        return `Lần sửa này không cần chỉ thị thường trực mới.`;
+      case "zh-Hans":
+        return `这次更正不需要新的常设指示。`;
+      case "zh-Hant":
+        return `這次更正不需要新的常設指示。`;
+      case "en-XA":
+        return `[Ţĥîš çöŕŕéçţîöñ ñééðš ñö ñéŵ šţáñðîñĝ îñšţŕûçţîöñ. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This correction needs no new standing instruction.‬`;
+    }
+    return `This correction needs no new standing instruction.`;
+  }
+  function correctionEndedNotSaved() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر حفظ التعليمة المختارة.`;
+      case "de":
+        return `Die gewählte Anweisung konnte nicht gespeichert werden.`;
+      case "es":
+        return `No se pudo guardar la instrucción elegida.`;
+      case "fr":
+        return `La consigne choisie n'a pas pu être enregistrée.`;
+      case "ja":
+        return `選んだ指示を保存できませんでした。`;
+      case "ko":
+        return `선택한 지시를 저장하지 못했습니다.`;
+      case "pt-BR":
+        return `Não foi possível salvar a instrução escolhida.`;
+      case "ru":
+        return `Не удалось сохранить выбранную инструкцию.`;
+      case "vi":
+        return `Không thể lưu chỉ thị đã chọn.`;
+      case "zh-Hans":
+        return `无法保存所选的指示。`;
+      case "zh-Hant":
+        return `無法保存所選的指示。`;
+      case "en-XA":
+        return `[Ţĥé çĥöšéñ îñšţŕûçţîöñ çöûļð ñöţ ƀé šáṽéð. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The chosen instruction could not be saved.‬`;
+    }
+    return `The chosen instruction could not be saved.`;
+  }
   function correctionKept(input2) {
     const project = input2.project;
     const text = input2.text;
@@ -198108,6 +198201,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     composerTooLargeForHome,
     composerTooLongShorten,
     composerWordsOnly,
+    correctionEndedNoProject,
+    correctionEndedNotNeeded,
+    correctionEndedNotSaved,
     correctionKept,
     correctionKeptHere,
     correctionOfferCurrent,
@@ -203756,6 +203852,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "composerTooLargeForHome": [],
     "composerTooLongShorten": [],
     "composerWordsOnly": [],
+    "correctionEndedNoProject": [],
+    "correctionEndedNotNeeded": [],
+    "correctionEndedNotSaved": [],
     "correctionKept": ["project", "text"],
     "correctionKeptHere": ["text"],
     "correctionOfferCurrent": [],

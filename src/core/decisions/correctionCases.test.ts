@@ -348,6 +348,39 @@ describe("independent correction offers", () => {
     ).toEqual(["proposed"]);
   });
 
+  // Review of INF-11387's part 2: a project's name is drawn as written, even
+  // with the dollar patterns a replacement string would expand.
+  it("draws the project's name as written in the catalog's question", async () => {
+    const h = await fixture();
+    const project = h.projects[0];
+    if (!project) throw new Error("The fixture has no project.");
+    project.name = "Money$$ & A$'s";
+    await h.cases.handle({
+      op: "offer",
+      inputId: h.inputId,
+      projectId: h.offer.projectId,
+      text: h.text,
+    });
+    const body = parseDocument(h.cardStore.get(h.offer.cardId)?.body ?? "", {
+      decodeEntities: true,
+    });
+    const strong = DomUtils.findOne((element) => element.name === "strong", body.children);
+    expect(DomUtils.textContent(strong ?? [])).toBe("Money$$ & A$'s");
+  });
+
+  // Review of INF-11387's part 2: the reason an ended Keep card shows is in
+  // the captain's language, like the rest of the card.
+  it("ends a withdrawn offer with its reason in the captain's language", async () => {
+    const h = await fixture();
+    setCurrentLanguage("ja");
+    cleanup.push(() => setCurrentLanguage("en"));
+    h.projects.splice(0);
+    h.cases.sweep();
+    expect(h.cardStore.chosenAction(h.offer.cardId)).toBe(
+      "指定されたプロジェクトはもう利用できません。",
+    );
+  });
+
   it("never confirms a newer revision against an older replacement choice", async () => {
     const h = await fixture();
     const original = h.knowledge.directions.change({

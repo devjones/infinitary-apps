@@ -1,4 +1,7 @@
 {
+  "correctionEndedNoProject": "지정한 프로젝트를 더 이상 사용할 수 없습니다.",
+  "correctionEndedNotNeeded": "이 정정에는 새 상시 지시가 필요하지 않습니다.",
+  "correctionEndedNotSaved": "선택한 지시를 저장하지 못했습니다.",
   "correctionKept": "{project}에 보관했어요: {text}",
   "correctionKeptHere": "이 프로젝트에 보관했어요: {text}",
   "correctionOfferCurrent": "현재 문구",

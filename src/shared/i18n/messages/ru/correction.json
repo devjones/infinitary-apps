@@ -1,4 +1,7 @@
 {
+  "correctionEndedNoProject": "Указанный проект больше недоступен.",
+  "correctionEndedNotNeeded": "Этому исправлению не нужна новая постоянная инструкция.",
+  "correctionEndedNotSaved": "Не удалось сохранить выбранную инструкцию.",
   "correctionKept": "Сохранено для {project}: {text}",
   "correctionKeptHere": "Сохранено для этого проекта: {text}",
   "correctionOfferCurrent": "Текущая формулировка",
