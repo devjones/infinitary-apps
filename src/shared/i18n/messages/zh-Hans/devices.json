@@ -67,6 +67,8 @@
   "devicesFirstMatesManage": "管理大副",
   "devicesFirstMatesMenu": "你的大副",
   "devicesFirstMatesNotAnswering": "从这里没有响应",
+  "devicesFirstMatesRefusedBusy": "未切换：另一次切换或加入正在进行中。请稍后再试。",
+  "devicesFirstMatesRefusedNotKept": "未切换：这台电脑已不再保留这位大副。",
   "devicesFirstMatesShownNow": "正在显示",
   "devicesFirstMatesSwitch": "切换大副",
   "devicesFirstMatesSwitchNamed": "切换大副，正在显示 {name}",

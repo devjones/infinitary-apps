@@ -1459,6 +1459,8 @@ devicesFirstMatesLineOwnNamed	name
 devicesFirstMatesManage		
 devicesFirstMatesMenu		
 devicesFirstMatesNotAnswering		
+devicesFirstMatesRefusedBusy		
+devicesFirstMatesRefusedNotKept		
 devicesFirstMatesShownNow		
 devicesFirstMatesSwitch		
 devicesFirstMatesSwitchNamed	name	

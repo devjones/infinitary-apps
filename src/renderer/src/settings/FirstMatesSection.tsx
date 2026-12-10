@@ -1,9 +1,15 @@
-import type { FirstMateRow, FirstMatesView } from "@shared/firstMates";
+import type { FirstMateRow, FirstMatesView, ShowFirstMateRefusal } from "@shared/firstMates";
 import * as m from "@shared/i18n/messages.generated";
 import { useEffect, useState } from "react";
 import { useShellStore } from "../app/store";
 import { Button } from "../design";
-import { reachTone, reachWords, takeOverWhy } from "../devices/FirstMateSwitcher";
+import {
+  reachTone,
+  reachWords,
+  refusedWords,
+  showFirstMate,
+  takeOverWhy,
+} from "../devices/FirstMateSwitcher";
 import { JoinAnotherMac } from "../devices/JoinAnotherMac";
 import { isView, type ViewMac } from "../devices/viewWords";
 import "./devices.css";
@@ -14,8 +20,9 @@ import { TakeOverCopyLines, TakeOverRowView, useTakeOver } from "./TakeOverSecti
  * Settings -> Devices' first section (design skill
  * `components/devices/DevicesTab`, "Your first mates"; docs/view.md,
  * "Several first mates"): each first mate this computer keeps, with Switch on
- * every one the window does not show and Leave on the shown one when it is
- * another computer's, Take over on one that cannot be switched to while it
+ * every one the window does not show, saying why when a switch was refused,
+ * and Leave on every one that is another computer's, shown or not, Take
+ * over on one that cannot be switched to while it
  * offers it (docs/view.md, "A computer that cannot control"), then Add
  * another first mate. A computer that keeps
  * only one other computer's first mate shows today's Controlling row
@@ -24,6 +31,7 @@ import { TakeOverCopyLines, TakeOverRowView, useTakeOver } from "./TakeOverSecti
 export function FirstMatesSection({ addOnly = false }: { addOnly?: boolean }) {
   const view = useShellStore((s) => s.firstMates);
   const thisMac = useShellStore((s) => s.thisMac);
+  const refused = useShellStore((s) => s.firstMateRefused);
   // Opening the section reads the list fresh: each one's reach from its live link, and whether a join keeps the others.
   useEffect(() => {
     void window.infinitary.devices
@@ -37,8 +45,9 @@ export function FirstMatesSection({ addOnly = false }: { addOnly?: boolean }) {
       view={view}
       mac={isView(thisMac) ? thisMac : null}
       addOnly={addOnly}
-      onShow={(id) => void window.infinitary.devices.showFirstMate(id).catch(() => undefined)}
-      onLeave={() => window.infinitary.devices.leave()}
+      refused={refused}
+      onShow={(id) => void showFirstMate(id, { menu: false })}
+      onLeave={(id) => window.infinitary.devices.leave(id)}
     />
   );
 }
@@ -48,14 +57,18 @@ export type FirstMatesSectionViewProps = {
   /** The shown first mate's state where it is another computer's, which its Leave question reads. */
   mac: ViewMac | null;
   addOnly?: boolean;
+  /** The first mate a switch was just refused for, with why, which its row says. */
+  refused?: { id: string; refused: ShowFirstMateRefusal } | null;
   onShow: (id: string) => void;
-  onLeave: () => Promise<unknown>;
+  /** Leaves one kept first mate by its id, shown or not. */
+  onLeave: (id: string) => Promise<unknown>;
 };
 
 export function FirstMatesSectionView({
   view,
   mac,
   addOnly = false,
+  refused = null,
   onShow,
   onLeave,
 }: FirstMatesSectionViewProps) {
@@ -84,8 +97,9 @@ export function FirstMatesSectionView({
             row={row}
             shown={row.id === view.shown}
             mac={row.id === view.shown ? mac : null}
+            refused={refused?.id === row.id ? refused.refused : null}
             onShow={() => onShow(row.id)}
-            onLeave={onLeave}
+            onLeave={() => onLeave(row.id)}
           />
         ))}
       </div>
@@ -98,12 +112,14 @@ function FirstMateRowView({
   row,
   shown,
   mac,
+  refused,
   onShow,
   onLeave,
 }: {
   row: FirstMateRow;
   shown: boolean;
   mac: ViewMac | null;
+  refused: ShowFirstMateRefusal | null;
   onShow: () => void;
   onLeave: () => Promise<unknown>;
 }) {
@@ -117,7 +133,11 @@ function FirstMateRowView({
   // Only an offer that can take over opens asked, as the switcher offers only that one.
   const askedFromSwitcher = pickedInSwitcher && row.takeOver?.ready === true;
   const take = useTakeOver(row.id, askedFromSwitcher);
-  const away = mac !== null && (mac.contact === "lost" || mac.contact === "closed");
+  // The shown one by its window's contact, one in the background by its link's reach.
+  const away =
+    mac !== null
+      ? mac.contact === "lost" || mac.contact === "closed"
+      : row.reach === "not-answering";
   const tone = away ? "warn" : reachTone(row);
   const detail = [
     reachWords(row),
@@ -189,6 +209,11 @@ function FirstMateRowView({
       <span className="fm-devices-text">
         <span className="fm-devices-name">{row.name}</span>
         <span className="fm-devices-detail">{detail}</span>
+        {refused && (
+          <span className="fm-devices-question" role="status" data-first-mate-refused={refused}>
+            {refusedWords(refused)}
+          </span>
+        )}
         {row.takeOver && (
           <>
             <span className="fm-devices-question">{takeOverWhy(row.name, row.takeOver)}</span>
@@ -217,7 +242,7 @@ function FirstMateRowView({
           {m.settingsFirstMatesSwitch()}
         </Button>
       )}
-      {shown && !row.own && (
+      {!row.own && (
         <Button
           variant="secondary"
           size="sm"

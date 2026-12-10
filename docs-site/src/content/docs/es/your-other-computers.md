@@ -9,7 +9,7 @@ source:
   "#control-your-first-mate-from-another-computer":
     "ad2a81c593365b72"
   "#keep-several-first-mates":
-    "decff17a7e449bcd"
+    "c68466f31df2f3f3"
   "#rename-a-computer":
     "b1feef273d5da84f"
   "#choose-what-a-computer-can-do":
@@ -126,7 +126,8 @@ Con más de uno, la esquina superior izquierda de la ventana nombra al primer of
 Púlsala, o pulsa ⌘I (Ctrl+I en Linux y Windows), para cambiar: el menú lista cada primer oficial y si responde desde aquí, y luego **Añadir otro primer oficial** y **Gestionar primeros oficiales**.
 Cada primer oficial que conservas y no se muestra envía sus tarjetas aquí como notificaciones, cada una con su nombre; haz clic en una para mostrar ese primer oficial y su tarjeta.
 
-**Salir** actúa sobre el primer oficial que se muestra, y la ventana muestra después el que mostrabas antes.
+La fila de cada primer oficial en Configuración → **Dispositivos** ofrece **Salir**, se muestre o no.
+Al salir del que se muestra, la ventana muestra el que mostrabas antes.
 
 ## Cambiar el nombre de una computadora {#rename-a-computer}
 

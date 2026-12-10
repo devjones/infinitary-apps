@@ -1777,6 +1777,8 @@
     <string name="devicesFirstMatesManage">Управлять старпомами</string>
     <string name="devicesFirstMatesMenu">Ваши старпомы</string>
     <string name="devicesFirstMatesNotAnswering">Не отвечает отсюда</string>
+    <string name="devicesFirstMatesRefusedBusy">Не переключено: уже идёт другое переключение или подключение. Повторите через минуту.</string>
+    <string name="devicesFirstMatesRefusedNotKept">Не переключено: этот компьютер больше не хранит этого старпома.</string>
     <string name="devicesFirstMatesShownNow">Показан сейчас</string>
     <string name="devicesFirstMatesSwitch">Сменить старпома</string>
     <string name="devicesFirstMatesSwitchNamed">Сменить старпома, сейчас показан %1$s</string>

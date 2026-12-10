@@ -1465,6 +1465,8 @@ object PhoneMessages {
     fun `devicesFirstMatesManage`(): String = PhoneWords.format("devicesFirstMatesManage", listOf())
     fun `devicesFirstMatesMenu`(): String = PhoneWords.format("devicesFirstMatesMenu", listOf())
     fun `devicesFirstMatesNotAnswering`(): String = PhoneWords.format("devicesFirstMatesNotAnswering", listOf())
+    fun `devicesFirstMatesRefusedBusy`(): String = PhoneWords.format("devicesFirstMatesRefusedBusy", listOf())
+    fun `devicesFirstMatesRefusedNotKept`(): String = PhoneWords.format("devicesFirstMatesRefusedNotKept", listOf())
     fun `devicesFirstMatesShownNow`(): String = PhoneWords.format("devicesFirstMatesShownNow", listOf())
     fun `devicesFirstMatesSwitch`(): String = PhoneWords.format("devicesFirstMatesSwitch", listOf())
     fun `devicesFirstMatesSwitchNamed`(`name`: String): String = PhoneWords.format("devicesFirstMatesSwitchNamed", listOf(`name`))

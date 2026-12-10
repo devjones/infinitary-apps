@@ -1714,6 +1714,8 @@
     <string name="devicesFirstMatesManage">Gerenciar imediatos</string>
     <string name="devicesFirstMatesMenu">Seus imediatos</string>
     <string name="devicesFirstMatesNotAnswering">Não responde daqui</string>
+    <string name="devicesFirstMatesRefusedBusy">Não trocado: outra troca ou entrada está em andamento. Tente de novo em instantes.</string>
+    <string name="devicesFirstMatesRefusedNotKept">Não trocado: este computador não mantém mais este imediato.</string>
     <string name="devicesFirstMatesShownNow">Exibido agora</string>
     <string name="devicesFirstMatesSwitch">Trocar de imediato</string>
     <string name="devicesFirstMatesSwitchNamed">Trocar de imediato; exibindo %1$s</string>

@@ -9,7 +9,7 @@ source:
   "#control-your-first-mate-from-another-computer":
     "ad2a81c593365b72"
   "#keep-several-first-mates":
-    "decff17a7e449bcd"
+    "c68466f31df2f3f3"
   "#rename-a-computer":
     "b1feef273d5da84f"
   "#choose-what-a-computer-can-do":
@@ -126,7 +126,8 @@ Infinitary 會問一次是否要從那裡控制大副；按 **從這裡控制它
 按一下它，或按 ⌘I（在 Linux 和 Windows 上是 Ctrl+I）切換：選單列出每位大副以及它能否從這裡回應，然後是**新增另一位大副**和**管理大副**。
 你保留的每位大副，只要沒有顯示，都會把卡片當作通知送到這裡，每則都標著它的名字；按一下通知即可顯示這位大副和那張卡片。
 
-**退出**只作用於目前顯示的大副，之後視窗會顯示你之前顯示的那位。
+在設定 → **裝置**中，每位大副的那一列都提供**退出**，無論它是否正在顯示。
+退出目前顯示的那位後，視窗會顯示你之前顯示的那位。
 
 ## 重新命名電腦 {#rename-a-computer}
 

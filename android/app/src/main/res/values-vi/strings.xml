@@ -1588,6 +1588,8 @@
     <string name="devicesFirstMatesManage">Quản lý thuyền phó</string>
     <string name="devicesFirstMatesMenu">Các thuyền phó của bạn</string>
     <string name="devicesFirstMatesNotAnswering">Không phản hồi từ đây</string>
+    <string name="devicesFirstMatesRefusedBusy">Chưa chuyển: một lần chuyển hoặc tham gia khác đang diễn ra. Hãy thử lại sau giây lát.</string>
+    <string name="devicesFirstMatesRefusedNotKept">Chưa chuyển: máy tính này không còn giữ thuyền phó này nữa.</string>
     <string name="devicesFirstMatesShownNow">Đang hiện</string>
     <string name="devicesFirstMatesSwitch">Chuyển thuyền phó</string>
     <string name="devicesFirstMatesSwitchNamed">Chuyển thuyền phó, đang hiện %1$s</string>

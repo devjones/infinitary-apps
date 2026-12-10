@@ -1714,6 +1714,8 @@
     <string name="devicesFirstMatesManage">Gérer les seconds</string>
     <string name="devicesFirstMatesMenu">Vos seconds</string>
     <string name="devicesFirstMatesNotAnswering">Ne répond pas d’ici</string>
+    <string name="devicesFirstMatesRefusedBusy">Pas de changement : un autre changement ou une connexion est en cours. Réessaie dans un instant.</string>
+    <string name="devicesFirstMatesRefusedNotKept">Pas de changement : cet ordinateur ne garde plus ce second.</string>
     <string name="devicesFirstMatesShownNow">Affiché maintenant</string>
     <string name="devicesFirstMatesSwitch">Changer de second</string>
     <string name="devicesFirstMatesSwitchNamed">Changer de second, %1$s affiché</string>

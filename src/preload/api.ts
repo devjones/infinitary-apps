@@ -415,7 +415,8 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       homeAt: (address, options) => invoke("inf:devices:home-at", address, options),
       cancelHomeAt: (address) => invoke("inf:devices:home-at-cancel", address),
       joinHeld: (choice) => invoke("inf:devices:join-held", choice),
-      leave: () => invoke("inf:devices:leave"),
+      leave: (id) =>
+        id === undefined ? invoke("inf:devices:leave") : invoke("inf:devices:leave", id),
       firstMates: () => invoke("inf:devices:first-mates"),
       onFirstMates: (listener) => subscribe("inf:devices:first-mates", listener),
       showFirstMate: (id) => invoke("inf:devices:show-first-mate", id),

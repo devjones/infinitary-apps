@@ -67,6 +67,8 @@
   "devicesFirstMatesManage": "一等航海士を管理",
   "devicesFirstMatesMenu": "一等航海士の一覧",
   "devicesFirstMatesNotAnswering": "ここからは応答がありません",
+  "devicesFirstMatesRefusedBusy": "切り替えませんでした：別の切り替えか参加が進行中です。少ししてからもう一度お試しください。",
+  "devicesFirstMatesRefusedNotKept": "切り替えませんでした：このコンピュータはこの一等航海士をもう保持していません。",
   "devicesFirstMatesShownNow": "表示中",
   "devicesFirstMatesSwitch": "一等航海士を切り替える",
   "devicesFirstMatesSwitchNamed": "一等航海士を切り替える（表示中：{name}）",
