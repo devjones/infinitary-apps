@@ -9,7 +9,11 @@ import type { SaidPolicies } from "../policy/computerPolicies";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
 import type { LateTaskFacts } from "../tasks/homeTaskProtocol";
 import type { TaskService } from "../tasks/taskService";
-import { createHomeBrowserStores, startTaskBrowsers } from "./homeTaskBrowsers";
+import {
+  createHomeBrowserStores,
+  type HomeBrowserAudit,
+  startTaskBrowsers,
+} from "./homeTaskBrowsers";
 
 /**
  * The home's task browsers (docs/task-browser.md) and the administrator's
@@ -28,6 +32,7 @@ export function startHomeBrowsers({
   saidPolicies,
   placed,
   emit,
+  audit,
 }: {
   host: Pick<HostCapabilities, "app" | "browser">;
   paths: AppPaths;
@@ -40,6 +45,8 @@ export function startHomeBrowsers({
   saidPolicies: SaidPolicies;
   placed: Pick<PlacedSessions, "browserCapability" | "legacyBrowserGrant">;
   emit: CoreEventSink;
+  /** The audit stream's sender (docs/audit-stream.md). */
+  audit?: HomeBrowserAudit;
 }) {
   const homeBrowserDisabled = () => policy.current().effective.disableBrowser;
   const browserDisabled = (taskId: string) => {
@@ -63,6 +70,7 @@ export function startHomeBrowsers({
     computerDisabled: (device: string) => saidPolicies.of(device)?.effective.disableBrowser,
     browserPolicyReported: (device: string) => saidPolicies.reportedInContact(device),
     legacyGrant: (task: string) => placed.legacyBrowserGrant(task),
+    audit,
   };
   const browserData = createHomeBrowserStores(browserOptions);
   const readBrowsers = () =>

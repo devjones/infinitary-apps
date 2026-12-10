@@ -142735,6 +142735,336 @@
                       "id",
                       "held"
                     ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "audit"
+                      },
+                      "event": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "at": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "task": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 256
+                                  },
+                                  "key": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  }
+                                },
+                                "required": [
+                                  "id"
+                                ]
+                              },
+                              "role": {
+                                "type": "string",
+                                "enum": [
+                                  "firstmate",
+                                  "crewmate",
+                                  "other"
+                                ]
+                              },
+                              "harness": {
+                                "type": "string",
+                                "enum": [
+                                  "pi",
+                                  "claude",
+                                  "antigravity"
+                                ]
+                              },
+                              "name": {
+                                "type": "string",
+                                "const": "browser.page"
+                              },
+                              "url": {
+                                "type": "string",
+                                "maxLength": 8192
+                              },
+                              "outcome": {
+                                "type": "string",
+                                "enum": [
+                                  "opened",
+                                  "refused"
+                                ]
+                              },
+                              "refusal": {
+                                "type": "string",
+                                "maxLength": 64
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "at",
+                              "task",
+                              "role",
+                              "name",
+                              "url",
+                              "outcome"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "at": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "task": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 256
+                                  },
+                                  "key": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  }
+                                },
+                                "required": [
+                                  "id"
+                                ]
+                              },
+                              "role": {
+                                "type": "string",
+                                "enum": [
+                                  "firstmate",
+                                  "crewmate",
+                                  "other"
+                                ]
+                              },
+                              "harness": {
+                                "type": "string",
+                                "enum": [
+                                  "pi",
+                                  "claude",
+                                  "antigravity"
+                                ]
+                              },
+                              "name": {
+                                "type": "string",
+                                "const": "browser.download"
+                              },
+                              "phase": {
+                                "type": "string",
+                                "enum": [
+                                  "start",
+                                  "end"
+                                ]
+                              },
+                              "url": {
+                                "type": "string",
+                                "maxLength": 8192
+                              },
+                              "file": {
+                                "type": "string",
+                                "maxLength": 1024
+                              },
+                              "bytes": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "sha256": {
+                                "type": "string",
+                                "pattern": "^[0-9a-f]{64}$"
+                              },
+                              "outcome": {
+                                "type": "string",
+                                "enum": [
+                                  "completed",
+                                  "cancelled",
+                                  "interrupted",
+                                  "not-saved"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "at",
+                              "task",
+                              "role",
+                              "name",
+                              "phase",
+                              "url",
+                              "file",
+                              "bytes"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "at": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "task": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 256
+                                  },
+                                  "key": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  }
+                                },
+                                "required": [
+                                  "id"
+                                ]
+                              },
+                              "role": {
+                                "type": "string",
+                                "enum": [
+                                  "firstmate",
+                                  "crewmate",
+                                  "other"
+                                ]
+                              },
+                              "harness": {
+                                "type": "string",
+                                "enum": [
+                                  "pi",
+                                  "claude",
+                                  "antigravity"
+                                ]
+                              },
+                              "name": {
+                                "type": "string",
+                                "const": "integration.call"
+                              },
+                              "kind": {
+                                "type": "string",
+                                "maxLength": 128
+                              },
+                              "connection": {
+                                "type": "string",
+                                "maxLength": 256
+                              },
+                              "action": {
+                                "type": "string",
+                                "maxLength": 256
+                              },
+                              "effect": {
+                                "type": "string",
+                                "maxLength": 32
+                              },
+                              "caller": {
+                                "type": "string",
+                                "enum": [
+                                  "firstmate",
+                                  "task",
+                                  "panel"
+                                ]
+                              },
+                              "approval": {
+                                "type": "string",
+                                "enum": [
+                                  "always",
+                                  "place-asks",
+                                  "place",
+                                  "task",
+                                  "job",
+                                  "reader",
+                                  "captain-once",
+                                  "captain-task",
+                                  "captain-always",
+                                  "none"
+                                ]
+                              },
+                              "outcome": {
+                                "type": "string",
+                                "enum": [
+                                  "ran",
+                                  "refused",
+                                  "unknown",
+                                  "asked"
+                                ]
+                              },
+                              "input": {}
+                            },
+                            "required": [
+                              "id",
+                              "at",
+                              "task",
+                              "role",
+                              "name",
+                              "kind",
+                              "connection",
+                              "action",
+                              "effect",
+                              "caller",
+                              "approval",
+                              "outcome",
+                              "input"
+                            ]
+                          }
+                        ]
+                      },
+                      "computer": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "maxLength": 256
+                          },
+                          "account": {
+                            "type": "string",
+                            "maxLength": 256
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "account"
+                        ]
+                      },
+                      "sentTo": {
+                        "type": "string",
+                        "maxLength": 4096
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "event",
+                      "computer"
+                    ]
                   }
                 ]
               }
@@ -166449,6 +166779,11 @@
                         "minLength": 1,
                         "maxLength": 64
                       }
+                    },
+                    "taskKey": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
                     },
                     "providerSearch": {
                       "anyOf": [

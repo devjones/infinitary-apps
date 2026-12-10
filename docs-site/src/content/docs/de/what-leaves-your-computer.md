@@ -13,7 +13,7 @@ source:
   "#integrations-you-connect":
     "dd7b886dec3befd4"
   "#your-companys-usage-reporting":
-    "d89b26af05e94722"
+    "e24a583ce8460231"
   "#your-own-usage-reporting":
     "d2c1673e20be1e05"
   "#your-organizations-policy-address":
@@ -90,6 +90,8 @@ Eine Einrichtung, die der Administrator deiner Firma für den ganzen Computer ve
 Das gilt, wie auch immer die Einrichtung ihre Nutzung schickt: über HTTP, als JSON oder Protobuf, oder über gRPC.
 Infinitary schickt dieser Einrichtung außerdem jeden fehlgeschlagenen Schritt der Arbeit deines ersten Offiziers und deiner Crew, jede Aufgabe, die fehlgeschlagen endet, und jedes Mal, wenn ein Teil der App unerwartet stoppt, mit der Aufgabe, dem Modell, der Art des Fehlers sowie dem Namen und Konto des Computers.
 Die eigenen Worte des Fehlers gehen nur mit, wenn diese Einrichtung Tool-Details schickt, mit verborgenen Schlüsseln.
+Außerdem schickt es dieser Einrichtung jede Seite, die der Browser deiner Crew öffnet oder die ihm verweigert wird, jede Datei, die er herunterlädt, mit Größe und SHA-256-Hash der Datei, und jeden Aufruf einer Integration mit dem, was ihn erlaubt hat, aber nie, solange du den Browser selbst übernommen hast.
+Die ganze Adresse einer Seite, der Name einer heruntergeladenen Datei und die Angaben eines Aufrufs gehen nur mit, wenn diese Einrichtung Tool-Details schickt, mit verborgenen Schlüsseln; sonst gehen nur die Website und die Namen.
 Alle paar Minuten schickt es außerdem, dass die App läuft, mit dem Namen und Konto des Computers, ihrer Version und dem, was die Richtlinie deiner Organisation ausschaltet.
 Ist dieser Ort nicht erreichbar, bewahrt Infinitary auf dem Computer bis zu 7 Tage auf, was es schicken würde, und Einstellungen → **Nutzung** sagt das.
 Einstellungen → **Allgemein** nennt diesen Ort unter **Von deiner Organisation festgelegt**, und jeder deiner anderen Computer schickt seine eigenen Fehler an die dort verwaltete Einrichtung.

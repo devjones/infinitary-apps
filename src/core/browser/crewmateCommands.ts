@@ -3,6 +3,7 @@ import { HERE } from "@shared/deviceNames";
 import { FRESH_LOOK_WORDS } from "@shared/taskBrowser";
 import { FORM_RESEND, type HostLoadOutcome } from "../host";
 import { KEY_HIDDEN } from "../keyFormats";
+import { auditSender } from "./browserAudit";
 import { browserPolicyRefusal } from "./browserPolicy";
 import {
   addressOf,
@@ -472,7 +473,15 @@ export class CrewmateCommands {
     await this.core.readSites(taskId);
     if (cancelled()) return browserPolicyRefusal();
     const check = checkOpenable(input.url as string, (host) => this.core.listed(host));
-    if (!check.ok) return refused(check.reason);
+    if (!check.ok) {
+      auditSender(this.core.options)?.(taskId, {
+        name: "browser.page",
+        url: String(input.url),
+        outcome: "refused",
+        refusal: check.kind,
+      });
+      return refused(check.reason);
+    }
     let browser = this.core.browsers.get(taskId);
     // The site the captain already reads, when this page is on another one.
     const site = browser ? siteOf(addressOf(browser, browser.current)) : undefined;

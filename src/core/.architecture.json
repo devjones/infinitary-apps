@@ -565,6 +565,11 @@
     },
     {
       "from": "browser",
+      "to": "usageReport",
+      "why": "sends the home's pages and downloads, and those a computer that runs work crosses, on the audit stream"
+    },
+    {
+      "from": "browser",
       "to": "workspace",
       "why": "serves a project's page"
     },
@@ -881,7 +886,7 @@
     {
       "from": "integrations",
       "to": "storage",
-      "why": "scrubs saved outside data"
+      "why": "scrubs saved outside data and names the first mate's calls as the usage ledger does"
     },
     {
       "from": "integrations",
@@ -2131,7 +2136,7 @@
     {
       "from": "usageReport",
       "to": "usage collectors",
-      "why": "sends usage in each one's format, the person's words to their own when they turn them on, and errors and a heartbeat, kept on disk until taken, to an administrator's managed one"
+      "why": "sends usage in each one's format, the person's words to their own when they turn them on, and errors, a heartbeat and the audit stream, kept on disk until taken, to an administrator's managed one"
     },
     {
       "from": "usageReport",
@@ -2141,7 +2146,7 @@
     {
       "from": "helper",
       "to": "usageReport",
-      "why": "sends that computer's own errors and heartbeat to its managed collector"
+      "why": "sends that computer's own errors, heartbeat and browsers' audit events to its managed collector"
     },
     {
       "from": "antigravity",

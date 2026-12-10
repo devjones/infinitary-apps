@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { createServer as createSecureServer } from "node:https";
@@ -5,6 +6,7 @@ import { connect } from "node:net";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { type ConnectionGuardHandle, startConnectionGuard } from "@core/browser/connectionGuard";
+import { TaskBrowsers } from "@core/browser/taskBrowsers";
 import {
   FORM_RESEND,
   type HostAskKind,
@@ -14,9 +16,16 @@ import {
   type HostDownloadOutcome,
   type HostPopup,
 } from "@core/host";
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { createOrgTelemetry } from "@core/usageReport/createOrgTelemetry";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { chromiumTempEnv } from "../../../../tests/helpers/browserChromiumTemp";
 import { customApiCaFixture } from "../../../../tests/helpers/customApiCaFixture";
+import {
+  closeCollectors,
+  collector,
+  managedSettings,
+  records,
+} from "../../../../tests/helpers/otlpCollector";
 import { scratchDir } from "../../../../tests/helpers/scratchDirs";
 import {
   type ChromeEngine,
@@ -82,6 +91,8 @@ document.getElementById('facts').textContent = JSON.stringify({
   "/file": `<!doctype html><title>File</title><input type="file" id="f">`,
   "/opens": `<!doctype html><title>Opener</title><button id="open" onclick="window.open('/second')">Open</button><button id="other" onclick="window.open('/refused-window')">Other</button>`,
   "/second": `<!doctype html><title>Second</title><p>second page</p>`,
+  "/audit": `<!doctype html><title>Audit</title><iframe src="/second"></iframe>`,
+  "/audit-away": `<!doctype html><title>Away</title><script>location.href = "http://169.254.169.254/latest/"</script>`,
   "/opens-check": `<!doctype html><title>Shop</title><button onclick="window.open('/check', 'bank-check')">Pay</button>`,
   "/check": `<!doctype html><title>Check</title><button onclick="window.close()">Approve</button>`,
   "/download": `<!doctype html><title>Download</title><a id="get" href="/file.txt" download>Get</a>`,
@@ -130,6 +141,11 @@ function serve(request: IncomingMessage, response: ServerResponse): void {
   seen.push({ path });
   if (path === "/app-redirect") {
     response.writeHead(302, { location: APP });
+    response.end();
+    return;
+  }
+  if (path === "/audit-hop") {
+    response.writeHead(302, { location: "/sent" });
     response.end();
     return;
   }
@@ -1106,5 +1122,86 @@ describe.skipIf(!chrome)("one browser's own Chrome under the managed key", () =>
     const page = await made.open({ ...open, kept: true, installedOnly: true });
     expect(page.engine?.kind).toBe("chrome");
     page.close();
+  });
+});
+
+// The audit stream (docs/audit-stream.md) through Chrome: the real task
+// browsers on this engine send each top-level page, a redirect's hop, a
+// page the browser refuses and a download with its file's hash to a real
+// organization sender and a local collector, and never a frame.
+describe.skipIf(!chrome)("the audit stream through Google Chrome", () => {
+  beforeEach(() => {
+    vi.stubEnv("HOME", scratchDir("chrome-audit-home-"));
+    vi.stubEnv("CLAUDE_CONFIG_DIR", "");
+  });
+  afterEach(async () => {
+    vi.unstubAllEnvs();
+    await closeCollectors();
+  });
+
+  it("sends each page the crewmate's browser opens or is refused and each download, with its hash", async () => {
+    const org = await collector();
+    const { telemetry } = createOrgTelemetry({
+      dataDir: scratchDir("chrome-audit-data-"),
+      version: "0.8.17",
+      computer: "home",
+      lastRunEndedUnexpectedly: false,
+      policy: () => ({ sources: [], effective: {} }) as never,
+      roleOf: () => "crewmate",
+      workKindOf: () => null,
+      taskKeyOf: () => "ACME-12",
+      names: { name: "design-mac", account: "ada" },
+      managedSettings: managedSettings(org.url, { OTEL_LOG_TOOL_DETAILS: "1" }),
+      log: () => {},
+    });
+    await telemetry.start();
+    const evidence = scratchDir("chrome-audit-evidence-");
+    const chromeEngine = engine();
+    const browsers = new TaskBrowsers({
+      host: { open: (input) => chromeEngine.open(input) },
+      evidenceDir: () => evidence,
+      audit: (task, body) => telemetry.audit(task, body),
+    });
+    try {
+      const browser = browsers.forTask("t1");
+      await browser.navigate({ url: local("/audit") });
+      await browser.navigate({ url: local("/audit-hop") });
+      await browser.navigate({ url: local("/audit-away") });
+      await until(() => seen.some((request) => request.path === "/audit-away") || undefined);
+      await browser.navigate({ url: local("/file.txt") });
+      const file = join(evidence, "downloads", "receipt.txt");
+      await until(() => existsSync(file) || undefined);
+      const sha256 = createHash("sha256").update("a receipt").digest("hex");
+      const read = () =>
+        records(org.arrived).filter((r) => String(r.name).startsWith("infinitary.browser."));
+      await until(async () => {
+        await telemetry.flush();
+        return read().some((r) => r["file.hash.sha256"] === sha256) || undefined;
+      });
+      const pages = read()
+        .filter((r) => r.name === "infinitary.browser.page")
+        .map((r) => [r["url.full"], r["browser.outcome"]]);
+      expect(pages).toEqual([
+        [local("/audit"), "opened"],
+        [local("/audit-hop"), "opened"],
+        [local("/sent"), "opened"],
+        [local("/audit-away"), "opened"],
+        ["http://169.254.169.254/latest/", "refused"],
+        [local("/file.txt"), "opened"],
+      ]);
+      expect(
+        read()
+          .filter((r) => r.name === "infinitary.browser.download")
+          .map((r) => [r["download.phase"], r["file.name"], r["file.hash.sha256"]]),
+      ).toEqual([
+        ["start", "receipt.txt", undefined],
+        ["end", "receipt.txt", sha256],
+      ]);
+      expect(readFileSync(file, "utf8")).toBe("a receipt");
+    } finally {
+      browsers.closeAll();
+      telemetry.stop();
+      await telemetry.spool.running()?.catch(() => undefined);
+    }
   });
 });

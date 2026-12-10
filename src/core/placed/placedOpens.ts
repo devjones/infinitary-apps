@@ -129,6 +129,7 @@ export class PlacedOpens {
       roster: device.roster,
       takes: this.reach.takes,
       project: this.options.tasks.get(spec.owner)?.projectId ?? null,
+      taskKey: this.options.tasks.get(spec.owner)?.key,
     });
     // The home's set reaches it before a conversation that reads it opens (a failed send keeps it).
     if (spec.personalResources) await this.reach.personal?.bring(deviceId);

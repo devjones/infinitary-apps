@@ -13,7 +13,7 @@ source:
   "#integrations-you-connect":
     "dd7b886dec3befd4"
   "#your-companys-usage-reporting":
-    "d89b26af05e94722"
+    "e24a583ce8460231"
   "#your-own-usage-reporting":
     "d2c1673e20be1e05"
   "#your-organizations-policy-address":
@@ -90,6 +90,8 @@ Une configuration que l’administrateur de votre entreprise gère pour tout l�
 C’est vrai quelle que soit la façon dont la configuration envoie son utilisation : par HTTP, en JSON ou en protobuf, ou par gRPC.
 Infinitary envoie aussi à cette configuration chaque étape échouée du travail de votre second et de votre équipage, chaque tâche qui se termine en échec et chaque arrêt inattendu d’une partie de l’app, avec la tâche, le modèle, le type d’échec, ainsi que le nom et le compte de l’ordinateur.
 Les mots de l’erreur eux-mêmes ne partent que si cette configuration envoie le détail des outils, clés masquées.
+Il envoie aussi à cette configuration chaque page que le navigateur de votre équipage ouvre ou se voit refuser, chaque fichier qu’il télécharge avec sa taille et son empreinte SHA-256, et chaque appel d’intégration avec ce qui l’a autorisé, jamais pendant que vous avez vous-même la main sur le navigateur.
+L’adresse complète d’une page, le nom d’un fichier téléchargé et le détail d’un appel ne partent que si cette configuration envoie le détail des outils, clés masquées ; sinon, seuls le site et les noms partent.
 Toutes les quelques minutes, il envoie aussi que l’app tourne, avec le nom et le compte de l’ordinateur, sa version et ce que la politique de votre organisation désactive.
 Si cet endroit est injoignable, Infinitary garde sur l’ordinateur ce qu’il enverrait jusqu’à 7 jours, et Réglages → **Utilisation** le précise.
 Réglages → **Général** nomme cet endroit sous **Défini par votre organisation**, et chacun de vos autres ordinateurs envoie ses propres erreurs à la configuration gérée sur lui.

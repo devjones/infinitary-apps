@@ -347,6 +347,11 @@ export class SessionHost {
     }
   }
 
+  /** A task's key as its home last opened its conversation here; null before that. */
+  taskKeyOf(task: string): string | null {
+    return this.held.get(task)?.spec?.taskKey ?? null;
+  }
+
   jobsChanged(): void {
     if (this.stopped) return;
     for (const held of this.held.values()) this.recordJobs(held);

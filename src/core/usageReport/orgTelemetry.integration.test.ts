@@ -1,12 +1,20 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { createServer, type Server } from "node:http";
-import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { DEFAULT_COST_LIMIT } from "@shared/costLimit";
 import { type ManagedPolicy, NO_POLICY } from "@shared/managedPolicy";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeSessionFactory } from "../../../tests/helpers/fakeSession";
-import { decodeOtlp, grpcCollectorStandIn } from "../../../tests/helpers/otlpProto";
+import {
+  type Arrived,
+  attributesOf,
+  closeCollectors,
+  collector,
+  managedSettings,
+  type OtlpAttribute,
+  records,
+  until,
+} from "../../../tests/helpers/otlpCollector";
+import { grpcCollectorStandIn } from "../../../tests/helpers/otlpProto";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { companyReportingFrom } from "../claude/claudeReporting";
 import type { SessionSpec } from "../session/session";
@@ -27,117 +35,6 @@ import { ORG_SPOOL_DIR, OrgTelemetry } from "./orgTelemetry";
  * login is read.
  */
 
-type Arrived = { path: string; body: unknown; protobuf?: true };
-type Collector = {
-  url: string;
-  port: number;
-  arrived: Arrived[];
-  /** The status every send gets, unless `refuse` names the body as one this collector never takes. */
-  answer: { status: number; refuse?: (body: string) => boolean };
-  down(): Promise<void>;
-  up(): Promise<void>;
-};
-
-const servers: Server[] = [];
-
-async function collector(port = 0): Promise<Collector> {
-  const arrived: Arrived[] = [];
-  const answer: Collector["answer"] = { status: 200 };
-  let server: Server | undefined;
-  const up = async () => {
-    server = createServer((request, response) => {
-      const chunks: Buffer[] = [];
-      request.on("data", (chunk: Buffer) => chunks.push(chunk));
-      request.on("end", () => {
-        const bytes = Buffer.concat(chunks);
-        const path = request.url ?? "";
-        if (request.headers["content-type"] === "application/x-protobuf") {
-          const signal = path.replace(/^\/v1\//, "") as "logs" | "metrics" | "traces";
-          arrived.push({ path, body: decodeOtlp(signal, bytes), protobuf: true });
-          response.writeHead(answer.status, { "content-type": "application/x-protobuf" }).end();
-          return;
-        }
-        const text = bytes.toString("utf8");
-        if (answer.refuse?.(text)) {
-          response.writeHead(400, { "content-type": "application/json" }).end("{}");
-          return;
-        }
-        arrived.push({ path, body: JSON.parse(text) });
-        response.writeHead(answer.status, { "content-type": "application/json" }).end("{}");
-      });
-    });
-    servers.push(server);
-    await new Promise<void>((resolve) => server?.listen(port, "127.0.0.1", resolve));
-    port = (server.address() as AddressInfo).port;
-  };
-  const down = () =>
-    new Promise<void>((resolve) => {
-      if (!server) return resolve();
-      server.closeAllConnections();
-      server.close(() => resolve());
-      server = undefined;
-    });
-  await up();
-  return {
-    get url() {
-      return `http://127.0.0.1:${port}`;
-    },
-    get port() {
-      return port;
-    },
-    arrived,
-    answer,
-    down,
-    up,
-  };
-}
-
-/** A managed Claude Code settings file naming the collector, as an administrator's would. */
-function managedSettings(url: string, extra: Record<string, string> = {}): string {
-  const path = join(scratchDir("managed-settings-"), "managed-settings.json");
-  writeFileSync(
-    path,
-    JSON.stringify({
-      env: {
-        CLAUDE_CODE_ENABLE_TELEMETRY: "1",
-        OTEL_LOGS_EXPORTER: "otlp",
-        OTEL_METRICS_EXPORTER: "otlp",
-        OTEL_EXPORTER_OTLP_PROTOCOL: "http/json",
-        OTEL_EXPORTER_OTLP_ENDPOINT: url,
-        OTEL_EXPORTER_OTLP_HEADERS: "x-org-token=org-collector-token",
-        ...extra,
-      },
-    }),
-  );
-  return path;
-}
-
-type OtlpValue = { stringValue?: string; intValue?: string; boolValue?: boolean };
-type OtlpAttribute = { key: string; value: OtlpValue };
-const readValue = (value: OtlpValue) => value.stringValue ?? value.intValue ?? value.boolValue;
-const attributesOf = (list: OtlpAttribute[]) =>
-  Object.fromEntries(list.map((a) => [a.key, readValue(a.value)]));
-
-/** Every log record that arrived, with its body's name and its attributes read flat. */
-function records(arrived: readonly Arrived[]): Record<string, unknown>[] {
-  return arrived.flatMap((batch) =>
-    (
-      (
-        batch.body as {
-          resourceLogs?: {
-            scopeLogs: {
-              logRecords: { body: { stringValue: string }; attributes: OtlpAttribute[] }[];
-            }[];
-          }[];
-        }
-      ).resourceLogs ?? []
-    ).flatMap((r) =>
-      r.scopeLogs.flatMap((s) =>
-        s.logRecords.map((l) => ({ name: l.body.stringValue, ...attributesOf(l.attributes) })),
-      ),
-    ),
-  );
-}
 const errorsOf = (arrived: readonly Arrived[]) =>
   records(arrived).filter((r) => r.name === "infinitary.error");
 
@@ -170,14 +67,6 @@ function points(arrived: readonly Arrived[], name: string): Record<string, unkno
       ),
     ),
   );
-}
-
-async function until(done: () => boolean, what: string): Promise<void> {
-  for (let tries = 0; tries < 400; tries++) {
-    if (done()) return;
-    await new Promise((resolve) => setTimeout(resolve, 25));
-  }
-  throw new Error(`never: ${what}`);
 }
 
 const BROWSER_OFF: ManagedPolicy = {
@@ -273,15 +162,7 @@ afterEach(async () => {
     telemetry.stop();
     await telemetry.spool.running()?.catch(() => undefined);
   }
-  await Promise.all(
-    servers.splice(0).map(
-      (server) =>
-        new Promise((resolve) => {
-          server.closeAllConnections();
-          server.close(resolve);
-        }),
-    ),
-  );
+  await closeCollectors();
 });
 
 describe("errors to an organization's managed collector", () => {

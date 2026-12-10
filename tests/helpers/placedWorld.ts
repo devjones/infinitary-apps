@@ -423,6 +423,8 @@ export async function world(
     google?: Parameters<typeof startPlacedHome>[0]["google"];
     /** The home's knowledge, whose standing directions its crew is told. */
     knowledge?: boolean;
+    /** The computer's errors and audit events for its administrator's collector, as the work mode builds them. */
+    orgTelemetry?: Parameters<typeof startHelper>[0]["orgTelemetry"];
     /** A task that moves home runs its conversation here on real Pi. */
     runsHere?: boolean;
     /** Where the computer's task browsers report on the home. */
@@ -541,6 +543,7 @@ export async function world(
       retryMs: [20],
       ...(version ? { protocolVersion: version } : {}),
       ...(changes ? { changes } : {}),
+      ...(options.orgTelemetry ? { orgTelemetry: options.orgTelemetry } : {}),
       ...(ubuntu
         ? {
             appVersion,

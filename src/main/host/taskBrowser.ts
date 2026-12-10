@@ -590,7 +590,11 @@ async function drivePage(
   };
   contents.on("will-navigate", (event) => refuse(event, event.url, true));
   contents.on("will-redirect", (event) => refuse(event, event.url, true));
-  contents.on("will-frame-navigate", (event) => refuse(event, event.url, event.isMainFrame));
+  // The page's own move fires both events; it is asked once, as `will-navigate`,
+  // so the policy hears one page (docs/audit-stream.md).
+  contents.on("will-frame-navigate", (event) => {
+    if (!event.isMainFrame) refuse(event, event.url, false);
+  });
   contents.on("certificate-error", (event, url, error, _certificate, callback) => {
     event.preventDefault();
     callback(false);

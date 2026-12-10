@@ -1,14 +1,22 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { hostname, userInfo } from "node:os";
 import { join } from "node:path";
+import {
+  AUDIT_FILE_MAX,
+  AUDIT_URL_MAX,
+  type AuditBody,
+  type AuditEvent,
+} from "@shared/auditEvents";
 import { isAuthFailureMessage, isOutOfCreditsRefusal } from "@shared/authFailure";
 import type { FmEvent } from "@shared/events";
 import { MANAGED_POLICY_KEYS, type ManagedPolicy, POLICY_KEY_RULES } from "@shared/managedPolicy";
+import { cutText } from "@shared/textCut";
 import type { UsageReporting, UsageReportingRefusalReason, UsageWorkKind } from "@shared/usage";
 import { REFUSAL_LASTS_MS, truthy } from "../claude/claudeReporting";
 import type { ProcessGone } from "../host";
 import { redactObserveText } from "../observe/redact";
 import type { ModelSession, SessionFactories, SessionFactory } from "../session/session";
+import { type AuditRecord, orgAuditBodies } from "./auditFormats";
 import { type CollectorAnswer, CollectorConnections, hostOf } from "./collectorConnections";
 import { ManagedSpool, type SpoolAnswer } from "./managedSpool";
 import {
@@ -82,8 +90,16 @@ export type OrgTelemetryOptions = {
   roleOf(owner: string): UsageRole;
   /** A task's saved kind of work, where this computer keeps the task's record. */
   workKindOf(owner: string): UsageWorkKind | null;
-  /** A task's key, where this computer keeps the task's record. */
+  /**
+   * A task's key: from the task's record on the home, and from the home's
+   * open of its conversation on a computer that runs work.
+   */
   taskKeyOf(owner: string): string | null;
+  /**
+   * A task's harness where no session this computer's own factories opened
+   * names it, such as a task that runs on a computer that runs work.
+   */
+  harnessOf?(owner: string): AuditEvent["harness"];
   /** This computer's name and the account the app runs under; read from the system when absent. */
   names?: Omit<OrgComputer, "kind">;
   now?: () => number;
@@ -105,6 +121,9 @@ export class OrgTelemetry {
   readonly spool: ManagedSpool;
   private readonly connections: CollectorConnections;
   private pending: OrgError[] = [];
+  private audits: AuditRecord[] = [];
+  /** Each owner's harness, from the sessions this computer's own factories opened. */
+  private readonly harnesses = new Map<string, NonNullable<AuditEvent["harness"]>>();
   private errorTimer: ReturnType<typeof setTimeout> | undefined;
   private heartbeat: ReturnType<typeof setInterval> | undefined;
   private retry: ReturnType<typeof setTimeout> | undefined;
@@ -186,6 +205,68 @@ export class OrgTelemetry {
   }
 
   /**
+   * One audit event heard on this computer (docs/audit-stream.md): kept for
+   * the managed setup where it takes logs, in the next batch beside the
+   * errors. Answers the whole event, which a computer that runs work also
+   * crosses to the home; nothing once the app stops.
+   */
+  audit(owner: string, body: AuditBody): AuditEvent | undefined {
+    if (this.stopped) return undefined;
+    const harness = this.harnessFor(owner);
+    const event: AuditEvent = {
+      ...body,
+      // A page may build a whole document into its own address (`data:`).
+      ...("url" in body ? { url: cutText(body.url, AUDIT_URL_MAX) } : {}),
+      ...("file" in body ? { file: cutText(body.file, AUDIT_FILE_MAX) } : {}),
+      id: randomUUID(),
+      at: this.now(),
+      task: this.taskOf(owner),
+      role: this.options.roleOf(owner),
+      ...(harness ? { harness } : {}),
+    };
+    this.addAudit({ event, computer: this.computer() });
+    return event;
+  }
+
+  /**
+   * An event a computer that runs work heard and sent to its own managed
+   * setup, for this computer's: it fills in what this computer keeps (the
+   * task's key, its harness) and names the computer it happened on. Where
+   * this computer's setup takes logs at the address that computer already
+   * sent it to, it is not sent again.
+   */
+  auditFrom(
+    event: AuditEvent,
+    computer: { name: string; account: string },
+    sentTo: string | undefined,
+  ): void {
+    if (this.stopped) return;
+    const logs = this.options.managed()?.endpoints.logs;
+    if (sentTo !== undefined && logs === sentTo) return;
+    const key = this.options.taskKeyOf(event.task.id) ?? undefined;
+    const harness = event.harness ?? this.harnessFor(event.task.id);
+    this.addAudit({
+      event: {
+        ...event,
+        task: key ? { id: event.task.id, key } : { id: event.task.id },
+        ...(harness ? { harness } : {}),
+      },
+      computer: { kind: "work", ...computer },
+    });
+  }
+
+  /** The managed setup's logs address, where this computer sends its audit events; none without one. */
+  auditAddress(): string | undefined {
+    return this.options.managed()?.endpoints.logs;
+  }
+
+  /** This computer's name and account, as a crossed event names where it happened. */
+  computerNames(): { name: string; account: string } {
+    const { name, account } = this.computer();
+    return { name, account };
+  }
+
+  /**
    * This computer's own session factories, each session's failed turns heard
    * as they happen. A session another computer runs for this one comes from
    * other factories, so a turn failure is sent once, by the computer it ran on.
@@ -238,6 +319,7 @@ export class OrgTelemetry {
       controlProfile: inner.controlProfile,
       open: async (spec) => {
         const session = await inner.open(spec);
+        this.harnesses.set(spec.owner, inner.backend);
         this.hear(session, spec.owner, spec.model, inner.backend);
         return session;
       },
@@ -277,9 +359,24 @@ export class OrgTelemetry {
     return { kind: this.options.computer, ...this.names };
   }
 
+  private harnessFor(owner: string): AuditEvent["harness"] {
+    return this.harnesses.get(owner) ?? this.options.harnessOf?.(owner);
+  }
+
   private addError(error: OrgError): void {
     if (this.stopped) return;
     this.pending.push({ ...error, at: error.at ?? this.now() });
+    this.batchSoon();
+  }
+
+  /** Only where the setup takes logs: one without them keeps nothing it would never send. */
+  private addAudit(record: AuditRecord): void {
+    if (!this.options.managed()?.endpoints.logs) return;
+    this.audits.push(record);
+    this.batchSoon();
+  }
+
+  private batchSoon(): void {
     this.errorTimer ??= setTimeout(() => {
       this.errorTimer = undefined;
       this.flushErrors();
@@ -288,14 +385,28 @@ export class OrgTelemetry {
     this.errorTimer.unref?.();
   }
 
-  /** The waiting errors as one logs batch for the managed setup, kept on disk; none without one. */
+  /**
+   * The waiting errors and audit events as logs batches for the managed
+   * setup, kept on disk; none without one.
+   */
   private flushErrors(): void {
     if (this.errorTimer) clearTimeout(this.errorTimer);
     this.errorTimer = undefined;
     const errors = this.pending;
     this.pending = [];
+    const audits = this.audits;
+    this.audits = [];
     const target = this.options.managed();
-    if (errors.length === 0 || !target?.endpoints.logs) return;
+    if (!target?.endpoints.logs) return;
+    if (audits.length > 0) {
+      const bodies = orgAuditBodies(audits, {
+        resource: target.resource,
+        person: target.person ?? {},
+        content: target.toolDetails,
+      });
+      if (bodies.logs) this.spool.put("logs", bodies.logs);
+    }
+    if (errors.length === 0) return;
     const bodies = orgErrorBodies(errors, {
       resource: target.resource,
       person: target.person ?? {},

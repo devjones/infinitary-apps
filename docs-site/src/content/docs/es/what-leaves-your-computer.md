@@ -13,7 +13,7 @@ source:
   "#integrations-you-connect":
     "dd7b886dec3befd4"
   "#your-companys-usage-reporting":
-    "d89b26af05e94722"
+    "e24a583ce8460231"
   "#your-own-usage-reporting":
     "d2c1673e20be1e05"
   "#your-organizations-policy-address":
@@ -90,6 +90,8 @@ Una configuración que el administrador de tu empresa gestiona para toda la comp
 Esto vale sea cual sea la forma en que la configuración envía su uso: por HTTP, como JSON o protobuf, o por gRPC.
 Infinitary también envía a esa configuración cada paso fallido del trabajo de tu primer oficial y tu tripulación, cada tarea que termina con error y cada vez que una parte de la app se detiene de forma inesperada, con la tarea, el modelo, el tipo de fallo y el nombre y la cuenta del ordenador.
 Las propias palabras del error solo van cuando esa configuración envía detalles de herramientas, con las claves ocultas.
+También envía a esa configuración cada página que el navegador de tu tripulación abre o que se le rechaza, cada archivo que descarga con su tamaño y hash SHA-256, y cada llamada a una integración con lo que la permitió, nunca mientras tú mismo tienes el control del navegador.
+La dirección completa de una página, el nombre de un archivo descargado y los detalles de una llamada solo van cuando esa configuración envía detalles de herramientas, con las claves ocultas; si no, solo van el sitio y los nombres.
 Cada pocos minutos también envía que la app está en marcha, con el nombre y la cuenta del ordenador, su versión y lo que desactiva la política de tu organización.
 Si no se puede llegar a ese lugar, Infinitary guarda en la computadora lo que enviaría hasta 7 días, y Configuración → **Uso** lo indica.
 Configuración → **General** nombra ese lugar en **Establecido por tu organización**, y cada una de tus otras computadoras envía sus propios errores a la configuración gestionada en ella.
