@@ -90,6 +90,11 @@ You move it like any other panel.
 To change it, tell your first mate what you want different.
 To take it away, remove it as [Remove a panel](#remove-a-panel) says, or ask your first mate.
 
+A field in a panel you asked for sends from the keyboard.
+In a one-line field, press Enter.
+In a box of several lines, Enter adds a line, and ⌘Enter (Ctrl+Enter on Linux and Windows) sends.
+If a panel built earlier does not send this way, ask your first mate to update it.
+
 ## Files a panel shows
 
 A panel you asked for can show you a PDF, a video, a picture or a sound, such as a report it fetched for you.

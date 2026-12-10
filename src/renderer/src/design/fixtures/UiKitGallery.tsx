@@ -27,6 +27,7 @@ import {
   TaskKeyWords,
   TaskPriorityMark,
   TaskStatusMark,
+  TextArea,
 } from "../index";
 
 /**
@@ -249,6 +250,9 @@ export function UiKitGallery() {
       </Item>
       <Item name="Input">
         <Input placeholder="Filter" />
+      </Item>
+      <Item name="TextArea">
+        <TextArea placeholder="Notes" />
       </Item>
       <Item name="SecretField">
         <SecretField

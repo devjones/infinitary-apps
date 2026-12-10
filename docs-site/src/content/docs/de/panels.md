@@ -11,7 +11,7 @@ source:
   "#use-the-keyboard":
     "8f105bc859d03d84"
   "#panels-your-first-mate-builds-for-you":
-    "9364095e5ee5a5d7"
+    "ff78e25c6348225f"
   "#files-a-panel-shows":
     "6168c3b263e83377"
   "#turn-your-panels-off":
@@ -106,6 +106,11 @@ Ein Panel, um das du gebeten hast, landet oben auf der linken Leiste, wenn du ni
 Du verschiebst es wie jedes andere Panel.
 Um es zu ändern, sag deinem ersten Offizier, was anders sein soll.
 Um es zu entfernen, geh vor wie unter [Ein Panel entfernen](#remove-a-panel), oder bitte deinen ersten Offizier darum.
+
+Ein Feld in einem Panel, um das du gebeten hast, sendet über die Tastatur.
+In einem einzeiligen Feld drückst du Enter.
+In einem Kasten mit mehreren Zeilen fügt Enter eine Zeile hinzu, und ⌘Enter (Ctrl+Enter unter Linux und Windows) sendet.
+Wenn ein früher gebautes Panel noch nicht so sendet, bitte deinen ersten Offizier, es zu aktualisieren.
 
 ## Dateien, die ein Panel zeigt {#files-a-panel-shows}
 

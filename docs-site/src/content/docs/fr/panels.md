@@ -11,7 +11,7 @@ source:
   "#use-the-keyboard":
     "8f105bc859d03d84"
   "#panels-your-first-mate-builds-for-you":
-    "9364095e5ee5a5d7"
+    "ff78e25c6348225f"
   "#files-a-panel-shows":
     "6168c3b263e83377"
   "#turn-your-panels-off":
@@ -106,6 +106,11 @@ Un panneau que vous avez demandé se place en haut de la colonne de gauche, sauf
 Vous le déplacez comme n’importe quel autre panneau.
 Pour le changer, dites à votre second ce que vous voulez de différent.
 Pour l’enlever, retirez-le comme l’explique [Retirer un panneau](#remove-a-panel), ou demandez à votre second de le retirer.
+
+Un champ d’un panneau que vous avez demandé envoie depuis le clavier.
+Dans un champ d’une ligne, appuyez sur Entrée.
+Dans une zone de plusieurs lignes, Entrée ajoute une ligne, et ⌘Entrée (Ctrl+Entrée sous Linux et Windows) envoie.
+Si un panneau construit plus tôt n’envoie pas ainsi, demandez à votre second de le mettre à jour.
 
 ## Les fichiers qu’un panneau affiche {#files-a-panel-shows}
 

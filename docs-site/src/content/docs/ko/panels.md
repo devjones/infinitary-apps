@@ -11,7 +11,7 @@ source:
   "#use-the-keyboard":
     "8f105bc859d03d84"
   "#panels-your-first-mate-builds-for-you":
-    "9364095e5ee5a5d7"
+    "ff78e25c6348225f"
   "#files-a-panel-shows":
     "6168c3b263e83377"
   "#turn-your-panels-off":
@@ -106,6 +106,11 @@ Infinitary가 먼저 물어봐요. **제거**는 저장된 데이터와 함께 �
 다른 패널처럼 옮길 수 있어요.
 바꾸려면 무엇을 다르게 하고 싶은지 일등항해사에게 말하세요.
 없애려면 [패널 제거하기](#remove-a-panel)에 나온 대로 제거하거나, 일등항해사에게 제거해 달라고 하세요.
+
+요청한 패널의 입력란은 키보드로 보낼 수 있어요.
+한 줄 입력란에서는 Enter를 누르세요.
+여러 줄 입력란에서는 Enter가 줄을 추가하고, ⌘Enter(Linux와 Windows에서는 Ctrl+Enter)가 보내요.
+예전에 만든 패널이 이렇게 보내지 않으면, 일등항해사에게 업데이트해 달라고 하세요.
 
 ## 패널이 보여 주는 파일 {#files-a-panel-shows}
 

@@ -11,7 +11,7 @@ source:
   "#use-the-keyboard":
     "8f105bc859d03d84"
   "#panels-your-first-mate-builds-for-you":
-    "9364095e5ee5a5d7"
+    "ff78e25c6348225f"
   "#files-a-panel-shows":
     "6168c3b263e83377"
   "#turn-your-panels-off":
@@ -106,6 +106,11 @@ Um painel que você pediu fica no alto da barra lateral esquerda, a não ser que
 Você o move como qualquer outro painel.
 Para mudá-lo, diga ao seu imediato o que você quer diferente.
 Para tirá-lo, remova-o como diz [Remover um painel](#remove-a-panel), ou peça ao seu imediato que o remova.
+
+Um campo de um painel que você pediu envia pelo teclado.
+Em um campo de uma linha, pressione Enter.
+Em uma caixa de várias linhas, Enter adiciona uma linha, e ⌘Enter (Ctrl+Enter no Linux e no Windows) envia.
+Se um painel feito antes não envia assim, peça ao seu imediato que o atualize.
 
 ## Arquivos que um painel mostra {#files-a-panel-shows}
 

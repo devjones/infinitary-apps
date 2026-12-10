@@ -11,7 +11,7 @@ source:
   "#use-the-keyboard":
     "8f105bc859d03d84"
   "#panels-your-first-mate-builds-for-you":
-    "9364095e5ee5a5d7"
+    "ff78e25c6348225f"
   "#files-a-panel-shows":
     "6168c3b263e83377"
   "#turn-your-panels-off":
@@ -106,6 +106,11 @@ Một bảng bạn đã yêu cầu sẽ được đặt ở đầu thanh bên tr
 Bạn di chuyển nó như mọi bảng khác.
 Để thay đổi nó, hãy nói với thuyền phó điều bạn muốn khác đi.
 Để lấy nó đi, hãy gỡ bỏ nó như [Gỡ bỏ một bảng](#remove-a-panel) hướng dẫn, hoặc nhờ thuyền phó.
+
+Một ô nhập trong bảng bạn yêu cầu gửi được từ bàn phím.
+Trong ô một dòng, hãy nhấn Enter.
+Trong ô nhiều dòng, Enter thêm một dòng, còn ⌘Enter (Ctrl+Enter trên Linux và Windows) sẽ gửi.
+Nếu một bảng làm từ trước chưa gửi được theo cách này, hãy nhờ thuyền phó cập nhật nó.
 
 ## Các tệp mà một bảng hiển thị {#files-a-panel-shows}
 
