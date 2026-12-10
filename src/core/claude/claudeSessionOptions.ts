@@ -308,8 +308,8 @@ function sessionHooks(
     ...(fence ? [fence] : []),
     ...(skillHooks ? [skillHooks] : []),
     ...(searchGate ? [searchGate] : []),
-    ...(actionGate ? [actionGate] : []),
     ...(toolGate ? [toolGate] : []),
+    ...(actionGate ? [actionGate] : []),
     ...(shellFolder ? [shellFolder] : []),
   ];
   const hooks: NonNullable<Options["hooks"]> = {
