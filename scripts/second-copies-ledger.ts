@@ -355,6 +355,7 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/homeChangeDelivery.ts": [stands("one record", BRANCH_HOME, 10)],
     "src/core/orchestrator/homeCrew.ts": [stands("link", HANDS_IN_ADAPTER, 6)],
     "src/core/orchestrator/noticeWakes.ts": [stands("one record", NULL_IS_HOME, 1)],
+    "src/core/orchestrator/settleHost.ts": [stands("link", HANDS_IN_ADAPTER, 1)],
     "src/core/orchestrator/starts.ts": [stands("owns", "a task on a computer that runs work has its working copy prepared there by that computer", 9)],
     "src/core/orchestrator/workflowEvidence.ts": [stands("owns", FILES_THERE, 1)],
     "src/core/routing/homeRouting.ts": [merges("accounts-shape", 4)],
