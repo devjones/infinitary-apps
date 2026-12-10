@@ -434,7 +434,7 @@ export function seeder(tasks: TaskService, repoId: string, history: History) {
     list(alias: string, state: { status: "idle" | "done"; outcome?: string }) {
       const id = add(alias, {
         title: "Outside intake list",
-        kind: "question",
+        // Crew work, as spawn_crewmate records it, so the wake may close it as answered.
         status: "idle",
         ...(state.outcome ? { outcome: state.outcome } : {}),
         shape: { kind: "research", internal_step: true },
