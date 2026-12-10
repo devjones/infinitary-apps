@@ -4485,9 +4485,9 @@
     <string name="settingsAppearanceSideBySide">넓은 창에서 보기를 나란히 표시</string>
     <string name="settingsAppearanceSideBySideDescription">넓은 창에서는 목록, 카드, 대화가 열로 나란히 보여요.</string>
     <string name="settingsAppearanceSize">크기</string>
-    <string name="settingsAppearanceSizeDescription">글자와 그 주변의 모든 것을 크게 해요.</string>
-    <string name="settingsAppearanceSizeDescriptionKey">글자와 그 주변의 모든 것을 크게 해요. %1$s 키로도 같은 크기를 바꿀 수 있어요.</string>
-    <string name="settingsAppearanceSizeDescriptionKeys">글자와 그 주변의 모든 것을 크게 해요. %1$s, %2$s 키로도 같은 크기를 바꿀 수 있어요.</string>
+    <string name="settingsAppearanceSizeDescription">글자와 그 주변의 모든 것을 크게 하거나 작게 해요.</string>
+    <string name="settingsAppearanceSizeDescriptionKey">글자와 그 주변의 모든 것을 크게 하거나 작게 해요. %1$s 키로도 같은 크기를 바꿀 수 있어요.</string>
+    <string name="settingsAppearanceSizeDescriptionKeys">글자와 그 주변의 모든 것을 크게 하거나 작게 해요. %1$s, %2$s 키로도 같은 크기를 바꿀 수 있어요.</string>
     <string name="settingsAppearanceTheme">테마</string>
     <string name="settingsAppearanceThemeDark">다크</string>
     <string name="settingsAppearanceThemeDescription">다크, 라이트, 또는 제작자가 이름 붙인 테마. 창의 모든 색이 따라 바뀝니다.</string>

@@ -37,14 +37,47 @@ export type Theme = z.infer<typeof themeSchema>;
 /** Window wash is the actual opacity percentage of the theme tint (0–100). */
 export const washStrengthSchema = z.number().int().min(0).max(100);
 
-export const UI_SIZES = [100, 110, 125, 150] as const;
+/**
+ * Size's choices, smallest first: the picker, the size keys, the View menu,
+ * command search and the first mate all step through this one list. A size
+ * below 100 is kept outside the look an older build reads strictly
+ * (docs/saved-data-compatibility.md, "Sizes below 100%").
+ */
+export const UI_SIZES = [80, 90, 100, 110, 125, 150] as const;
 export const uiSizeSchema = z.union([
+  z.literal(80),
+  z.literal(90),
   z.literal(100),
   z.literal(110),
   z.literal(125),
   z.literal(150),
 ]);
 export type UiSize = z.infer<typeof uiSizeSchema>;
+
+/**
+ * How a size below 100 is saved beside a look an older build reads strictly
+ * (docs/saved-data-compatibility.md, "Sizes below 100%"): `look` is the size
+ * the look keeps, 100 in its place, and `below` the size kept beside it, or
+ * undefined when there is none to keep.
+ */
+export function splitSize(size: UiSize | undefined): {
+  look: UiSize | undefined;
+  below: UiSize | undefined;
+} {
+  return size !== undefined && size < 100
+    ? { look: 100, below: size }
+    : { look: size, below: undefined };
+}
+
+/**
+ * The size a saved look shows: the size kept beside it while the look still
+ * holds the 100 this build left there, so a size an older build chose since
+ * wins. A kept value that is no size below 100 is none.
+ */
+export function joinSize(look: UiSize | undefined, below: unknown): UiSize | undefined {
+  const kept = uiSizeSchema.safeParse(below);
+  return kept.success && kept.data < 100 && (look ?? 100) === 100 ? kept.data : look;
+}
 
 export const defaultCardSizeSchema = z.enum(["usual", "wide", "full", "maximized"]);
 export type DefaultCardSize = z.infer<typeof defaultCardSizeSchema>;
@@ -128,6 +161,11 @@ export const appearanceSchema = z.strictObject({
   keepCardsMaximized: z.boolean().optional(),
   /** Whether the captain's last size change maximized a card; read only while Keep cards maximized is on. */
   cardsMaximized: z.boolean().optional(),
+  /**
+   * Whole-window size; missing means 100. The core keeps a size below 100 in
+   * a row of its own and 100 here, so an older build, which reads this row
+   * strictly and knows no size below 100, never meets it.
+   */
   size: uiSizeSchema.optional(),
   washStrength: washStrengthSchema.optional(),
   /** Missing on older installs means on, as on a fresh install. */

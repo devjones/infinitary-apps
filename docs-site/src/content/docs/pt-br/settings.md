@@ -7,7 +7,7 @@ source:
   "#general":
     "dc60d6e31ea377f5"
   "#appearance":
-    "026a5639e1a08b73"
+    "edcfa9907ae23156"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -87,7 +87,7 @@ Com **Seus painéis** desativado, a lista aparece abaixo do interruptor em **Aju
 
 ## Aparência {#appearance}
 
-- **Tamanho** deixa o texto e tudo em volta maiores, em 100, 110, 125 ou 150%.
+- **Tamanho** deixa o texto e tudo em volta maiores ou menores, em 80, 90, 100, 110, 125 ou 150%.
 - **Tamanho padrão dos cartões** escolhe como os cartões se abrem: **Normal**, **Largo**, **Completo** ou **Maximizado**.
   Você ainda pode redimensionar cada cartão.
 - **Manter os cartões maximizados** mantém todos os cartões maximizados depois que você maximiza um, até você restaurar um.

@@ -7,7 +7,7 @@ source:
   "#general":
     "dc60d6e31ea377f5"
   "#appearance":
-    "026a5639e1a08b73"
+    "edcfa9907ae23156"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -87,7 +87,7 @@ Con **Tus paneles** desactivado, la lista aparece debajo del interruptor en **Aj
 
 ## Apariencia {#appearance}
 
-- **Tamaño** agranda el texto y todo lo que lo rodea, al 100, 110, 125 o 150 %.
+- **Tamaño** agranda o reduce el texto y todo lo que lo rodea, al 80, 90, 100, 110, 125 o 150 %.
 - **Tamaño predeterminado de las tarjetas** elige cómo se abren las tarjetas: **Habitual**, **Ancha**, **Completa** o **Maximizada**.
   Aun así puedes cambiar el tamaño de cada tarjeta.
 - **Mantener las tarjetas maximizadas** mantiene maximizada cada tarjeta después de que maximizas una, hasta que restauras una.

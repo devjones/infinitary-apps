@@ -4660,9 +4660,9 @@
     <string name="settingsAppearanceSideBySide">Ansichten in breiten Fenstern nebeneinander zeigen</string>
     <string name="settingsAppearanceSideBySideDescription">In einem breiten Fenster erscheinen die Liste, die Karte und die Unterhaltung als Spalten.</string>
     <string name="settingsAppearanceSize">Größe</string>
-    <string name="settingsAppearanceSizeDescription">Text und alles drumherum größer machen.</string>
-    <string name="settingsAppearanceSizeDescriptionKey">Text und alles drumherum größer machen. %1$s ändert dieselbe Größe.</string>
-    <string name="settingsAppearanceSizeDescriptionKeys">Text und alles drumherum größer machen. %1$s und %2$s ändern dieselbe Größe.</string>
+    <string name="settingsAppearanceSizeDescription">Text und alles drumherum größer oder kleiner machen.</string>
+    <string name="settingsAppearanceSizeDescriptionKey">Text und alles drumherum größer oder kleiner machen. %1$s ändert dieselbe Größe.</string>
+    <string name="settingsAppearanceSizeDescriptionKeys">Text und alles drumherum größer oder kleiner machen. %1$s und %2$s ändern dieselbe Größe.</string>
     <string name="settingsAppearanceTheme">Design</string>
     <string name="settingsAppearanceThemeDark">Dunkel</string>
     <string name="settingsAppearanceThemeDescription">Dunkel, Hell oder ein Design unter dem Namen seiner Macher. Jede Farbe im Fenster folgt.</string>

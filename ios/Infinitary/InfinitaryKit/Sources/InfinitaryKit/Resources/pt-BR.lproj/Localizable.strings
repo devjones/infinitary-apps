@@ -3958,9 +3958,9 @@
 "settingsAppearanceSideBySide" = "Mostrar as visualizações lado a lado em janelas largas";
 "settingsAppearanceSideBySideDescription" = "Em uma janela larga, a lista, o cartão e a conversa aparecem como colunas.";
 "settingsAppearanceSize" = "Tamanho";
-"settingsAppearanceSizeDescription" = "Aumente o texto e tudo ao redor dele.";
-"settingsAppearanceSizeDescriptionKey" = "Aumente o texto e tudo ao redor dele. %1$@ muda o mesmo tamanho.";
-"settingsAppearanceSizeDescriptionKeys" = "Aumente o texto e tudo ao redor dele. %1$@ e %2$@ mudam o mesmo tamanho.";
+"settingsAppearanceSizeDescription" = "Aumente ou diminua o texto e tudo ao redor dele.";
+"settingsAppearanceSizeDescriptionKey" = "Aumente ou diminua o texto e tudo ao redor dele. %1$@ muda o mesmo tamanho.";
+"settingsAppearanceSizeDescriptionKeys" = "Aumente ou diminua o texto e tudo ao redor dele. %1$@ e %2$@ mudam o mesmo tamanho.";
 "settingsAppearanceTheme" = "Tema";
 "settingsAppearanceThemeDark" = "Escuro";
 "settingsAppearanceThemeDescription" = "Escuro, Claro ou um tema com o nome dado por quem o criou. Todas as cores da janela acompanham.";

@@ -3958,9 +3958,9 @@
 "settingsAppearanceSideBySide" = "Hiển thị các chế độ xem cạnh nhau trên cửa sổ rộng";
 "settingsAppearanceSideBySideDescription" = "Trên cửa sổ rộng, danh sách, thẻ và cuộc trò chuyện hiển thị thành các cột.";
 "settingsAppearanceSize" = "Kích thước";
-"settingsAppearanceSizeDescription" = "Làm chữ và mọi thành phần xung quanh lớn hơn.";
-"settingsAppearanceSizeDescriptionKey" = "Làm chữ và mọi thành phần xung quanh lớn hơn. %1$@ cũng chỉnh cùng kích thước này.";
-"settingsAppearanceSizeDescriptionKeys" = "Làm chữ và mọi thành phần xung quanh lớn hơn. %1$@ và %2$@ cũng chỉnh cùng kích thước này.";
+"settingsAppearanceSizeDescription" = "Làm chữ và mọi thành phần xung quanh lớn hơn hoặc nhỏ hơn.";
+"settingsAppearanceSizeDescriptionKey" = "Làm chữ và mọi thành phần xung quanh lớn hơn hoặc nhỏ hơn. %1$@ cũng chỉnh cùng kích thước này.";
+"settingsAppearanceSizeDescriptionKeys" = "Làm chữ và mọi thành phần xung quanh lớn hơn hoặc nhỏ hơn. %1$@ và %2$@ cũng chỉnh cùng kích thước này.";
 "settingsAppearanceTheme" = "Chủ đề";
 "settingsAppearanceThemeDark" = "Tối";
 "settingsAppearanceThemeDescription" = "Tối, Sáng hoặc chủ đề do tác giả đặt tên. Mọi màu sắc trong cửa sổ đều theo đó.";

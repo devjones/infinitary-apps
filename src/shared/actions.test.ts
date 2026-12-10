@@ -282,6 +282,13 @@ describe("action permissions and channel parity", () => {
     expect(ACTIONS["window-size"].done({ size: 125 })).toBe("window size 125%");
     expect(ACTIONS["window-size"].value.safeParse({ size: 120 }).success).toBe(false);
   });
+  // #430's approved plan: the first mate reaches the sizes below 100 the keys reach.
+  it("lets the first mate choose 80% and 90%, and names them in its line", () => {
+    for (const size of [80, 90])
+      expect(ACTIONS["window-size"].value.safeParse({ size }).success, `${size}`).toBe(true);
+    expect(ACTIONS["window-size"].value.safeParse({ size: 70 }).success).toBe(false);
+    expect(ACTIONS["window-size"].line).toContain("80, 90, 100, 110, 125 or 150 percent");
+  });
   it("changes personal resources only when asked, and maps the saved switch both ways", () => {
     const action = ACTIONS["personal-resources"];
     expect(action.tier).toBe("asked");

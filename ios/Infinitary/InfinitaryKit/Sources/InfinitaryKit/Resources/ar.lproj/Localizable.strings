@@ -3958,9 +3958,9 @@
 "settingsAppearanceSideBySide" = "عرض طرق العرض جنبًا إلى جنب في النوافذ العريضة";
 "settingsAppearanceSideBySideDescription" = "في نافذة عريضة، تظهر القائمة والبطاقة والمحادثة كأعمدة.";
 "settingsAppearanceSize" = "الحجم";
-"settingsAppearanceSizeDescription" = "تكبير النص وكل ما حوله.";
-"settingsAppearanceSizeDescriptionKey" = "تكبير النص وكل ما حوله. %1$@ يغيّر الحجم نفسه.";
-"settingsAppearanceSizeDescriptionKeys" = "تكبير النص وكل ما حوله. %1$@ و%2$@ يغيّران الحجم نفسه.";
+"settingsAppearanceSizeDescription" = "تكبير النص وكل ما حوله أو تصغيرهما.";
+"settingsAppearanceSizeDescriptionKey" = "تكبير النص وكل ما حوله أو تصغيرهما. %1$@ يغيّر الحجم نفسه.";
+"settingsAppearanceSizeDescriptionKeys" = "تكبير النص وكل ما حوله أو تصغيرهما. %1$@ و%2$@ يغيّران الحجم نفسه.";
 "settingsAppearanceTheme" = "السمة";
 "settingsAppearanceThemeDark" = "داكنة";
 "settingsAppearanceThemeDescription" = "داكنة أو فاتحة أو سمة باسم صانعيها. تتبعها كل ألوان النافذة.";

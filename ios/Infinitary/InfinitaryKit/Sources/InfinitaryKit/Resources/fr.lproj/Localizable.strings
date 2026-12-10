@@ -3958,9 +3958,9 @@
 "settingsAppearanceSideBySide" = "Afficher les vues côte à côte dans les fenêtres larges";
 "settingsAppearanceSideBySideDescription" = "Dans une fenêtre large, la liste, la carte et la conversation s’affichent en colonnes.";
 "settingsAppearanceSize" = "Taille";
-"settingsAppearanceSizeDescription" = "Agrandir le texte et tout ce qui l’entoure.";
-"settingsAppearanceSizeDescriptionKey" = "Agrandir le texte et tout ce qui l’entoure. %1$@ modifie la même taille.";
-"settingsAppearanceSizeDescriptionKeys" = "Agrandir le texte et tout ce qui l’entoure. %1$@ et %2$@ modifient la même taille.";
+"settingsAppearanceSizeDescription" = "Agrandir ou réduire le texte et tout ce qui l’entoure.";
+"settingsAppearanceSizeDescriptionKey" = "Agrandir ou réduire le texte et tout ce qui l’entoure. %1$@ modifie la même taille.";
+"settingsAppearanceSizeDescriptionKeys" = "Agrandir ou réduire le texte et tout ce qui l’entoure. %1$@ et %2$@ modifient la même taille.";
 "settingsAppearanceTheme" = "Thème";
 "settingsAppearanceThemeDark" = "Sombre";
 "settingsAppearanceThemeDescription" = "Sombre, Clair ou un thème sous le nom donné par ses auteurs. Toutes les couleurs de la fenêtre suivent.";

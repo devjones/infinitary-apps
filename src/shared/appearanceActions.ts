@@ -47,7 +47,7 @@ export const appearanceLines = {
     current: "inf:settings:appearance:get",
     value: z.strictObject({ size: uiSizeSchema }),
     // i18n-exempt: served to the first mate, a model, never shown
-    line: "Whole-window size, 100, 110, 125 or 150 percent, when asked: larger makes text and everything around it bigger. The size keys and the View menu step through the same sizes.",
+    line: "Whole-window size, 80, 90, 100, 110, 125 or 150 percent, when asked: larger makes text and everything around it bigger, and smaller fits more on a small screen. The size keys and the View menu step through the same sizes.",
     toRequest: (v, current) => [{ ...(current as Appearance), size: v.size }],
     readValue: sizeValue,
     done: (v) => `window size ${v.size}%`,

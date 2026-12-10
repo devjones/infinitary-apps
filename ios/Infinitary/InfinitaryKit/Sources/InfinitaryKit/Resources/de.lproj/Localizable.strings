@@ -3958,9 +3958,9 @@
 "settingsAppearanceSideBySide" = "Ansichten in breiten Fenstern nebeneinander zeigen";
 "settingsAppearanceSideBySideDescription" = "In einem breiten Fenster erscheinen die Liste, die Karte und die Unterhaltung als Spalten.";
 "settingsAppearanceSize" = "Größe";
-"settingsAppearanceSizeDescription" = "Text und alles drumherum größer machen.";
-"settingsAppearanceSizeDescriptionKey" = "Text und alles drumherum größer machen. %1$@ ändert dieselbe Größe.";
-"settingsAppearanceSizeDescriptionKeys" = "Text und alles drumherum größer machen. %1$@ und %2$@ ändern dieselbe Größe.";
+"settingsAppearanceSizeDescription" = "Text und alles drumherum größer oder kleiner machen.";
+"settingsAppearanceSizeDescriptionKey" = "Text und alles drumherum größer oder kleiner machen. %1$@ ändert dieselbe Größe.";
+"settingsAppearanceSizeDescriptionKeys" = "Text und alles drumherum größer oder kleiner machen. %1$@ und %2$@ ändern dieselbe Größe.";
 "settingsAppearanceTheme" = "Design";
 "settingsAppearanceThemeDark" = "Dunkel";
 "settingsAppearanceThemeDescription" = "Dunkel, Hell oder ein Design unter dem Namen seiner Macher. Jede Farbe im Fenster folgt.";

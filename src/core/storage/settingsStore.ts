@@ -58,12 +58,14 @@ import {
   DEFAULT_LAYOUT,
   DEFAULT_PERSONAL_PANELS,
   foldAmbientPause,
+  joinSize,
   type Layout,
   languageChoiceSchema,
   layoutSchema,
   type PersonalPanels,
   panelArrangementSchema,
   personalPanelsSchema,
+  splitSize,
   themeSchema,
 } from "@shared/preferences";
 import {
@@ -506,9 +508,11 @@ export class SettingsStore {
     const own = ambientOwnRowSchema.safeParse(this.get("ambient-own-styles"));
     const color = colorThemeRowSchema.safeParse(this.get("color-theme"));
     const ownThemes = ownColorThemesRowSchema.safeParse(this.get("own-color-themes"));
+    const size = joinSize(appearance.size, this.get("smaller-size"));
     return foldAmbientPause({
       ...DEFAULT_APPEARANCE,
       ...appearance,
+      ...(size === undefined ? {} : { size }),
       ...(maximize.success
         ? { keepCardsMaximized: maximize.data.keep, cardsMaximized: maximize.data.maximized }
         : {}),
@@ -563,7 +567,9 @@ export class SettingsStore {
    * picking Dark or Light is a look with no color theme. The
    * Wrapped view's options go to `usage-wrapped` and the day it last opened
    * to `usage-wrapped-opened`, and a look without them, such as an older
-   * view's, keeps the saved ones.
+   * view's, keeps the saved ones. A size below 100 goes to `smaller-size`
+   * and the `appearance` row keeps 100, which an older build reads; any
+   * other size removes that row.
    */
   setAppearance(appearance: Appearance): void {
     const {
@@ -590,11 +596,14 @@ export class SettingsStore {
       sideBySideViews,
       usageWrapped,
       usageWrappedOpened,
-      ...look
+      size: chosenSize,
+      ...rest
     } = foldAmbientPause({
       ...was,
       ...appearance,
     });
+    const size = splitSize(chosenSize);
+    const look = { ...rest, ...(size.look === undefined ? {} : { size: size.look }) };
     if (ambientMusic !== undefined || ambientVolume !== undefined)
       this.set("ambient-music", {
         on: ambientMusic ?? false,
@@ -619,6 +628,8 @@ export class SettingsStore {
     else this.set("language", { language });
     if (fonts === undefined || Object.keys(fonts).length === 0) this.remove("fonts");
     else this.set("fonts", { fonts });
+    if (size.below === undefined) this.remove("smaller-size");
+    else this.set("smaller-size", size.below);
     this.set("appearance", look);
     this.set("wash-opacity-v2", true);
     if (keepCardsMaximized !== undefined || cardsMaximized !== undefined)

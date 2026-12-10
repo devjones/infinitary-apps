@@ -7,7 +7,7 @@ source:
   "#general":
     "dc60d6e31ea377f5"
   "#appearance":
-    "026a5639e1a08b73"
+    "edcfa9907ae23156"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -85,7 +85,7 @@ Trên máy tính nơi thuyền phó của bạn sống, chúng nằm dưới **T
 
 ## Giao diện {#appearance}
 
-- **Kích thước** làm chữ và mọi thứ xung quanh lớn hơn, ở mức 100, 110, 125 hoặc 150%.
+- **Kích thước** làm chữ và mọi thứ xung quanh lớn hơn hoặc nhỏ hơn, ở mức 80, 90, 100, 110, 125 hoặc 150%.
 - **Kích thước thẻ mặc định** chọn cách thẻ mở ra: **Thường**, **Rộng**, **Đầy đủ** hoặc **Phóng to hết cỡ**.
   Bạn vẫn có thể đổi kích thước từng thẻ.
 - **Giữ thẻ ở trạng thái phóng to** giữ mọi thẻ ở trạng thái phóng to sau khi bạn phóng to một thẻ, cho đến khi bạn thu nhỏ lại một thẻ.

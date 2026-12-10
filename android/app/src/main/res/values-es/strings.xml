@@ -4835,9 +4835,9 @@
     <string name="settingsAppearanceSideBySide">Mostrar las vistas lado a lado en ventanas anchas</string>
     <string name="settingsAppearanceSideBySideDescription">En una ventana ancha, la lista, la tarjeta y la conversación se muestran como columnas.</string>
     <string name="settingsAppearanceSize">Tamaño</string>
-    <string name="settingsAppearanceSizeDescription">Agranda el texto y todo lo que lo rodea.</string>
-    <string name="settingsAppearanceSizeDescriptionKey">Agranda el texto y todo lo que lo rodea. %1$s cambia el mismo tamaño.</string>
-    <string name="settingsAppearanceSizeDescriptionKeys">Agranda el texto y todo lo que lo rodea. %1$s y %2$s cambian el mismo tamaño.</string>
+    <string name="settingsAppearanceSizeDescription">Agranda o reduce el texto y todo lo que lo rodea.</string>
+    <string name="settingsAppearanceSizeDescriptionKey">Agranda o reduce el texto y todo lo que lo rodea. %1$s cambia el mismo tamaño.</string>
+    <string name="settingsAppearanceSizeDescriptionKeys">Agranda o reduce el texto y todo lo que lo rodea. %1$s y %2$s cambian el mismo tamaño.</string>
     <string name="settingsAppearanceTheme">Tema</string>
     <string name="settingsAppearanceThemeDark">Oscuro</string>
     <string name="settingsAppearanceThemeDescription">Oscuro, Claro o un tema con el nombre que le dio su autor. Todos los colores de la ventana lo siguen.</string>
