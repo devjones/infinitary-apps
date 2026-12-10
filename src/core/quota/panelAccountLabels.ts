@@ -64,7 +64,9 @@ export function panelSignInNames(
     for (const signIn of signIns)
       if (nameOf(signIn) === undefined) named.set(signIn.toLowerCase(), { signIn, name: as });
   };
-  here.forEach((account, place) => name(signInsOf(account), placeName(place)));
+  here.forEach((account, place) => {
+    name(signInsOf(account), placeName(place));
+  });
   const earlierAccounts = new Map<string, string[]>();
   for (const entry of earlier)
     earlierAccounts.set(entry.name, [...(earlierAccounts.get(entry.name) ?? []), entry.signIn]);
