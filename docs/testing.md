@@ -1868,6 +1868,11 @@ This project's recipe uses `regionShot` in `tests/e2e/pictures.ts`:
 
 Shoot a view again after any later edit or update that touches it, the same way as before.
 
+A change that rewords a rule shows each reworded passage's old and new wording side by side on its plan card and its merge card, in place of a no-picture line.
+A rule here is `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, the rules on a `docs/` page, the text served to the first mate or the crew (`src/core/prompts/`, `src/core/pi/piResources.ts`, tool descriptions, the lines in `src/shared/actions.ts`), a built-in runbook's sections under `resources/runbooks/`, and the design skill's copy rules; `STRATEGY.md` and `docs/principles.md` keep their own approval rules.
+`node scripts/wording-change.mjs --out <file> --base <commit> -- <path>...` writes the story section: its body file, with Before and After columns, removed words struck through on `--danger-dim` and added words on `--ok-dim`, and its pull request lines, a diff block; with no `--base` it reads the working copy's uncommitted edit, for a plan card.
+The marks come from `git diff --word-diff=porcelain`, never typed by hand (`tests/wording-change.test.ts`).
+
 ## Recording a demo
 
 Where the change is behavior a still cannot show - a drag, a keyboard journey, motion, progress, recovery from an error - that view gets a demo recording in place of its pictures (`docs/card-authoring.md`, "Demo recordings").
