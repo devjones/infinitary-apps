@@ -1922,7 +1922,7 @@
     <string name="feedDeliveryInPlace">xây dựng tại chỗ</string>
     <string name="feedDeliveryLocal">gộp cục bộ</string>
     <string name="feedDeliveryPull">pull request</string>
-    <string name="feedDirectionRetiredAtMerge">Chỉ dẫn được giữ đến lần gộp này đã được gỡ: %1$s</string>
+    <string name="feedDirectionRetiredAtClose">Chỉ dẫn được giữ đến khi việc này xong đã được gỡ: %1$s</string>
     <string name="feedDiscarded">Đã hủy bỏ</string>
     <string name="feedDiskFilling">Ổ đĩa sắp đầy · %1$s</string>
     <string name="feedDiskLow">Ổ đĩa gần hết dung lượng · %1$s</string>

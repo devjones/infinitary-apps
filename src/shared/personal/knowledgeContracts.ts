@@ -289,10 +289,10 @@ export type PanelKnowledgeDirectionRow = {
   updatedAt: number;
   /** Where the current revision was heard from the captain; absent when it was not. */
   heard?: PanelKnowledgeDirectionHeard;
-  /** The task whose merge retires the direction, by id and key; absent when none does. */
+  /** The task whose finish retires the direction, by id and key; absent when none does. */
   until?: PanelKnowledgeDirectionUntil;
 };
-/** The task a direction is kept until: the app retires the direction when that task merges. */
+/** The task a direction is kept until: the app retires the direction when that task is done. */
 export type PanelKnowledgeDirectionUntil = { taskId: string; key: string };
 export type PanelKnowledgeDirections =
   | {

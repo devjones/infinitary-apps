@@ -63,7 +63,7 @@ import type { OutgoingHomeMove } from "./homeMove/outgoing";
 import type { HostCapabilities } from "./host";
 import { isAllowedOpenExternalUrl } from "./openExternal";
 import { CardChoiceUnavailableError } from "./orchestrator/cardActions";
-import { resolveDirectionUntil } from "./orchestrator/directionsUntilMerge";
+import { resolveDirectionUntil } from "./orchestrator/directionsUntilTask";
 import { projectFilterOf } from "./orchestrator/projectFilter";
 import type { OwnWindow } from "./ownWindow";
 import {

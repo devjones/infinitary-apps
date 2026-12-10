@@ -1719,7 +1719,7 @@
 "feedDeliveryInPlace" = "بناء في المكان";
 "feedDeliveryLocal" = "دمج محلي";
 "feedDeliveryPull" = "طلب سحب";
-"feedDirectionRetiredAtMerge" = "أُوقف التوجيه الذي بقي حتى هذا الدمج: %1$@";
+"feedDirectionRetiredAtClose" = "أُوقف التوجيه الذي بقي حتى اكتمال هذه المهمة: %1$@";
 "feedDiscarded" = "تم التجاهل";
 "feedDiskFilling" = "القرص يمتلئ · %1$@";
 "feedDiskLow" = "مساحة القرص منخفضة · %1$@";

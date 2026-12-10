@@ -1791,7 +1791,7 @@ object PhoneMessages {
     fun `feedDeliveryInPlace`(): String = PhoneWords.format("feedDeliveryInPlace", listOf())
     fun `feedDeliveryLocal`(): String = PhoneWords.format("feedDeliveryLocal", listOf())
     fun `feedDeliveryPull`(): String = PhoneWords.format("feedDeliveryPull", listOf())
-    fun `feedDirectionRetiredAtMerge`(`text`: String): String = PhoneWords.format("feedDirectionRetiredAtMerge", listOf(`text`))
+    fun `feedDirectionRetiredAtClose`(`text`: String): String = PhoneWords.format("feedDirectionRetiredAtClose", listOf(`text`))
     fun `feedDiscarded`(): String = PhoneWords.format("feedDiscarded", listOf())
     fun `feedDiskFilling`(`computer`: String): String = PhoneWords.format("feedDiskFilling", listOf(`computer`))
     fun `feedDiskLow`(`computer`: String): String = PhoneWords.format("feedDiskLow", listOf(`computer`))

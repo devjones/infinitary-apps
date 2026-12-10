@@ -3,7 +3,7 @@ source:
   start:
     "660e0826e0708ebf"
   "#give-a-standing-direction":
-    "eb370c889d969f09"
+    "acb3a683db2a65b6"
   "#who-follows-a-direction":
     "452ad73bf8c2e39a"
   "#see-change-or-retire-a-direction":
@@ -39,10 +39,9 @@ Por exemplo, “daqui em diante, me pergunte antes de mesclar qualquer coisa em 
 Seu imediato decide quando suas palavras são para durar e as guarda como uma diretriz.
 Ele também pode guardar uma a partir de uma escolha que você faz em um cartão, quando essa escolha deve valer para trabalhos futuros.
 
-Quando você quer que uma regra valha já enquanto uma tarefa a incorpora ao app, seu imediato pode guardá-la até essa tarefa ser mesclada.
-Então o app retira a diretriz e registra isso nessa tarefa.
-Se a tarefa for fechada sem mesclagem, a diretriz continua, e seu imediato pergunta se você quer mantê-la.
-
+Quando você quer que uma regra valha já enquanto uma tarefa a incorpora ao app, seu imediato pode guardá-la até esse trabalho ser entregue: quando a tarefa for mesclada ou, se a mudança chega a você numa versão, quando uma versão a contiver.
+Então o app retira a diretriz e registra isso na tarefa.
+Se o trabalho for fechado sem ser entregue, a diretriz continua, e seu imediato pergunta se você quer mantê-la.
 Uma diretriz é para uma destas opções, que diz quem a lê:
 
 - **Em todo lugar**: seu imediato a lê, e também cada tripulante em cada projeto, inclusive os projetos que você adicionar depois.

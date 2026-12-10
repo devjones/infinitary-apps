@@ -1922,7 +1922,7 @@
     <string name="feedDeliveryInPlace">就地建置</string>
     <string name="feedDeliveryLocal">本機合併</string>
     <string name="feedDeliveryPull">pull request</string>
-    <string name="feedDirectionRetiredAtMerge">保留到本次合併的指引已停用：%1$s</string>
+    <string name="feedDirectionRetiredAtClose">保留到本任務完成的指引已停用：%1$s</string>
     <string name="feedDiscarded">已捨棄</string>
     <string name="feedDiskFilling">磁碟空間正在耗盡 · %1$s</string>
     <string name="feedDiskLow">磁碟空間不足 · %1$s</string>

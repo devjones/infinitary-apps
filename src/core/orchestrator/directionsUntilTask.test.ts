@@ -1,4 +1,5 @@
 import { openInMemoryDatabase } from "@core/storage/db";
+import type { WorkShape } from "@shared/routingPolicy";
 import { describe, expect, it } from "vitest";
 import { renderDirections } from "../knowledge/directions";
 import { KnowledgeService } from "../knowledge/knowledgeService";
@@ -6,30 +7,36 @@ import type { TaskClosedReason } from "../storage/taskRecordTypes";
 import { seedTask } from "../tasks/seedTask";
 import { CLOSE_EVENT_KIND } from "../tasks/taskCloses";
 import { TaskService } from "../tasks/taskService";
-import { DirectionsUntilMerge, resolveDirectionUntil } from "./directionsUntilMerge";
+import { DirectionsUntilTask, resolveDirectionUntil } from "./directionsUntilTask";
 import type { TypedWake } from "./wakes";
 
 /**
  * Intent: the Dec 9 session audit's finding 1, which the captain started -
  * a rule the captain wants applied now, while the build that makes it
- * permanent waits to merge, is kept as a direction naming that build, and
- * "the app retires it at that merge and says so on the task's timeline"; a
- * build that is dropped instead of merged "leaves the direction standing",
- * and the first mate asks whether to keep it.
+ * permanent waits, is kept as a direction naming a task, and "the app
+ * retires it at that merge and says so on the task's timeline"; a build
+ * that is dropped instead of merged "leaves the direction standing", and the
+ * first mate asks whether to keep it. The captain's reply on the change:
+ * "it needs to be released right? ... a direction's retire can wait for
+ * anything a task waits" - so the named task may be a waiting task assigned
+ * to the first mate, whose done close after its own waits retires it.
  */
 
 const HARBOR = { id: "repo-harbor", name: "harbor", path: "/projects/harbor" };
 const RULE =
   "Careful review runs only before the captain's approval; later rebases and repairs skip it.";
 
-function fixture() {
+/** A task that waits for a tag holding the build's merge, assigned to the first mate. */
+const RELEASE_WAIT: WorkShape = { side_effect: true, side_effect_moment: "tag", doer: "firstmate" };
+
+function fixture(shape?: WorkShape) {
   const tasks = new TaskService({ db: openInMemoryDatabase(), strict: true });
   const knowledge = new KnowledgeService({
     projects: { get: (id) => (id === HARBOR.id ? HARBOR : undefined), list: () => [HARBOR] },
   });
   // The first mate's inbox keeps one wake per once key, as `enqueueWake` does.
   const wakes: TypedWake[] = [];
-  const watcher = new DirectionsUntilMerge({
+  const watcher = new DirectionsUntilTask({
     directions: knowledge.directions,
     tasks,
     notify: (wake) => {
@@ -41,6 +48,7 @@ function fixture() {
     title: "Skip careful review after approval",
     repoId: HARBOR.id,
     status: "running",
+    ...(shape ? { shape } : {}),
   });
   /** The direction as the dispatcher saves it: until resolved from the build's key. */
   const keep = () =>
@@ -58,15 +66,15 @@ function fixture() {
   return { tasks, knowledge, wakes, watcher, build, keep, current };
 }
 
-describe("a direction kept until a build merges", () => {
+describe("a direction kept until a task is done", () => {
   it("applies now, names its build where it is served, and is retired with a timeline line at the build's merge", async () => {
     const { tasks, watcher, build, keep, current, wakes } = fixture();
     watcher.watch(tasks);
     const kept = keep();
     expect(kept.until).toEqual({ taskId: build.id, key: build.key });
     const served = renderDirections(current()) ?? "";
-    expect(served).toContain(`"until":"${build.key} merges"`);
-    expect(served).toContain("stands until that task merges");
+    expect(served).toContain(`"until":"${build.key} is done"`);
+    expect(served).toContain("stands until that task is done");
 
     tasks.close(build.id, { status: "done", reason: "merged", actor: "host" });
     await Promise.resolve();
@@ -76,7 +84,7 @@ describe("a direction kept until a build merges", () => {
       .timeline(build.id)
       .filter((event) => event.data?.direction === `d:${kept.id}`);
     expect(notes).toHaveLength(1);
-    expect(notes[0]?.text).toBe(`The direction kept until this merge is retired: ${RULE}`);
+    expect(notes[0]?.text).toBe(`The direction kept until this task was done is retired: ${RULE}`);
     expect(wakes).toEqual([]);
   });
 
@@ -90,37 +98,80 @@ describe("a direction kept until a build merges", () => {
   });
 
   // Bounded check: every close reason the task record knows, each with a
-  // done and a dropped status, against the rule "only a merge retires it".
+  // done and a dropped status, for a build and for a waiting task assigned to
+  // the first mate, against the rule: a build meets it only by merging, and a
+  // waiting task by any done close that did not stop or replace it.
   const reasons = Object.keys(CLOSE_EVENT_KIND) as TaskClosedReason[];
-  for (const reason of reasons)
-    for (const status of ["done", "dropped"] as const)
-      it(`a ${status} close as ${reason} ${reason === "merged" || reason === "landed" ? "retires it" : "leaves it standing and asks the first mate once"}`, async () => {
-        const { tasks, watcher, build, keep, current, wakes } = fixture();
-        watcher.watch(tasks);
-        const kept = keep();
-        tasks.close(build.id, { status, reason, actor: "host" });
-        await Promise.resolve();
-        watcher.settle();
-        if (reason === "merged" || reason === "landed") {
-          expect(current()).toEqual([]);
-          expect(wakes).toEqual([]);
-          return;
-        }
-        expect(current().map((row) => row.id)).toEqual([kept.id]);
-        expect(wakes).toEqual([
-          {
-            facts: {
-              kind: "direction-until-unmerged",
-              id: `d:${kept.id}`,
-              revision: 1,
-              text: RULE,
-              taskKey: build.key,
-              closed: reason,
+  const unfinished = ["cancelled", "discarded", "failed", "superseded"];
+  const kinds = [
+    { name: "build", shape: undefined },
+    { name: "release wait", shape: RELEASE_WAIT },
+    { name: "first mate task", shape: { doer: "firstmate" } as WorkShape },
+    { name: "side-effect task", shape: { side_effect: true } as WorkShape },
+  ];
+  for (const kind of kinds)
+    for (const reason of reasons)
+      for (const status of ["done", "dropped"] as const) {
+        const met =
+          reason === "merged" ||
+          reason === "landed" ||
+          (kind.shape !== undefined && status === "done" && !unfinished.includes(reason));
+        it(`a ${kind.name}'s ${status} close as ${reason} ${met ? "retires it" : "leaves it standing and asks the first mate once"}`, async () => {
+          const { tasks, watcher, build, keep, current, wakes } = fixture(kind.shape);
+          watcher.watch(tasks);
+          const kept = keep();
+          tasks.close(build.id, { status, reason, actor: "host" });
+          await Promise.resolve();
+          watcher.settle();
+          if (met) {
+            expect(current()).toEqual([]);
+            expect(wakes).toEqual([]);
+            return;
+          }
+          expect(current().map((row) => row.id)).toEqual([kept.id]);
+          expect(wakes).toEqual([
+            {
+              facts: {
+                kind: "direction-until-unmet",
+                id: `d:${kept.id}`,
+                revision: 1,
+                text: RULE,
+                taskKey: build.key,
+                closed: reason,
+              },
+              once: `direction-until-unmet:${kept.id}:1`,
             },
-            once: `direction-until-unmerged:${kept.id}:1`,
-          },
-        ]);
-      });
+          ]);
+        });
+      }
+
+  it("waits for a release: a waiting task assigned to the first mate retires it at its done close, not at the build's merge", async () => {
+    const { tasks, knowledge, watcher, current, build } = fixture();
+    watcher.watch(tasks);
+    const release = seedTask(tasks, {
+      id: "release-wait",
+      title: "Wait for a release holding the review rule's build",
+      repoId: HARBOR.id,
+      shape: RELEASE_WAIT,
+      blockedBy: [build.id],
+      status: "queued",
+    });
+    const kept = knowledge.directions.change(
+      resolveDirectionUntil(tasks, {
+        op: "add",
+        text: RULE,
+        scope: HARBOR.id,
+        until: { task: release.key },
+        reason: "The captain wants it now, until its build is released.",
+      }),
+    ).direction;
+    tasks.close(build.id, { status: "done", reason: "merged", actor: "host" });
+    await Promise.resolve();
+    expect(current().map((row) => row.id)).toEqual([kept.id]);
+    tasks.close(release.id, { status: "done", reason: "finished", actor: "firstmate" });
+    await Promise.resolve();
+    expect(current()).toEqual([]);
+  });
 
   it("leaves a direction naming another task, or none, alone when a task merges", async () => {
     const { tasks, knowledge, watcher, keep, current } = fixture();
@@ -182,6 +233,6 @@ describe("a direction kept until a build merges", () => {
     expect(() => change("NOPE-404")).toThrow("No task NOPE-404");
     tasks.close(build.id, { status: "dropped", reason: "cancelled", actor: "host" });
     expect(() => change(build.key)).toThrow(`${build.key} is closed (cancelled)`);
-    expect(knowledge.directions.untilMerge()).toEqual([]);
+    expect(knowledge.directions.untilTask()).toEqual([]);
   });
 });

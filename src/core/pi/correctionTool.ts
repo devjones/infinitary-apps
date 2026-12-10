@@ -23,7 +23,7 @@ export function createCorrectionTool(handle: (request: CorrectionCaseRequest) =>
         Type.String({
           description:
             // i18n-exempt: served to the first mate, stays English
-            "On offer, the key of the open task that builds this rule for good, when the captain wants it applied until that task merges.",
+            "On offer, the key of the open task whose finish retires the rule: the build, or a waiting task assigned to you that waits for its release or another event.",
         }),
       ),
       expectedRevision: Type.Optional(Type.Integer()),

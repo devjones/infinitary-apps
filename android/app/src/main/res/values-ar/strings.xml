@@ -2257,7 +2257,7 @@
     <string name="feedDeliveryInPlace">بناء في المكان</string>
     <string name="feedDeliveryLocal">دمج محلي</string>
     <string name="feedDeliveryPull">طلب سحب</string>
-    <string name="feedDirectionRetiredAtMerge">أُوقف التوجيه الذي بقي حتى هذا الدمج: %1$s</string>
+    <string name="feedDirectionRetiredAtClose">أُوقف التوجيه الذي بقي حتى اكتمال هذه المهمة: %1$s</string>
     <string name="feedDiscarded">تم التجاهل</string>
     <string name="feedDiskFilling">القرص يمتلئ · %1$s</string>
     <string name="feedDiskLow">مساحة القرص منخفضة · %1$s</string>

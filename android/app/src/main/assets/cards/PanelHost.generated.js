@@ -62513,37 +62513,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `pull request`;
   }
-  function feedDirectionRetiredAtMerge(input2) {
+  function feedDirectionRetiredAtClose(input2) {
     const text = input2.text;
     switch (currentLanguage()) {
       case "ar":
-        return `أُوقف التوجيه الذي بقي حتى هذا الدمج: ${text}`;
+        return `أُوقف التوجيه الذي بقي حتى اكتمال هذه المهمة: ${text}`;
       case "de":
-        return `Die Vorgabe, die bis zu diesem Zusammenführen galt, ist beendet: ${text}`;
+        return `Die Vorgabe, die galt, bis diese Aufgabe erledigt war, ist beendet: ${text}`;
       case "es":
-        return `La directriz que regía hasta esta fusión queda retirada: ${text}`;
+        return `La directriz que regía hasta terminar esta tarea queda retirada: ${text}`;
       case "fr":
-        return `La consigne qui valait jusqu’à cette fusion est retirée : ${text}`;
+        return `La consigne qui valait jusqu’à la fin de cette tâche est retirée : ${text}`;
       case "ja":
-        return `このマージまで保っていた方針を終了しました：${text}`;
+        return `このタスクの完了まで保っていた方針を終了しました：${text}`;
       case "ko":
-        return `이 병합까지 유지한 지침을 종료했어요: ${text}`;
+        return `이 작업이 끝날 때까지 유지한 지침을 종료했어요: ${text}`;
       case "pt-BR":
-        return `A diretriz mantida até esta mesclagem foi retirada: ${text}`;
+        return `A diretriz mantida até esta tarefa terminar foi retirada: ${text}`;
       case "ru":
-        return `Указание, действовавшее до этого слияния, снято: ${text}`;
+        return `Указание, действовавшее до завершения этой задачи, снято: ${text}`;
       case "vi":
-        return `Chỉ dẫn được giữ đến lần gộp này đã được gỡ: ${text}`;
+        return `Chỉ dẫn được giữ đến khi việc này xong đã được gỡ: ${text}`;
       case "zh-Hans":
-        return `保留到本次合并的指引已停用：${text}`;
+        return `保留到本任务完成的指引已停用：${text}`;
       case "zh-Hant":
-        return `保留到本次合併的指引已停用：${text}`;
+        return `保留到本任務完成的指引已停用：${text}`;
       case "en-XA":
-        return `[Ţĥé ðîŕéçţîöñ ķéþţ ûñţîļ ţĥîš ɱéŕĝé îš ŕéţîŕéð: ${text} ~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥé ðîŕéçţîöñ ķéþţ ûñţîļ ţĥîš ţášķ ŵáš ðöñé îš ŕéţîŕéð: ${text} ~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮The direction kept until this merge is retired: ‬${text}`;
+        return `‮The direction kept until this task was done is retired: ‬${text}`;
     }
-    return `The direction kept until this merge is retired: ${text}`;
+    return `The direction kept until this task was done is retired: ${text}`;
   }
   function feedDiscarded() {
     switch (currentLanguage()) {
@@ -198475,7 +198475,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedDeliveryInPlace,
     feedDeliveryLocal,
     feedDeliveryPull,
-    feedDirectionRetiredAtMerge,
+    feedDirectionRetiredAtClose,
     feedDiscarded,
     feedDiskFilling,
     feedDiskLow,
@@ -204112,7 +204112,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedDeliveryInPlace": [],
     "feedDeliveryLocal": [],
     "feedDeliveryPull": [],
-    "feedDirectionRetiredAtMerge": ["text"],
+    "feedDirectionRetiredAtClose": ["text"],
     "feedDiscarded": [],
     "feedDiskFilling": ["computer"],
     "feedDiskLow": ["computer"],
@@ -211990,7 +211990,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     updatedAt: number(),
     /** Where the captain's words for the current revision were heard; absent when they were not. */
     heard: knowledgeDirectionHeardSchema.optional(),
-    /** The task whose merge retires the direction; absent when nothing but a change retires it. */
+    /** The task whose finish retires the direction; absent when nothing but a change retires it. */
     until: knowledgeDirectionUntilSchema.optional()
   });
   const knowledgeDirectionsArgsSchema = knowledgeConceptsArgsSchema;

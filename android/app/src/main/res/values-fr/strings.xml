@@ -2056,7 +2056,7 @@
     <string name="feedDeliveryInPlace">construit sur place</string>
     <string name="feedDeliveryLocal">fusion locale</string>
     <string name="feedDeliveryPull">demande de tirage</string>
-    <string name="feedDirectionRetiredAtMerge">La consigne qui valait jusqu’à cette fusion est retirée : %1$s</string>
+    <string name="feedDirectionRetiredAtClose">La consigne qui valait jusqu’à la fin de cette tâche est retirée : %1$s</string>
     <string name="feedDiscarded">Abandonnée</string>
     <string name="feedDiskFilling">Le disque se remplit · %1$s</string>
     <string name="feedDiskLow">Peu d’espace disque · %1$s</string>

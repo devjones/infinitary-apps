@@ -6,6 +6,7 @@ import { z } from "zod";
 import { FIRSTMATE_CARD_PREFIX } from "../orchestrator/cardEmit";
 import { escapeCardText } from "../orchestrator/cardText";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
+import { shipsNothing } from "../orchestrator/directionsUntilTask";
 import { STABLE_CARD_ID_MAX } from "../pi/cardTool";
 import type { EmittedCardInput } from "../session/tools";
 import type { CardStore } from "../storage/cardStore";
@@ -214,7 +215,7 @@ export class CorrectionCases {
       throw new Error(`No task ${request.untilTask}: untilTask names an open task by its key.`);
     if (untilTask && untilTask.status !== "open" && untilTask.status !== "active")
       throw new Error(
-        `${untilTask.key} is closed: untilTask names an open task whose merge retires the direction.`,
+        `${untilTask.key} is closed: untilTask names an open task whose finish retires the direction.`,
       );
     const cardId =
       input.offer?.cardId ??
@@ -258,7 +259,7 @@ export class CorrectionCases {
           : "") +
         `<blockquote style="white-space:pre-wrap">${escapeCardText(offer.text)}</blockquote>` +
         (untilTask
-          ? `<p>It applies now and is kept until <a href="#" data-inf-task="${escapeCardText(untilTask.key)}">${escapeCardText(untilTask.key)}</a> merges, when the app retires it.</p>`
+          ? `<p>It applies now and is kept until <a href="#" data-inf-task="${escapeCardText(untilTask.key)}">${escapeCardText(untilTask.key)}</a> ${shipsNothing(untilTask) ? `is done (${escapeCardText(untilTask.title)})` : "merges"}, when the app retires it.</p>`
           : "") +
         "<p>Reply to change the wording before keeping it.</p>" +
         `<details><summary>Your correction</summary><p>${escapeCardText(quote)}</p></details>`,
@@ -298,7 +299,7 @@ export class CorrectionCases {
         scope: offer.projectId,
         expectedRevision: offer.expectedRevision,
         // i18n-exempt: tool answer served to the first mate, never shown to a person
-        ...(offer.until ? { until: `${offer.until.key} merges` } : {}),
+        ...(offer.until ? { until: `${offer.until.key} is done` } : {}),
       },
     };
   }

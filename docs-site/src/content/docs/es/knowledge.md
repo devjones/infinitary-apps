@@ -3,7 +3,7 @@ source:
   start:
     "660e0826e0708ebf"
   "#give-a-standing-direction":
-    "eb370c889d969f09"
+    "acb3a683db2a65b6"
   "#who-follows-a-direction":
     "452ad73bf8c2e39a"
   "#see-change-or-retire-a-direction":
@@ -39,10 +39,9 @@ Por ejemplo, «de ahora en adelante, pregúntame antes de fusionar cualquier cos
 Tu primer oficial decide cuándo tus palabras deben perdurar, y las guarda como una directriz.
 También puede guardar una a partir de una elección que haces en una tarjeta, cuando esa elección debe valer para el trabajo posterior.
 
-Cuando quieres que se siga una regla ya mientras una tarea la incorpora a la app, tu primer oficial puede guardarla hasta que esa tarea se fusione.
-Entonces la app retira la directriz y lo indica en esa tarea.
-Si la tarea se cierra sin fusionarse, la directriz se mantiene, y tu primer oficial te pregunta si quieres conservarla.
-
+Cuando quieres que se siga una regla ya mientras una tarea la incorpora a la app, tu primer oficial puede guardarla hasta que ese trabajo se entregue: cuando la tarea se fusione o, si el cambio te llega en una versión, cuando una versión lo contenga.
+Entonces la app retira la directriz y lo indica en la tarea.
+Si el trabajo se cierra sin entregarse, la directriz se mantiene, y tu primer oficial te pregunta si quieres conservarla.
 Una directriz es para una de estas opciones, que dice quién la lee:
 
 - **En todas partes**: la lee tu primer oficial, y también cada tripulante en cada proyecto, incluidos los proyectos que añadas más adelante.

@@ -156,16 +156,19 @@ When the same wording is kept as a direction for several projects, the first mat
 A revise may move a direction to another scope with the `direction` line's `scope`, keeping its id and history; widening one to Everywhere needs the captain's own words or click cited with `from`, and the host refuses one without, saving nothing (`StandingDirections.change`).
 No host parser, trigger store or polling schedule decides these judgments.
 
-### Kept until a build merges
+### Kept until a task is done
 
-A rule the captain wants applied now, while the task that builds it into the product has yet to merge, is kept as a direction naming that task: the `direction` line's `until` takes the open task's key, and the direction applies at once (the Dec 9 session audit's finding 1, which the captain started).
-The host resolves the key before saving and refuses an unknown or closed task, saving nothing (`resolveDirectionUntil`, `src/core/orchestrator/directionsUntilMerge.ts`); each revision keeps the task it names in `direction_until`, a revise without `until` keeps the current one, and `until: null` clears it.
-When that task closes merged or landed, the host retires the direction, with the reason in its history, and writes a line on the task's timeline saying so (`DirectionsUntilMerge`); it reads only the task's close reason, a typed fact it holds, and parses no wording.
-When the task closes any other way, the direction still stands, and the first mate is woken once (`direction-until-unmerged`) to move it to a task now carrying the build or to ask the captain whether to keep it for good or retire it.
+A rule the captain wants applied now, while the work that makes it permanent has yet to reach them, is kept as a direction naming a task: the `direction` line's `until` takes the open task's key, and the direction applies at once (the Dec 9 session audit's finding 1, which the captain started).
+The host resolves the key before saving and refuses an unknown or closed task, saving nothing (`resolveDirectionUntil`, `src/core/orchestrator/directionsUntilTask.ts`); each revision keeps the task it names in `direction_until`, a revise without `until` keeps the current one, and `until: null` clears it.
+The named task carries every wait a task can hold, so the direction waits for whatever that task waits for (the captain's reply on this change: a direction's retire "can wait for anything a task waits").
+A task that ships a change meets it by closing merged or landed.
+A task that ships nothing by design - side-effect work or work assigned to the first mate (`shipsNothing`) - meets it by closing done after its own waits, unless the close cancelled, discarded, failed or superseded it: such a task waiting on the build with the tag moment retires the direction once a release holds the build ("A side-effect task" in `docs/task-graph.md`), and one holding on an outside event retires it when the event comes.
+When the named task meets it (`untilMet`), the host retires the direction, with the reason in its history, and writes a line on the task's timeline saying so (`DirectionsUntilTask`); it reads only the task's shape, status and close reason, typed facts it holds, and parses no wording.
+When the task closes any other way, the direction still stands, and the first mate is woken once (`direction-until-unmet`) to move it to a task now carrying the same work or wait, or to ask the captain whether to keep it for good or retire it.
 A close while the app was not running, or while Knowledge could not be read, is settled at the next start.
-A correction offer can carry the same task (`correction_case` `offer` with `untilTask`): its card says the rule applies now and is kept until that task merges, and `recover` confirms only a save naming that task.
-The flagged-correction wake tells the first mate to offer a rule this way when the captain wants it now and also asked for its build, instead of setting it aside as a product request.
-Served directions name the task as `"until": "<key> merges"`, with one line saying what that means when any direction carries one.
+A correction offer can carry the same task (`correction_case` `offer` with `untilTask`): its card says the rule applies now and is kept until that task merges, or, for a task that ships nothing, until it is done with its title beside it; `recover` confirms only a save naming that task.
+The flagged-correction wake tells the first mate to offer a rule this way when the captain wants it now and also asked for work that makes it permanent: naming the build when its merge is when its effect reaches the captain, and otherwise first filing a side-effect task assigned to the first mate that waits on the build with the tag moment or an outside event, dropped again if the captain declines.
+Served directions name the task as `"until": "<key> is done"`, with one line saying what done means when any direction carries one.
 
 ### Heard from the captain
 

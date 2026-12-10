@@ -1,13 +1,36 @@
 import { said, saidLine } from "@shared/i18n/said";
 import type { KnowledgeDirectionChange } from "@shared/knowledge";
+import { assignedToFirstmate } from "@shared/routingPolicy";
 import type { StandingDirections } from "../knowledge/directions";
 import type { TaskRecord } from "../storage/taskRecordTypes";
 import { closedIn } from "../tasks/taskCloses";
 import type { TaskService } from "../tasks/taskService";
 import type { TypedWake } from "./wakes";
 
-/** The closes that ship a task's change: only these retire a direction kept until it merges. */
+/** The closes that ship a change: a build's only way to meet a direction's until. */
 const MERGING_CLOSES = new Set(["merged", "landed"]);
+
+/** The done closes that finish nothing: work stopped, refused or carried on elsewhere. */
+const UNFINISHED_CLOSES = new Set(["cancelled", "discarded", "failed", "superseded"]);
+
+/**
+ * Whether a closed task met a direction's until. A task that ships a change
+ * meets it only by merging. A task that ships nothing by design - side-effect
+ * work or work assigned to the first mate, such as one waiting for a tag that
+ * holds a build's merge or for an outside event - meets it by closing done,
+ * unless that close stopped or replaced it.
+ */
+export function untilMet(task: TaskRecord): boolean {
+  const reason = task.closedReason ?? "";
+  if (MERGING_CLOSES.has(reason)) return true;
+  if (!shipsNothing(task)) return false;
+  return task.status === "done" && !UNFINISHED_CLOSES.has(reason);
+}
+
+/** Work that ships no change of its own: its done close is what a direction waits for. */
+export function shipsNothing(task: Pick<TaskRecord, "shape">): boolean {
+  return Boolean(task.shape?.side_effect) || assignedToFirstmate(task);
+}
 
 /**
  * A direction change's `until`, resolved to the open task it names, as
@@ -28,23 +51,25 @@ export function resolveDirectionUntil(
   if (task.status !== "open" && task.status !== "active")
     // i18n-exempt: a refusal served to the first mate, never shown to a person
     throw new Error(
-      `${task.key} is closed (${task.closedReason ?? task.status}): until names an open task whose merge retires the direction. Nothing was saved.`,
+      `${task.key} is closed (${task.closedReason ?? task.status}): until names an open task whose finish retires the direction. Nothing was saved.`,
     );
   return { ...change, until: { task: task.id, key: task.key } };
 }
 
 /**
- * Directions kept until a task merges (docs/knowledge.md, "Kept until a
- * build merges"): when the named task closes merged or landed, the host
- * retires the direction and says so on that task's timeline; when it closes
- * any other way, the direction stands and the first mate is told once to
- * ask the captain. It reads only typed facts it holds - the task's close
- * reason and the direction's named task - and judges no wording.
+ * Directions kept until a task is done (docs/knowledge.md, "Kept until a
+ * task is done"): when the named task closes having met it (`untilMet`), the
+ * host retires the direction and says so on that task's timeline; when it
+ * closes any other way, the direction stands and the first mate is told once
+ * to ask the captain. The named task carries every wait a task can hold - a
+ * build's merge, a tag that holds it, an outside event - so the direction
+ * waits for whatever that task waits for. It reads only typed facts it holds
+ * - the task's shape, status and close reason - and judges no wording.
  */
-export class DirectionsUntilMerge {
+export class DirectionsUntilTask {
   constructor(
     private readonly options: {
-      directions: Pick<StandingDirections, "untilMerge" | "change">;
+      directions: Pick<StandingDirections, "untilTask" | "change">;
       tasks: Pick<TaskService, "get" | "note">;
       notify: (wake: TypedWake) => void;
     },
@@ -56,21 +81,21 @@ export class DirectionsUntilMerge {
    * each committed close.
    */
   settle(): void {
-    for (const direction of this.options.directions.untilMerge()) {
+    for (const direction of this.options.directions.untilTask()) {
       const task = this.options.tasks.get(direction.until.taskId);
       if (!task || task.status === "open" || task.status === "active") continue;
-      if (MERGING_CLOSES.has(task.closedReason ?? "")) this.retire(direction, task);
+      if (untilMet(task)) this.retire(direction, task);
       else
         this.options.notify({
           facts: {
-            kind: "direction-until-unmerged",
+            kind: "direction-until-unmet",
             id: `d:${direction.id}`,
             revision: direction.revision,
             text: direction.text,
             taskKey: task.key,
             closed: task.closedReason ?? task.status,
           },
-          once: `direction-until-unmerged:${direction.id}:${direction.revision}`,
+          once: `direction-until-unmet:${direction.id}:${direction.revision}`,
         });
     }
   }
@@ -87,7 +112,7 @@ export class DirectionsUntilMerge {
   }
 
   private retire(
-    direction: ReturnType<StandingDirections["untilMerge"]>[number],
+    direction: ReturnType<StandingDirections["untilTask"]>[number],
     task: TaskRecord,
   ): void {
     try {
@@ -96,14 +121,14 @@ export class DirectionsUntilMerge {
         id: direction.id,
         expectedRevision: direction.revision,
         // i18n-exempt: the reason the direction's history keeps, read by the first mate
-        reason: `${task.key} merged, which this direction was kept until.`,
+        reason: `${task.key} ${MERGING_CLOSES.has(task.closedReason ?? "") ? "merged" : "is done"}, which this direction was kept until.`,
       });
     } catch (caught) {
       // A newer revision or unreadable Knowledge: the next settle reads it again.
-      console.warn("[directions] could not retire a direction at its task's merge:", caught);
+      console.warn("[directions] could not retire a direction at its task's close:", caught);
       return;
     }
-    const line = saidLine(said("feedDirectionRetiredAtMerge", { text: direction.text }));
+    const line = saidLine(said("feedDirectionRetiredAtClose", { text: direction.text }));
     this.options.tasks.note(task.id, line.text, {
       actor: "host",
       news: true,

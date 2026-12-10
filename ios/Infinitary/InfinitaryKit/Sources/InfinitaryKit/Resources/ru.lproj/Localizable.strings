@@ -1719,7 +1719,7 @@
 "feedDeliveryInPlace" = "собрано прямо в папке";
 "feedDeliveryLocal" = "слито локально";
 "feedDeliveryPull" = "пул-реквест";
-"feedDirectionRetiredAtMerge" = "Указание, действовавшее до этого слияния, снято: %1$@";
+"feedDirectionRetiredAtClose" = "Указание, действовавшее до завершения этой задачи, снято: %1$@";
 "feedDiscarded" = "Отброшена";
 "feedDiskFilling" = "Диск заполняется · %1$@";
 "feedDiskLow" = "Мало места на диске · %1$@";

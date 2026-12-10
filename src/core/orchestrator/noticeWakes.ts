@@ -51,10 +51,10 @@ export type NoticeFacts =
   | { kind: "kept-project-direction"; id: string; revision: number; text: string }
   | {
       /**
-       * A direction kept until a task merges, whose task closed without
-       * merging, so it still stands (`DirectionsUntilMerge`).
+       * A direction kept until a task is done, whose task closed without
+       * meeting it, so it still stands (`DirectionsUntilTask`).
        */
-      kind: "direction-until-unmerged";
+      kind: "direction-until-unmet";
       id: string;
       revision: number;
       text: string;
@@ -813,8 +813,8 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
   "kept-project-direction": (facts) =>
     `The captain kept this instruction for your project (${facts.id}, revision ${facts.revision}). Apply it where it concerns your current work; it grants no new permission.\n${facts.text}`,
   "directions-to-confirm": renderDirectionsToConfirm,
-  "direction-until-unmerged": (facts) =>
-    `[fm-op] Standing direction ${facts.id} (revision ${facts.revision}) was kept until ${facts.taskKey} merges, and ${facts.taskKey} closed without merging (${facts.closed}). The direction still stands. If another open task now carries the same build, revise ${facts.id} with until naming that task. Otherwise ask the captain on one card whether to keep it as a lasting direction (revise it with until null) or retire it. Its wording: ${facts.text}`,
+  "direction-until-unmet": (facts) =>
+    `[fm-op] Standing direction ${facts.id} (revision ${facts.revision}) was kept until ${facts.taskKey} is done, and ${facts.taskKey} closed without finishing (${facts.closed}). The direction still stands. If another open task now carries the same work or wait, revise ${facts.id} with until naming that task. Otherwise ask the captain on one card whether to keep it as a lasting direction (revise it with until null) or retire it. Its wording: ${facts.text}`,
   "correction-input": (facts) =>
     `A new captain input is queued for a closed question: ${facts.source.key}.`,
   "correction-review": (facts) =>
@@ -827,7 +827,7 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
           : [
               `A decision model flagged one possible lasting correction. Source: ${facts.source.key}; input: ${facts.inputId}.`,
               "Only this flagged case needs consideration; the flag is not permission to save or start work. The original author handles the current correction normally.",
-              "Use correction_case inspect with inputId to read the source-time text. Check its meaning, intended project, existing directions and earlier offers. A current product request alone need not become a direction. When the captain wants the rule applied now and also asked for a build that makes it permanent, offer it with untilTask naming that build's open task: the app retires it when that task merges.",
+              "Use correction_case inspect with inputId to read the source-time text. Check its meaning, intended project, existing directions and earlier offers. A current product request alone need not become a direction. When the captain wants the rule applied now and also asked for work that makes it permanent, offer it with untilTask: the app retires it once that task is done. Name the build itself only when its merge is when its effect reaches the captain. When that is a release or another event, first file create_task side_effect true, doer firstmate, blocked_by the build, with moment tag and the product's moment_tag or an update_task hold on_event, its goal to close done; name that task, and drop it if the captain declines.",
               "If useful for later work, use correction_case offer with the exact proposed text and intended project. Preserve all conditions and numbers, including bounded rules; always and repetition are not required. Otherwise use correction_case ignore. Never silently edit project instruction files.",
               "Keep the offer separate from the original task's approval and merge. Reuse an unresolved offer. A declined offer stays declined without new evidence. Projectless work needs an identified project, never an invented one.",
               "After Keep, use the existing app_change direction writer with the offered stable identifier, exact wording, scope, until when offered, and from set to the offer's cardId so the revision is heard from the captain. Read before retrying an uncertain write; never overwrite a newer revision. Keep failures pending, and do not say kept before verified readback.",

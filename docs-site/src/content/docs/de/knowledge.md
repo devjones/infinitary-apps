@@ -3,7 +3,7 @@ source:
   start:
     "660e0826e0708ebf"
   "#give-a-standing-direction":
-    "eb370c889d969f09"
+    "acb3a683db2a65b6"
   "#who-follows-a-direction":
     "452ad73bf8c2e39a"
   "#see-change-or-retire-a-direction":
@@ -39,10 +39,9 @@ Zum Beispiel: „Frag mich ab jetzt, bevor du etwas in Website zusammenführst�
 Dein erster Offizier entscheidet, wann deine Worte auf Dauer gemeint sind, und hält sie als Vorgabe fest.
 Er kann auch aus einer Wahl, die du auf einer Karte triffst, eine Vorgabe machen, wenn diese Wahl für spätere Arbeit gelten soll.
 
-Willst du eine Regel ab sofort befolgt haben, während eine Aufgabe sie in die App einbaut, kann dein erster Offizier sie halten, bis diese Aufgabe zusammengeführt ist.
-Dann beendet die App die Vorgabe und vermerkt das bei dieser Aufgabe.
-Wird die Aufgabe ohne Zusammenführen geschlossen, bleibt die Vorgabe, und dein erster Offizier fragt, ob du sie behalten willst.
-
+Willst du eine Regel ab sofort befolgt haben, während eine Aufgabe sie in die App einbaut, kann dein erster Offizier sie halten, bis diese Arbeit ausgeliefert ist: wenn die Aufgabe zusammengeführt ist oder, wenn die Änderung dich erst mit einer Version erreicht, sobald eine Version sie enthält.
+Dann beendet die App die Vorgabe und vermerkt das bei der Aufgabe.
+Wird die Arbeit ohne Auslieferung geschlossen, bleibt die Vorgabe, und dein erster Offizier fragt, ob du sie behalten willst.
 Eine Vorgabe gilt für eines davon, und das bestimmt, wer sie liest:
 
 - **Überall**: Dein erster Offizier liest sie, und ebenso jedes Crewmitglied in jedem Projekt, auch in Projekten, die du später hinzufügst.

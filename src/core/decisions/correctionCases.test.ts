@@ -1,3 +1,4 @@
+import type { WorkShape } from "@shared/routingPolicy";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   fakeCrewmate,
@@ -177,15 +178,21 @@ describe("independent correction offers", () => {
   });
 
   // The Dec 9 session audit's finding 1, which the captain started: a rule
-  // the captain wants now while its build is pending is offered until that
-  // build merges, and kept only as the offer names it.
-  async function offeredUntilBuild() {
+  // the captain wants now while its build is pending is offered until a task
+  // is done - the build's merge, or, as the captain's reply on the change
+  // asked ("it needs to be released right?"), a waiting task assigned to the
+  // first mate - and kept only as the offer names it.
+  async function offeredUntilBuild(
+    shape?: WorkShape,
+    title = "Keep the proposed scope unchanged in review",
+  ) {
     const h = await fixture();
     const build = seedTask(h.tasks, {
       id: "build-the-rule",
-      title: "Keep the proposed scope unchanged in review",
+      title,
       status: "running",
       repoId: h.projects[0]?.id,
+      ...(shape ? { shape } : {}),
     });
     const offered = await h.cases.handle({
       op: "offer",
@@ -212,10 +219,21 @@ describe("independent correction offers", () => {
 
   it("offers a rule until its build merges, naming the build on the card", async () => {
     const { h, build, offered, offer } = await offeredUntilBuild();
-    expect(offered).toMatchObject({ direction: { until: `${build.key} merges` } });
+    expect(offered).toMatchObject({ direction: { until: `${build.key} is done` } });
     expect(offer.until).toEqual({ taskId: build.id, key: build.key });
     expect(h.cardStore.get(offer.cardId)?.body).toContain(
       `is kept until <a href="#" data-inf-task="${build.key}">${build.key}</a> merges, when the app retires it.`,
+    );
+  });
+
+  it("offers a rule until a release, naming the waiting task and what it waits for on the card", async () => {
+    const { h, build } = await offeredUntilBuild(
+      { side_effect: true, side_effect_moment: "tag", doer: "firstmate" },
+      "Wait for a release holding the scope rule",
+    );
+    const offer = h.consumer.input(h.inputId)?.offer;
+    expect(h.cardStore.get(offer?.cardId ?? "")?.body).toContain(
+      `is kept until <a href="#" data-inf-task="${build.key}">${build.key}</a> is done (Wait for a release holding the scope rule), when the app retires it.`,
     );
   });
 

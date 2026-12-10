@@ -90,7 +90,7 @@
   "feedDeliveryInPlace": "собрано прямо в папке",
   "feedDeliveryLocal": "слито локально",
   "feedDeliveryPull": "пул-реквест",
-  "feedDirectionRetiredAtMerge": "Указание, действовавшее до этого слияния, снято: {text}",
+  "feedDirectionRetiredAtClose": "Указание, действовавшее до завершения этой задачи, снято: {text}",
   "feedDiscarded": "Отброшена",
   "feedDiskFilling": "Диск заполняется · {computer}",
   "feedDiskLow": "Мало места на диске · {computer}",

@@ -1785,7 +1785,7 @@ feedDeliveryBatched
 feedDeliveryInPlace		
 feedDeliveryLocal		
 feedDeliveryPull		
-feedDirectionRetiredAtMerge	text	
+feedDirectionRetiredAtClose	text	
 feedDiscarded		
 feedDiskFilling	computer	
 feedDiskLow	computer	

@@ -249,8 +249,8 @@ export type KnowledgeDirectionHeard = z.infer<typeof knowledgeDirectionHeardSche
 
 /** Directions are instructions or advice, never ordinary findings or permissions. */
 /**
- * The task whose merge retires a direction (`DirectionsUntilMerge`,
- * src/core/orchestrator/directionsUntilMerge.ts): its id, and the key the
+ * The task whose finish retires a direction (`DirectionsUntilTask`,
+ * src/core/orchestrator/directionsUntilTask.ts): its id, and the key the
  * first mate and crew read.
  */
 export const knowledgeDirectionUntilSchema = z.object({
@@ -270,7 +270,7 @@ export const knowledgeDirectionRowSchema = z.object({
   updatedAt: z.number(),
   /** Where the captain's words for the current revision were heard; absent when they were not. */
   heard: knowledgeDirectionHeardSchema.optional(),
-  /** The task whose merge retires the direction; absent when nothing but a change retires it. */
+  /** The task whose finish retires the direction; absent when nothing but a change retires it. */
   until: knowledgeDirectionUntilSchema.optional(),
 });
 export type KnowledgeDirectionRow = z.infer<typeof knowledgeDirectionRowSchema>;
@@ -335,7 +335,7 @@ const directionChangeTextSchema = z.string().min(1).max(4000);
 const directionChangeReasonSchema = z.string().min(1).max(400);
 const directionChangeRevisionSchema = z.number().int().positive().optional();
 /**
- * The task whose merge retires the direction, by key or id: the dispatcher
+ * The task whose finish retires the direction, by key or id: the dispatcher
  * resolves it to an open task before the change runs, and refuses any
  * other. A revise without it keeps the current one; null clears it.
  */

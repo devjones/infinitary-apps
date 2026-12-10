@@ -407,11 +407,11 @@ export class StandingDirections {
   }
 
   /**
-   * The current directions that name a task whose merge retires them, in
+   * The current directions that name a task whose finish retires them, in
    * every scope, for the owner that watches those tasks
-   * (`DirectionsUntilMerge`). Unreadable Knowledge names none.
+   * (`DirectionsUntilTask`). Unreadable Knowledge names none.
    */
-  untilMerge(): (KnowledgeDirectionRow & { until: KnowledgeDirectionUntil })[] {
+  untilTask(): (KnowledgeDirectionRow & { until: KnowledgeDirectionUntil })[] {
     const rows = this.handle.browsing((store) =>
       (store?.directions() ?? []).filter(
         (row) => !row.retired && row.until && this.known(row.scope),
@@ -453,7 +453,7 @@ export function renderDirections(rows: readonly KnowledgeDirectionRow[]): string
     ...(rows.some((row) => row.until)
       ? [
           // i18n-exempt: served to the first mate and crew, which stays English
-          "One with until applies now and stands until that task merges, when the app retires it; if the task closes unmerged, the direction stands.",
+          "One with until applies now and stands until that task is done, when the app retires it: a change task by merging, a side-effect task or one assigned to you by closing done after its own waits, such as a tag holding a build or an outside event. If it closes any other way, the direction stands.",
         ]
       : []),
     ...rows.map((row) =>
@@ -466,7 +466,7 @@ export function renderDirections(rows: readonly KnowledgeDirectionRow[]): string
         revision: row.revision,
         heard: row.heard ? servedHeard(row.heard) : false,
         // i18n-exempt: served to the first mate and crew, which stays English
-        ...(row.until ? { until: `${row.until.key} merges` } : {}),
+        ...(row.until ? { until: `${row.until.key} is done` } : {}),
         text: row.text,
       }),
     ),
