@@ -56,7 +56,11 @@ export type AgyStep =
   | { tool: { name: string; args: unknown } }
   | { shell: { command: string; output: string } }
   /** A permission question; with a tool, the one the program names, as its default agent's shell. */
-  | { permission: true | { name: string; kind: string } }
+  | {
+      permission:
+        | true
+        | { name: string; kind: string; rawInput?: Record<string, unknown> };
+    }
   | { wait: "cancel" }
   /** Waits for a steer: a prompt sent while this turn runs. */
   | { wait: "steer" }
