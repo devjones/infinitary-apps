@@ -1,4 +1,5 @@
 import { type AssistantMessage, isContextOverflow } from "@earendil-works/pi-ai";
+import { isCustomApiProvider } from "@shared/customApi";
 import { outputCapErrorMessage } from "../session/bounds";
 import { measuredCounts, type ObservedRequest, usageFromMessage } from "./piEvents";
 import { rememberReportedCounts, reportedCountsOf } from "./usagePresence";
@@ -100,6 +101,7 @@ export function cutShortTurn(event: unknown, requests: readonly ObservedRequest[
     stopReason?: unknown;
     timestamp?: unknown;
     content?: unknown;
+    provider?: unknown;
     usage?: { output?: unknown };
   };
   if (message.stopReason !== "length") return event;
@@ -114,6 +116,8 @@ export function cutShortTurn(event: unknown, requests: readonly ObservedRequest[
   } else {
     // `failToolCallsFromTruncatedMessage` answers each call with an error the model reads next.
     if (Array.isArray(message.content) && message.content.some(isToolCall)) return event;
+    // A custom connection's full-length reply is kept (`readCustomApiWithPi`, INF-202).
+    if (typeof message.provider === "string" && isCustomApiProvider(message.provider)) return event;
     const output = message.usage?.output;
     const allowance = request?.maxTokens ?? (typeof output === "number" ? output : 0);
     rewritten = {
