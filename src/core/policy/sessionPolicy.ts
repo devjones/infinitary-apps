@@ -1,4 +1,10 @@
-import { APPROVAL_MODES, type CrewApproval, crewApproval, FULL_ACCESS } from "@shared/approvalMode";
+import {
+  APPROVAL_MODES,
+  allowedApprovalModes,
+  type CrewApproval,
+  crewApproval,
+  FULL_ACCESS,
+} from "@shared/approvalMode";
 import { type EffectivePolicy, NO_POLICY, strictestPolicy } from "@shared/managedPolicy";
 import type { ServedRunbook } from "@shared/runbooks";
 
@@ -78,12 +84,13 @@ export class SessionPolicyRefusal extends Error {
 }
 
 /**
- * The refusal for a session whose model is not Claude's while its approval
- * is not Full access: only Claude's client enforces a mode itself
- * (docs/managed-policy.md, "Approval modes").
+ * The refusal for a session whose model is not Claude's while this
+ * computer's own policy keeps its crew outside Full access: only Claude's
+ * client enforces a mode itself (docs/managed-policy.md, "Approval modes").
+ * A stricter mode the home sent alone is the home's routing to hold.
  */
-export function approvalModelRefusal(backend: string, approval: CrewApproval): Error | undefined {
-  if (backend === "claude" || approval.mode === "full") return undefined;
+export function approvalModelRefusal(backend: string, own: EffectivePolicy): Error | undefined {
+  if (backend === "claude" || allowedApprovalModes(own).includes("full")) return undefined;
   return new Error(
     // i18n-exempt: served to the first mate, which words it for the captain.
     "This computer's administrator policy keeps its crew outside Full access, and only a Claude model works under that, so this crewmate opens here on a Claude model.",

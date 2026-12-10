@@ -570,7 +570,8 @@ export class SessionHost {
         // Every prompt carries the approval as it is now; none means Full
         // access with no review rules, as from a home before the change.
         held.approval = prompt.approval;
-        const refused = held.backend && approvalModelRefusal(held.backend, this.approvalOf(held));
+        const refused =
+          held.backend && approvalModelRefusal(held.backend, this.options.policy?.() ?? NO_POLICY);
         if (refused) throw refused;
         const leftOut = await heldAccountLeavesOut(this.options.accounts, held);
         answer = this.prompt(held, prompt.orderId, prompt.text, prompt.images, leftOut);
@@ -801,7 +802,7 @@ export class SessionHost {
         own,
       );
       if (shaped.refusal) throw new SessionPolicyRefusal(shaped.refusal);
-      const refused = approvalModelRefusal(spec.binding.backend, shaped.approval);
+      const refused = approvalModelRefusal(spec.binding.backend, own);
       if (refused) throw refused;
       const binding = await this.options.bind(spec.binding, spec.model);
       const factory = this.options.factories[binding.backend];
