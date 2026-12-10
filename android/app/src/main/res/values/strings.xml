@@ -584,6 +584,7 @@
     <string name="batchesPanelStateCombining">Combining the changes again on the newest main branch</string>
     <string name="batchesPanelStateOpening">Opening the batch\'s pull request</string>
     <string name="batchesPanelStateQueue">Passed its checks and waiting in your project\'s merge queue</string>
+    <string name="batchesPanelStateWaitsForWords">Checks passed; waiting since %2$s for %1$s’s crewmate to answer your newer words</string>
     <string name="batchesPanelStop">Stop</string>
     <string name="batchesPanelStopAsk">Stop batch #%1$s?</string>
     <string name="batchesPanelStopConfirm">Stop batch</string>
@@ -612,6 +613,7 @@
     <string name="batchesPanelWaitsFits">Fits for the next batch</string>
     <string name="batchesPanelWaitsFitsAfter">Fits for the next batch right behind %1$s</string>
     <string name="batchesPanelWaitsFix">Joins the held batch as its fix</string>
+    <string name="batchesPanelWaitsForWords">waits for %2$s %1$s</string>
     <string name="batchesPanelWaitsGap">Joins the next batch at %1$s</string>
     <string name="batchesPanelWaitsNow">Joins the next batch</string>
     <string name="batchesPanelWaitsPaused">Goes in the next batch once you start or resume new batches</string>
@@ -1959,6 +1961,7 @@
     <string name="feedBatchHeldUnanswered">%3$s: %1$s is held because %2$s did not confirm the merge and the pull request is still open there. Nothing was sent again: Try again sends a new merge.</string>
     <string name="feedBatchHeldUnansweredHost">%2$s: %1$s is held because the project\'s host did not confirm the merge and the pull request is still open there. Nothing was sent again: Try again sends a new merge.</string>
     <string name="feedBatchHeldUnnamed">%2$s: %1$s is held because its checks failed. Changes approved meanwhile wait for it.</string>
+    <string name="feedBatchLeftForWords">%2$s: %3$s left %1$s because its crewmate had not answered your newer words 30 minutes after the checks passed. The other changes go on without it, and %3$s goes back in line once its crewmate answers.</string>
     <string name="feedBatchMergeRunning">%3$s: %2$s took the merge of %1$s and still reads it as running, so nothing is sent again and changes approved meanwhile wait. Try again in Settings → Projects closes that pull request and combines the changes on a new one.</string>
     <string name="feedBatchMergeRunningHost">%2$s: the project\'s host took the merge of %1$s and still reads it as running, so nothing is sent again and changes approved meanwhile wait. Try again in Settings → Projects closes that pull request and combines the changes on a new one.</string>
     <plurals name="feedBatchMergedMany">
@@ -1974,6 +1977,7 @@
     <string name="feedBatchTrial">%2$s: %1$s runs its checks with its declared fix before the fix is approved. Once the fix is approved at this version and these checks pass, the batch merges as it is.</string>
     <string name="feedBatchTrialFailed">%3$s: %2$s stays held because %1$s failed with its declared fix. The fix\'s crewmate repairs it in a new version.</string>
     <string name="feedBatchTrialFailedUnnamed">%2$s: %1$s stays held because its checks failed with its declared fix. The fix\'s crewmate repairs it in a new version.</string>
+    <string name="feedBatchWaitsForWords">%2$s: %1$s passed its checks and waits for %3$s, whose crewmate has not yet answered your newer words. It merges once they answer, or goes on without %3$s after 30 minutes.</string>
     <string name="feedBranchPushed">Pushed the branch</string>
     <string name="feedBuildRowKept">Filed “%2$s” as %1$s for later.</string>
     <string name="feedBuildRowNotFiled">Did not file “%1$s”.</string>
@@ -2038,6 +2042,7 @@
     <string name="feedFirstMateSet">First mate · %1$s</string>
     <string name="feedFirstmateStepFiled">Filed for your first mate when %1$s merged, as its merge card listed</string>
     <string name="feedFirstmateStepFiledWhy">Filed for your first mate when %1$s merged, as its merge card listed: %2$s</string>
+    <string name="feedGuidanceKeepsPlace">Your merge of \"%1$s\" is kept, and its change keeps its place. It merges once its crewmate says your newer words leave the work you approved as it was.</string>
     <string name="feedHandedToFirstmate">Handed to your first mate, which does it with its own tools</string>
     <string name="feedMerged">Merged</string>
     <string name="feedMergesOnItsOwn">merges on its own</string>

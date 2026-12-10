@@ -563,6 +563,7 @@
     <string name="batchesPanelStateCombining">最新のメインブランチで変更をまとめ直しています</string>
     <string name="batchesPanelStateOpening">一括プルリクエストを作成しています</string>
     <string name="batchesPanelStateQueue">チェックに合格し、プロジェクトのマージキューで待機しています</string>
+    <string name="batchesPanelStateWaitsForWords">チェック合格。%2$s から %1$s の担当の乗組員があなたの新しい言葉に答えるのを待っています</string>
     <string name="batchesPanelStop">停止</string>
     <string name="batchesPanelStopAsk">一括プルリクエスト #%1$s を停止しますか？</string>
     <string name="batchesPanelStopConfirm">停止する</string>
@@ -588,6 +589,7 @@
     <string name="batchesPanelWaitsFits">次のバッチに適合します</string>
     <string name="batchesPanelWaitsFitsAfter">%1$s の直後で次のバッチに適合します</string>
     <string name="batchesPanelWaitsFix">保留中の一括プルリクエストに修正として入ります</string>
+    <string name="batchesPanelWaitsForWords">%2$s を待機中 %1$s</string>
     <string name="batchesPanelWaitsGap">%1$s に次の一括プルリクエストに入ります</string>
     <string name="batchesPanelWaitsNow">次の一括プルリクエストに入ります</string>
     <string name="batchesPanelWaitsPaused">新しい一括プルリクエストを開始または再開すると、次の一括プルリクエストに入ります</string>
@@ -1892,6 +1894,7 @@
     <string name="feedBatchHeldUnanswered">%3$s：%2$s がマージを確認せず、プルリクエストはそこでまだ開いているため、%1$s は保留中です。何も再送信していません。再試行すると新しいマージを送ります。</string>
     <string name="feedBatchHeldUnansweredHost">%2$s：プロジェクトのホストがマージを確認せず、プルリクエストはそこでまだ開いているため、%1$s は保留中です。何も再送信していません。再試行すると新しいマージを送ります。</string>
     <string name="feedBatchHeldUnnamed">%2$s：チェックが失敗したため、%1$s は保留中です。その間に承認された変更は、これを待ちます。</string>
+    <string name="feedBatchLeftForWords">%2$s：チェックの合格から 30 分たっても担当の乗組員があなたの新しい言葉に答えなかったため、%3$s は %1$s から外れました。ほかの変更はそのまま進み、%3$s は担当の乗組員が答えると順番待ちに戻ります。</string>
     <string name="feedBatchMergeRunning">%3$s：%2$s が %1$s のマージを受け付け、まだ実行中と表示しているため、何も再送信せず、その間に承認された変更は待ちます。「設定 → プロジェクト」で再試行すると、そのプルリクエストを閉じて、変更を新しいプルリクエストにまとめます。</string>
     <string name="feedBatchMergeRunningHost">%2$s：プロジェクトのホストが %1$s のマージを受け付け、まだ実行中と表示しているため、何も再送信せず、その間に承認された変更は待ちます。「設定 → プロジェクト」で再試行すると、そのプルリクエストを閉じて、変更を新しいプルリクエストにまとめます。</string>
     <plurals name="feedBatchMergedMany">
@@ -1906,6 +1909,7 @@
     <string name="feedBatchTrial">%2$s：%1$s は、宣言された修正が承認される前に、その修正を含めてチェックを実行しています。修正がこのバージョンで承認され、これらのチェックが通れば、バッチはそのままマージされます。</string>
     <string name="feedBatchTrialFailed">%3$s：宣言された修正を含めて次のチェックが失敗したため、%2$s は保留のままです：%1$s。修正の乗組員が新しいバージョンで直します。</string>
     <string name="feedBatchTrialFailedUnnamed">%2$s：宣言された修正を含めてチェックが失敗したため、%1$s は保留のままです。修正の乗組員が新しいバージョンで直します。</string>
+    <string name="feedBatchWaitsForWords">%2$s：%1$s はチェックに合格し、%3$s を待っています。その担当の乗組員はまだあなたの新しい言葉に答えていません。答えがあればマージされ、30 分たつと %3$s を外して進みます。</string>
     <string name="feedBranchPushed">ブランチをプッシュしました</string>
     <string name="feedBuildRowKept">「%2$s」を %1$s として後で行うために登録しました。</string>
     <string name="feedBuildRowNotFiled">「%1$s」は登録しませんでした。</string>
@@ -1969,6 +1973,7 @@
     <string name="feedFirstMateSet">一等航海士 · %1$s</string>
     <string name="feedFirstmateStepFiled">%1$s のマージ時に、マージカードの記載どおり一等航海士の作業として登録</string>
     <string name="feedFirstmateStepFiledWhy">%1$s のマージ時に、マージカードの記載どおり一等航海士の作業として登録: %2$s</string>
+    <string name="feedGuidanceKeepsPlace">「%1$s」のマージは保たれ、その変更は順番を失いません。担当の乗組員があなたの新しい言葉で承認済みの作業は変わらないと答えると、マージされます。</string>
     <string name="feedHandedToFirstmate">一等航海士に渡しました。一等航海士が自分のツールで行います</string>
     <string name="feedMerged">マージ済み</string>
     <string name="feedMergesOnItsOwn">自動でマージ</string>

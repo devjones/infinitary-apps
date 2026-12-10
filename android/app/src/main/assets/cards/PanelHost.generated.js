@@ -61382,6 +61382,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${project}: ${label} is held because its checks failed. Changes approved meanwhile wait for it.`;
   }
+  function feedBatchLeftForWords(input2) {
+    const label = input2.label;
+    const project = input2.project;
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${project}: خرج ${task} من الدفعة ${label} لأن فرد طاقمه لم يُجب عن كلماتك الأحدث بعد 30 دقيقة من نجاح الفحوصات. تمضي التغييرات الأخرى من دونه، ويعود ${task} إلى الصف حالما يُجيب فرد طاقمه.`;
+      case "de":
+        return `${project}: ${task} hat ${label} verlassen, weil sein Crewmitglied deine neueren Worte 30 Minuten nach den bestandenen Überprüfungen noch nicht beantwortet hatte. Die anderen Änderungen gehen ohne es weiter, und ${task} kommt wieder in die Reihe, sobald sein Crewmitglied antwortet.`;
+      case "es":
+        return `${project}: ${task} salió de ${label} porque su tripulante no había respondido a tus palabras más recientes 30 minutos después de superar las comprobaciones. Los demás cambios siguen sin él, y ${task} vuelve a la fila en cuanto su tripulante responda.`;
+      case "fr":
+        return `${project} : ${task} a quitté ${label}, car son équipier n’avait pas répondu à tes nouveaux mots 30 minutes après la réussite des vérifications. Les autres modifications continuent sans elle, et ${task} reprend sa place dans la file dès que son équipier répond.`;
+      case "ja":
+        return `${project}：チェックの合格から 30 分たっても担当の乗組員があなたの新しい言葉に答えなかったため、${task} は ${label} から外れました。ほかの変更はそのまま進み、${task} は担当の乗組員が答えると順番待ちに戻ります。`;
+      case "ko":
+        return `${project}: 검사를 통과하고 30분이 지나도 선원이 선장님의 새 말에 답하지 않아 ${task}이(가) ${label}에서 빠졌어요. 다른 변경은 그대로 진행되고, ${task}은(는) 선원이 답하면 다시 줄에 들어가요.`;
+      case "pt-BR":
+        return `${project}: ${task} saiu de ${label} porque o tripulante não tinha respondido às suas palavras mais recentes 30 minutos depois que as verificações passaram. As outras alterações seguem sem ela, e ${task} volta para a fila assim que o tripulante responder.`;
+      case "ru":
+        return `${project}: задача ${task} вышла из пакета ${label}: через 30 минут после прохождения проверок её член экипажа так и не ответил на ваши новые слова. Остальные изменения идут дальше без неё, а ${task} вернётся в очередь, как только член экипажа ответит.`;
+      case "vi":
+        return `${project}: ${task} đã rời ${label} vì thủy thủ của nó chưa trả lời lời mới của bạn sau 30 phút kể từ khi các kiểm tra đạt. Các thay đổi khác tiếp tục mà không có nó, và ${task} quay lại hàng chờ khi thủy thủ trả lời.`;
+      case "zh-Hans":
+        return `${project}：检查通过 30 分钟后，${task} 的船员仍未回答你的新话，所以 ${task} 已离开 ${label}。其他改动不带它继续，等船员回答后 ${task} 会重新排队。`;
+      case "zh-Hant":
+        return `${project}：檢查通過 30 分鐘後，${task} 的船員仍未回答你的新話，所以 ${task} 已離開 ${label}。其他變更不帶它繼續，等船員回答後 ${task} 會重新排隊。`;
+      case "en-XA":
+        return `[${project}: ${task} ļéƒţ ${label} ƀéçáûšé îţš çŕéŵɱáţé ĥáð ñöţ áñšŵéŕéð ýöûŕ ñéŵéŕ ŵöŕðš 30 ɱîñûţéš áƒţéŕ ţĥé çĥéçķš þáššéð. Ţĥé öţĥéŕ çĥáñĝéš ĝö öñ ŵîţĥöûţ îţ, áñð ${task} ĝöéš ƀáçķ îñ ļîñé öñçé îţš çŕéŵɱáţé áñšŵéŕš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${project}‮: ‬${task}‮ left ‬${label}‮ because its crewmate had not answered your newer words 30 minutes after the checks passed. The other changes go on without it, and ‬${task}‮ goes back in line once its crewmate answers.‬`;
+    }
+    return `${project}: ${task} left ${label} because its crewmate had not answered your newer words 30 minutes after the checks passed. The other changes go on without it, and ${task} goes back in line once its crewmate answers.`;
+  }
   function feedBatchMergeRunning(input2) {
     const label = input2.label;
     const place = input2.place;
@@ -61861,6 +61895,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${project}‮: ‬${label}‮ stays held because its checks failed with its declared fix. The fix's crewmate repairs it in a new version.‬`;
     }
     return `${project}: ${label} stays held because its checks failed with its declared fix. The fix's crewmate repairs it in a new version.`;
+  }
+  function feedBatchWaitsForWords(input2) {
+    const label = input2.label;
+    const project = input2.project;
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${project}: نجحت فحوصات الدفعة ${label}، وهي تنتظر ${task} الذي لم يُجب فرد طاقمه بعد عن كلماتك الأحدث. تُدمج حالما يُجيب، أو تمضي من دون ${task} بعد 30 دقيقة.`;
+      case "de":
+        return `${project}: ${label} hat seine Überprüfungen bestanden und wartet auf ${task}, dessen Crewmitglied deine neueren Worte noch nicht beantwortet hat. Es wird zusammengeführt, sobald es antwortet, oder geht nach 30 Minuten ohne ${task} weiter.`;
+      case "es":
+        return `${project}: ${label} superó sus comprobaciones y espera a ${task}, cuyo tripulante aún no ha respondido a tus palabras más recientes. Se fusiona en cuanto responda, o sigue sin ${task} pasados 30 minutos.`;
+      case "fr":
+        return `${project} : ${label} a réussi ses vérifications et attend ${task}, dont l’équipier n’a pas encore répondu à tes nouveaux mots. Il sera fusionné dès sa réponse, ou continuera sans ${task} après 30 minutes.`;
+      case "ja":
+        return `${project}：${label} はチェックに合格し、${task} を待っています。その担当の乗組員はまだあなたの新しい言葉に答えていません。答えがあればマージされ、30 分たつと ${task} を外して進みます。`;
+      case "ko":
+        return `${project}: ${label}은(는) 검사를 통과했고 ${task}을(를) 기다려요. 그 선원이 아직 선장님의 새 말에 답하지 않았어요. 답하면 병합되고, 30분이 지나면 ${task} 없이 진행돼요.`;
+      case "pt-BR":
+        return `${project}: ${label} passou nas verificações e espera ${task}, cujo tripulante ainda não respondeu às suas palavras mais recentes. Ele é mesclado assim que o tripulante responder, ou segue sem ${task} depois de 30 minutos.`;
+      case "ru":
+        return `${project}: пакет ${label} прошёл проверки и ждёт задачу ${task}, член экипажа которой ещё не ответил на ваши новые слова. Пакет будет слит, как только он ответит, или через 30 минут пойдёт дальше без ${task}.`;
+      case "vi":
+        return `${project}: ${label} đã đạt các kiểm tra và đang chờ ${task}, thủy thủ của nó chưa trả lời lời mới của bạn. Lô sẽ được gộp khi thủy thủ trả lời, hoặc tiếp tục mà không có ${task} sau 30 phút.`;
+      case "zh-Hans":
+        return `${project}：${label} 已通过检查，正在等 ${task}，它的船员还没回答你的新话。船员回答后就会合并，30 分钟后则不带 ${task} 继续。`;
+      case "zh-Hant":
+        return `${project}：${label} 已通過檢查，正在等 ${task}，它的船員還沒回答你的新話。船員回答後就會合併，30 分鐘後則不帶 ${task} 繼續。`;
+      case "en-XA":
+        return `[${project}: ${label} þáššéð îţš çĥéçķš áñð ŵáîţš ƒöŕ ${task}, ŵĥöšé çŕéŵɱáţé ĥáš ñöţ ýéţ áñšŵéŕéð ýöûŕ ñéŵéŕ ŵöŕðš. Îţ ɱéŕĝéš öñçé ţĥéý áñšŵéŕ, öŕ ĝöéš öñ ŵîţĥöûţ ${task} áƒţéŕ 30 ɱîñûţéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${project}‮: ‬${label}‮ passed its checks and waits for ‬${task}‮, whose crewmate has not yet answered your newer words. It merges once they answer, or goes on without ‬${task}‮ after 30 minutes.‬`;
+    }
+    return `${project}: ${label} passed its checks and waits for ${task}, whose crewmate has not yet answered your newer words. It merges once they answer, or goes on without ${task} after 30 minutes.`;
   }
   function feedBranchPushed() {
     switch (currentLanguage()) {
@@ -63890,6 +63958,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Filed for your first mate when ‬${change}‮ merged, as its merge card listed: ‬${why}`;
     }
     return `Filed for your first mate when ${change} merged, as its merge card listed: ${why}`;
+  }
+  function feedGuidanceKeepsPlace(input2) {
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `دمجك لـ"${task}" محفوظ، ويبقى تغييره في مكانه. يُدمج حالما يقول فرد الطاقم إن كلماتك الأحدث تُبقي العمل الذي وافقت عليه كما هو.`;
+      case "de":
+        return `Dein Zusammenführen von „${task}“ bleibt bestehen, und seine Änderung behält ihren Platz. Sie wird zusammengeführt, sobald sein Crewmitglied sagt, dass deine neueren Worte die genehmigte Arbeit unverändert lassen.`;
+      case "es":
+        return `Tu fusión de «${task}» queda pendiente, y su cambio conserva su lugar. Se fusiona en cuanto su tripulante diga que tus palabras más recientes dejan el trabajo que aprobaste como estaba.`;
+      case "fr":
+        return `Ta fusion de « ${task} » est conservée, et sa modification garde sa place. Elle sera fusionnée dès que son équipier dira que tes nouveaux mots laissent le travail approuvé tel quel.`;
+      case "ja":
+        return `「${task}」のマージは保たれ、その変更は順番を失いません。担当の乗組員があなたの新しい言葉で承認済みの作業は変わらないと答えると、マージされます。`;
+      case "ko":
+        return `"${task}" 병합은 유지되고, 그 변경은 자리를 지켜요. 선원이 선장님의 새 말이 승인한 작업을 바꾸지 않는다고 답하면 병합돼요.`;
+      case "pt-BR":
+        return `Sua mesclagem de "${task}" continua mantida, e a alteração mantém seu lugar. Ela é mesclada assim que o tripulante disser que suas palavras mais recentes deixam o trabalho aprovado como estava.`;
+      case "ru":
+        return `Ваше слияние «${task}» сохранено, и его изменение остаётся на своём месте. Оно будет слито, как только член экипажа скажет, что ваши новые слова оставляют одобренную работу как есть.`;
+      case "vi":
+        return `Lệnh gộp "${task}" của bạn vẫn được giữ, và thay đổi của nó giữ nguyên chỗ. Nó được gộp khi thủy thủ nói rằng lời mới của bạn để nguyên công việc bạn đã duyệt.`;
+      case "zh-Hans":
+        return `你对“${task}”的合并仍然保留，它的改动也保留原位。等船员说你的新话不改变你批准的工作后，它就会合并。`;
+      case "zh-Hant":
+        return `你對「${task}」的合併仍然保留，它的變更也留在原位。等船員說你的新話不改變你核准的工作後，它就會合併。`;
+      case "en-XA":
+        return `[Ýöûŕ ɱéŕĝé öƒ "${task}" îš ķéþţ, áñð îţš çĥáñĝé ķééþš îţš þļáçé. Îţ ɱéŕĝéš öñçé îţš çŕéŵɱáţé šáýš ýöûŕ ñéŵéŕ ŵöŕðš ļéáṽé ţĥé ŵöŕķ ýöû áþþŕöṽéð áš îţ ŵáš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your merge of "‬${task}‮" is kept, and its change keeps its place. It merges once its crewmate says your newer words leave the work you approved as it was.‬`;
+    }
+    return `Your merge of "${task}" is kept, and its change keeps its place. It merges once its crewmate says your newer words leave the work you approved as it was.`;
   }
   function feedHandedToFirstmate() {
     switch (currentLanguage()) {
@@ -199845,6 +199945,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedBatchHeldUnanswered,
     feedBatchHeldUnansweredHost,
     feedBatchHeldUnnamed,
+    feedBatchLeftForWords,
     feedBatchMergeRunning,
     feedBatchMergeRunningHost,
     feedBatchMergedMany,
@@ -199857,6 +199958,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedBatchTrial,
     feedBatchTrialFailed,
     feedBatchTrialFailedUnnamed,
+    feedBatchWaitsForWords,
     feedBranchPushed,
     feedBuildRowKept,
     feedBuildRowNotFiled,
@@ -199918,6 +200020,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedFirstMateSet,
     feedFirstmateStepFiled,
     feedFirstmateStepFiledWhy,
+    feedGuidanceKeepsPlace,
     feedHandedToFirstmate,
     feedMerged,
     feedMergesOnItsOwn,
@@ -205524,6 +205627,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedBatchHeldUnanswered": ["label", "place", "project"],
     "feedBatchHeldUnansweredHost": ["label", "project"],
     "feedBatchHeldUnnamed": ["label", "project"],
+    "feedBatchLeftForWords": ["label", "project", "task"],
     "feedBatchMergeRunning": ["label", "place", "project"],
     "feedBatchMergeRunningHost": ["label", "project"],
     "feedBatchMergedMany": ["count", "label", "project"],
@@ -205536,6 +205640,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedBatchTrial": ["label", "project"],
     "feedBatchTrialFailed": ["checks", "label", "project"],
     "feedBatchTrialFailedUnnamed": ["label", "project"],
+    "feedBatchWaitsForWords": ["label", "project", "task"],
     "feedBranchPushed": [],
     "feedBuildRowKept": ["task", "title"],
     "feedBuildRowNotFiled": ["title"],
@@ -205597,6 +205702,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedFirstMateSet": ["text"],
     "feedFirstmateStepFiled": ["change"],
     "feedFirstmateStepFiledWhy": ["change", "why"],
+    "feedGuidanceKeepsPlace": ["task"],
     "feedHandedToFirstmate": [],
     "feedMerged": [],
     "feedMergesOnItsOwn": [],
@@ -220414,7 +220520,14 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     generated: string().optional(),
     /** Legacy read-only field mapped into `BatchRecord.repairSet.fixes[].trial` on read. */
-    trial: batchTrialSchema.optional()
+    trial: batchTrialSchema.optional(),
+    /**
+     * Its members whose crewmates had not yet answered the captain's newer words when the batch
+     * was ready to merge at this version, each since the first pass that found it so (docs/forge.md,
+     * "Words to a change's crewmate"): nothing is sent while one stands, and one still standing
+     * `WORDS_WAIT_MS` later leaves the batch. A combine starts without it.
+     */
+    waits: array(object({ taskId: string(), since: number() })).optional()
   });
   const batchReceiptSchema = object({
     taskId: string(),
@@ -220718,6 +220831,11 @@ ${FRAME_KEYBOARD_SCRIPT}
           stale: boolean(),
           /** The declared fixes for its hold, by key. */
           fixKeys: array(string()),
+          /**
+           * The members it waits for, ready to merge, whose crewmates have not yet answered the
+           * captain's newer words (`OpenBatch.waits`); absent with none, and from an older home.
+           */
+          waits: array(batchTaskSchema.extend({ since: number() })).optional(),
           /** Its checks as last read at its version; null before the first reading. */
           checks: batchChecksReadingSchema.nullable(),
           /**

@@ -20263,7 +20263,14 @@ ${events}` : prompt;
      */
     generated: string().optional(),
     /** Legacy read-only field mapped into `BatchRecord.repairSet.fixes[].trial` on read. */
-    trial: batchTrialSchema.optional()
+    trial: batchTrialSchema.optional(),
+    /**
+     * Its members whose crewmates had not yet answered the captain's newer words when the batch
+     * was ready to merge at this version, each since the first pass that found it so (docs/forge.md,
+     * "Words to a change's crewmate"): nothing is sent while one stands, and one still standing
+     * `WORDS_WAIT_MS` later leaves the batch. A combine starts without it.
+     */
+    waits: array(object({ taskId: string(), since: number() })).optional()
   });
   const batchReceiptSchema = object({
     taskId: string(),
@@ -20567,6 +20574,11 @@ ${events}` : prompt;
           stale: boolean(),
           /** The declared fixes for its hold, by key. */
           fixKeys: array(string()),
+          /**
+           * The members it waits for, ready to merge, whose crewmates have not yet answered the
+           * captain's newer words (`OpenBatch.waits`); absent with none, and from an older home.
+           */
+          waits: array(batchTaskSchema.extend({ since: number() })).optional(),
           /** Its checks as last read at its version; null before the first reading. */
           checks: batchChecksReadingSchema.nullable(),
           /**

@@ -24,6 +24,7 @@
   "feedBatchHeldUnanswered": "{project}：{place} 没有确认合并，拉取请求在那里仍然开着，{label} 已暂缓。没有再次发送任何内容：重试会发送一次新的合并。",
   "feedBatchHeldUnansweredHost": "{project}：项目的托管平台没有确认合并，拉取请求在那里仍然开着，{label} 已暂缓。没有再次发送任何内容：重试会发送一次新的合并。",
   "feedBatchHeldUnnamed": "{project}：检查失败，{label} 已暂缓。期间批准的改动会等它。",
+  "feedBatchLeftForWords": "{project}：检查通过 30 分钟后，{task} 的船员仍未回答你的新话，所以 {task} 已离开 {label}。其他改动不带它继续，等船员回答后 {task} 会重新排队。",
   "feedBatchMergeRunning": "{project}：{place} 已接受 {label} 的合并，仍显示为进行中，因此不会再次发送任何内容，期间批准的改动也在等待。在“设置” → “项目”中重试会关闭那个拉取请求，并把这些改动组合到一个新的拉取请求中。",
   "feedBatchMergeRunningHost": "{project}：项目的托管平台已接受 {label} 的合并，仍显示为进行中，因此不会再次发送任何内容，期间批准的改动也在等待。在“设置” → “项目”中重试会关闭那个拉取请求，并把这些改动组合到一个新的拉取请求中。",
   "feedBatchMergedMany": {
@@ -39,6 +40,7 @@
   "feedBatchTrial": "{project}：{label} 在声明的修正获批前，就带着这个修正运行检查。修正在这个版本获批且这些检查通过后，这批改动会原样合并。",
   "feedBatchTrialFailed": "{project}：带着声明的修正，以下检查失败，所以 {label} 仍暂缓：{checks}。修正的船员会用新版本修好它。",
   "feedBatchTrialFailedUnnamed": "{project}：带着声明的修正，检查失败，所以 {label} 仍暂缓。修正的船员会用新版本修好它。",
+  "feedBatchWaitsForWords": "{project}：{label} 已通过检查，正在等 {task}，它的船员还没回答你的新话。船员回答后就会合并，30 分钟后则不带 {task} 继续。",
   "feedBranchPushed": "已推送分支",
   "feedBuildRowKept": "已将“{title}”创建为 {task}，留待以后。",
   "feedBuildRowNotFiled": "未放入“{title}”。",
@@ -103,6 +105,7 @@
   "feedFirstMateSet": "大副 · {text}",
   "feedFirstmateStepFiled": "{change} 合并时，按其合并卡片所列，记为大副的任务",
   "feedFirstmateStepFiledWhy": "{change} 合并时，按其合并卡片所列，记为大副的任务：{why}",
+  "feedGuidanceKeepsPlace": "你对“{task}”的合并仍然保留，它的改动也保留原位。等船员说你的新话不改变你批准的工作后，它就会合并。",
   "feedHandedToFirstmate": "已交给大副，由大副用自己的工具完成",
   "feedMerged": "已合并",
   "feedMergesOnItsOwn": "自动合并",

@@ -498,6 +498,7 @@
 "batchesPanelStateCombining" = "Combinando los cambios de nuevo sobre la rama principal más reciente";
 "batchesPanelStateOpening" = "Abriendo la solicitud de incorporación de cambios del lote";
 "batchesPanelStateQueue" = "Superó sus comprobaciones y espera en la cola de fusión de tu proyecto";
+"batchesPanelStateWaitsForWords" = "Comprobaciones superadas; espera desde las %2$@ a que el tripulante de %1$@ responda a tus palabras más recientes";
 "batchesPanelStop" = "Detener";
 "batchesPanelStopAsk" = "¿Detener el lote #%1$@?";
 "batchesPanelStopConfirm" = "Detener lote";
@@ -514,6 +515,7 @@
 "batchesPanelWaitsFits" = "Encaja en el siguiente lote";
 "batchesPanelWaitsFitsAfter" = "Encaja en el siguiente lote justo detrás de %1$@";
 "batchesPanelWaitsFix" = "Entra en el lote retenido como su corrección";
+"batchesPanelWaitsForWords" = "espera a %2$@ %1$@";
 "batchesPanelWaitsGap" = "Entra en el próximo lote a las %1$@";
 "batchesPanelWaitsNow" = "Entra en el próximo lote";
 "batchesPanelWaitsPaused" = "Entra en el próximo lote cuando inicies o reanudes los lotes nuevos";
@@ -1689,6 +1691,7 @@
 "feedBatchHeldUnanswered" = "%3$@: %1$@ está retenido porque %2$@ no confirmó la fusión y la solicitud de incorporación de cambios sigue abierta allí. No se volvió a enviar nada: Volver a intentar envía una fusión nueva.";
 "feedBatchHeldUnansweredHost" = "%2$@: %1$@ está retenido porque el sitio que aloja el proyecto no confirmó la fusión y la solicitud de incorporación de cambios sigue abierta allí. No se volvió a enviar nada: Volver a intentar envía una fusión nueva.";
 "feedBatchHeldUnnamed" = "%2$@: %1$@ está retenido porque fallaron sus comprobaciones. Los cambios aprobados mientras tanto lo esperan.";
+"feedBatchLeftForWords" = "%2$@: %3$@ salió de %1$@ porque su tripulante no había respondido a tus palabras más recientes 30 minutos después de superar las comprobaciones. Los demás cambios siguen sin él, y %3$@ vuelve a la fila en cuanto su tripulante responda.";
 "feedBatchMergeRunning" = "%3$@: %2$@ aceptó la fusión de %1$@ y todavía la indica como en curso, así que no se vuelve a enviar nada y los cambios aprobados mientras tanto esperan. Volver a intentar en Configuración → Proyectos cierra esa solicitud de incorporación de cambios y reúne los cambios en una nueva.";
 "feedBatchMergeRunningHost" = "%2$@: el sitio que aloja el proyecto aceptó la fusión de %1$@ y todavía la indica como en curso, así que no se vuelve a enviar nada y los cambios aprobados mientras tanto esperan. Volver a intentar en Configuración → Proyectos cierra esa solicitud de incorporación de cambios y reúne los cambios en una nueva.";
 "feedBatchMergedOne" = "%2$@: se fusionó %1$@.";
@@ -1700,6 +1703,7 @@
 "feedBatchTrial" = "%2$@: %1$@ ejecuta sus comprobaciones con su corrección declarada antes de que se apruebe la corrección. Cuando la corrección se apruebe en esta versión y estas comprobaciones pasen, el lote se fusiona tal como está.";
 "feedBatchTrialFailed" = "%3$@: %2$@ sigue retenido porque fallaron estas comprobaciones con su corrección declarada: %1$@. El tripulante de la corrección la repara en una nueva versión.";
 "feedBatchTrialFailedUnnamed" = "%2$@: %1$@ sigue retenido porque fallaron sus comprobaciones con su corrección declarada. El tripulante de la corrección la repara en una nueva versión.";
+"feedBatchWaitsForWords" = "%2$@: %1$@ superó sus comprobaciones y espera a %3$@, cuyo tripulante aún no ha respondido a tus palabras más recientes. Se fusiona en cuanto responda, o sigue sin %3$@ pasados 30 minutos.";
 "feedBranchPushed" = "Insertó la rama";
 "feedBuildRowKept" = "«%2$@» anotada como %1$@ para después.";
 "feedBuildRowNotFiled" = "«%1$@» no se anotó.";
@@ -1760,6 +1764,7 @@
 "feedFirstMateSet" = "Primer oficial · %1$@";
 "feedFirstmateStepFiled" = "Registrada para tu primer oficial cuando se fusionó %1$@, como indicaba su tarjeta de fusión";
 "feedFirstmateStepFiledWhy" = "Registrada para tu primer oficial cuando se fusionó %1$@, como indicaba su tarjeta de fusión: %2$@";
+"feedGuidanceKeepsPlace" = "Tu fusión de «%1$@» queda pendiente, y su cambio conserva su lugar. Se fusiona en cuanto su tripulante diga que tus palabras más recientes dejan el trabajo que aprobaste como estaba.";
 "feedHandedToFirstmate" = "Entregada a tu primer oficial, que la hace con sus propias herramientas";
 "feedMerged" = "Fusionada";
 "feedMergesOnItsOwn" = "fusiona por su cuenta";

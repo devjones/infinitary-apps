@@ -605,6 +605,7 @@
     <string name="batchesPanelStateCombining">Combinando as alterações de novo sobre o branch principal mais recente</string>
     <string name="batchesPanelStateOpening">Abrindo a solicitação de pull do lote</string>
     <string name="batchesPanelStateQueue">Passou nas verificações e espera na fila de mesclagem do seu projeto</string>
+    <string name="batchesPanelStateWaitsForWords">Verificações aprovadas; esperando desde as %2$s que o tripulante de %1$s responda às suas palavras mais recentes</string>
     <string name="batchesPanelStop">Parar</string>
     <string name="batchesPanelStopAsk">Parar o lote #%1$s?</string>
     <string name="batchesPanelStopConfirm">Parar lote</string>
@@ -636,6 +637,7 @@
     <string name="batchesPanelWaitsFits">Encaixa no próximo lote</string>
     <string name="batchesPanelWaitsFitsAfter">Encaixa no próximo lote logo atrás de %1$s</string>
     <string name="batchesPanelWaitsFix">Entra no lote retido como sua correção</string>
+    <string name="batchesPanelWaitsForWords">esperando %2$s há %1$s</string>
     <string name="batchesPanelWaitsGap">Entra no próximo lote às %1$s</string>
     <string name="batchesPanelWaitsNow">Entra no próximo lote</string>
     <string name="batchesPanelWaitsPaused">Entra no próximo lote quando você começar ou retomar novos lotes</string>
@@ -2026,6 +2028,7 @@
     <string name="feedBatchHeldUnanswered">%3$s: %1$s está retido porque o %2$s não confirmou a mesclagem e a solicitação de pull continua aberta lá. Nada foi enviado de novo: Tentar de novo envia uma nova mesclagem.</string>
     <string name="feedBatchHeldUnansweredHost">%2$s: %1$s está retido porque o host do projeto não confirmou a mesclagem e a solicitação de pull continua aberta lá. Nada foi enviado de novo: Tentar de novo envia uma nova mesclagem.</string>
     <string name="feedBatchHeldUnnamed">%2$s: %1$s está retido porque as verificações falharam. As alterações aprovadas enquanto isso esperam por ele.</string>
+    <string name="feedBatchLeftForWords">%2$s: %3$s saiu de %1$s porque o tripulante não tinha respondido às suas palavras mais recentes 30 minutos depois que as verificações passaram. As outras alterações seguem sem ela, e %3$s volta para a fila assim que o tripulante responder.</string>
     <string name="feedBatchMergeRunning">%3$s: o %2$s aceitou a mesclagem de %1$s e ainda a mostra como em andamento, então nada é enviado de novo e as alterações aprovadas enquanto isso esperam. Tentar de novo em Ajustes → Projetos fecha essa solicitação de pull e reúne as alterações em uma nova.</string>
     <string name="feedBatchMergeRunningHost">%2$s: o host do projeto aceitou a mesclagem de %1$s e ainda a mostra como em andamento, então nada é enviado de novo e as alterações aprovadas enquanto isso esperam. Tentar de novo em Ajustes → Projetos fecha essa solicitação de pull e reúne as alterações em uma nova.</string>
     <plurals name="feedBatchMergedMany">
@@ -2042,6 +2045,7 @@
     <string name="feedBatchTrial">%2$s: %1$s roda as verificações com a correção declarada antes de a correção ser aprovada. Quando a correção for aprovada nesta versão e estas verificações passarem, o lote é mesclado como está.</string>
     <string name="feedBatchTrialFailed">%3$s: %2$s continua retido porque estas verificações falharam com a correção declarada: %1$s. O tripulante da correção a repara em uma nova versão.</string>
     <string name="feedBatchTrialFailedUnnamed">%2$s: %1$s continua retido porque as verificações falharam com a correção declarada. O tripulante da correção a repara em uma nova versão.</string>
+    <string name="feedBatchWaitsForWords">%2$s: %1$s passou nas verificações e espera %3$s, cujo tripulante ainda não respondeu às suas palavras mais recentes. Ele é mesclado assim que o tripulante responder, ou segue sem %3$s depois de 30 minutos.</string>
     <string name="feedBranchPushed">Fez push do branch</string>
     <string name="feedBuildRowKept">“%2$s” registrada como %1$s para depois.</string>
     <string name="feedBuildRowNotFiled">“%1$s” não foi registrada.</string>
@@ -2107,6 +2111,7 @@
     <string name="feedFirstMateSet">Imediato · %1$s</string>
     <string name="feedFirstmateStepFiled">Registrada para seu imediato quando %1$s foi mesclada, como o cartão de mesclagem listava</string>
     <string name="feedFirstmateStepFiledWhy">Registrada para seu imediato quando %1$s foi mesclada, como o cartão de mesclagem listava: %2$s</string>
+    <string name="feedGuidanceKeepsPlace">Sua mesclagem de \"%1$s\" continua mantida, e a alteração mantém seu lugar. Ela é mesclada assim que o tripulante disser que suas palavras mais recentes deixam o trabalho aprovado como estava.</string>
     <string name="feedHandedToFirstmate">Entregue ao seu imediato, que a faz com as próprias ferramentas</string>
     <string name="feedMerged">Mesclada</string>
     <string name="feedMergesOnItsOwn">mescla por conta própria</string>

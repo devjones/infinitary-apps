@@ -563,6 +563,7 @@
     <string name="batchesPanelStateCombining">Đang kết hợp lại các thay đổi trên nhánh chính mới nhất</string>
     <string name="batchesPanelStateOpening">Đang mở pull request của lô</string>
     <string name="batchesPanelStateQueue">Đã qua các kiểm tra và đang chờ trong hàng chờ gộp của dự án</string>
+    <string name="batchesPanelStateWaitsForWords">Đã đạt kiểm tra; từ %2$s đang chờ thủy thủ của %1$s trả lời lời mới của bạn</string>
     <string name="batchesPanelStop">Dừng</string>
     <string name="batchesPanelStopAsk">Dừng lô #%1$s?</string>
     <string name="batchesPanelStopConfirm">Dừng lô</string>
@@ -588,6 +589,7 @@
     <string name="batchesPanelWaitsFits">Khớp với lô tiếp theo</string>
     <string name="batchesPanelWaitsFitsAfter">Khớp với lô tiếp theo ngay sau %1$s</string>
     <string name="batchesPanelWaitsFix">Vào lô đang tạm giữ làm bản sửa</string>
+    <string name="batchesPanelWaitsForWords">chờ %2$s %1$s</string>
     <string name="batchesPanelWaitsGap">Vào lô tiếp theo lúc %1$s</string>
     <string name="batchesPanelWaitsNow">Vào lô tiếp theo</string>
     <string name="batchesPanelWaitsPaused">Vào lô tiếp theo sau khi bạn bắt đầu hoặc tiếp tục các lô mới</string>
@@ -1892,6 +1894,7 @@
     <string name="feedBatchHeldUnanswered">%3$s: %1$s đang tạm giữ vì %2$s không xác nhận việc gộp và pull request vẫn đang mở ở đó. Không có gì được gửi lại: nhấn Thử lại để gửi một lần gộp mới.</string>
     <string name="feedBatchHeldUnansweredHost">%2$s: %1$s đang tạm giữ vì máy chủ dự án không xác nhận việc gộp và pull request vẫn đang mở ở đó. Không có gì được gửi lại: nhấn Thử lại để gửi một lần gộp mới.</string>
     <string name="feedBatchHeldUnnamed">%2$s: %1$s đang tạm giữ vì các kiểm tra của nó thất bại. Các thay đổi được duyệt trong lúc này sẽ chờ lô này.</string>
+    <string name="feedBatchLeftForWords">%2$s: %3$s đã rời %1$s vì thủy thủ của nó chưa trả lời lời mới của bạn sau 30 phút kể từ khi các kiểm tra đạt. Các thay đổi khác tiếp tục mà không có nó, và %3$s quay lại hàng chờ khi thủy thủ trả lời.</string>
     <string name="feedBatchMergeRunning">%3$s: %2$s đã nhận lệnh gộp %1$s và vẫn báo đang chạy, nên không có gì được gửi lại và các thay đổi được duyệt trong lúc này sẽ chờ. Nhấn Thử lại trong Cài đặt → Dự án để đóng pull request đó và gom các thay đổi vào một pull request mới.</string>
     <string name="feedBatchMergeRunningHost">%2$s: máy chủ dự án đã nhận lệnh gộp %1$s và vẫn báo đang chạy, nên không có gì được gửi lại và các thay đổi được duyệt trong lúc này sẽ chờ. Nhấn Thử lại trong Cài đặt → Dự án để đóng pull request đó và gom các thay đổi vào một pull request mới.</string>
     <plurals name="feedBatchMergedMany">
@@ -1906,6 +1909,7 @@
     <string name="feedBatchTrial">%2$s: %1$s đang chạy các kiểm tra cùng bản sửa đã khai báo trước khi bản sửa được duyệt. Khi bản sửa được duyệt ở phiên bản này và các kiểm tra này đạt, lô sẽ được gộp nguyên trạng.</string>
     <string name="feedBatchTrialFailed">%3$s: %2$s vẫn đang tạm giữ vì %1$s thất bại với bản sửa đã khai báo. Thủy thủ phụ trách bản sửa đang sửa lại ở một phiên bản mới.</string>
     <string name="feedBatchTrialFailedUnnamed">%2$s: %1$s vẫn đang tạm giữ vì các kiểm tra thất bại với bản sửa đã khai báo. Thủy thủ phụ trách bản sửa đang sửa lại ở một phiên bản mới.</string>
+    <string name="feedBatchWaitsForWords">%2$s: %1$s đã đạt các kiểm tra và đang chờ %3$s, thủy thủ của nó chưa trả lời lời mới của bạn. Lô sẽ được gộp khi thủy thủ trả lời, hoặc tiếp tục mà không có %3$s sau 30 phút.</string>
     <string name="feedBranchPushed">Đã đẩy nhánh lên</string>
     <string name="feedBuildRowKept">Đã đưa “%2$s” vào kho chờ dưới tên %1$s để làm sau.</string>
     <string name="feedBuildRowNotFiled">Không đưa “%1$s” vào kho chờ.</string>
@@ -1969,6 +1973,7 @@
     <string name="feedFirstMateSet">Thuyền phó · %1$s</string>
     <string name="feedFirstmateStepFiled">Đã chuyển cho thuyền phó của bạn khi %1$s được gộp, đúng như thẻ gộp đã liệt kê</string>
     <string name="feedFirstmateStepFiledWhy">Đã chuyển cho thuyền phó của bạn khi %1$s được gộp, đúng như thẻ gộp đã liệt kê: %2$s</string>
+    <string name="feedGuidanceKeepsPlace">Lệnh gộp \"%1$s\" của bạn vẫn được giữ, và thay đổi của nó giữ nguyên chỗ. Nó được gộp khi thủy thủ nói rằng lời mới của bạn để nguyên công việc bạn đã duyệt.</string>
     <string name="feedHandedToFirstmate">Đã giao cho thuyền phó của bạn để tự thực hiện bằng các công cụ của mình</string>
     <string name="feedMerged">Đã gộp</string>
     <string name="feedMergesOnItsOwn">tự động gộp</string>

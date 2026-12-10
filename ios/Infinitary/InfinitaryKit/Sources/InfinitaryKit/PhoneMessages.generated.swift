@@ -524,6 +524,7 @@ public enum PhoneMessages {
     public static func `batchesPanelStateCombining`() -> String { PhoneWords.format("batchesPanelStateCombining", []) }
     public static func `batchesPanelStateOpening`() -> String { PhoneWords.format("batchesPanelStateOpening", []) }
     public static func `batchesPanelStateQueue`() -> String { PhoneWords.format("batchesPanelStateQueue", []) }
+    public static func `batchesPanelStateWaitsForWords`(`key`: String, `time`: String) -> String { PhoneWords.format("batchesPanelStateWaitsForWords", [`key`, `time`]) }
     public static func `batchesPanelStop`() -> String { PhoneWords.format("batchesPanelStop", []) }
     public static func `batchesPanelStopAsk`(`number`: String) -> String { PhoneWords.format("batchesPanelStopAsk", [`number`]) }
     public static func `batchesPanelStopConfirm`() -> String { PhoneWords.format("batchesPanelStopConfirm", []) }
@@ -543,6 +544,7 @@ public enum PhoneMessages {
     public static func `batchesPanelWaitsFits`() -> String { PhoneWords.format("batchesPanelWaitsFits", []) }
     public static func `batchesPanelWaitsFitsAfter`(`key`: String) -> String { PhoneWords.format("batchesPanelWaitsFitsAfter", [`key`]) }
     public static func `batchesPanelWaitsFix`() -> String { PhoneWords.format("batchesPanelWaitsFix", []) }
+    public static func `batchesPanelWaitsForWords`(`duration`: String, `key`: String) -> String { PhoneWords.format("batchesPanelWaitsForWords", [`duration`, `key`]) }
     public static func `batchesPanelWaitsGap`(`time`: String) -> String { PhoneWords.format("batchesPanelWaitsGap", [`time`]) }
     public static func `batchesPanelWaitsNow`() -> String { PhoneWords.format("batchesPanelWaitsNow", []) }
     public static func `batchesPanelWaitsPaused`() -> String { PhoneWords.format("batchesPanelWaitsPaused", []) }
@@ -1761,6 +1763,7 @@ public enum PhoneMessages {
     public static func `feedBatchHeldUnanswered`(`label`: String, `place`: String, `project`: String) -> String { PhoneWords.format("feedBatchHeldUnanswered", [`label`, `place`, `project`]) }
     public static func `feedBatchHeldUnansweredHost`(`label`: String, `project`: String) -> String { PhoneWords.format("feedBatchHeldUnansweredHost", [`label`, `project`]) }
     public static func `feedBatchHeldUnnamed`(`label`: String, `project`: String) -> String { PhoneWords.format("feedBatchHeldUnnamed", [`label`, `project`]) }
+    public static func `feedBatchLeftForWords`(`label`: String, `project`: String, `task`: String) -> String { PhoneWords.format("feedBatchLeftForWords", [`label`, `project`, `task`]) }
     public static func `feedBatchMergeRunning`(`label`: String, `place`: String, `project`: String) -> String { PhoneWords.format("feedBatchMergeRunning", [`label`, `place`, `project`]) }
     public static func `feedBatchMergeRunningHost`(`label`: String, `project`: String) -> String { PhoneWords.format("feedBatchMergeRunningHost", [`label`, `project`]) }
     public static func `feedBatchMergedMany`(`count`: Int, `label`: String, `project`: String) -> String { PhoneWords.format("feedBatchMergedMany", [`count`, `label`, `project`]) }
@@ -1773,6 +1776,7 @@ public enum PhoneMessages {
     public static func `feedBatchTrial`(`label`: String, `project`: String) -> String { PhoneWords.format("feedBatchTrial", [`label`, `project`]) }
     public static func `feedBatchTrialFailed`(`checks`: String, `label`: String, `project`: String) -> String { PhoneWords.format("feedBatchTrialFailed", [`checks`, `label`, `project`]) }
     public static func `feedBatchTrialFailedUnnamed`(`label`: String, `project`: String) -> String { PhoneWords.format("feedBatchTrialFailedUnnamed", [`label`, `project`]) }
+    public static func `feedBatchWaitsForWords`(`label`: String, `project`: String, `task`: String) -> String { PhoneWords.format("feedBatchWaitsForWords", [`label`, `project`, `task`]) }
     public static func `feedBranchPushed`() -> String { PhoneWords.format("feedBranchPushed", []) }
     public static func `feedBuildRowKept`(`task`: String, `title`: String) -> String { PhoneWords.format("feedBuildRowKept", [`task`, `title`]) }
     public static func `feedBuildRowNotFiled`(`title`: String) -> String { PhoneWords.format("feedBuildRowNotFiled", [`title`]) }
@@ -1834,6 +1838,7 @@ public enum PhoneMessages {
     public static func `feedFirstMateSet`(`text`: String) -> String { PhoneWords.format("feedFirstMateSet", [`text`]) }
     public static func `feedFirstmateStepFiled`(`change`: String) -> String { PhoneWords.format("feedFirstmateStepFiled", [`change`]) }
     public static func `feedFirstmateStepFiledWhy`(`change`: String, `why`: String) -> String { PhoneWords.format("feedFirstmateStepFiledWhy", [`change`, `why`]) }
+    public static func `feedGuidanceKeepsPlace`(`task`: String) -> String { PhoneWords.format("feedGuidanceKeepsPlace", [`task`]) }
     public static func `feedHandedToFirstmate`() -> String { PhoneWords.format("feedHandedToFirstmate", []) }
     public static func `feedMerged`() -> String { PhoneWords.format("feedMerged", []) }
     public static func `feedMergesOnItsOwn`() -> String { PhoneWords.format("feedMergesOnItsOwn", []) }
@@ -7495,6 +7500,7 @@ extension PhoneWords {
         "batchesPanelStateCombining": [],
         "batchesPanelStateOpening": [],
         "batchesPanelStateQueue": [],
+        "batchesPanelStateWaitsForWords": ["key", "time"],
         "batchesPanelStop": [],
         "batchesPanelStopAsk": ["number"],
         "batchesPanelStopConfirm": [],
@@ -7514,6 +7520,7 @@ extension PhoneWords {
         "batchesPanelWaitsFits": [],
         "batchesPanelWaitsFitsAfter": ["key"],
         "batchesPanelWaitsFix": [],
+        "batchesPanelWaitsForWords": ["duration", "key"],
         "batchesPanelWaitsGap": ["time"],
         "batchesPanelWaitsNow": [],
         "batchesPanelWaitsPaused": [],
@@ -8732,6 +8739,7 @@ extension PhoneWords {
         "feedBatchHeldUnanswered": ["label", "place", "project"],
         "feedBatchHeldUnansweredHost": ["label", "project"],
         "feedBatchHeldUnnamed": ["label", "project"],
+        "feedBatchLeftForWords": ["label", "project", "task"],
         "feedBatchMergeRunning": ["label", "place", "project"],
         "feedBatchMergeRunningHost": ["label", "project"],
         "feedBatchMergedMany": ["count", "label", "project"],
@@ -8744,6 +8752,7 @@ extension PhoneWords {
         "feedBatchTrial": ["label", "project"],
         "feedBatchTrialFailed": ["checks", "label", "project"],
         "feedBatchTrialFailedUnnamed": ["label", "project"],
+        "feedBatchWaitsForWords": ["label", "project", "task"],
         "feedBranchPushed": [],
         "feedBuildRowKept": ["task", "title"],
         "feedBuildRowNotFiled": ["title"],
@@ -8805,6 +8814,7 @@ extension PhoneWords {
         "feedFirstMateSet": ["text"],
         "feedFirstmateStepFiled": ["change"],
         "feedFirstmateStepFiledWhy": ["change", "why"],
+        "feedGuidanceKeepsPlace": ["task"],
         "feedHandedToFirstmate": [],
         "feedMerged": [],
         "feedMergesOnItsOwn": [],

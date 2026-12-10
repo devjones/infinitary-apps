@@ -605,6 +605,7 @@
     <string name="batchesPanelStateCombining">Nouveau regroupement des modifications sur la branche principale la plus récente</string>
     <string name="batchesPanelStateOpening">Ouverture de la demande de tirage du lot</string>
     <string name="batchesPanelStateQueue">Vérifications réussies, en attente dans la file de fusion de votre projet</string>
+    <string name="batchesPanelStateWaitsForWords">Vérifications réussies ; attend depuis %2$s que l’équipier de %1$s réponde à tes nouveaux mots</string>
     <string name="batchesPanelStop">Arrêter</string>
     <string name="batchesPanelStopAsk">Arrêter le lot #%1$s ?</string>
     <string name="batchesPanelStopConfirm">Arrêter le lot</string>
@@ -636,6 +637,7 @@
     <string name="batchesPanelWaitsFits">Prêt pour le prochain lot</string>
     <string name="batchesPanelWaitsFitsAfter">Prêt pour le prochain lot juste derrière %1$s</string>
     <string name="batchesPanelWaitsFix">Rejoint le lot retenu comme correctif</string>
+    <string name="batchesPanelWaitsForWords">attend %2$s depuis %1$s</string>
     <string name="batchesPanelWaitsGap">Rejoint le prochain lot à %1$s</string>
     <string name="batchesPanelWaitsNow">Rejoint le prochain lot</string>
     <string name="batchesPanelWaitsPaused">Rejoint le prochain lot dès que vous démarrez ou reprenez les nouveaux lots</string>
@@ -2026,6 +2028,7 @@
     <string name="feedBatchHeldUnanswered">%3$s : %1$s est retenu, car %2$s n’a pas confirmé la fusion et la demande de tirage y est toujours ouverte. Rien n’a été renvoyé : Réessayer envoie une nouvelle fusion.</string>
     <string name="feedBatchHeldUnansweredHost">%2$s : %1$s est retenu, car l’hébergeur du projet n’a pas confirmé la fusion et la demande de tirage y est toujours ouverte. Rien n’a été renvoyé : Réessayer envoie une nouvelle fusion.</string>
     <string name="feedBatchHeldUnnamed">%2$s : %1$s est retenu, car ses vérifications ont échoué. Les modifications approuvées entre-temps l’attendent.</string>
+    <string name="feedBatchLeftForWords">%2$s : %3$s a quitté %1$s, car son équipier n’avait pas répondu à tes nouveaux mots 30 minutes après la réussite des vérifications. Les autres modifications continuent sans elle, et %3$s reprend sa place dans la file dès que son équipier répond.</string>
     <string name="feedBatchMergeRunning">%3$s : %2$s a accepté la fusion de %1$s et l’indique toujours comme en cours, donc rien n’est renvoyé et les modifications approuvées entre-temps attendent. Réessayer dans Réglages → Projets ferme cette demande de tirage et regroupe les modifications dans une nouvelle.</string>
     <string name="feedBatchMergeRunningHost">%2$s : l’hébergeur du projet a accepté la fusion de %1$s et l’indique toujours comme en cours, donc rien n’est renvoyé et les modifications approuvées entre-temps attendent. Réessayer dans Réglages → Projets ferme cette demande de tirage et regroupe les modifications dans une nouvelle.</string>
     <plurals name="feedBatchMergedMany">
@@ -2042,6 +2045,7 @@
     <string name="feedBatchTrial">%2$s : %1$s exécute ses vérifications avec son correctif déclaré, avant l’approbation du correctif. Une fois le correctif approuvé à cette version et ces vérifications réussies, le lot est fusionné tel quel.</string>
     <string name="feedBatchTrialFailed">%3$s : %2$s reste retenu, car ces vérifications ont échoué avec son correctif déclaré : %1$s. L’équipier du correctif le répare dans une nouvelle version.</string>
     <string name="feedBatchTrialFailedUnnamed">%2$s : %1$s reste retenu, car ses vérifications ont échoué avec son correctif déclaré. L’équipier du correctif le répare dans une nouvelle version.</string>
+    <string name="feedBatchWaitsForWords">%2$s : %1$s a réussi ses vérifications et attend %3$s, dont l’équipier n’a pas encore répondu à tes nouveaux mots. Il sera fusionné dès sa réponse, ou continuera sans %3$s après 30 minutes.</string>
     <string name="feedBranchPushed">Branche poussée</string>
     <string name="feedBuildRowKept">« %2$s » classée comme %1$s pour plus tard.</string>
     <string name="feedBuildRowNotFiled">« %1$s » n’a pas été classée.</string>
@@ -2107,6 +2111,7 @@
     <string name="feedFirstMateSet">Second · %1$s</string>
     <string name="feedFirstmateStepFiled">Enregistrée pour votre second quand %1$s a été fusionnée, comme sa carte de fusion l’indiquait</string>
     <string name="feedFirstmateStepFiledWhy">Enregistrée pour votre second quand %1$s a été fusionnée, comme sa carte de fusion l’indiquait : %2$s</string>
+    <string name="feedGuidanceKeepsPlace">Ta fusion de « %1$s » est conservée, et sa modification garde sa place. Elle sera fusionnée dès que son équipier dira que tes nouveaux mots laissent le travail approuvé tel quel.</string>
     <string name="feedHandedToFirstmate">Remise à votre second, qui la fait avec ses propres outils</string>
     <string name="feedMerged">Fusionnée</string>
     <string name="feedMergesOnItsOwn">fusionne seul</string>

@@ -26,6 +26,7 @@
   "feedBatchHeldUnanswered": "{project}: {label} está retenido porque {place} no confirmó la fusión y la solicitud de incorporación de cambios sigue abierta allí. No se volvió a enviar nada: Volver a intentar envía una fusión nueva.",
   "feedBatchHeldUnansweredHost": "{project}: {label} está retenido porque el sitio que aloja el proyecto no confirmó la fusión y la solicitud de incorporación de cambios sigue abierta allí. No se volvió a enviar nada: Volver a intentar envía una fusión nueva.",
   "feedBatchHeldUnnamed": "{project}: {label} está retenido porque fallaron sus comprobaciones. Los cambios aprobados mientras tanto lo esperan.",
+  "feedBatchLeftForWords": "{project}: {task} salió de {label} porque su tripulante no había respondido a tus palabras más recientes 30 minutos después de superar las comprobaciones. Los demás cambios siguen sin él, y {task} vuelve a la fila en cuanto su tripulante responda.",
   "feedBatchMergeRunning": "{project}: {place} aceptó la fusión de {label} y todavía la indica como en curso, así que no se vuelve a enviar nada y los cambios aprobados mientras tanto esperan. Volver a intentar en Configuración → Proyectos cierra esa solicitud de incorporación de cambios y reúne los cambios en una nueva.",
   "feedBatchMergeRunningHost": "{project}: el sitio que aloja el proyecto aceptó la fusión de {label} y todavía la indica como en curso, así que no se vuelve a enviar nada y los cambios aprobados mientras tanto esperan. Volver a intentar en Configuración → Proyectos cierra esa solicitud de incorporación de cambios y reúne los cambios en una nueva.",
   "feedBatchMergedMany": {
@@ -43,6 +44,7 @@
   "feedBatchTrial": "{project}: {label} ejecuta sus comprobaciones con su corrección declarada antes de que se apruebe la corrección. Cuando la corrección se apruebe en esta versión y estas comprobaciones pasen, el lote se fusiona tal como está.",
   "feedBatchTrialFailed": "{project}: {label} sigue retenido porque fallaron estas comprobaciones con su corrección declarada: {checks}. El tripulante de la corrección la repara en una nueva versión.",
   "feedBatchTrialFailedUnnamed": "{project}: {label} sigue retenido porque fallaron sus comprobaciones con su corrección declarada. El tripulante de la corrección la repara en una nueva versión.",
+  "feedBatchWaitsForWords": "{project}: {label} superó sus comprobaciones y espera a {task}, cuyo tripulante aún no ha respondido a tus palabras más recientes. Se fusiona en cuanto responda, o sigue sin {task} pasados 30 minutos.",
   "feedBranchPushed": "Insertó la rama",
   "feedBuildRowKept": "«{title}» anotada como {task} para después.",
   "feedBuildRowNotFiled": "«{title}» no se anotó.",
@@ -109,6 +111,7 @@
   "feedFirstMateSet": "Primer oficial · {text}",
   "feedFirstmateStepFiled": "Registrada para tu primer oficial cuando se fusionó {change}, como indicaba su tarjeta de fusión",
   "feedFirstmateStepFiledWhy": "Registrada para tu primer oficial cuando se fusionó {change}, como indicaba su tarjeta de fusión: {why}",
+  "feedGuidanceKeepsPlace": "Tu fusión de «{task}» queda pendiente, y su cambio conserva su lugar. Se fusiona en cuanto su tripulante diga que tus palabras más recientes dejan el trabajo que aprobaste como estaba.",
   "feedHandedToFirstmate": "Entregada a tu primer oficial, que la hace con sus propias herramientas",
   "feedMerged": "Fusionada",
   "feedMergesOnItsOwn": "fusiona por su cuenta",

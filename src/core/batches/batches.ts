@@ -102,7 +102,7 @@ import {
   withBases,
   withdraw,
 } from "./line";
-import { BatchMerges } from "./merge";
+import { BatchMerges, memberName } from "./merge";
 import { BATCH_NO_CHECKS_WAKE_MS, batchRunsNoChecks, noneStartedOn } from "./noChecks";
 import { BatchPractice, type BatchPracticeSnapshot } from "./practice";
 import { BatchRebuilds, untoldStack } from "./rebuild";
@@ -160,6 +160,14 @@ export type BatchesOptions = {
   naming: () => NamingRule | null;
   /** Whether a task's approval still stands at this version: only approved work merges. */
   approved: (taskId: string, head: string, repo: RepoView) => boolean | "former-address";
+  /**
+   * Whether the approval covering a task's version holds the captain's newer words its crewmate
+   * has not yet answered (FI3-662): the batch keeps it, and its last look sends no merge while
+   * one does (docs/forge.md, "Words to a change's crewmate"). Absent, no words hold a batch.
+   */
+  guidanceHolds?: (taskId: string, head: string, repo: RepoView) => boolean;
+  /** A task as the batch's words name it, its key; absent or unknown, its change's title. */
+  name?: (taskId: string) => string | undefined;
   /** The exact own approval for a queued candidate, including its current generation. */
   rebuildApproval?: (
     change: BatchChange,
@@ -474,9 +482,20 @@ export class Batches {
       inLine && !record.open
         ? nextBatchAt(record, this.options.repos.get(repoId)?.batchGap)
         : undefined;
-    return next !== undefined && next > this.options.now()
-      ? { kind: "waiting", words: BATCH_STATUS_WORDS.waitingUntil(formatTime(next, TIME_OF_DAY)) }
-      : batchStatus(place);
+    if (next !== undefined && next > this.options.now())
+      return {
+        kind: "waiting",
+        words: BATCH_STATUS_WORDS.waitingUntil(formatTime(next, TIME_OF_DAY)),
+      };
+    const status = batchStatus(place);
+    // Its batch is ready to merge and waits for a member's answer to the captain's newer words.
+    const wait = record.open?.waits?.[0];
+    return status.kind === "in-batch" && wait
+      ? {
+          ...status,
+          words: BATCH_STATUS_WORDS.waitsFor(memberName(this.options, record, wait.taskId)),
+        }
+      : status;
   }
 
   /**

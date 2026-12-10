@@ -167,6 +167,17 @@ function repoView(
           queued: open.queued === open.head,
           stale: open.stale === true,
           fixKeys: fixIds.flatMap((taskId) => keyOf(taskId) ?? []),
+          ...(open.waits?.length
+            ? {
+                waits: open.waits.map((wait) => ({
+                  ...taskOf(
+                    wait.taskId,
+                    open.members.find((member) => member.taskId === wait.taskId)?.title,
+                  ),
+                  since: wait.since,
+                })),
+              }
+            : {}),
           checks: reading ?? null,
           repair: repairView(batchRepairOf(open, fixIds), sources, taskOf),
           awaitsFix: Boolean(record.repairSet?.awaits),

@@ -626,6 +626,7 @@
     <string name="batchesPanelStateCombining">Изменения заново объединяются на самой новой основной ветке</string>
     <string name="batchesPanelStateOpening">Открывается пул-реквест пакета</string>
     <string name="batchesPanelStateQueue">Проверки пройдены, пакет ждёт в очереди слияния вашего проекта</string>
+    <string name="batchesPanelStateWaitsForWords">Проверки пройдены; с %2$s ждёт, пока член экипажа %1$s ответит на ваши новые слова</string>
     <string name="batchesPanelStop">Остановить</string>
     <string name="batchesPanelStopAsk">Остановить пакет #%1$s?</string>
     <string name="batchesPanelStopConfirm">Остановить пакет</string>
@@ -660,6 +661,7 @@
     <string name="batchesPanelWaitsFits">Подходит для следующего пакета</string>
     <string name="batchesPanelWaitsFitsAfter">Подходит для следующего пакета сразу после %1$s</string>
     <string name="batchesPanelWaitsFix">Войдёт в приостановленный пакет как его исправление</string>
+    <string name="batchesPanelWaitsForWords">ждёт %2$s %1$s</string>
     <string name="batchesPanelWaitsGap">Войдёт в следующий пакет в %1$s</string>
     <string name="batchesPanelWaitsNow">Войдёт в следующий пакет</string>
     <string name="batchesPanelWaitsPaused">Войдёт в следующий пакет, когда вы запустите или возобновите новые пакеты</string>
@@ -2093,6 +2095,7 @@
     <string name="feedBatchHeldUnanswered">%3$s: пакет %1$s приостановлен — %2$s не подтвердил слияние, и пул-реквест там всё ещё открыт. Повторно ничего не отправлено: «Повторить» отправит новое слияние.</string>
     <string name="feedBatchHeldUnansweredHost">%2$s: пакет %1$s приостановлен — хостинг проекта не подтвердил слияние, и пул-реквест там всё ещё открыт. Повторно ничего не отправлено: «Повторить» отправит новое слияние.</string>
     <string name="feedBatchHeldUnnamed">%2$s: пакет %1$s приостановлен — его проверки не пройдены. Изменения, одобренные за это время, ждут его.</string>
+    <string name="feedBatchLeftForWords">%2$s: задача %3$s вышла из пакета %1$s: через 30 минут после прохождения проверок её член экипажа так и не ответил на ваши новые слова. Остальные изменения идут дальше без неё, а %3$s вернётся в очередь, как только член экипажа ответит.</string>
     <string name="feedBatchMergeRunning">%3$s: %2$s принял слияние пакета %1$s и всё ещё показывает его как выполняющееся, поэтому повторно ничего не отправляется, а изменения, одобренные за это время, ждут. «Повторить» в разделе Настройки → Проекты закроет этот пул-реквест и объединит изменения в новом.</string>
     <string name="feedBatchMergeRunningHost">%2$s: хостинг проекта принял слияние пакета %1$s и всё ещё показывает его как выполняющееся, поэтому повторно ничего не отправляется, а изменения, одобренные за это время, ждут. «Повторить» в разделе Настройки → Проекты закроет этот пул-реквест и объединит изменения в новом.</string>
     <plurals name="feedBatchMergedMany">
@@ -2110,6 +2113,7 @@
     <string name="feedBatchTrial">%2$s: пакет %1$s проходит проверки с заявленным исправлением ещё до его одобрения. Когда исправление одобрят в этой версии и эти проверки пройдут, пакет будет слит как есть.</string>
     <string name="feedBatchTrialFailed">%3$s: пакет %2$s остаётся приостановленным — с заявленным исправлением не пройдены проверки: %1$s. Член экипажа, который делает исправление, исправит это в новой версии.</string>
     <string name="feedBatchTrialFailedUnnamed">%2$s: пакет %1$s остаётся приостановленным — его проверки с заявленным исправлением не пройдены. Член экипажа, который делает исправление, исправит это в новой версии.</string>
+    <string name="feedBatchWaitsForWords">%2$s: пакет %1$s прошёл проверки и ждёт задачу %3$s, член экипажа которой ещё не ответил на ваши новые слова. Пакет будет слит, как только он ответит, или через 30 минут пойдёт дальше без %3$s.</string>
     <string name="feedBranchPushed">Ветка отправлена</string>
     <string name="feedBuildRowKept">Задача «%2$s» создана как %1$s и отложена в бэклог.</string>
     <string name="feedBuildRowNotFiled">Задача «%1$s» не создана.</string>
@@ -2176,6 +2180,7 @@
     <string name="feedFirstMateSet">Старпом · %1$s</string>
     <string name="feedFirstmateStepFiled">Записано для вашего старпома после слияния %1$s, как было указано в его карточке слияния</string>
     <string name="feedFirstmateStepFiledWhy">Записано для вашего старпома после слияния %1$s, как было указано в его карточке слияния: %2$s</string>
+    <string name="feedGuidanceKeepsPlace">Ваше слияние «%1$s» сохранено, и его изменение остаётся на своём месте. Оно будет слито, как только член экипажа скажет, что ваши новые слова оставляют одобренную работу как есть.</string>
     <string name="feedHandedToFirstmate">Передано вашему старпому: он сделает это своими инструментами</string>
     <string name="feedMerged">Слита</string>
     <string name="feedMergesOnItsOwn">сливает сам</string>
