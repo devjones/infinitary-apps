@@ -13,6 +13,7 @@ import {
 } from "../../../tests/helpers/policyAddressStandIn";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { useSystemRootsForTests } from "../trustedRoots";
+import { laterChannelPolicy, lockedChannel } from "../update/channelLock";
 import { createManagedPolicy, keepsStableNow, type ManagedPolicyOwner } from "./managedPolicy";
 import { policyForHome } from "./reportPolicy";
 
@@ -369,6 +370,22 @@ describe("a computer's own Stable lock, checked as an update arrives", () => {
     ).toBe(false);
     expect(readdirSync(at.kept)).toEqual(files);
     expect(readFileSync(path, "utf8")).toBe(kept);
+  });
+
+  it("locks an app open on another computer at Stable from the address alone, naming it as the source", async () => {
+    const server = await address();
+    const key = signingKey();
+    serves(server, key, { serial: 1, updateChannel: "stable" });
+    const at = world();
+    namePolicyAddress(at.policyDir, server.url, [key.publicKey]);
+    // As the view's main process builds it: an owner still being read.
+    const reading = start(at);
+    const policy = laterChannelPolicy(reading);
+    await policy.ready;
+    expect(lockedChannel(policy.current())).toEqual({
+      channel: "stable",
+      lock: { sources: [{ kind: "address", location: server.url }] },
+    });
   });
 });
 
