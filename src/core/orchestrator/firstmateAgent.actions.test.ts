@@ -1417,7 +1417,7 @@ describe("FirstmateAgent", () => {
   // while a crewmate's report is being read, asks for a setting in that very
   // turn, and the first mate applies it with his words as its evidence.
   it("applies a setting the captain asks for while a crewmate's report is being read", async () => {
-    const { agent, db, session, specs } = setup();
+    const { agent, db, session, specs, tasks } = setup();
     const calls: unknown[][] = [];
     const appearance = { theme: "dark", size: 100, washStrength: 0, showCrewModelNames: true };
     agent.bindAppDispatch(async (channel, args, actor) => {
@@ -1437,10 +1437,12 @@ describe("FirstmateAgent", () => {
     expect(session.steers).toHaveLength(1);
     const change = specs[0]?.tools.find((tool) => tool.name === "app_change");
     if (!change) throw new Error("Missing app_change");
+    const asked = tasks.capture.listAsks().find((ask) => ask.text === "switch to the light theme");
     const outcome = await change.run({
       action: "theme",
       value: { theme: "light" },
       evidence: "switch to the light theme",
+      ask_id: asked?.id,
     });
     expect(JSON.parse(outcome.text).action).toBe("theme");
     expect(calls.filter(([channel]) => channel === "inf:settings:appearance:set")).toEqual([
@@ -1449,7 +1451,7 @@ describe("FirstmateAgent", () => {
         [{ ...appearance, theme: "light" }],
         expect.objectContaining({
           kind: "firstmate",
-          wake: "captain", // the steered message makes it the captain's (INF-8837)
+          wake: "captain", // the steered message it names is the captain's (INF-11307)
           action: "theme",
           evidence: "switch to the light theme",
         }),

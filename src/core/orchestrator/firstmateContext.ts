@@ -58,7 +58,7 @@ import {
   DELIVERY_CHANGES,
   DELIVERY_COMPLETE,
 } from "./contextDelivery";
-import type { FirstmateAgentOptions, FirstmateTurn } from "./firstmateAgent";
+import type { FirstmateAgentOptions } from "./firstmateAgent";
 import { asksInTurn, IN_TURN } from "./openWork";
 import type { ProjectFilter } from "./projectFilter";
 import {
@@ -234,7 +234,6 @@ export class FirstmateContext {
 
   constructor(
     private readonly options: FirstmateAgentOptions,
-    private readonly turn: Pick<FirstmateTurn, "origin" | "canCreate">,
     private readonly now: () => number,
   ) {}
 
@@ -745,10 +744,12 @@ export class FirstmateContext {
     const captainAt = this.captainAtLine(captainPlace, this.now());
     const directions = this.options.knowledge
       ? renderDirections(
+          // The first mate reads every standing direction whoever's words
+          // the turn carries: reading one grants nothing.
           this.options.knowledge.directions.standing({
             kind: "firstmate",
-            origin: this.turn.origin,
-            canCreate: this.turn.canCreate,
+            origin: "agent",
+            canCreate: false,
           }),
         )
       : undefined;

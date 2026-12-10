@@ -338,8 +338,14 @@ describe("FirstmateAgent reply line", () => {
     f.tasks.starts.setQueued("parked", "unqueue-task", { actor: "captain" });
     await f.agent.converse("hold the Windows check until the run finishes");
     const tools = toolsOf(f.specs);
+    // Each hold names the message it answers: a ready-start wake about
+    // later work can share the turn (INF-11307).
     const hold = async (task: string, value: unknown) =>
-      (await tools.get("update_task")?.execute("hold", { task, hold: value }))?.content[0]?.text;
+      (
+        await tools
+          .get("update_task")
+          ?.execute("hold", { task, hold: value, ask_id: f.tasks.capture.listAsks().at(-1)?.id })
+      )?.content[0]?.text;
     const key = (id: string) => f.tasks.get(id)?.key ?? id;
     const until = new Date(Date.now() + 6 * 60 * 60_000).toISOString();
     const reason = "the Windows run installing the alpha";
@@ -700,7 +706,10 @@ describe("FirstmateAgent reply line", () => {
     // the message has arrived. Only the model's read witness resets it.
     f.session.emitDelta(emoteMark("salute"));
     f.session.readSteers();
-    await tools.get("emit_card")?.execute("answer", note("next", "The next task"));
+    const asked = f.tasks.capture.listAsks().find((ask) => ask.text === "what is next?");
+    await tools
+      .get("emit_card")
+      ?.execute("answer", { ...note("next", "The next task"), ask_id: asked?.id });
     await finish(f);
     expect(f.tasks.capture.lastTurn()?.reply).toEqual({
       text: "The next task",

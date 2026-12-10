@@ -28,13 +28,13 @@ import type { SettleOwners } from "./settleOwners";
 export const OVERRIDE_REFUSED = "Override refused: nothing was recorded.";
 
 /**
- * The captain's own words a first mate tool cites (INF-1216): this turn's
- * (`from` omitted or `turn`), every message of his it carries, however it
- * began; or the words on the task `cite` reads from a card, the Crewmate
- * tab or the standing override. A scheduled check carries none of his
- * words, so it cites none; `scheduledElse` says what such a check may cite
- * instead, where the tool takes one. The host checks only that the words
- * are his.
+ * The captain's own words a first mate tool cites (INF-1216): those of the
+ * source the action names (`from` omitted or `turn`, read from the action's
+ * authority, INF-11307); or the words on the task `cite` reads from a card,
+ * the Crewmate tab or the standing override. A scheduled check carries none
+ * of his words, so it cites none; `scheduledElse` says what such a check may
+ * cite instead, where the tool takes one. The host checks only that the
+ * words are his.
  */
 export function captainWordsIn(
   turn: { canCreate: boolean; asked: readonly string[] },
@@ -165,9 +165,9 @@ function directionRefused(why: string): { ok: false; text: string } {
 /**
  * Where the captain's own words a direction change cites were heard
  * (docs/knowledge.md, "Heard from the captain"), by the rule an override's
- * citation keeps (`captainWordsIn`): words the captain typed this turn, or
- * words the record keeps, which a scheduled wake with none of its own cites
- * none of. A turn that carries only a card choice cites that card, never
+ * citation keeps (`captainWordsIn`): words the captain typed in the source
+ * the action names, or words the record keeps, which a scheduled wake with
+ * none of its own cites none of. An action on a card choice cites that card, never
  * `turn`: its words are the button's label, and the card's check is what
  * hears only the directions a click ticked. With no citation the change is
  * the first mate's own judgment and saves unheard; a citation the record

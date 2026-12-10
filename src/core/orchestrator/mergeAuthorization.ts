@@ -638,7 +638,7 @@ export function strandedGuidance(authorization: MergeAuthorization): number | un
 /** Who sent a steer and how, in the typed terms the supervisor records. */
 export type GuidanceSource = {
   actor: "firstmate" | "captain" | "supervisor";
-  /** The Firstmate steered in a turn that carries the captain's own words. */
+  /** The Firstmate's steer named the captain's own words as its source. */
   captainWords?: boolean;
 };
 
@@ -646,7 +646,7 @@ export type GuidanceSource = {
  * Whether a steer is the captain's guidance (FI3-662), from typed facts
  * alone - never his words: his reply under a crewmate's card, his choice on
  * one, a line he types in the task's Crewmate tab,
- * and the Firstmate's steer in a turn that carries his words. His close of a
+ * and the Firstmate's steer that names his words as its source. His close of a
  * card is not a choice, and Continue is the host's own nudge, so neither
  * carries guidance.
  */

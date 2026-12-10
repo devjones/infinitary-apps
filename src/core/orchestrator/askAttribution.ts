@@ -4,7 +4,7 @@ import type { BoundTool } from "../session/tools";
 import type { AskCapture } from "./askCapture";
 
 // These actions reach AskCapture.attach, including operation/card filing.
-const ATTRIBUTING_TOOLS = new Set([
+export const ATTRIBUTING_TOOLS: ReadonlySet<string> = new Set([
   "spawn_crewmate",
   "steer_crewmate",
   "interrupt_crewmate",
@@ -64,7 +64,7 @@ const WORK_ASK_IDS_AS_SPAWN = Type.Optional(
 // i18n-exempt: served to the first mate as a refusal, never shown to a person
 const UNREAD = "ask_id must name a message this turn has read.";
 
-// These file or start work, so they may name the wake they answer (INF-2326).
+// These file or start work, which keeps the wake it answers as its origin (INF-2326).
 const FILING_TOOLS = new Set(["spawn_crewmate", "create_task"]);
 
 // The tools whose ask_id may list every message the work answers.
@@ -143,7 +143,8 @@ function unknownOriginRefusal(named: unknown, sources: readonly string[]): strin
 const BOTH_NAMED =
   "Name one source this work answers: ask_id for a captain's message, or origin for an automation run, not both.";
 
-// spawn_crewmate's points at create_task's, as its title does, so the rule is said once.
+// Every other tool's points at create_task's, so the rule is said once: any
+// action may name the run, click or report whose authority it acts on.
 // i18n-exempt: a tool description served to the first mate
 const ORIGIN_AS_CREATE_TASK = Type.Optional(
   Type.String({ description: "As create_task's origin." }),
@@ -162,9 +163,8 @@ type AttributedTool<Tool> =
                 : Name extends "spawn_crewmate" | "create_task" | "steer_crewmate"
                   ? typeof WORK_ASK_IDS
                   : typeof ASK_ID;
-            } & (Name extends "spawn_crewmate" | "create_task"
-                ? { origin: typeof ORIGIN }
-                : unknown)
+              origin: typeof ORIGIN;
+            }
           >
         >
       : never
@@ -182,6 +182,7 @@ export function withAskAttribution<Tool extends BoundTool>(
   witnessed: (askId: string) => boolean,
   nameRefusal: (askId: string) => string | undefined = () => UNREAD,
   unreadSteers: () => readonly string[] = () => [],
+  besideSources: () => string | undefined = () => undefined,
 ): AttributedTool<Tool> {
   const parameters = {
     ...tool.parameters,
@@ -195,9 +196,7 @@ export function withAskAttribution<Tool extends BoundTool>(
             : WORK_TOOLS.has(tool.name)
               ? WORK_ASK_IDS_AS_SPAWN
               : ASK_ID,
-      ...(FILING_TOOLS.has(tool.name)
-        ? { origin: tool.name === "create_task" ? ORIGIN : ORIGIN_AS_CREATE_TASK }
-        : {}),
+      origin: tool.name === "create_task" ? ORIGIN : ORIGIN_AS_CREATE_TASK,
     },
   };
   return {
@@ -207,8 +206,7 @@ export function withAskAttribution<Tool extends BoundTool>(
       if (!ATTRIBUTING_TOOLS.has(tool.name)) return tool.run(params, signal);
       const { ask_id: given, ...rest } = params as Record<string, unknown>;
       const filing = FILING_TOOLS.has(tool.name);
-      const { origin, ...input } = rest;
-      const named = filing ? origin : undefined;
+      const { origin: named, ...input } = rest;
       const list =
         Array.isArray(given) && (tool.name === ANSWERING_TOOL || WORK_TOOLS.has(tool.name));
       if (
@@ -242,12 +240,15 @@ export function withAskAttribution<Tool extends BoundTool>(
         const besideRun = filing && askId && given === undefined ? capture.runNames() : [];
         if (askId && besideRun.length > 0)
           throw new Error(messageBesideRunRefusal(askId, besideRun));
+        const beside = given === undefined ? besideSources() : undefined;
+        if (beside) throw new Error(beside);
         return capture.withAsk(
           askId,
-          () => tool.run(filing ? input : rest, signal),
+          () => tool.run(input, signal),
           undefined,
           declares,
           also,
+          given === undefined,
         );
       }
       const runs = answered || !filing ? [] : capture.severalRuns();

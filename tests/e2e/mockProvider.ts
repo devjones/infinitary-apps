@@ -10,6 +10,7 @@ import type { ServedSegment } from "@shared/servedFrame";
 import { TASK_TITLE_MAX } from "@shared/taskTitle";
 import { cutText } from "@shared/textCut";
 import { CORRECTION_QUESTION } from "../../src/core/decisions/correctionQuestion";
+import { ATTRIBUTING_TOOLS } from "../../src/core/orchestrator/askAttribution";
 import {
   ANSWER_MISSING_ENDED_OPENING,
   ANSWER_MISSING_OPENING,
@@ -656,10 +657,22 @@ export async function startMockProvider(
           latestUserTail.includes('"tool_use_id"') ||
           latestUserTail.includes('"function_call_output"');
 
-        const streamToolCalls = (scripted: ScriptedCall[]) => {
+        // The captain's newest message on a turn that carries their words,
+        // which the context lists first under open_asks.
+        const captainAsk = latestUserTail.includes("[user]")
+          ? newestOpenAsk(latestUserTail)
+          : undefined;
+        const streamToolCalls = (scripted: ScriptedCall[], asWritten = false) => {
           // A crewmate's completion decision carries its risk, as the real
-          // tool asks; the Firstmate's cards carry none.
-          const calls = isFirstmate ? scripted : scripted.map(withDeclaredRisk);
+          // tool asks; the Firstmate's cards carry none. The mock first
+          // mate's own answers name the captain's message they answer, as
+          // the prompt asks beside any wake (INF-11307); a spec's scripted
+          // calls go as written.
+          const calls = isFirstmate
+            ? asWritten || !captainAsk
+              ? scripted
+              : scripted.map((call) => namingAsk(call, captainAsk))
+            : scripted.map(withDeclaredRisk);
           if (responsesDialect) {
             beginResponsesStream(res, requestNumber);
             calls.forEach((call, index) => {
@@ -1080,6 +1093,14 @@ export async function startMockProvider(
         // land/discard/finish, one answer card on the answer marker, a
         // short close-out after tool results, plain chat text otherwise.
         if (isFirstmate && wantsStream) {
+          // A call the host refused for naming no source beside a wake goes
+          // again naming the captain's message the refusal lists, as a model
+          // reading the refusal does (INF-11307).
+          const named = hasToolResults ? refusedCallNamed(body, latestUserTail) : undefined;
+          if (named) {
+            streamToolCalls([named], true);
+            return;
+          }
           // The answer-delivery retry (a captain message nothing took effect
           // after, such as plain chat the mock answers in closing words, or
           // one whose work ended with no card answering it, such as a
@@ -1147,7 +1168,7 @@ export async function startMockProvider(
             const script = turn && scripted.find((entry) => holdsSegment(turn, entry.input));
             if (script && fresh && script.outcome.state === "armed") {
               script.outcome.state = "answered";
-              streamToolCalls(script.calls);
+              streamToolCalls(script.calls, true);
               return;
             }
             if (script && !fresh && script.outcome.state === "answered") {
@@ -1493,4 +1514,64 @@ export async function startMockProvider(
         server.closeAllConnections();
       }),
   };
+}
+
+/**
+ * The newest open_asks id in a served context block, whole or as the rows
+ * that changed (`changed[N]{ask_id,...}`): either lists newest first.
+ */
+function newestOpenAsk(served: string): string | undefined {
+  return served.match(/open_asks[\s\S]{0,40}?\{ask_id[^}]*\}:(?:\\n|\n)\s*([0-9a-f]{8})/)?.[1];
+}
+
+/** A first mate call naming the captain's message it answers, unless it names a source already. */
+function namingAsk(call: ScriptedCall, askId: string): ScriptedCall {
+  const args = call.args as Record<string, unknown>;
+  if (!ATTRIBUTING_TOOLS.has(call.name) || "ask_id" in args || "origin" in args) return call;
+  return { ...call, args: { ...args, ask_id: askId } } as ScriptedCall;
+}
+
+/**
+ * The first mate's last call again, naming the newest captain message its
+ * refusal lists, when the host refused it for leaving its source to the turn.
+ */
+function refusedCallNamed(body: string, latestUserTail: string): ScriptedCall | undefined {
+  if (!latestUserTail.includes("name the one this action answers")) return undefined;
+  const askId = [...latestUserTail.matchAll(/the captain's message (\w+) \(ask_id\)/g)].at(-1)?.[1];
+  if (!askId) return undefined;
+  let request: unknown;
+  try {
+    request = JSON.parse(body);
+  } catch {
+    return undefined;
+  }
+  const calls: { name: string; args: Record<string, unknown> }[] = [];
+  const parsed = (text: unknown) => {
+    try {
+      return typeof text === "string" ? (JSON.parse(text) as Record<string, unknown>) : {};
+    } catch {
+      return {};
+    }
+  };
+  const visit = (item: unknown) => {
+    if (!item || typeof item !== "object") return;
+    const entry = item as Record<string, unknown>;
+    // Chat completions, Anthropic messages and responses each say a call their own way.
+    if (Array.isArray(entry.tool_calls))
+      for (const call of entry.tool_calls as { function?: { name?: string; arguments?: string } }[])
+        if (call.function?.name)
+          calls.push({ name: call.function.name, args: parsed(call.function.arguments) });
+    if (entry.type === "tool_use" && typeof entry.name === "string")
+      calls.push({ name: entry.name, args: (entry.input ?? {}) as Record<string, unknown> });
+    if (entry.type === "function_call" && typeof entry.name === "string")
+      calls.push({ name: entry.name, args: parsed(entry.arguments) });
+    for (const value of Object.values(entry)) if (Array.isArray(value)) value.forEach(visit);
+  };
+  visit(request);
+  const last = calls.at(-1);
+  if (!last || "ask_id" in last.args) return undefined;
+  const name = last.name.startsWith(CLAUDE_SEAT_TOOL_PREFIX)
+    ? last.name.slice(CLAUDE_SEAT_TOOL_PREFIX.length)
+    : last.name;
+  return { name, args: { ...last.args, ask_id: askId } } as ScriptedCall;
 }

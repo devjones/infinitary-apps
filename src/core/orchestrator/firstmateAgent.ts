@@ -5,7 +5,6 @@ export type { FirstmateAgentOptions, FirstmateTurnOutcome } from "./firstmateAge
 import { createHash, randomUUID } from "node:crypto";
 import type { ActionName } from "@shared/actions";
 import type { AttachmentRef } from "@shared/attachments";
-import type { TurnTrigger } from "@shared/diagnostics";
 import { AUTOMATIC_EMOTE_WORDS, type HostReplyEmote } from "@shared/emotes";
 import type { LastTurnReply } from "@shared/lastTurn";
 import { ridingAndMore } from "@shared/pictureSets";
@@ -21,7 +20,6 @@ import { AttachmentUnavailableError, keepImages, loadImages } from "../attachmen
 import { withAppToolWords } from "../axi/appToolWords";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
 import type { CoreDispatch } from "../dispatcher";
-import type { KnowledgeOrigin } from "../knowledge/origin";
 import type { MessageFile } from "../overflow";
 import { FIRSTMATE_CONTRACT_VERSION, firstmatePromptSha } from "../pi/piResources";
 import type { ModelSession } from "../session/session";
@@ -31,7 +29,7 @@ import { AnswerDeliveryCheck, cardLookups } from "./answerDeliveryCheck";
 import { AskCapture } from "./askCapture";
 import { DecisionCapture, type ServedInput } from "./decisionCapture";
 import { FirstmateContext } from "./firstmateContext";
-import { captainWordsOf, FirstmateLane, servedTurn } from "./firstmateLane";
+import { FirstmateLane, servedTurn } from "./firstmateLane";
 import { premiumCanServe } from "./firstmateModelPick";
 import { FirstmatePictures } from "./firstmatePictures";
 import { FirstmateQuiet } from "./firstmateQuiet";
@@ -63,6 +61,14 @@ import { digestEntry, digestFor, keepDigest } from "./seatDigest";
 import { SourceFactsRead } from "./sourceFactsRead";
 import type { TagSuggestionFacts } from "./tagSuggestionNote";
 import { receiptOf, TakeBacks } from "./takeBack";
+import {
+  type ActionAuthority,
+  messageAuthority,
+  messageBesideSourcesRefusal,
+  NO_AUTHORITY,
+  sourceAuthority,
+  unnamedAuthority,
+} from "./turnSources";
 import { batchWakeKind, captainTurn, captainTurnRef, renderWake, type TypedWake } from "./wakes";
 
 /** The inbox ref of a captain turn parked on the firstmate lane (`./wakes`). */
@@ -164,16 +170,11 @@ export class FirstmateAgent {
   private readonly turn: FirstmateTurn = {
     failed: false,
     contextOverflow: false,
-    origin: "agent",
-    canCreate: false,
-    appWake: "other",
     delivered: false,
     replyFacts: {},
     pendingReads: [],
     read: new Set<string>(),
-    originsRead: [],
-    asked: [],
-    typed: false,
+    sourcesRead: [],
     tools: [],
     pausing: false,
   };
@@ -276,7 +277,7 @@ export class FirstmateAgent {
   constructor(private readonly options: FirstmateAgentOptions) {
     const now = options.now;
     this.now = now ? () => now() : () => Date.now();
-    this.context = new FirstmateContext(options, this.turn, this.now);
+    this.context = new FirstmateContext(options, this.now);
     this.sourceRead = new SourceFactsRead(options.selfSourceFactsAsync, options.selfSourceStamp);
     this.seat = new FirstmateSeat(options, {
       running: () => this.running,
@@ -298,7 +299,7 @@ export class FirstmateAgent {
           this.turn.delivered = true;
         }
       },
-      () => this.turn.originsRead,
+      () => this.turn.sourcesRead.flatMap((read) => (read.turnOrigin ? [read.turnOrigin] : [])),
     );
     this.delivery = new AnswerDeliveryCheck({
       tasks: options.tasks,
@@ -340,7 +341,6 @@ export class FirstmateAgent {
       takeBacks: this.takeBacks,
       pictures: this.pictures,
       announceLimitCut: () => this.announceLimitCut(),
-      beginOriginTurn: (origin, canCreate) => this.beginOriginTurn(origin, canCreate),
       sourceFacts: () => this.sourceRead.fresh(),
       runTurn: (...turn) => this.runTurn(...turn),
       drain: () => this.drainInbox(),
@@ -355,7 +355,7 @@ export class FirstmateAgent {
       quiet: this.quiet,
       running: () => this.running,
       contextRecoveryAttempted: () => this.contextRecoveryAttempted,
-      servedOrigins: () => this.lane.servedOrigins,
+      servedSources: () => this.lane.servedSources,
       appSteer: (input, first) => this.appSteer(input, first),
       emote: (emote) => {
         this.turn.delivered = true;
@@ -599,8 +599,6 @@ export class FirstmateAgent {
     }
     this.seat.serveInstructionsAt(admitted);
     this.announceLimitCut();
-    this.beginOriginTurn("captain-turn", true);
-    this.turn.appWake = "captain";
     // WI-13 (captain ruling D5): judgment where the captain is watching.
     admitted.setThinkingLevel(this.captainThinking);
     // The wake diet: a captain turn is never delayed and carries the pending
@@ -626,6 +624,7 @@ export class FirstmateAgent {
     const input =
       pending.length > 0 ? servedTurn(context, pending, userSegment) : captainOnly(context);
     this.options.inbox.markDelivered(pending.map((row) => row.id));
+    this.lane.serveSources(pending);
     this.delivery.adopt(pending);
     this.turn.aboutCardId = aboutCardId;
     // The live words ride no row: a cut-off turn parks them (runTurn).
@@ -638,8 +637,6 @@ export class FirstmateAgent {
       pending.length > 0
         ? pending.map((row) => ({ id: row.id, attempts: row.attempts }))
         : undefined,
-      [...captainWordsOf(pending), trimmed],
-      true,
     );
   }
 
@@ -738,7 +735,7 @@ export class FirstmateAgent {
     steer: AcceptedSteer,
     images: Array<{ mimeType: string; data: string }> | undefined,
   ): Promise<void> {
-    const { words, askId } = steer;
+    const { askId } = steer;
     const id = this.park(steer);
     this.expectRead(input.framed.text, askId ? [askId] : [], [], true);
     if (askId) this.takeBacks.handing(askId, true);
@@ -748,8 +745,6 @@ export class FirstmateAgent {
       this.decisions.noteSteer(input);
       this.acceptedSteers.push(steer);
       this.steerTexts.set(steer, input.framed.text);
-      this.turn.asked.push(words);
-      this.turn.typed = true;
     } catch {
       // The row stays pending; the next drain delivers it as a turn, and that
       // turn reads the message, so this one does not judge it.
@@ -998,6 +993,85 @@ export class FirstmateAgent {
     return this.running && (this.turn.read.has(askId) || steered);
   }
 
+  /** The captain's messages the running turn holds, read or accepted as a steer, oldest first. */
+  private heldMessages(): string[] {
+    if (!this.running) return [];
+    const steered = this.acceptedSteers.flatMap((steer) => (steer.askId ? [steer.askId] : []));
+    return [...new Set([...this.turn.read, ...steered])];
+  }
+
+  /** The words of the captain's messages, by their saved message. */
+  private wordsOf(askIds: readonly string[]): string[] {
+    return askIds.flatMap((id) => {
+      const text = this.options.tasks.capture.getAsk(id)?.text.trim();
+      return text ? [text] : [];
+    });
+  }
+
+  /**
+   * Every word of the captain's the turn read - messages, clicks' labels and
+   * other acts of theirs - for the digest a seat move carries.
+   */
+  private heldWords(): string[] {
+    const acts = this.turn.sourcesRead.flatMap(({ source }) =>
+      source.kind === "click"
+        ? [source.label]
+        : source.kind === "act" && source.words
+          ? [source.words]
+          : [],
+    );
+    return [...this.wordsOf([...this.turn.read]), ...acts];
+  }
+
+  /**
+   * The refusal for an action that left its source to the turn while the
+   * turn holds a message of the captain's beside another source; nothing
+   * when it holds only the captain's messages, or none of them.
+   */
+  private besideSources(): string | undefined {
+    const messages = this.heldMessages();
+    const reads = this.turn.sourcesRead;
+    return messages.length > 0 && reads.length > 0
+      ? messageBesideSourcesRefusal(messages, reads)
+      : undefined;
+  }
+
+  /**
+   * The running action's authority: its named source's, never the turn's
+   * (INF-11307, "Per action"). Messages named with ask_id give the captain's
+   * full authority with their words; a named run, click or report its own.
+   * An action that names neither takes the turn's latest message when the
+   * turn holds only the captain's messages, and otherwise what the other
+   * sources agree on (`unnamedAuthority`). Where the host would have to pick,
+   * an action is refused with the names it may give; outside an action, as
+   * a tool that names no source reads it, the pick is no authority.
+   */
+  private authority(lenient = false): ActionAuthority {
+    const named = this.asks.actionSource();
+    const reads = this.turn.sourcesRead;
+    if (named && named.messages.length > 0) return messageAuthority(this.wordsOf(named.messages));
+    if (named?.origin) {
+      const read = reads.find((entry) => entry.turnOrigin === named.origin);
+      return read ? sourceAuthority(read.source) : NO_AUTHORITY;
+    }
+    const messages = this.heldMessages();
+    const others = reads;
+    const omitted = !named || named.omitted;
+    if (omitted && messages.length > 0) {
+      if (others.length > 0) {
+        if (lenient || !named) return NO_AUTHORITY;
+        throw new Error(messageBesideSourcesRefusal(messages, others));
+      }
+      const current = this.asks.current()?.id;
+      const latest = current && messages.includes(current) ? current : messages.at(-1);
+      return messageAuthority(this.wordsOf(latest ? [latest] : []));
+    }
+    const unnamed = unnamedAuthority(others);
+    if (!("refused" in unnamed)) return unnamed;
+    if (lenient || !named) return NO_AUTHORITY;
+    throw new Error(unnamed.refused);
+  }
+
   /** Accepted mid-turn steers carrying a captain message that the session has not yet marked read. */
   private unreadSteers(): string[] {
     if (!this.running) return [];
@@ -1021,6 +1095,8 @@ export class FirstmateAgent {
       noteDelivery: (entry, under, answers) => this.noteDelivery(entry, under, answers),
       holdsWords: (askId) => this.holdsWords(askId),
       unreadSteers: () => this.unreadSteers(),
+      besideSources: () => this.besideSources(),
+      authority: () => this.authority(),
       replyEmote: (emote) => this.replyEmote(emote),
       sessionFile: () => this.sessionFile(),
     };
@@ -1036,7 +1112,7 @@ export class FirstmateAgent {
    * marked automatic so the Firstmate's own words for the same reply win.
    */
   private replyEmote(emote: HostReplyEmote): void {
-    if (this.turn.origin !== "captain-turn") return;
+    if (this.authority(true).origin !== "captain-turn") return;
     this.turn.replyFacts.app = AUTOMATIC_EMOTE_WORDS[emote];
     this.options.broadcastEvent({
       type: "firstmate_emote",
@@ -1073,11 +1149,9 @@ export class FirstmateAgent {
     thinkingLevel: FirstmateThinkingLevel,
     images?: Array<{ mimeType: string; data: string }>,
     inboxRows?: { id: number; attempts: number }[],
-    asked: readonly string[] = [],
-    typed = false,
   ): Promise<void> {
     return withAppToolWords("tools", () =>
-      this.turnInWords(session, input, thinkingLevel, images, inboxRows, asked, typed),
+      this.turnInWords(session, input, thinkingLevel, images, inboxRows),
     );
   }
 
@@ -1087,11 +1161,9 @@ export class FirstmateAgent {
     thinkingLevel: FirstmateThinkingLevel,
     images: Array<{ mimeType: string; data: string }> | undefined,
     inboxRows: { id: number; attempts: number }[] | undefined,
-    asked: readonly string[],
-    typed: boolean,
   ): Promise<void> {
     this.running = true;
-    beginTurn(this.turn, asked, typed);
+    beginTurn(this.turn);
     // The captain's live words ride no row (`liveCaptain`); a parked copy is typed the same.
     this.events.wokenBy = this.turn.liveCaptain
       ? "captain-turn"
@@ -1099,7 +1171,7 @@ export class FirstmateAgent {
     // A parent whose last part this turn closes waits for the turn's end (INF-4509).
     this.options.supervisor.intake.firstmateTurnBegan();
     this.quiet.began();
-    if (!inboxRows) this.lane.servedOrigins.clear();
+    if (!inboxRows) this.lane.servedSources.clear();
     this.expectRead(
       input.framed.text,
       [
@@ -1291,8 +1363,10 @@ export class FirstmateAgent {
         console.warn("[firstmate] automation history failed at turn end:", caught);
       }
     }
-    const trigger: TurnTrigger = this.turn.origin === "captain-turn" ? "captain" : "operation";
-    this.recordDigest(trigger, failed);
+    // A turn that read the captain's words answered the captain, whatever
+    // else its batch carried.
+    const trigger = this.heldWords().length > 0 ? "captain" : "operation";
+    this.recordDigest(failed);
     const recoverContext = end.failure?.recoverContext ?? false;
     if (!failed) this.contextRecoveryAttempted = false;
     if (recoverContext) {
@@ -1428,18 +1502,17 @@ export class FirstmateAgent {
    * `seatDigest.ts`): who it answered, the captain's words, the tools it
    * called and its closing words - capped, and never a turn's transcript.
    */
-  private recordDigest(trigger: TurnTrigger, failed: boolean): void {
+  private recordDigest(failed: boolean): void {
     const seat = this.seat.boundSeat;
     if (!seat) return;
+    const asked = this.heldWords();
     keepDigest(
       this.options.settings,
       digestEntry({
         seat: seat.identity,
         at: this.now(),
-        // A turn that served the captain's words answered the captain,
-        // whatever else its batch carried.
-        trigger: this.turn.asked.length > 0 ? "captain" : trigger,
-        asked: this.turn.asked,
+        trigger: asked.length > 0 ? "captain" : "operation",
+        asked,
         tools: this.turn.tools,
         ...(this.turn.closingText ? { said: this.turn.closingText } : {}),
         failed,
@@ -1487,10 +1560,5 @@ export class FirstmateAgent {
     } catch (caught) {
       console.warn("[firstmate] turn listener failed:", caught);
     }
-  }
-
-  private beginOriginTurn(origin: KnowledgeOrigin, canCreate: boolean): void {
-    this.turn.origin = origin;
-    this.turn.canCreate = canCreate;
   }
 }
