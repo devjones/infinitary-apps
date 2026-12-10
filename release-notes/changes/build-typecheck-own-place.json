@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "build-typecheck-own-place",
-      "reason": "Internal: this repository's build and typecheck commands take their own place in the load line and its settings file lists every self-placing command; nothing a person using the app sees changes."
+      "reason": "Internal: this repository's build and typecheck commands take their own place in the load line; nothing a person using the app sees changes."
     }
   ]
 }

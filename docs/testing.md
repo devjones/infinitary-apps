@@ -691,7 +691,6 @@ The trade: a break that the resolution brings into a file no focused test covers
 Run a check directly only when you know before launch that the whole invocation needs little CPU and memory, such as `git diff --check` or an incremental check whose narrow scope and warm inputs are already known.
 Reserve for installs, cold or large typechecks, builds, browser suites and other commands that chain or select those steps, even when a check uses just one process.
 Run `pnpm check:changed`, `pnpm test:repeats`, `pnpm typecheck`, `pnpm build` and a local `vitest run` directly, without `infinitary-load-axi run`: each takes its own place in the line, sized to what it will run (below), and a wrapper declares more than they need.
-`.infinitary/settings.json` lists every such command under `selfPlacingCommands`, so the load wrapper can start a listed command at once; once the app reads that key, wrapping one costs nothing.
 Installs keep their wrappers.
 A rebase alone does not make a check light, carry journey proof or waive test repeats.
 
