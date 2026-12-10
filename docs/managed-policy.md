@@ -150,7 +150,7 @@ While it has no good copy and gets no answer, it is tried again each minute.
 
 A copy is accepted only when a pinned key verifies its signature, its serial is not below the last one accepted and it has not expired; it is then applied, and kept as the last good copy in the app's data, in `policy-address/` under the app's folder, one file per address, which the address's reader alone writes.
 With no answer - no connection, a certificate the computer does not trust, a timeout or a status other than 200 or a redirect - the last good copy applies until its `expires`.
-With no good copy, or an answer with a bad signature, an older serial, an expired copy, a redirect or a body that is not a signed policy, the address is unreadable: every switch on, every allow list empty, named in Settings with why.
+With no good copy, or an answer with a bad signature, an older serial, an expired copy, a redirect or a body that is not a signed policy, the address is unreadable: every switch on, every allow list empty, the update channel locked at Stable, named in Settings with why.
 At its expiry a held copy turns unreadable at once, without waiting for a read.
 A kept copy is checked again against the keys pinned now each time it is read, so a copy no pinned key signed, or one edited in place, is not applied; deleting it leaves the address unreadable until it answers, which only tightens.
 A person who keeps an older signed copy can put it back in place of a newer one, so `expires` bounds how long an older copy can apply.

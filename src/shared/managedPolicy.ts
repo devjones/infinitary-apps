@@ -144,8 +144,9 @@ export type PolicyUnknownValue = z.infer<typeof policyUnknownValueSchema>;
 /**
  * One source that is present. `unreadable` is a source that is there but
  * could not be read whole - not its format, a known key of the wrong type or
- * a list past its caps - and it turns every switch on and empties every
- * allow list (the captain's answer "unreadable", fail closed), naming itself
+ * a list past its caps - and it turns every switch on, empties every allow
+ * list and locks the update channel at Stable (the captain's answer
+ * "unreadable", fail closed), naming itself
  * so Settings can say which.
  */
 export type PolicySourceOf<T extends PolicyRules> = {
@@ -199,7 +200,8 @@ export type PolicyAddressProblem = z.infer<typeof policyAddressProblemSchema>;
 /**
  * A policy address as one more source: its keys are those of the last copy
  * accepted from it, while that copy holds, and it is unreadable - every
- * switch on, every allow list empty - with no copy, or when its answer or its
+ * switch on, every allow list empty, the update channel locked at Stable -
+ * with no copy, or when its answer or its
  * copy is refused. `serial` is the last accepted copy's, which an unreadable address still names, `answeredAt` when the
  * address last answered at all (ISO time), each null before either.
  */
