@@ -15,6 +15,7 @@ import {
   RUNS,
   TASK_BRANCH,
 } from "../scripts/evals/antigravityCrew";
+import { agyTapLaunch } from "../scripts/evals/runner";
 import { crewmateToolsFor } from "../src/core/pi/crewmateTaskTools";
 import { crewmateBackendNote } from "../src/core/pi/piResources";
 import { bindTools } from "../src/core/session/tools";
@@ -229,15 +230,20 @@ describe("the Antigravity crewmate evaluation", { timeout: 15_000 }, () => {
       program,
       `process.stdin.on("data", (d) => process.stdout.write(d)); process.stdin.on("end", () => { process.stdout.write(${JSON.stringify(`${lines.join("\n")}\n`)}); });`,
     );
-    const log = join(dir, "calls.jsonl");
-    const ran = spawnSync(
-      process.execPath,
-      [join(__dirname, "../scripts/evals/agyTap.ts"), log, process.execPath, program],
+    // The runner's own launch, so a tap path it cannot open (a folder name with a space, written
+    // as a URL's %20) fails here as it failed the first live run's every case.
+    const agy = join(dir, "agy");
+    writeFileSync(
+      agy,
+      `#!/bin/sh\nexec ${JSON.stringify(process.execPath)} ${JSON.stringify(program)}\n`,
       {
-        input: "ping\n",
-        encoding: "utf8",
+        mode: 0o755,
       },
     );
+    const log = join(dir, "calls.jsonl");
+    const launch = agyTapLaunch({ PATH: dir, HOME: dir }, log);
+    expect(launch?.args.slice(1)).toEqual([log, agy, "acp"]);
+    const ran = spawnSync(launch!.command, launch!.args, { input: "ping\n", encoding: "utf8" });
     expect(ran.status).toBe(0);
     expect(ran.stdout).toBe(`ping\n${lines.join("\n")}\n`);
     expect(

@@ -4,6 +4,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
 import { Value } from "typebox/value";
 import { hostEnv } from "../../src/core/hostEnv.ts";
@@ -1389,7 +1390,7 @@ export function agyTapLaunch(
   if (!program) return undefined;
   return {
     command: process.execPath,
-    args: [new URL("./agyTap.ts", import.meta.url).pathname, log, program, "acp"],
+    args: [fileURLToPath(new URL("./agyTap.ts", import.meta.url)), log, program, "acp"],
   };
 }
 

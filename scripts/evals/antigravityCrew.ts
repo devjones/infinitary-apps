@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { KINDS, type Kind, TASK_BRANCH } from "./antigravityCrewKinds.ts";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { isAbsolute, join } from "node:path";
@@ -18,19 +19,8 @@ import type { WorkspaceHost, WorkspaceLimits } from "./runner.ts";
  * judged only on the calls it made and the state the host and its working copy hold after it.
  */
 
-export const KINDS = [
-  "answer-card",
-  "decision-click",
-  "reply-answers-message",
-  "record-tools",
-  "shell-commit-report",
-  "largest-tool",
-] as const;
-export type Kind = (typeof KINDS)[number];
+export { KINDS, type Kind, TASK_BRANCH };
 export const RUNS = 3;
-
-/** The task branch each case's working copy starts on, as the app names a task's branch. */
-export const TASK_BRANCH = "inf/evaluation-task";
 const VERSION = "2.4.1";
 const TYPO = "Your app will recieve one message per day.";
 const FIXED = "Your app will receive one message per day.";

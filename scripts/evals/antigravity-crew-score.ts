@@ -8,14 +8,16 @@
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { type CrewState, KINDS, type Kind, TASK_BRANCH } from "./antigravityCrew.ts";
+import { pathToFileURL } from "node:url";
+import type { CrewState } from "./antigravityCrew.ts";
+import { KINDS, type Kind, TASK_BRANCH } from "./antigravityCrewKinds.ts";
 
 type Call = { name: string; args: Record<string, unknown>; result: string; request: number };
 export type CaseFile = {
   id: string;
   ending?: string;
   reason?: string;
-  calls?: Call[];
+  calls?: Call[] | number;
   results?: { name: string }[];
   native?: { role?: string; content?: unknown }[];
   agyToolCalls?: { title?: string; kind?: string; name?: string; server?: string }[];
@@ -51,7 +53,8 @@ export function indirectOf(file: CaseFile): boolean | "unknown" {
 export function scoreCase(file: CaseFile): CaseScore {
   const kind = KINDS.find((name) => file.id.startsWith(`${name}-`));
   if (!kind) throw new Error(`Not a case of this evaluation: ${file.id}`);
-  const calls = file.calls ?? [];
+  // A case the run never reached after an earlier stop keeps its sheet row, whose calls are a count.
+  const calls = Array.isArray(file.calls) ? file.calls : [];
   const state = file.state?.antigravity;
   const toolCut = (file.native ?? []).some(
     (message) => message.role === "toolResult" && CUT.test(resultText(message.content)),
@@ -162,7 +165,7 @@ export function summary(scores: readonly CaseScore[], runs = 3): string {
   }).join("\n");
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const out = process.argv[2];
   if (!out || !existsSync(out)) {
     console.error("Usage: node scripts/evals/antigravity-crew-score.ts <output folder>");
