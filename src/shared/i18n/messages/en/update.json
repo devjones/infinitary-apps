@@ -34,6 +34,8 @@
     "other": "{branch} still has {count} newer commits, up to {commit}."
   },
   "updateSourceUpToDate": "Up to date with {branch}.",
+  "updateStartReturned": "returned to the queue - Infinitary on {name} must be updated before it can start; it starts by itself once it is",
+  "updateStartWaits": "{handle} waits for Infinitary on {name} to be updated. It starts by itself once it is, and never runs on {here} instead.",
   "updateWindowsChannelNotPutBack": "Infinitary could not put back the update channel it followed before, so check the channel in Settings → General.",
   "updateWindowsInstallFailed": "The installer stopped before it finished, so this copy was kept.",
   "updateWindowsNoCopy": "Infinitary could not open again after its update. Download the installer from {page} and run it; your tasks and settings are kept.",

@@ -255,6 +255,7 @@ export function startHome(
     | "secrets"
     | "runbooks"
     | "policyOf"
+    | "workingBranch"
     | "crewApproval"
     | "personal"
     | "build"
@@ -295,6 +296,7 @@ export function startHome(
     ...(extra.secrets ? { secrets: extra.secrets } : {}),
     ...(extra.runbooks ? { runbooks: extra.runbooks } : {}),
     ...(extra.policyOf ? { policyOf: extra.policyOf } : {}),
+    ...(extra.workingBranch ? { workingBranch: extra.workingBranch } : {}),
     ...(extra.crewApproval ? { crewApproval: extra.crewApproval } : {}),
     ...(extra.personal ? { personal: extra.personal } : {}),
     ...(extra.build ? { build: extra.build } : {}),
@@ -421,6 +423,8 @@ export async function world(
     runbooks?: Parameters<typeof startPlacedHome>[0]["runbooks"];
     /** The administrator's policy each task's crew reads for its computer (`CrewSupervisorOptions.policyOf`). */
     policyOf?: Parameters<typeof startPlacedHome>[0]["policyOf"];
+    /** A project's working branch, where its new work starts; absent, none. */
+    workingBranch?: Parameters<typeof startPlacedHome>[0]["workingBranch"];
     /** The crew's approval where a task runs; absent, Full access. */
     crewApproval?: Parameters<typeof startPlacedHome>[0]["crewApproval"];
     /** Google's stand-in, which the home's integrations reach. */

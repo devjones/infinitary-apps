@@ -517,14 +517,21 @@ Update now asks neither order either: the home stops this computer's turns from 
 This Mac may run a newer version than a computer that runs work, as for the minutes between this Mac's update and that computer's.
 Before a crewmate turn there, this Mac has the task's working copy confirm the project's approved address (`PlacedCopies.followProject`), which a computer can do only once its hello lists `placed-project-address`.
 A connected computer whose hello lacks it refuses that turn as `ComputerBehindError`, naming the change (`src/core/connection/contractChanges.ts`); a computer not connected says nothing of its version, so the turn's order waits for it to be back, as any order does (`DeviceOutOfReachError`).
-A turn refused as `ComputerBehindError` never reaches its model and never closes its task (`CrewUpdates.waitForUpdateThere`): it ends as a pause, its words go back on its lane, and the feed says once that the task waits for Infinitary on that computer to be updated.
-The first task to wait on that computer brings back its one Update card, even after Not now (`recallUpdateCard`; `docs/devices.md`, "The card that asks for it"); the tasks that wait beside it raise no second card, and nobody is woken.
+A connected computer refuses other orders the same way when its hello lacks what they need: preparing a start's working copy from the project's working branch or its new address (`PlacedCopies.prepare`), opening a conversation that must open fresh there (`requireGrantRefresh`) or under the crew's browser policy, and the prompt-time changes a turn needs.
+Every order refused as `ComputerBehindError`, carried as is or as the cause of the error a step wrapped it in (`computerBehind`), waits the same way (`CrewUpdates.waitForUpdate`): the task stays open and is never closed or failed for it, the feed says once that it waits for Infinitary on that computer to be updated, and nobody is woken.
+The first task to wait on that computer brings back its one Update card, even after Not now (`recallUpdateCard`; `docs/devices.md`, "The card that asks for it"); the tasks that wait beside it raise no second card.
+
+- **A turn** never reaches its model (`CrewUpdates.waitForUpdateThere`): it ends as a pause, and its words go back on its lane.
+- **A start**, at its working copy or its conversation, goes back in line with its computer, as a start that lost its computer does (`StartReturn` `behind`), and no loss is counted against it; it waits for that computer (`TaskPlacement.waitsForComputer`) and starts by itself.
+- **A reopen** of an underway task's conversation, from its lane or after a move, takes no words (`NotAcceptedError`), so they go back on its lane unspent.
+  A move to that computer is kept, and its reopen there waits instead of saying it could not reopen.
+
 Its lane then waits, with what the first mate sends meanwhile, as for an update under way (`waitsForUpdateThere`, the `update` lane hold), and a provider outage the lane already carries is kept but not told again as still down meanwhile.
-Once that computer is connected with a hello that lists the change, the lane goes on by itself: the computer coming back caught up sweeps it at once (`placedCaughtUp`), and so does the next sweep of the lanes.
-The wait lasts only as long as this Mac's run; after a restart here, the next turn is refused and waits again.
+Once that computer is connected with a hello that lists the change, the wait ends by itself: the computer coming back caught up sweeps the lanes and the starts at once (`placedCaughtUp`), so do the next sweeps of the lanes and of the starts, and the shared tick reopens a moved task there.
+The wait lasts only as long as this Mac's run; after a restart here, the next order is refused and waits again.
 A task that moved to another computer, or closed, waits no more.
 A connected computer whose hello lacks such a change takes no new work (`WorkDevices.lacksTurnChange`, read by `Computers.takesNoWorkUntilUpdated`), though it speaks this Mac's major: automatic placement passes it by, and a task already placed there waits before it starts, as for a computer on an older major, with the same feed line and Update card.
-Other refusals that name an update there, such as preparing a working copy, do not wait this way yet.
+A computer on an older major takes no new work and no move at all, so an order that needs this Mac's major, such as a fork's push address, is never sent to one.
 
 ### A copy that does not start
 
