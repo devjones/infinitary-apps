@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { ANTIGRAVITY_MODELS } from "../../src/core/antigravity/antigravityModels";
 import { ANTIGRAVITY_PROVIDER_ID, ANTIGRAVITY_SIGN_IN_WORDS } from "../../src/shared/antigravity";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
@@ -32,7 +31,8 @@ import { focusOn, pressKey } from "./windowKeys";
  * account's row in the tab, with the stand-in's log holding the one sign-in
  * the person started, the code they pasted and the one allowance read that
  * follows it, whose Gemini weekly limit becomes the account's allowance,
- * and the first mate's model picker offering the account's model.
+ * and the first mate's model picker, once loaded, never offering the
+ * account's model, since Antigravity runs crewmates only (INF-11256's plan).
  */
 
 const CLAUDE_PERSONAL = "acct_claude_antigravity";
@@ -205,18 +205,17 @@ test("an Antigravity chip shows Google's terms first, and Sign in with Google ad
       await regionShot(list, picture("antigravity-connected"));
     });
 
-    await test.step("the first mate's model picker offers the account's model at once", async () => {
-      // The captain's ask to fully support a Google AI plan through
-      // Antigravity: its first mate seat is offered as soon as the sign-in
-      // ends, with Settings still open.
+    await test.step("the first mate's model picker never offers the account's model", async () => {
       const picker = page.locator('[data-setting="firstmate-model"]').getByRole("combobox");
       const offered = () =>
         picker
           .getByRole("option")
           .evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value));
-      await expect
-        .poll(offered)
-        .toContain(`${ANTIGRAVITY_PROVIDER_ID}/${ANTIGRAVITY_MODELS[0]?.id}`);
+      // A model beside Auto (whose value is empty) marks the list as loaded.
+      await expect.poll(async () => (await offered()).some((value) => value !== "")).toBe(true);
+      expect(
+        (await offered()).filter((value) => value.startsWith(`${ANTIGRAVITY_PROVIDER_ID}/`)),
+      ).toEqual([]);
     });
   } finally {
     await launched.close();
