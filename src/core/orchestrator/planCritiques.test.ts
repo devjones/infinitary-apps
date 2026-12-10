@@ -79,11 +79,19 @@ const VERDICT: PlanCritiqueVerdict = {
 /**
  * Until the critic hears its brief: its start hands the plan card over as a
  * file, which reads it from disk, so the fake clock alone does not get there.
+ * The disk's pace is the machine's, so the wait is bounded by the real clock
+ * (`hrtime`, which the fake timers leave alone), while the fake clock moves at
+ * most 40 ticks, as far as the start's own timers need.
  */
 async function briefed(critic: ReturnType<typeof fakeCrewmate>): Promise<void> {
-  for (let round = 0; round < 2000 && critic.promptCalls.length === 0; round += 1) {
+  const deadline = process.hrtime.bigint() + 20_000_000_000n;
+  for (let round = 0, ticks = 0; critic.promptCalls.length === 0; round += 1) {
+    if (process.hrtime.bigint() > deadline) break;
     await new Promise((resolve) => setImmediate(resolve));
-    if (round % 50 === 0) await tick();
+    if (round % 50 === 0 && ticks < 40) {
+      ticks += 1;
+      await tick();
+    }
   }
   expect(critic.promptCalls).toHaveLength(1);
 }

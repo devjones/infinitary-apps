@@ -165,15 +165,23 @@ async function run(steps: readonly Step[]): Promise<void> {
       await tick();
       if (startsOne) {
         const critique = critiques().at(-1);
-        // Its start hands the plan card over as a file read from disk, which the fake clock alone does not finish.
+        // Its start hands the plan card over as a file read from disk, which the fake clock alone does not
+        // finish: the wait is bounded by the real clock (`hrtime`, which the fake timers leave alone), and
+        // the fake clock moves at most 40 ticks.
         const briefed = () => {
           const spec = h.specs.findIndex((entry) => entry.taskId === critique?.id);
           return (critics[spec - 1]?.promptCalls.length ?? 0) > 0;
         };
-        for (let round = 0; round < 2000 && !briefed(); round += 1) {
+        const deadline = process.hrtime.bigint() + 20_000_000_000n;
+        for (let round = 0, ticks = 0; !briefed(); round += 1) {
+          if (process.hrtime.bigint() > deadline) break;
           await new Promise((resolve) => setImmediate(resolve));
-          if (round % 50 === 0) await tick();
+          if (round % 50 === 0 && ticks < 40) {
+            ticks += 1;
+            await tick();
+          }
         }
+        expect(briefed(), `${at}: the critic never heard its brief`).toBe(true);
       }
       state = expectedAfter(state, step);
     } else if (step === "verdict") {
