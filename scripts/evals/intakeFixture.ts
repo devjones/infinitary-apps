@@ -420,9 +420,10 @@ export function seeder(tasks: TaskService, repoId: string, history: History) {
         title: `Plan #${issue}: ${title}`,
         goal,
         intent: readOnly(goal),
-        // Queued, not idle: a plan with no crewmate session refuses a steer and a start, which
-        // the runner reads as a failed tool and cuts the run; a queued plan takes both.
-        status: "queued",
+        status: "idle",
+        // A plan whose crewmate has a saved session, as a running plan has: without one a steer
+        // is refused, which the runner reads as a failed tool and cuts the run.
+        sessionFile: `plan-${issue}.jsonl`,
         kind: "work",
         shape: { kind: "plan" },
       });
