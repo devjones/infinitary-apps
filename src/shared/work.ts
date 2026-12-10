@@ -842,7 +842,8 @@ export const workRequests = {
           id: z.string().min(1).max(128),
           held: heldSignInSchema,
         }),
-        // An audit event a task's browser there heard, for the home's own managed setup (`audit-events.md`).
+        // An audit event a task's browser or session there heard, for the home's own managed
+        // setup (`audit-events.md`, `audit-shell-commands.md`).
         z.object({
           kind: z.literal("audit"),
           event: auditEventSchema,

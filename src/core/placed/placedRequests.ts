@@ -87,6 +87,18 @@ export class PlacedRequests {
       this.options.browsers?.()?.heardFrame(asked.task, frame);
       return { ok: true } as InvokeResponse<C>;
     }
+    // An audit event is never kept in the call ledger: each one would cost
+    // two synced appends and a lasting line, and a repeat is harmless, since
+    // a collector drops it by its audit id (docs/audit-stream.md).
+    if (channel === "inf:work:browser-event") {
+      const { event } = request as InvokeRequest<"inf:work:browser-event">[0];
+      if (event.kind === "audit") {
+        const browsers = this.options.browsers?.();
+        if (!browsers) throw new NotHeldHere(`${HERE.This} is still starting.`);
+        browsers.heardEvent(deviceId, asked.task, event);
+        return { ok: true } as InvokeResponse<C>;
+      }
+    }
     if (channel === "inf:work:browser-sign-in") {
       const { site } = request as InvokeRequest<"inf:work:browser-sign-in">[0];
       return {

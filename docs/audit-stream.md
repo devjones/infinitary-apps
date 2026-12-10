@@ -38,9 +38,11 @@ No record carries a prompt, a reply or a task's title.
 ## Shell commands
 
 Each command is read from the harness's own view of the call, the arguments the agent's tool call carried, so a person's own shell setup, such as a prefix their shell adds, neither hides nor changes it.
-A Pi session hears each `bash` call at its start and its answer, and its bash runner says how the command ended; an Antigravity session hears each `execute` call the program reports or asks leave for, the same call id once.
+A Pi session hears each `bash` call at its start and its answer, and its bash runner says how the command ended; an Antigravity session hears each `execute` call the program reports or asks leave for, the same call id once, reading the input its `run_command` carries (`CommandLine`, `Cwd` where given and `toolSummary` as the description).
 The record goes once the call's answer reaches the agent, or when the session closes on a call still open, which then goes without a duration and as not successful.
-It carries `tool_use_id`, `success` (`true` only for a call answered without error whose command exited 0), `duration_ms`, the exit code as `infinitary.shell.exit_code` where the command ended (a signal leaves it out), and, for a command that became a background job (one the agent sent to the background, or still running when the tool stops waiting, `SYNC_CAP_MS` in `src/core/jobs/jobManager.ts`), the job as `infinitary.shell.job_id` and no exit code: the job's own `infinitary.shell.job_end` follows when it exits on its own, with its `exit_code`, `success` and `duration_ms`, and a job stopped by its task's end or the app's quit sends none.
+It carries `tool_use_id`, `success`, `duration_ms` and, on Pi, the exit code as `infinitary.shell.exit_code` where the command ended (a signal leaves it out).
+On Pi, `success` is `true` only for a call answered without error whose command exited 0; Antigravity tells the app no exit code, so its records carry none, and its `success` is the program's own word that the call completed rather than failed.
+On Pi it also carries, for a command that became a background job (one the agent sent to the background, or still running when the tool stops waiting, `SYNC_CAP_MS` in `src/core/jobs/jobManager.ts`), the job as `infinitary.shell.job_id` and no exit code: the job's own `infinitary.shell.job_end` follows when it exits on its own, with its `exit_code`, `success` and `duration_ms`, and a job stopped by its task's end or the app's quit sends none.
 
 A Claude session sends none: Claude's own client sends each of its commands to the same managed setup as `claude_code.tool_result`, so the app never repeats one, and what that record holds is the client's own choice.
 

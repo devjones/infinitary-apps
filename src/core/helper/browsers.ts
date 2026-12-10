@@ -624,13 +624,15 @@ export class ComputerBrowsers {
     tell();
   }
 
-  /** Something the home does once for a task's browser, asked until it answers. */
+  /** Something the home does once for a task's browser, or an audit event, asked until it answers. */
   private event(task: string | undefined, event: BrowserOrderEvent): void {
     if (!task) return;
     void this.options
       .ask("inf:work:browser-event", [{ task, callId: randomUUID(), event }])
       .catch((error: unknown) =>
-        this.options.log(`a browser's ${event.kind} did not reach the home: ${messageOf(error)}`),
+        this.options.log(
+          `${event.kind === "audit" ? "an audit event" : `a browser's ${event.kind}`} did not reach the home: ${messageOf(error)}`,
+        ),
       );
   }
 }

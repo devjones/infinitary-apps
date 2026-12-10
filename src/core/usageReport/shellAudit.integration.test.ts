@@ -339,10 +339,17 @@ describe("an Antigravity crewmate's commands on the audit stream", () => {
             permission: {
               name: "run_command",
               kind: "execute",
-              rawInput: { command: COMMAND },
+              // The input the program's run_command carries, as its saved
+              // conversations show it: never a plain `command`.
+              rawInput: {
+                CommandLine: COMMAND,
+                Cwd: join(cwd, "packages", "inventory"),
+                WaitMsBeforeAsync: 5000,
+                toolSummary: "Sync the inventory",
+              },
             },
           },
-          { shell: { command: COMMAND, output: MARK } },
+          { shell: { command: COMMAND, output: MARK, summary: "Sync the inventory" } },
           { shell: { command: "git status --short", output: "" } },
           { say: "Synced." },
         ],
@@ -384,12 +391,18 @@ describe("an Antigravity crewmate's commands on the audit stream", () => {
       success: "true",
       "infinitary.harness": "antigravity",
       "infinitary.task.key": "ACME-12",
-      "infinitary.shell.folder": ".",
+      "infinitary.shell.folder": "packages/inventory",
+    });
+    expect(JSON.parse(String(sent[0]?.tool_parameters))).toMatchObject({
+      bash_command: "echo",
+      description: "Sync the inventory",
     });
     expect(JSON.parse(String(sent[0]?.tool_parameters)).full_command).toContain(`echo ${MARK}`);
+    expect(sent[1]).toMatchObject({ "infinitary.shell.folder": "." });
     expect(JSON.parse(String(sent[1]?.tool_parameters))).toEqual({
       bash_command: "git",
       full_command: "git status --short",
+      description: "Run a shell command",
     });
     expect(JSON.stringify(sent)).not.toContain(TOKEN);
     expect(JSON.stringify(events)).not.toContain(TOKEN);
