@@ -284,6 +284,10 @@ describe("a device's task yes grants exactly what the computer's own grants", ()
     ];
     const ranAtOnce = [];
     for (const one of later) ranAtOnce.push(await started(f, one.request));
+    // A first use that started may still be running its script on a busy
+    // machine; its state is compared once that run has ended, so both homes
+    // are read at the same point.
+    if ((await f.state(first.request)) === "executing") await f.ended(first.request);
     return { allowances, ranAtOnce, first: await f.state(first.request) };
   }
 

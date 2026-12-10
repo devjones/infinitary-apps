@@ -556,13 +556,15 @@ describe("the pull request's direct-reader round", () => {
       });
 
       it("keeps one part when a long file leaves a second part under REACH_PART_FLOOR", () => {
-        // tests/affected-journeys.test.ts, the longest measured file, beside
-        // about a minute of short files: two parts would hold that one file
-        // and a part under the floor.
-        const longest = "tests/affected-journeys.test.ts";
-        expect(timings[longest]).toBe(Math.max(...Object.values(timings)));
+        // The longest measured file, whichever the daily refresh of the
+        // records makes it, beside about a minute of short files: two parts
+        // would hold that one file and a part under the floor.
+        const longest = files.reduce((most, file) =>
+          (timings[file] ?? 0) > (timings[most] ?? 0) ? file : most,
+        );
         const selection = [longest, ...upTo(60, 5)];
         expect(seconds(selection)).toBeGreaterThanOrEqual(2 * REACH_PART_FLOOR);
+        expect(seconds(selection)).toBeLessThanOrEqual(REACH_PART_SECONDS);
         expect(reachParts(selection, timings)).toEqual([selection.toSorted()]);
       });
     });
