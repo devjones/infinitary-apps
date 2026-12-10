@@ -373,8 +373,9 @@ export async function placed(
   /** Each line the computer's conversations logged, in order. */
   const logs: string[] = [];
   let belowUi: boolean | undefined;
-  /** Each session spec this computer's Pi factory was asked to open, in order. */
+  /** Each session spec this computer's Pi and Claude factories were asked to open, in order. */
   const opened: SessionSpec[] = [];
+  const claudeFactory = options.claude?.factory;
   const start = () => {
     const started = startHelper({
       dataDir,
@@ -416,7 +417,17 @@ export async function placed(
                     }),
                 }
               : pi,
-            ...(options.claude ? { claude: options.claude.factory } : {}),
+            ...(claudeFactory
+              ? {
+                  claude: {
+                    ...claudeFactory,
+                    open: (spec: SessionSpec) => {
+                      opened.push(spec);
+                      return claudeFactory.open(spec);
+                    },
+                  },
+                }
+              : {}),
           },
           bind: async (binding) =>
             binding.backend === "claude" && options.claude

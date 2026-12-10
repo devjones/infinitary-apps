@@ -6,7 +6,7 @@ import type { FmEvent } from "@shared/events";
 import type { Reasoning } from "@shared/reasoning";
 import type { SourceIdentity } from "@shared/selfSource";
 import type { ToolObservation } from "@shared/toolCompletion";
-import type { RunbookSkillFiles } from "../../shared/runbooks";
+import type { RunbookSkillFiles, ServedRunbook } from "../../shared/runbooks";
 import type { ServedInstructions, ServedState } from "../orchestrator/seat";
 import type { ModelRuntime } from "../pi/types";
 import type { BoundTool, CrewmateToolDelegate } from "./tools";
@@ -291,6 +291,12 @@ export type SessionSpec = {
    */
   noRepositorySkills?: true;
   runbookSkills?: RunbookSkillFiles[];
+  /**
+   * The runbooks the home served this session, whose text is in its
+   * instructions and whose skills are `runbookSkills`: a computer that runs
+   * work holds them to its own policy (`sessionPolicy`).
+   */
+  runbooks?: ServedRunbook[];
   tools: readonly BoundTool[];
   /**
    * Bound app tools the session holds as task commands in its shell instead
