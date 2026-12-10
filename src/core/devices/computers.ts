@@ -460,8 +460,10 @@ export class Computers {
         if (saved !== "saved") throw new UpdateLetGo(saved);
         needed();
       };
-      // Update now cut its turns from here, and saved nothing there to ask again.
-      const stillSaving = now ? undefined : () => askSaveAgain(this.options.work, deviceId);
+      // A save that cut its turns from here holds nothing there to ask again.
+      const stillSaving = () => {
+        if (!this.workSaves.cutTurns(deviceId)) askSaveAgain(this.options.work, deviceId);
+      };
       const back = oneTime ? this.updates.backOnThisVersion(device, true) : null;
       this.updating.add(deviceId);
       try {
@@ -471,7 +473,7 @@ export class Computers {
             ...options,
             pause,
             stillNeeded,
-            ...(stillSaving ? { stillSaving } : {}),
+            stillSaving,
           });
         } catch (caught) {
           // What an install there said stays said; its address and password need no retry now.

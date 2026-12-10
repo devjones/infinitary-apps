@@ -177,6 +177,11 @@ export class ComputerWorkSaves {
     }
   }
 
+  /** Whether the computer's last update save cut its turns from here (Update now), leaving nothing held there. */
+  cutTurns(deviceId: string): boolean {
+    return this.cut.has(deviceId);
+  }
+
   /**
    * Update later: lets a computer's update go while its crew's work is
    * being saved, so nothing there is replaced and its work carries on.

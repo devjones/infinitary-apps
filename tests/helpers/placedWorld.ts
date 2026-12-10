@@ -411,6 +411,10 @@ export async function world(
     /** The contract changes the computer's hello lists; this build's own unless a test stands in an older one. */
     changes?: readonly string[];
     tools?: readonly CrewmateTool[];
+    /** How long the computer waits after its save for its home to update it; `UPDATE_RETURN_MS` unless named. */
+    updateReturnMs?: number;
+    /** Each line the computer logs, as its own log keeps them. */
+    computerLog?: (line: string) => void;
     /** The home's github.com sign-in, whose integrations its crew there reaches through its task channel. */
     github?: Parameters<typeof startPlacedHome>[0]["github"];
     secrets?: Parameters<typeof startPlacedHome>[0]["secrets"];
@@ -677,7 +681,13 @@ export async function world(
                 },
               }
             : {}),
-          log: (line) => process.env.PLACED_DEBUG && process.stderr.write(`[computer] ${line}\n`),
+          ...(options.updateReturnMs !== undefined
+            ? { updateReturnMs: options.updateReturnMs }
+            : {}),
+          log: (line) => {
+            options.computerLog?.(line);
+            if (process.env.PLACED_DEBUG) process.stderr.write(`[computer] ${line}\n`);
+          },
         });
         const held = host;
         // The orders the computer is still answering when it stops, such as a

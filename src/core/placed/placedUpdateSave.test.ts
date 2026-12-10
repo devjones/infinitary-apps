@@ -396,6 +396,7 @@ describe("a computer that runs work saving its crew's work before its update", (
       // The computer's connection, which refuses a second save there: Update now
       // cuts from here, so a second save asked there is the failure, said at once.
       let saveOrders = 0;
+      const asks = vi.spyOn(home.devices, "ask");
       const link: Parameters<typeof pauseTasksFor>[0] = {
         ask: async (deviceId, order, args, options) => {
           if (order === WORK_SAVE_ORDER && ++saveOrders > 1)
@@ -434,6 +435,8 @@ describe("a computer that runs work saving its crew's work before its update", (
           await asked.pause?.(() => {
             throw new Error("That computer is out of reach.");
           });
+          // RemoteLogin asks the save again while its copy moves: past a cut, nothing is held there to ask.
+          asked.stillSaving?.();
           installed.push(deviceId);
           progress.open();
           await expect.poll(() => home.tasks.get("t-password")?.activity).toBe("idle");
@@ -477,6 +480,8 @@ describe("a computer that runs work saving its crew's work before its update", (
       updating = computers.update(at.deviceId, { now: true, password });
       await updating;
       expect(installed).toEqual([at.deviceId]);
+      // Only the first save asked the computer to save: nothing asked it again past the cut.
+      expect(asks.mock.calls.filter(([, order]) => order === WORK_SAVE_ORDER)).toHaveLength(1);
       expect(
         computers.list().find((entry) => entry.id === at.deviceId)?.updateLetGo,
       ).toBeUndefined();
@@ -489,6 +494,96 @@ describe("a computer that runs work saving its crew's work before its update", (
         renderWake({ facts: { kind: "turn-resumed", stopped: "update", computer } }),
       );
       expect(home.inbox.allFor("t-password")).toEqual([]);
+    } finally {
+      progress.open();
+      await updating?.catch(() => {});
+    }
+  });
+
+  it("keeps the save there holding through a Remote Login copy slower than the computer's wait, and carries the stopped turn on once after", async () => {
+    const progress = holdingProgress();
+    const logged: string[] = [];
+    let updating: Promise<unknown> | undefined;
+    try {
+      // The computer lets its save go after 300 ms of its home asking nothing.
+      const at = await world(undefined, {
+        tools: progress.tools,
+        remoteLogin: "sam@mini.local",
+        updateReturnMs: 300,
+        computerLog: (line) => logged.push(line),
+      });
+      model([
+        { tools: [{ name: "note_progress", args: { text: "Checking the footer." } }] },
+        { text: "Picked the footer up again." },
+      ]);
+      const requests = api.requests.length;
+      await at.start("t-slow");
+      await progress.reached;
+      const home = at.home();
+      const viewOf = () =>
+        at
+          .pairing()
+          .list()
+          .find((entry) => entry.id === at.deviceId);
+      const computer = viewOf()?.name;
+      const asks = vi.spyOn(home.devices, "ask");
+      const saveOrders = () =>
+        asks.mock.calls.filter(([, order]) => order === WORK_SAVE_ORDER).length;
+      let askedDuringCopy = 0;
+      const computers = new Computers({
+        pairing: at.pairing(),
+        work: home.devices,
+        tasks: home.tasks,
+        repos: home.repos,
+        stopTasks: async () => {},
+        bringHome: async () => {},
+        pauseTasks: pauseTasksFor(home.devices, home.supervisor.updates),
+        resumeTasks: (deviceId) => home.supervisor.updates.resumeAfterUpdate(deviceId),
+        schedule: (ms, run) => {
+          const timer = setTimeout(run, ms);
+          return () => clearTimeout(timer);
+        },
+        // RemoteLogin's own copy (remoteLogin.ts) asks the save again on its
+        // `stillSaving` while the copy moves; this copy takes 750 ms.
+        updateOverRemoteLogin: async (deviceId, asked) => {
+          const paused = asked?.pause?.(() => {
+            throw new Error("That computer is out of reach.");
+          });
+          await expect
+            .poll(() => home.inbox.allFor("t-slow").map((row) => row.facts?.kind))
+            .toEqual(["turn-resumed"]);
+          progress.open();
+          await paused;
+          const saved = saveOrders();
+          for (let round = 0; round < 5; round++) {
+            await new Promise((resolve) => setTimeout(resolve, 150));
+            asked?.stillSaving?.();
+          }
+          askedDuringCopy = saveOrders() - saved;
+          await at.restartComputer();
+          await at.inReach("t-slow");
+          return viewOf() as DeviceView;
+        },
+        emit: () => {},
+        onProblem: () => {},
+        now: Date.now,
+        bootedAt: () => 0,
+        home: { contract: aheadOf(PROTOCOL_VERSION) },
+      });
+
+      updating = computers.update(at.deviceId, {});
+      await updating;
+      expect(askedDuringCopy).toBe(5);
+      // The computer never let its save go, so nothing new started there while the copy moved.
+      expect(logged.filter((line) => line.includes("did not update it after saving"))).toEqual([]);
+      await expect
+        .poll(() => home.tasks.get("t-slow")?.outcome)
+        .toBe("Picked the footer up again.");
+      // One turn before the save and one carry-on turn, which starts with why it stopped.
+      expect(api.requests.length - requests).toBe(2);
+      expect(said(api.requests.at(-1))).toContain(
+        renderWake({ facts: { kind: "turn-resumed", stopped: "update", computer } }),
+      );
     } finally {
       progress.open();
       await updating?.catch(() => {});
