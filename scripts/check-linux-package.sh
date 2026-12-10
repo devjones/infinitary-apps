@@ -102,6 +102,8 @@ JOURNEY=("$NODE" "$WORKSPACE/node_modules/@playwright/test/cli.js" test --config
 
 in_box() { docker exec "$NAME" bash -euo pipefail -c "$1"; }
 
+package_in_box() { in_box "'$WORKSPACE/scripts/package-check-attempts.sh' 5m $1"; }
+
 # A screen tool run in the box as the person, on the runner's virtual screen.
 on_screen() {
   docker exec -u "$(id -u):$(id -g)" -e HOME=/tmp/person -e DISPLAY="$DISPLAY" "$NAME" "$@"
@@ -309,8 +311,8 @@ case "$SYSTEM" in
     # GBM's libgbm1, so zypper must find every one of them in openSUSE's own
     # repositories. The package carries no signature, which zypper asks about
     # from a local file unless told.
-    in_box "zypper --non-interactive --gpg-auto-import-keys refresh"
-    in_box "zypper --non-interactive install --allow-unsigned-rpm '$RPM'" | tee "$EVIDENCE/zypper-install.txt"
+    package_in_box "zypper --non-interactive --gpg-auto-import-keys refresh"
+    package_in_box "zypper --non-interactive install --allow-unsigned-rpm '$RPM'" | tee "$EVIDENCE/zypper-install.txt"
     in_box "rpm -q infinitary" | tee "$EVIDENCE/rpm-installed.txt"
     in_box "$OLD_PATH" || fail "the package left no link at Firstmate 3000's program path"
     in_box "$MENU_ENTRY" || fail "the menu entry does not start the package's launcher"
@@ -319,13 +321,15 @@ case "$SYSTEM" in
     ;;
   arch)
     start_box
-    in_box "pacman -Syu --noconfirm --needed base-devel"
+    package_in_box "pacman -Syu --noconfirm --needed base-devel"
     in_box "useradd -m builder && mkdir /tmp/build && cp '$PACKAGES/aur/PKGBUILD' '$DEB' /tmp/build/ && chown -R builder /tmp/build"
     # The recipe is built as a person, with its checksum checked.
     in_box "cd /tmp/build && su builder -c 'makepkg --cleanbuild --nodeps'"
-    in_box "pacman -U --noconfirm /tmp/build/*.pkg.tar.*"
+    package_in_box "pacman -U --noconfirm /tmp/build/*.pkg.tar.*"
     in_box "$MENU_ENTRY" || fail "the menu entry does not start the package's launcher"
-    in_box "pacman -Qi \$(pacman -Qq | grep '^infinitary')" | tee "$EVIDENCE/pacman.txt"
+    arch_packages="$(package_in_box 'pacman -Qq' | grep '^infinitary' | sort -u)"
+    mapfile -t arch_names <<< "$arch_packages"
+    package_in_box "pacman -Qi $(printf '%q ' "${arch_names[@]}")" | tee "$EVIDENCE/pacman.txt"
     # Each optional dependency's name, in order, from the field and its
     # continuation lines.
     awk '/^Optional Deps/ {on = 1; sub(/^[^:]*: */, "")} on && /^[A-Z]/ && !/^Optional Deps/ {on = 0} on {sub(/^ +/, ""); sub(/:.*/, ""); print}' \
@@ -338,10 +342,10 @@ case "$SYSTEM" in
   appimage)
     start_box
     APPIMAGE="$(one '*.AppImage')"
-    in_box "dnf install -y gtk3 nss alsa-lib libXScrnSaver libXtst at-spi2-core mesa-libgbm libsecret libnotify xdg-utils util-linux"
+    package_in_box "dnf install -y gtk3 nss alsa-lib libXScrnSaver libXtst at-spi2-core mesa-libgbm libsecret libnotify xdg-utils util-linux"
     # The screen tools come from the box's own packages, as its desktop
     # libraries do, so nothing here downloads from the runner's own mirrors.
-    in_box "dnf install -y --setopt=install_weak_deps=False xdotool ImageMagick"
+    package_in_box "dnf install -y --setopt=install_weak_deps=False xdotool ImageMagick"
     in_box "! command -v git" || fail "the container already has git"
     in_box "cp '$APPIMAGE' /tmp/person/infinitary.AppImage && chmod 0755 /tmp/person/infinitary.AppImage && chown $(id -u) /tmp/person/infinitary.AppImage"
     # A container has no FUSE: the AppImage's own runtime unpacks and runs it.
@@ -374,7 +378,7 @@ case "$SYSTEM" in
     in_box "cat /tmp/person/no-git.log" > "$EVIDENCE/no-git.log" || true
     in_box "test -f /tmp/person/no-git.exit" || fail "the AppImage kept running after Quit"
     in_box "test \"\$(cat /tmp/person/no-git.exit)\" = 0" || fail "the AppImage did not quit cleanly"
-    in_box "dnf install -y git"
+    package_in_box "dnf install -y git"
     docker exec -u "$(id -u):$(id -g)" -w "$WORKSPACE" \
       -e HOME=/tmp/person -e DISPLAY="$DISPLAY" -e CI=1 -e APPIMAGE_EXTRACT_AND_RUN=1 \
       -e INFINITARY_INSTALLED_APP=/tmp/person/infinitary.AppImage -e INFINITARY_INSTALLED_VERSION="$VERSION" \
