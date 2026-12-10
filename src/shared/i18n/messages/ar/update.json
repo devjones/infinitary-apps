@@ -42,6 +42,8 @@
     "other": "لا يزال في {branch} {count} إيداع أحدث، حتى {commit}."
   },
   "updateSourceUpToDate": "محدّثة مع {branch}.",
+  "updateStartReturned": "عادت إلى قائمة الانتظار - يجب تحديث Infinitary على {name} قبل أن تبدأ؛ وستبدأ من تلقاء نفسها حين يُحدَّث",
+  "updateStartWaits": "تنتظر {handle} تحديث Infinitary على {name}. ستبدأ من تلقاء نفسها حين يُحدَّث، ولن تعمل على {here} بدلًا من ذلك أبدًا.",
   "updateWindowsChannelNotPutBack": "تعذّر على Infinitary إعادة قناة التحديث التي كان يتبعها من قبل، لذا تحقّق من القناة في الإعدادات ← عام.",
   "updateWindowsInstallFailed": "توقّف المثبّت قبل أن يكتمل، لذا أُبقيت هذه النسخة.",
   "updateWindowsNoCopy": "تعذّر على Infinitary أن يفتح مجددًا بعد تحديثه. نزّل المثبّت من {page} وشغّله؛ مهامك وإعداداتك محفوظة.",

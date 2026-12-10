@@ -87,6 +87,7 @@ A computer you added updates from the computer where your first mate lives.
 When it connects on an older version, it gets that computer's version by itself.
 Its running work is saved first and carries on after.
 When it cannot update by itself, such as when the update asks for a password there, a card asks you instead.
+Until it is updated, a task that needs the newer version there waits: it stays open, Activity says once that it waits for that computer's update, and it carries on by itself once it is.
 In Settings → **Devices**, a computer on another version shows **Match** on its row.
 Press it to bring that computer to this computer's version, whether that version is newer or older.
 

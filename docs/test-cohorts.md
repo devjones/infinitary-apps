@@ -224,6 +224,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `src/core/placed/placedSignIns.test.ts` | real git on both sides of a placed task's working copy, at the run's own priority | 10 s |
 | `src/core/placed/placedOutside.test.ts` | real git on both sides of a placed task's working copy, at the run's own priority; a vite build and the forked command process of a computer's task channel | 10 s |
 | `src/core/placed/placedPolicy.test.ts` | real git on both sides of a placed task's working copy, at the run's own priority: a task under an administrator's policy on a computer that runs work | 10 s |
+| `src/core/placed/olderComputerWaits.test.ts` | real git on both sides of a placed task's working copy, at the run's own priority: orders a computer refuses until it is updated | 20 s |
 | `src/core/placed/placedRunsOn.test.ts` | real git on both sides of a placed task's working copy, at the run's own priority | 10 s |
 | `src/core/placed/placedComputers.test.ts` | real git on both sides of a placed task's working copy, at the run's own priority | 10 s |
 | `src/core/placed/placedPersonal.test.ts` | real git on both sides of a placed task's working copy, at the run's own priority: the home's personal set kept on the computer by the app's own triggers | 10 s |

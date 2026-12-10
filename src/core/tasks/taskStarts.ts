@@ -75,10 +75,16 @@ const UNFINISHED_START_RETURNED = "returned to the queue - the start did not fin
  *   that computer is back (INF-5142 part 4), whoever asked for it. A working
  *   copy on the computer it runs on stays for that start (`keepWorkspace`);
  *   one here is given up, as a failed start gives it up.
+ * - `behind`: the computer it runs on refused the start until it is updated
+ *   (`ComputerBehindError`), and this Mac ended it with no crewmate turn
+ *   begun, so it goes back in line, as a lost start does, and starts by
+ *   itself once that computer lists what it lacked; the working copy there
+ *   stays.
  */
 export type StartReturn =
   | { kind: "retry"; text: string; feed?: true; said?: Said }
   | { kind: "lost"; text: string; step: string; keepWorkspace: boolean }
+  | { kind: "behind"; text: string; said: Said }
   | { kind: "held"; gate: TaskGate }
   | { kind: "failed"; reason: string; feed?: true };
 
@@ -654,18 +660,21 @@ export class TaskStarts {
       this.startAttempts.delete(id);
       if (!record || record.status === "done" || record.status === "dropped") return;
       if (outcome.kind === "retry" && !beganNothing(record)) return;
-      // Only a claimed start this Mac ended goes back in line as lost.
-      if (outcome.kind === "lost" && record.status !== "active") return;
+      // Only a claimed start this Mac ended goes back in line as lost or behind.
+      if ((outcome.kind === "lost" || outcome.kind === "behind") && record.status !== "active")
+        return;
       const unclaimed =
         outcome.kind === "failed"
           ? { gate: null, startNotice: JSON.stringify({ reason: outcome.reason }) }
           : outcome.kind === "held"
             ? { gate: outcome.gate }
-            : outcome.kind === "lost"
+            : outcome.kind === "lost" || outcome.kind === "behind"
               ? { gate: null, startNotice: null, startPolicy: "when-ready" as const }
               : {};
       const keepsWorkspace =
-        outcome.kind === "retry" || (outcome.kind === "lost" && outcome.keepWorkspace);
+        outcome.kind === "retry" ||
+        outcome.kind === "behind" ||
+        (outcome.kind === "lost" && outcome.keepWorkspace);
       this.writer.patch(id, {
         status: "open",
         activity: null,
@@ -692,17 +701,19 @@ export class TaskStarts {
             }
           : outcome.kind === "lost"
             ? { text: outcome.text, data: { startLost: outcome.step }, feed: false }
-            : outcome.kind === "held"
-              ? {
-                  text: `returned to the queue${outcome.gate.reason ? ` - ${outcome.gate.reason}` : ""}`,
-                  data: { gate: outcome.gate },
-                }
-              : {
-                  text: `could not start - ${outcome.reason}`,
-                  // Back on request: the next-move check reads it as a new stay.
-                  data: { startNotice: { reason: outcome.reason }, startPolicy: "on-request" },
-                  feed: outcome.feed ?? false,
-                }),
+            : outcome.kind === "behind"
+              ? { text: outcome.text, data: { said: outcome.said }, feed: false }
+              : outcome.kind === "held"
+                ? {
+                    text: `returned to the queue${outcome.gate.reason ? ` - ${outcome.gate.reason}` : ""}`,
+                    data: { gate: outcome.gate },
+                  }
+                : {
+                    text: `could not start - ${outcome.reason}`,
+                    // Back on request: the next-move check reads it as a new stay.
+                    data: { startNotice: { reason: outcome.reason }, startPolicy: "on-request" },
+                    feed: outcome.feed ?? false,
+                  }),
       });
     });
     run();

@@ -11,6 +11,7 @@ import { agoWords, leftBehindLine, moveOutOfReach } from "@shared/recordBar";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { levelDefaultReasoning, type WorkShape } from "@shared/routingPolicy";
 import type { MoveDestination, MoveOptions, TaskView } from "@shared/tasks";
+import { computerBehind } from "../connection/contractChanges";
 import {
   crewmateCardBodiesDir,
   crewmateEvidenceDir,
@@ -102,6 +103,8 @@ export type TaskMovesHost = {
   deliverLane(taskId: string): void;
   /** Where a task's crewmate runs: the computer that runs work its record names, or this Mac. */
   machineOf(taskId: string): string;
+  /** The task's computer refused an order for it until it is updated (`CrewUpdates.waitsForUpdateThere`). */
+  waitsForUpdate(taskId: string): boolean;
   isPersonalTask(taskId: string): boolean;
   /** The work shape a task is routed by. */
   queuedShape(record: TaskRecord): WorkShape;
@@ -506,6 +509,9 @@ export class TaskMoves {
       const resumed = await this.host.resumeTask(taskId, prepared);
       this.host.deliverPendingToTask(resumed);
     } catch (caught) {
+      // Its computer must be updated before it reopens: the task waits for
+      // that, and the wait already said so (`CrewUpdates.waitForUpdate`).
+      if (computerBehind(caught) && this.host.waitsForUpdate(taskId)) return;
       const message = caught instanceof Error ? caught.message : String(caught);
       this.options.tasks.note(taskId, `its move could not reopen it: ${message}`, { news: true });
       this.options.broadcastEvent({
@@ -873,8 +879,10 @@ export class TaskMoves {
       else if (move.phase === "moving")
         await this.endUnfinishedMove(record.id, "Infinitary stopped while its work moved");
       else if (move.phase === "retiring" && (move.restartFrom !== undefined || move.preparing)) {
-        // A reopen waiting for a model goes again once that wait ends.
-        if (!this.waitsForModel(record.id)) void this.reopenMovedTask(record.id).catch(warnMove);
+        // A reopen waiting for a model, or for its computer's update, goes
+        // again once that wait ends.
+        if (!this.waitsForModel(record.id) && !this.host.waitsForUpdate(record.id))
+          void this.reopenMovedTask(record.id).catch(warnMove);
       } else if (move.phase === "retiring") await this.retireMovedSource(record.id);
       else await this.undoMovedDestination(record.id);
     }
@@ -1247,8 +1255,10 @@ export class TaskMoves {
       }
     } catch (caught) {
       // Its record names the destination: the next tick reopens it there,
-      // and a wait for a model already said why once.
+      // and a wait for a model, or for that computer's update, already said
+      // why once.
       if (caught instanceof ModelWaitError) return;
+      if (computerBehind(caught) && this.host.waitsForUpdate(taskId)) return;
       const problem = `it moved, but could not reopen yet: ${errorText(caught)}`;
       const move = this.options.tasks.get(taskId)?.shape?.computer_move;
       if (move && move.problem !== problem) {

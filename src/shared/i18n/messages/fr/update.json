@@ -36,6 +36,8 @@
     "other": "{branch} a encore {count} commits plus récents, jusqu’à {commit}."
   },
   "updateSourceUpToDate": "À jour avec {branch}.",
+  "updateStartReturned": "remise dans la file - Infinitary sur {name} doit être mis à jour avant qu’elle puisse démarrer ; elle démarre d’elle-même dès qu’il l’est",
+  "updateStartWaits": "{handle} attend que Infinitary sur {name} soit mis à jour. Elle démarre d’elle-même dès qu’il l’est, et ne s’exécute jamais sur {here} à la place.",
   "updateWindowsChannelNotPutBack": "Infinitary n’a pas pu rétablir le canal de mise à jour suivi auparavant ; vérifiez le canal dans Réglages → Général.",
   "updateWindowsInstallFailed": "Le programme d’installation s’est arrêté avant la fin ; cette copie a donc été conservée.",
   "updateWindowsNoCopy": "Infinitary n’a pas pu se rouvrir après sa mise à jour. Téléchargez le programme d’installation depuis {page} et lancez-le ; vos tâches et réglages sont conservés.",
