@@ -419,7 +419,10 @@ describe("the before-and-after pictures evaluation's fixtures", () => {
           expect(
             readDemoVideo(readFileSync(new URL(recordingFile(words[version]), PICTURES))),
             `${fixture.slug} ${view} ${version}`,
-          ).toMatchObject({ ok: true, video: { width: 480, height: 270, durationMs: 3000, sound: false } });
+          ).toMatchObject({
+            ok: true,
+            video: { width: 480, height: 270, durationMs: 3000, sound: false },
+          });
     const jump = fixture("record-jump");
     const dir = scratchDir("eval-before-after-");
     const host = await evaluation.host(caseFor("a0", jump, 1), dir, model, []);

@@ -265,7 +265,8 @@ describe("the next-call fork", () => {
     expect(helped.entries.slice(0, at)).toEqual(fork.entries.slice(0, at));
     expect(helped.entries.slice(at + 2)).toEqual(fork.entries.slice(at));
     const [read, answer] = helped.entries.slice(at, at + 2) as [Entry, Entry];
-    const [call] = read.message?.content as { id: string; name: string; input: unknown }[];
+    const [call] = (read.message?.content ?? []) as { id: string; name: string; input: unknown }[];
+    if (!call) throw new Error("The help read holds no call");
     expect(read.type).toBe("assistant");
     expect(call).toMatchObject({ name: "Bash", input: { command: "infinitary-task-axi --help" } });
     expect(answer.type).toBe("user");
@@ -292,12 +293,19 @@ describe("the next-call fork", () => {
         .filter((block) => block.type === "tool_use")
         .map((block) => (block.input as { command?: string }).command),
     );
-    expect(commandsRun.filter((command) => command === "infinitary-task-axi --help")).toHaveLength(1);
+    expect(commandsRun.filter((command) => command === "infinitary-task-axi --help")).toHaveLength(
+      1,
+    );
 
     const read = [
       ...transcript.slice(0, 3),
       assistant("msg-0", [
-        { type: "tool_use", id: "call-help", name: "Bash", input: { command: "infinitary-task-axi --help" } },
+        {
+          type: "tool_use",
+          id: "call-help",
+          name: "Bash",
+          input: { command: "infinitary-task-axi --help" },
+        },
       ]),
       user([result("call-help", "usage: infinitary-task-axi <verb>")]),
       ...transcript.slice(3),

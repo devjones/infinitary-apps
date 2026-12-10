@@ -93,7 +93,16 @@ else {
       const cases = listed.flatMap((c) => c.arms.map((arm) => ({ ...c, arm, id: `${arm}-${c.label}` })));
       const forkOf = (c: (typeof cases)[number]) =>
         next.withHelpReads(next.forkBefore(readEntries(c.session), c.callId, c.arm, next.caseSessionId(c.id)));
-      const sheetCases = [];
+      const sheetCases: {
+        id: string;
+        arm: ToolArm;
+        tool: string;
+        firstUse: boolean;
+        sessionSha: string;
+        callId: string;
+        forkSha: string;
+        contextTokens: number;
+      }[] = [];
       for (const c of cases) {
         const fork = await forkOf(c);
         sheetCases.push({

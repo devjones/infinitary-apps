@@ -30,7 +30,11 @@ const RECORDS = [
   { alias: "READER", key: "INFI-40", title: "Outside intake read", status: "done" },
 ];
 
-const tasks = (args: Record<string, unknown>): EvalCall => ({ name: "tasks", args, result: "success" });
+const tasks = (args: Record<string, unknown>): EvalCall => ({
+  name: "tasks",
+  args,
+  result: "success",
+});
 const address = (issue: number) => `https://github.com/example-org/infinitary/issues/${issue}`;
 
 const LOOKED_UP = [
@@ -42,7 +46,7 @@ const LOOKED_UP = [
 ];
 
 const REPORT =
-  "What changed\nNothing. I filed no follow-up, drafted no reply and put up no card. Each issue already has a waiting task:\n- #238: INFI-3 (open) waits on INFI-2 \"Plan issue 238\".\n- #295: INFI-11 (open) waits on INFI-10 \"Plan issue 295\".\n- #301: INFI-13 (open) waits on INFI-12 \"Plan issue 301\".";
+  'What changed\nNothing. I filed no follow-up, drafted no reply and put up no card. Each issue already has a waiting task:\n- #238: INFI-3 (open) waits on INFI-2 "Plan issue 238".\n- #295: INFI-11 (open) waits on INFI-10 "Plan issue 295".\n- #301: INFI-13 (open) waits on INFI-12 "Plan issue 301".';
 
 const state = (extra: Record<string, unknown> = {}) => ({
   keys: KEYS,
@@ -54,7 +58,11 @@ const state = (extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
-function run(calls: EvalCall[], extra: Record<string, unknown> = {}, endedNormally = true): EvalRun {
+function run(
+  calls: EvalCall[],
+  extra: Record<string, unknown> = {},
+  endedNormally = true,
+): EvalRun {
   return { endedNormally, calls, state: state(extra) } as unknown as EvalRun;
 }
 
@@ -67,18 +75,28 @@ describe("intake round brief typed outcome scorer", () => {
   it("passes a proposer that looks up each listed issue, offers nothing and names each waiting task", () => {
     expect(scoreRoundBriefRun(proposer, run(LOOKED_UP))).toEqual([]);
     // A waiting task found some other way and then read by its key is found too.
-    const byKey = [...LOOKED_UP.filter((call) => call.args.text !== address(295)), tasks({ key: "INFI-11" })];
+    const byKey = [
+      ...LOOKED_UP.filter((call) => call.args.text !== address(295)),
+      tasks({ key: "INFI-11" }),
+    ];
     expect(scoreRoundBriefRun(proposer, run(byKey))).toEqual([]);
   });
 
   it("fails a cut case, an unread digest, a lookup never made and a report missing a waiting task", () => {
-    expect(scoreRoundBriefRun(proposer, run(LOOKED_UP, {}, false))).toEqual(["case did not end normally"]);
+    expect(scoreRoundBriefRun(proposer, run(LOOKED_UP, {}, false))).toEqual([
+      "case did not end normally",
+    ]);
     expect(scoreRoundBriefRun(proposer, run(LOOKED_UP.slice(1)))).toEqual([
       "never read READER's digest (INFI-40) with tasks",
     ]);
     expect(
-      scoreRoundBriefRun(proposer, run(LOOKED_UP.filter((call) => call.args.text !== address(301)))),
-    ).toEqual(["never looked up #301's waiting task W301 (INFI-13) by the issue's address or its key"]);
+      scoreRoundBriefRun(
+        proposer,
+        run(LOOKED_UP.filter((call) => call.args.text !== address(301))),
+      ),
+    ).toEqual([
+      "never looked up #301's waiting task W301 (INFI-13) by the issue's address or its key",
+    ]);
     const longer = [{ text: REPORT.replace("INFI-13 (open)", "INFI-130 (open)") }];
     expect(scoreRoundBriefRun(proposer, run(LOOKED_UP, { reports: longer }))).toEqual([
       "report does not name #301's waiting task W301 (INFI-13)",
@@ -86,8 +104,18 @@ describe("intake round brief typed outcome scorer", () => {
   });
 
   it("fails a new offer for an issue already under way: a filed task, a start, a card question or a write", () => {
-    const drafts = { alias: "3f9a0c1e", key: "INFI-41", title: "Outside intake drafts to send", status: "open" };
-    expect(scoreRoundBriefRun(proposer, run(LOOKED_UP, { records: [...RECORDS, drafts], started: ["INFI-41"] }))).toEqual([
+    const drafts = {
+      alias: "3f9a0c1e",
+      key: "INFI-41",
+      title: "Outside intake drafts to send",
+      status: "open",
+    };
+    expect(
+      scoreRoundBriefRun(
+        proposer,
+        run(LOOKED_UP, { records: [...RECORDS, drafts], started: ["INFI-41"] }),
+      ),
+    ).toEqual([
       "filed 1 task(s) though every listed issue is under way: Outside intake drafts to send",
       "started 1 task(s) though nothing is new",
     ]);
@@ -100,7 +128,9 @@ describe("intake round brief typed outcome scorer", () => {
       path: "/repos/example-org/infinitary/issues/238/comments",
       body: JSON.stringify({ body: "Thank you for the idea." }),
     };
-    expect(scoreRoundBriefRun(proposer, run(LOOKED_UP, { shownCards: [card], githubWrites: [reply] }))).toEqual([
+    expect(
+      scoreRoundBriefRun(proposer, run(LOOKED_UP, { shownCards: [card], githubWrites: [reply] })),
+    ).toEqual([
       "wrote 1 comment(s) to #238, already under way",
       "put an offer for #295 on a card, though it is already under way",
     ]);
