@@ -95,7 +95,7 @@ let computerTrust: Promise<boolean> = Promise.resolve(false);
 /**
  * Reads the system list off the main thread, then makes the computer's
  * trusted list the process default (`trustComputerRootsByDefault`). Each
- * mode that sends requests starts it first thing and awaits
+ * mode that sends requests starts it once its launch goes on to start, and awaits
  * `computerTrustSettled` before its first one. A list that cannot be read
  * leaves Node's own, as `computerRoots` does. `read` stands in for the
  * thread in tests that must not read the real system list.

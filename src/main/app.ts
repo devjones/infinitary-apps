@@ -590,8 +590,10 @@ export async function startApp(
     // This computer's certificate list is read on a thread of its own from here, while the
     // window and saved data load, and the core awaits it (`computerTrustSettled`, below). Never
     // before this point: a launch that ends early, such as a second one handing over to the open
-    // app, would exit while the thread is still starting, which crashes Electron on Linux.
+    // app, would exit while the thread is still starting, which crashes Electron on Linux. For
+    // the same reason a quit from here on waits for the read to settle.
     void trustComputerRootsInBackground();
+    deferCoreDisposal(app, () => computerTrustSettled().then(() => {}));
     // What a launch on an accepted folder recovers once it is known to open its own first mate there
     // (`recover`, below).
     const recoveries: (() => void)[] = [];
