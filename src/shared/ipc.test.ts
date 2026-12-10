@@ -856,7 +856,11 @@ describe("ipc contract", () => {
    * words (INF-2214, docs/card-threads.md "Shared cards"), the start of a
    * program its crewmate needs (INF-3022, docs/programs.md) - a card picture, a
    * job's end, the numbered events, what a task's browser there tells the
-   * home, the private sites list and the home's browser engine key it reads, and nothing a view or the window asks.
+   * home, the private sites list and the home's browser engine key it reads,
+   * an unsafe data reader's integrations and web reads, which the home answers
+   * under the reader's own fences (docs/agents-reach.md, "An unsafe data
+   * reader"), what a bare task command shows of its task (docs/axi-commands.md),
+   * and nothing a view or the window asks.
    */
   it("lets a computer that runs work ask only the work requests", () => {
     expect([...WORK_INVOKE_CHANNELS].sort()).toEqual([
@@ -890,6 +894,8 @@ describe("ipc contract", () => {
       "inf:work:progress",
       "inf:work:read-card",
       "inf:work:read-workflow",
+      "inf:work:reader-integrations",
+      "inf:work:reader-use-integration",
       "inf:work:record-knowledge",
       "inf:work:reply",
       "inf:work:report",
@@ -906,9 +912,11 @@ describe("ipc contract", () => {
       "inf:work:speed-note",
       "inf:work:start-program",
       "inf:work:tailscale",
+      "inf:work:task-command-facts",
       "inf:work:tasks",
       "inf:work:typeface",
       "inf:work:use-integration",
+      "inf:work:web-read",
       "inf:work:web-search-choice",
       "inf:work:web-search-service",
       "inf:work:web-search-usage",
