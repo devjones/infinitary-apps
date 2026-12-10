@@ -103,7 +103,7 @@ Its bar offers Drop, Dismiss and the next step (Start, Try again, Continue, Star
 Predictive back draws the record following the gesture and closes it when the gesture commits.
 The Files tab waits for files on cards in Phase 2.
 Activity lists the computer's lines, newest at the bottom, follows new lines while the reader is at the bottom, and opens a line's summary or its task's record.
-The project filter (`PhoneProjectFocus`) narrows Tasks, Activity and Home's cards to one project, is saved on the phone per computer, and says how many tasks wait elsewhere.
+The project filter (`PhoneProjectFocus`) narrows Tasks, Activity and Home's cards to one project, lights that project's crew in the scene and dims the rest, is saved on the phone per computer, and says how many tasks wait elsewhere.
 
 ### The message box and the Conversation
 

@@ -256,10 +256,10 @@ fun PhoneWorkspace(home: PhoneHome, session: PhoneSession, appearance: PhoneAppe
                         }
                         side(rail, Modifier.weight(1f).fillMaxWidth())
                     }
-                    HomeColumn(session, draft, stage, bodies, scene, haze, frosted, over("message-box", 24.dp), { sheet = PhoneSheet.Conversation }, Modifier.weight(1f))
+                    HomeColumn(session, draft, stage, bodies, scene, focus.focus, haze, frosted, over("message-box", 24.dp), { sheet = PhoneSheet.Conversation }, Modifier.weight(1f))
                 }
             } else when (shown) {
-                PhoneTab.Home -> HomeColumn(session, draft, stage, bodies, scene, haze, frosted, over("message-box", 24.dp), { sheet = PhoneSheet.Conversation }, Modifier.weight(1f))
+                PhoneTab.Home -> HomeColumn(session, draft, stage, bodies, scene, focus.focus, haze, frosted, over("message-box", 24.dp), { sheet = PhoneSheet.Conversation }, Modifier.weight(1f))
                 else -> side(shown, Modifier.weight(1f).fillMaxWidth())
             }
         }
@@ -326,6 +326,7 @@ private fun HomeColumn(
     stage: List<com.getinfinitary.kit.PhoneCard>,
     bodies: MutableMap<String, Int>,
     scene: CrewSceneHost,
+    focus: String?,
     haze: HazeState,
     frosted: Boolean,
     over: OverScene?,
@@ -333,7 +334,7 @@ private fun HomeColumn(
     modifier: Modifier,
 ) {
     Column(modifier.fillMaxHeight().imePadding()) {
-        HomeStage(session, stage, bodies, scene, Modifier.weight(1f))
+        HomeStage(session, stage, bodies, scene, focus, Modifier.weight(1f))
         MessageBox(session, draft, haze, frosted, over, openConversation)
     }
 }

@@ -112,7 +112,7 @@ fun HomeScreen(home: PhoneHome, session: PhoneSession) = PhoneWorkspace(home, se
  * workspace reads to keep the frost only while every one fits the GPU's largest texture (`PhoneGpu`).
  */
 @Composable
-fun HomeStage(session: PhoneSession, stage: List<PhoneCard>, bodies: MutableMap<String, Int>, scene: CrewSceneHost, modifier: Modifier) {
+fun HomeStage(session: PhoneSession, stage: List<PhoneCard>, bodies: MutableMap<String, Int>, scene: CrewSceneHost, focus: String?, modifier: Modifier) {
     val view = LocalView.current
     LaunchedEffect(session) {
         session.taps.collect {
@@ -120,7 +120,7 @@ fun HomeStage(session: PhoneSession, stage: List<PhoneCard>, bodies: MutableMap<
         }
     }
     // An empty stage is the crew's: the scene draws under the whole window and this frame lines it up (`CrewStage`).
-    if (stage.isEmpty()) CrewStage(session, scene, modifier.fillMaxWidth()) else CardRow(session, stage, bodies, modifier)
+    if (stage.isEmpty()) CrewStage(session, scene, focus, modifier.fillMaxWidth()) else CardRow(session, stage, bodies, modifier)
 }
 
 /** The stage's rule: cards awaiting their author leave it unless sent back, and cards put aside wait on their task's row. */

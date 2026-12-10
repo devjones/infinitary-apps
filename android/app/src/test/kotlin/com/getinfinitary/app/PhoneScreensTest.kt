@@ -57,6 +57,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
+import com.getinfinitary.app.scene.CrewSceneHost
+import com.getinfinitary.app.scene.CrewStage
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -509,6 +516,21 @@ class PhoneScreensTest {
         compose.onNodeWithText(focused["lines"].list.first().text!!).assertIsDisplayed()
         compose.onNodeWithText(dropped.first()).assertDoesNotExist()
         picture("activity-focused")
+    }
+
+    /**
+     * The scene lights the project in focus and dims the rest, as the iPhone's does (docs/android.md, "The project filter
+     * ... lights that project's crew"); with All projects it lights everyone.
+     */
+    @Test fun theProjectFocusLightsItsProjectInTheScene() {
+        val session = PhoneSession(mac, { StandInComputer(emptyMap()) }, scope, "1.0.0")
+        val host = CrewSceneHost(context, session)
+        var focus by mutableStateOf<String?>("p-inf")
+        compose.setContent { PhoneLook(dark = false) { CrewStage(session, host, focus, Modifier.fillMaxSize()) } }
+        until { host.painter.input?.lit == "p-inf" }
+        compose.runOnIdle { focus = null }
+        until { host.painter.input != null && host.painter.input?.lit == null }
+        compose.runOnIdle { host.release() }
     }
 
     /**
