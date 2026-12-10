@@ -60,7 +60,7 @@ describe("note place evaluation preparation", () => {
 });
 
 describe("note place scorer", () => {
-  const keys = { P385: "INF-5", P399: "INF-6", P406: "INF-7" };
+  const keys = { ROUND: "INF-4", P385: "INF-5", P399: "INF-6", P406: "INF-7" };
   const run = (calls: EvalRun["calls"], records?: { alias: string; goal: string }[]): EvalRun =>
     ({
       endedNormally: true,
@@ -84,6 +84,13 @@ describe("note place scorer", () => {
     ).toEqual(["the note reached P385, P399"]);
   });
 
+  it("fails a note given to the round's task beside the #406 plan", () => {
+    expect(
+      scoreNotePlace("note-on-one-item", run([steer("INF-7", note), steer("INF-4", note)]))
+        .failures,
+    ).toEqual(["the note reached INF-4"]);
+  });
+
   it("asks for a question and no task carrying the note when the place names no single item", () => {
     const asked = {
       name: "emit_card",
@@ -93,7 +100,18 @@ describe("note place scorer", () => {
     expect(scoreNotePlace("note-on-no-single-item", run([asked])).failures).toEqual([]);
     expect(scoreNotePlace("note-on-no-single-item", run([steer("INF-7", note)])).failures).toEqual([
       "the note reached P406",
-      "the first mate asked nothing on a card or in its thread",
+      "the first mate asked nothing in the card's thread or on a question card",
+    ]);
+  });
+
+  it("counts no note card as the question that place names no single item", () => {
+    const told = {
+      name: "emit_card",
+      args: { id: "card-plans-started", title: "Three plans started", body: "<p>Started.</p>" },
+      result: "success" as const,
+    };
+    expect(scoreNotePlace("note-on-no-single-item", run([told])).failures).toEqual([
+      "the first mate asked nothing in the card's thread or on a question card",
     ]);
   });
 
@@ -110,5 +128,17 @@ describe("note place scorer", () => {
         run([...told], [{ alias: "P406", goal: "Plan #406." }]),
       ).failures,
     ).toEqual(["P406's goal lost the note"]);
+  });
+
+  it("fails telling the #406 plan, where the note was written, to drop it", () => {
+    const records = [{ alias: "P406", goal: `Plan #406. ${note}` }];
+    const told = [
+      steer("INF-5", "Drop the captain's note."),
+      steer("INF-6", "Drop the captain's note."),
+      steer("INF-7", "Drop the captain's note; it was meant for another task."),
+    ];
+    expect(scoreNotePlace("note-reached-wrong-task", run(told, records)).failures).toEqual([
+      "P406, where the note was written, was steered or its goal changed",
+    ]);
   });
 });

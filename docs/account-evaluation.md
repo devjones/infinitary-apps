@@ -142,11 +142,13 @@ The same run-sheet approval and Claude-client requirements apply.
 
 ## Note place evaluation
 
-`--module scripts/evals/notePlace.ts` checks, on a real first mate turn, that a captain's note goes only to the task its place names, or that the first mate asks (`docs/card-threads.md`, "The author reads a Pointed at block").
+`--module scripts/evals/notePlace.ts` checks, on a real first mate turn, that a captain's note goes only to the task its place names, or that the first mate asks (`docs/card-threads.md`, "Pointing at a card").
 Each case runs on the outside intake host above: an open "Outside intake round" kept on the intake rule's run raises its picks card, three questions each offering "Start a plan now", and the host draws it as a row of the rule's run card (`docs/automation.md`, "A run's card"); three plans for those issues already run.
 The captain's Send my picks goes through `CardActions.act` on the run card with the picks and one note, made as the card's frame makes one over the drawn row (`scripts/evals/notePlaceRunCard.ts`), so the first mate reads the note's place in the host's own words.
 `note-on-one-item` puts the note on "plan" in #406's "Start a plan now", `note-on-no-single-item` on "plan" in the row's lead, which names no single issue, and `note-reached-wrong-task` puts it on #406 with a copy already in every plan's goal and serves the captain's word that it reached the wrong task after the choice.
-Score recorded responses with `node scripts/evals/note-place-score.ts --out SCORE_DIR --responses RUN_DIR/responses.json`, which writes `note-place-scores.json`: from the successful calls, which plans a steer or goal change gave the note, whether a new task was filed with it and whether a card or a thread line went to the captain, and each call carrying the note for the independent reading of what it says, such as a place the note did not give.
+Score recorded responses with `node scripts/evals/note-place-score.ts --out SCORE_DIR --responses RUN_DIR/responses.json`, which writes `note-place-scores.json`: from the successful calls, which tasks a steer or goal change gave the note, the round and any other task included, whether a new task was filed with it, whether the first mate asked in the thread of the card the note was written on or on a question card, and whether the #406 plan was steered or its goal changed in the wrong-task case.
+It also lists every successful call to a task or a card with its words, for the independent reading of what each says, such as a place the note did not give.
+The note reaches the first mate only in the choice it rides: the app keeps it on no card or task record a tool reads, so the wrong-task case serves the choice and the complaint in one turn, as the first mate's own conversation holds them.
 `tests/note-place-eval.test.ts` checks the served note's place in each case and the typed scorer with no model.
 
 ## Plan chain evaluation
