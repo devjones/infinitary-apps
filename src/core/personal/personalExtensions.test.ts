@@ -1536,17 +1536,36 @@ describe("PersonalExtensions and the host-owned switch (Step 5)", () => {
     }
   });
 
+  // docs/ui-plugins.md, "Personal extensions": a save rescans on the workspace's watch.
   it("a save on disk reloads without a manual refresh", async () => {
     const h = await harness();
     h.write("clock/panel.tsx", PANEL);
     const service = await PersonalExtensions.start({ ...h, debounceMs: 20, pollMs: 25 });
+    const versionOf = (id: string) =>
+      service.snapshot().extensions.find((extension) => extension.id === id)?.frame?.version;
     try {
-      const first = service.snapshot().extensions[0]?.frame?.version;
+      const first = versionOf("clock");
       expect(first).toMatch(/^[0-9a-f]{16}$/);
+      // A folder watch starts listening a moment after it returns, and a save
+      // in that moment is never reported, so the save below waits until the
+      // watch has shown another panel. Each poll saves that one again, further
+      // apart than the debounce, so a save cannot keep putting the rescan off.
+      let probe = 0;
+      await vi.waitFor(
+        () => {
+          const shown = versionOf("probe");
+          if (shown === undefined) {
+            probe += 1;
+            h.write("probe/panel.tsx", `${PANEL}\n// ${probe}`);
+          }
+          expect(shown, "the watch shows the probe panel").toBeDefined();
+        },
+        { timeout: 3_000, interval: 100 },
+      );
       h.write("clock/panel.tsx", `${PANEL}\n// edited`);
       await vi.waitFor(
         () => {
-          expect(service.snapshot().extensions[0]?.frame?.version).not.toBe(first);
+          expect(versionOf("clock")).not.toBe(first);
         },
         { timeout: 3_000, interval: 20 },
       );
