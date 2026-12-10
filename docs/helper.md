@@ -1722,6 +1722,12 @@ A side counts as gone once its file is gone or the file no longer declares the n
 The check refuses a pair whose entry is gone while every side remains, an entry whose file or declaration is gone, a new pair that does not stand with a reason, and an exported name that is a place-named copy of another export (with a prefix `device`, `placed` or `remote`, or a suffix `There`, `Here`, `Elsewhere`, `Anywhere` or `Remote`) unless a pair or the ledger's list of names that only share a word holds it.
 A part that merges a pair or a branch deletes its entry in the same change.
 
+Three more readings hold today's counts per file in the ledger's `flags`, `names` and `twins`, each slice with a listed reason or the part of INF-11366's plan that removes it, and refuse only a rise, so a change that removes one still passes; the refusal names the slice that would pass.
+`flags` counts the later lines of a file that read a flag derived from a place branch: after `const placed = machine !== LOCAL_MACHINE_ID;`, every line that names `placed`.
+`names` counts the other lines that name a place: `placed` and `elsewhere` in a file that handles a computer's id, and `computerId` compared with `null` or `undefined`; a file where those two words mean something else lists why in `wordsOnly`.
+`twins` counts the stems exported both as `<stem>Here` and as `<stem>There`, such as `noModelHere` and `noModelThere`, whose base names differ so the place-named copy rule above does not see them.
+A slice that stands names one of the seven reasons; the first change to carry the baselines sets them against a base that holds none, and later changes never raise what a part merges.
+
 ## The checks
 
 - `scripts/check-helper.sh <app>` starts a built app as `<app> work version` and `<app> work status` with an empty environment under a throwaway macOS home, and requires its version and that it has joined nothing.

@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   declares,
+  derivedFlagUsesIn,
   type Ledger,
   ledgerProblems,
   placeBases,
   placeBranchesIn,
+  placeNamesIn,
   treeOf,
 } from "../scripts/second-copies";
 
@@ -56,6 +58,8 @@ describe("the second-copies ledger", () => {
       },
     },
     nameOnly: {},
+    // A base that holds the baseline readings: what a part merges only falls against it.
+    flags: {},
   });
   const POINTER = 'docs/helper.md, "A new feature"';
 
@@ -277,5 +281,132 @@ describe("the second-copies ledger", () => {
     expect(placeBases("PlacedLedger")).toEqual(["Ledger"]);
     expect(placeBases("roomThere")).toEqual(["room"]);
     expect(placeBases("devices")).toEqual([]);
+  });
+  /**
+   * INF-11366's plan, part 8 (guard-reads): later tests of a derived place flag,
+   * place names and Here and There twins, each held at today's count and
+   * refused only on a rise.
+   */
+  describe("the baseline readings", () => {
+    const STARTS = "src/core/orchestrator/starts.ts";
+    const SPENT = "src/core/orchestrator/spentStarts.ts";
+    const startsText = [
+      'import { LOCAL_MACHINE_ID } from "@shared/machines";',
+      "    const machine = this.core.facts.machineOf(taskId);",
+      "    const placed = machine !== LOCAL_MACHINE_ID;",
+      "    // placed here is a comment, and counts for nothing",
+      '    const message = "the work was placed first";',
+      "    const inPlace = !live && !placed && worksInPlace(taskId);",
+      "    if (placed && spec.routed) throw new Error();",
+      "    keepWorkspace: placed,",
+      "    const where = { placed: true };",
+      "    return entry.placed;",
+      "    elsewhere,",
+    ].join("\n");
+    const spentText = [
+      "export function noModelHere(routed: RouteResult): Error {}",
+      "export function noModelThere(routed: RouteResult, deviceId: string): Error {}",
+      "export function heldThere(): void {}",
+    ].join("\n");
+    const files: Record<string, string> = { [STARTS]: startsText, [SPENT]: spentText };
+    const baseline = (flags: number, names: number, twins: number): Ledger => ({
+      branches: {
+        [STARTS]: [
+          { stands: "owns", why: "the working copy is made where the task runs", count: 1 },
+        ],
+      },
+      pairs: {},
+      nameOnly: {},
+      flags: { [STARTS]: [{ stands: "owns", why: "the same branch, read again", count: flags }] },
+      names: { [STARTS]: [{ stands: "owns", why: "words for where it runs", count: names }] },
+      twins: { [SPENT]: [{ merges: "accounts-shape", count: twins }] },
+    });
+
+    it("counts a flag derived from a place branch where it is read later, never its key, property or a word in text", () => {
+      expect(derivedFlagUsesIn(startsText)).toEqual([6, 7, 8]);
+      expect(derivedFlagUsesIn("    const placed = machine !== LOCAL_MACHINE_ID;")).toEqual([]);
+      // A flag of anything else is no place's.
+      expect(derivedFlagUsesIn("const ready = isReady();\n if (ready) go();")).toEqual([]);
+    });
+
+    it("counts place names that are no branch or flag use already, and reads placed as a word only where a computer's id is handled", () => {
+      expect(
+        placeNamesIn(
+          "const a = LOCAL_MACHINE_ID;\n  placed,\n  const b = elsewhere();\n  if (row.computerId === null) return;",
+        ),
+      ).toEqual([2, 3, 4]);
+      expect(placeNamesIn("  const placed = new Set<string>();\n  placed.add(id);")).toEqual([]);
+      expect(placeNamesIn(startsText)).toEqual([11]);
+    });
+
+    it("holds today's tree, and refuses only a rise, naming the slice that passes", () => {
+      const found = treeOf(Object.keys(files), (path) => files[path]);
+      expect(found.flags).toEqual({ [STARTS]: [6, 7, 8] });
+      expect(found.names).toEqual({ [STARTS]: [11] });
+      expect(found.twins).toEqual({ [SPENT]: ["noModel"] });
+      expect(ledgerProblems(found, baseline(3, 1, 1), baseline(3, 1, 1))).toEqual([]);
+      // A change that removes uses still passes, and nothing asks to lower the slice.
+      expect(ledgerProblems(found, baseline(5, 4, 3), baseline(5, 4, 3))).toEqual([]);
+
+      const grown = treeOf(Object.keys(files), (path) =>
+        path === STARTS
+          ? `${startsText}\n    if (placed) return;\n    placed ? 1 : 2;`
+          : files[path],
+      );
+      const problems = ledgerProblems(grown, baseline(3, 1, 1), baseline(3, 1, 1));
+      expect(problems).toHaveLength(1);
+      expect(problems[0]).toContain(
+        `${STARTS}:6,7,8,12,13: 5 later uses of a flag derived from where a task or account lives, 3 in the ledger's flags`,
+      );
+      expect(problems[0]).toContain('flags["src/core/orchestrator/starts.ts"]');
+      expect(problems[0]).toContain('{ stands: "<reason>", why: "<why>", count: 2 }');
+    });
+
+    it("refuses a new place name and a new twin, and a part's baseline raised to cover one", () => {
+      const named = treeOf(Object.keys(files), (path) =>
+        path === STARTS ? `${startsText}\n  const elsewhere = 1;` : files[path],
+      );
+      expect(ledgerProblems(named, baseline(3, 1, 1), baseline(3, 1, 1))[0]).toContain(
+        `${STARTS}:11,12: 2 lines that name a place`,
+      );
+      const twinned = treeOf(Object.keys(files), (path) =>
+        path === SPENT ? `${spentText}\nexport function heldHere(): void {}` : files[path],
+      );
+      expect(ledgerProblems(twinned, baseline(3, 1, 1), baseline(3, 1, 1))[0]).toContain(
+        `${SPENT}: 2 Here and There twins of one stem (noModel, held), 1 in the ledger's twins`,
+      );
+      // A part's slice raised past the base, which a part only lowers.
+      const raised = baseline(3, 1, 2);
+      expect(ledgerProblems(twinned, raised, baseline(3, 1, 1))).toEqual([
+        `scripts/second-copies-ledger.ts: slices accounts-shape merges hold 2 branches, 1 on the base; they only fall, so a new branch stands with a listed reason (${POINTER})`,
+      ]);
+    });
+
+    it("lets a file with only ordinary words stand out of the names, until it compares a computer's id with nothing", () => {
+      const rows = "src/panels/now/rows.ts";
+      const text =
+        "const x = deviceId;\n  const placed = new Set<string>();\n  if (placed.has(id)) return;";
+      const sets = (extra: string) => treeOf([rows], () => `${text}${extra}`);
+      const spoken: Ledger = {
+        branches: {},
+        pairs: {},
+        nameOnly: {},
+        flags: {},
+        wordsOnly: { [rows]: "placed is the set of rows already drawn" },
+      };
+      expect(ledgerProblems(sets(""), spoken, spoken)).toEqual([]);
+      expect(
+        ledgerProblems(sets("\n  if (row.computerId === null) return;"), spoken, spoken)[0],
+      ).toContain(`${rows}`);
+    });
+
+    it("asks a slice of a baseline to stand with a reason that says why", () => {
+      const silent = baseline(3, 1, 1);
+      silent.flags = { [STARTS]: [{ stands: "owns", why: " ", count: 3 }] };
+      const found = treeOf(Object.keys(files), (path) => files[path]);
+      expect(ledgerProblems(found, silent, baseline(3, 1, 1))).toEqual([
+        `scripts/second-copies-ledger.ts: flags ${STARTS} slice 1 stands for owns without saying why`,
+      ]);
+    });
   });
 });
