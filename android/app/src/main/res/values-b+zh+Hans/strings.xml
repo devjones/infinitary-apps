@@ -550,6 +550,9 @@
     <plurals name="batchesPanelPracticeWaitingRepair">
         <item quantity="other">%1$s 项等待修复</item>
     </plurals>
+    <plurals name="batchesPanelPracticeWaitsFor">
+        <item quantity="other">%1$s 项等待 %2$s</item>
+    </plurals>
     <string name="batchesPanelRepairing">修复中 %1$s</string>
     <string name="batchesPanelRerunPassed">重新运行已通过</string>
     <string name="batchesPanelResume">恢复</string>
@@ -578,7 +581,8 @@
         <item quantity="other">%1$s 个等待中</item>
     </plurals>
     <string name="batchesPanelWaitingHeading">等待中</string>
-    <string name="batchesPanelWaitsAfter">等 %1$s 先合并</string>
+    <string name="batchesPanelWaitsAfter">紧跟在它所基于的 %1$s 之后</string>
+    <string name="batchesPanelWaitsBase">等待 %1$s，之后才会为下一批改动检查</string>
     <string name="batchesPanelWaitsBatch">加入 #%1$s 之后的那一批</string>
     <string name="batchesPanelWaitsFits">可直接进入下一批次</string>
     <string name="batchesPanelWaitsFitsAfter">紧随 %1$s 之后进入下一批次</string>

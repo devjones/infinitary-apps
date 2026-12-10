@@ -507,7 +507,8 @@
 "batchesPanelTryAgain" = "Volver a intentar";
 "batchesPanelTryAgainEffect" = "Volver a intentar vuelve a combinar el lote y ejecuta de nuevo todas las comprobaciones.";
 "batchesPanelWaitingHeading" = "en espera";
-"batchesPanelWaitsAfter" = "Espera a que %1$@ se fusione primero";
+"batchesPanelWaitsAfter" = "Va justo detrás de %1$@, sobre el que está construido";
+"batchesPanelWaitsBase" = "Espera a %1$@ antes de comprobarse para el próximo lote";
 "batchesPanelWaitsBatch" = "Entra en el lote después del #%1$@";
 "batchesPanelWaitsFits" = "Encaja en el siguiente lote";
 "batchesPanelWaitsFitsAfter" = "Encaja en el siguiente lote justo detrás de %1$@";

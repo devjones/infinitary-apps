@@ -141,6 +141,13 @@
     "many": "{count} ждут починки",
     "other": "{count} ждут починки"
   },
+  "batchesPanelPracticeWaitsFor": {
+    "plural": "count",
+    "one": "{count} ждёт {key}",
+    "few": "{count} ждут {key}",
+    "many": "{count} ждут {key}",
+    "other": "{count} ждут {key}"
+  },
   "batchesPanelRepairing": "чинится {duration}",
   "batchesPanelRerunPassed": "повторный запуск пройден",
   "batchesPanelResume": "Возобновить",
@@ -181,7 +188,8 @@
     "other": "{count} ждут"
   },
   "batchesPanelWaitingHeading": "ожидают",
-  "batchesPanelWaitsAfter": "Ждёт, пока сначала будет слита задача {key}",
+  "batchesPanelWaitsAfter": "Идёт сразу за {key}, на которой построена",
+  "batchesPanelWaitsBase": "Ждёт {key}, прежде чем пройти проверку для следующего пакета",
   "batchesPanelWaitsBatch": "Войдёт в пакет, следующий за #{number}",
   "batchesPanelWaitsFits": "Подходит для следующего пакета",
   "batchesPanelWaitsFitsAfter": "Подходит для следующего пакета сразу после {key}",
