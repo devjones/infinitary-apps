@@ -3,6 +3,7 @@ import { accessSync, constants } from "node:fs";
 import type { Socket } from "node:net";
 import { delimiter, join } from "node:path";
 import { createInterface } from "node:readline";
+import { fileURLToPath } from "node:url";
 import { LOAD_COMMAND } from "../src/shared/load.ts";
 import { PHONE_LANE_NEEDS } from "./phone-test-plan.ts";
 
@@ -186,15 +187,17 @@ export const heavyRunWords = {
 };
 
 /** Runs the load command and outlives the gate. However the gate ends, even
- * stopped with its whole process group, its end closes this input: a run still
- * waiting then leaves the line instead of holding its place until admitted.
+ * stopped with its whole process group, its end closes this input and hangs up
+ * the place's group: a run still waiting then leaves the line instead of
+ * holding its place until admitted, and an admitted hold ends without stopping
+ * the gate, which it does only for a cancel's TERM or INT.
  */
 // A POSIX shell may replace a background list's stdin with /dev/null before
 // applying its redirects. Keep the gate's pipe on fd 3 so dash can restore it.
 const SUPERVISE = `exec 3<&0
 "$@" <&3 3<&- &
 run=$!
-(cat; for group in $(pgrep -P "$run"); do kill -TERM "-$group"; done) <&3 3<&- >/dev/null 2>&1 &
+(cat; for group in $(pgrep -P "$run"); do kill -HUP "-$group"; done) <&3 3<&- >/dev/null 2>&1 &
 watch=$!
 exec 3<&-
 wait "$run"
@@ -202,8 +205,11 @@ status=$?
 kill "$watch" 2>/dev/null
 exit "$status"`;
 
-/** The admitted program: it names its hold, then lives until the gate's input closes. */
-const HOLD = `printf '%s\\n' "$INFINITARY_LOAD_HOLD"; exec cat >/dev/null`;
+/** The admitted program: it names its hold, then lives until the gate's input
+ * closes. Given the gate's process number, it stops the gate and the programs
+ * under it before a cancelled place goes, since none of them is in its group.
+ */
+const HOLD = fileURLToPath(new URL("./heavy-run-hold.sh", import.meta.url));
 
 function onPath(env: NodeJS.ProcessEnv): string | undefined {
   for (const dir of (env.PATH ?? "").split(delimiter)) {
@@ -245,12 +251,14 @@ function takeLine(
 ): Promise<HeavyRunPlace> {
   const { processors, memoryMib } = needs;
   log(heavyRunWords.asking(kind, needs));
+  // Inside a run the caller already declared, the hold stays in that run's
+  // group, where the app checks the outer declaration covers this one and a
+  // cancel of that run stops the whole group.
+  const detached = !env.INFINITARY_LOAD_HOLD;
   const child = spawn(
     "/bin/sh",
-    ["-c", SUPERVISE, "sh", command, "run", "--processors", `${processors}`, "--memory-mib", `${memoryMib}`, "--", "/bin/sh", "-c", HOLD],
-    // Inside a run the caller already declared, the hold stays in that run's
-    // group, where the app checks the outer declaration covers this one.
-    { env, stdio: ["pipe", "pipe", "pipe"], detached: !env.INFINITARY_LOAD_HOLD },
+    ["-c", SUPERVISE, "sh", command, "run", "--processors", `${processors}`, "--memory-mib", `${memoryMib}`, "--", "/bin/sh", HOLD, ...(detached ? [`${process.pid}`] : [])],
+    { env, stdio: ["pipe", "pipe", "pipe"], detached },
   );
   // The command prints where the run stands in line on its error output.
   let told = "";
