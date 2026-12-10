@@ -1152,6 +1152,20 @@
     <string name="cardRevisedRevised">Révisée %1$s</string>
     <string name="cardRevisedRewritten">Réécrite %1$s</string>
     <string name="cardRevisionAreaGone">Cette zone n’est plus disponible dans la carte actuelle.</string>
+    <string name="cardRevisionLineCard">la carte</string>
+    <string name="cardRevisionLineChanged">Modifications : %1$s</string>
+    <string name="cardRevisionLineChoices">les choix</string>
+    <plurals name="cardRevisionLineMoreSections">
+        <item quantity="one">%1$s autre section</item>
+        <item quantity="many">%1$s autres sections</item>
+        <item quantity="other">%1$s autres sections</item>
+    </plurals>
+    <string name="cardRevisionLineNamed">« %1$s »</string>
+    <string name="cardRevisionLinePreview">l’aperçu</string>
+    <string name="cardRevisionLineQuestion">la question</string>
+    <string name="cardRevisionLineQuiet">Modifications : %1$s ; la question et ses choix sont inchangés</string>
+    <string name="cardRevisionLineText">le texte</string>
+    <string name="cardRevisionLineTitle">le titre</string>
     <string name="cardRevisionLinksUnavailable">Liens de modification indisponibles</string>
     <string name="cardRevisionMore">%1$s de plus</string>
     <string name="cardRevisionShowFewer">Afficher moins</string>

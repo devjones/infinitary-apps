@@ -895,6 +895,15 @@
 "cardRevisedRevised" = "%1$@ に改訂";
 "cardRevisedRewritten" = "%1$@ に書き直し";
 "cardRevisionAreaGone" = "この箇所は現在のカードにはもうありません。";
+"cardRevisionLineCard" = "カード";
+"cardRevisionLineChanged" = "%1$@を変更";
+"cardRevisionLineChoices" = "選択肢";
+"cardRevisionLineNamed" = "「%1$@」";
+"cardRevisionLinePreview" = "プレビュー";
+"cardRevisionLineQuestion" = "質問";
+"cardRevisionLineQuiet" = "%1$@を変更。質問と選択肢は変わっていません";
+"cardRevisionLineText" = "本文";
+"cardRevisionLineTitle" = "タイトル";
 "cardRevisionLinksUnavailable" = "変更箇所へのリンクは利用できません";
 "cardRevisionMore" = "ほか%1$@件";
 "cardRevisionShowFewer" = "表示を減らす";

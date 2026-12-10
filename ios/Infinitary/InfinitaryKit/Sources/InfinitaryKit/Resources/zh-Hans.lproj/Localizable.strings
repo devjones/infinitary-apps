@@ -895,6 +895,15 @@
 "cardRevisedRevised" = "%1$@ 修改";
 "cardRevisedRewritten" = "%1$@ 重写";
 "cardRevisionAreaGone" = "当前卡片中已没有这个区域。";
+"cardRevisionLineCard" = "卡片";
+"cardRevisionLineChanged" = "修改了%1$@";
+"cardRevisionLineChoices" = "选项";
+"cardRevisionLineNamed" = "“%1$@”";
+"cardRevisionLinePreview" = "预览";
+"cardRevisionLineQuestion" = "问题";
+"cardRevisionLineQuiet" = "修改了%1$@；问题和选项没有变化";
+"cardRevisionLineText" = "正文";
+"cardRevisionLineTitle" = "标题";
 "cardRevisionLinksUnavailable" = "改动链接不可用";
 "cardRevisionMore" = "还有 %1$@ 个";
 "cardRevisionShowFewer" = "收起";

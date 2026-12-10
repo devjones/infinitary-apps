@@ -1050,6 +1050,18 @@
     <string name="cardRevisedRevised">%1$s에 수정함</string>
     <string name="cardRevisedRewritten">%1$s에 다시 씀</string>
     <string name="cardRevisionAreaGone">이 부분은 현재 카드에 더 이상 없어요.</string>
+    <string name="cardRevisionLineCard">카드</string>
+    <string name="cardRevisionLineChanged">변경: %1$s</string>
+    <string name="cardRevisionLineChoices">선택지</string>
+    <plurals name="cardRevisionLineMoreSections">
+        <item quantity="other">그 밖의 섹션 %1$s개</item>
+    </plurals>
+    <string name="cardRevisionLineNamed">‘%1$s’</string>
+    <string name="cardRevisionLinePreview">미리 보기</string>
+    <string name="cardRevisionLineQuestion">질문</string>
+    <string name="cardRevisionLineQuiet">변경: %1$s; 질문과 선택지는 그대로임</string>
+    <string name="cardRevisionLineText">본문</string>
+    <string name="cardRevisionLineTitle">제목</string>
     <string name="cardRevisionLinksUnavailable">변경 링크를 쓸 수 없음</string>
     <string name="cardRevisionMore">%1$s개 더</string>
     <string name="cardRevisionShowFewer">적게 보기</string>

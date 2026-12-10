@@ -2,7 +2,7 @@
 
 Every card is the head of a thread between the captain and the card's AUTHOR.
 What the captain types under a card goes to that author, and the author always answers with one short message in the thread, whether or not the card changes.
-When the card should change too, the author revises it and passes the answer as `emit_card`'s `reply`: the head re-renders and the thread shows the host's `revised:` line, then the author's answer.
+When the card should change too, the author revises it and passes the answer as `emit_card`'s `reply`: the head re-renders and the thread shows the host's revision line, saying what changed ("A revision's line"), then the author's answer.
 
 Captain-approved on the Lavish board on 2026-09-20 ("cards-as-threads over a decision model - ship it"); the decided design is section R4 of `fm3000-card-close-decision-model-s1/report.md`, R1-R3 carry the review rounds in the captain's own words, and `board/thread-prototype.html` is the shell prototype the captain reviewed.
 This file is the one home for the feature as built (phase 1 and phase 2).
@@ -16,7 +16,7 @@ The first mate does not close someone else's card to relay the captain's words (
 `card_messages` (migration 38): card id, who (`captain | crewmate | firstmate | host`), text, at.
 `CardStore` owns it beside `card_revisions`, and a thread dies with its card - `deleteForTask` removes both in one transaction, so the D-13 purge and a task's own close need no new rule.
 
-`CardService.addMessage` is the single writer: the captain's reply, an author's prose answer and the host's own "revised" line all go through it, so nothing writes a thread row without the `inf:cards:thread` push that paints it.
+`CardService.addMessage` is the single writer: the captain's reply, an author's prose answer and the host's own revision line all go through it, so nothing writes a thread row without the `inf:cards:thread` push that paints it.
 
 A captain reply on a crewmate's card is a captain STEER to that crewmate - the same control-plane path a card click takes - stamped `via: "thread"` (`steerViaSchema`) with the card's id, carrying `THREAD_STEER_PREAMBLE` and then the captain's words verbatim.
 Delivery is not awaited, exactly as a card click's round-trip is not: the message is on the record the moment it is typed, and a delivery failure is a feed line rather than a lost reply.
@@ -119,7 +119,7 @@ A report passes over every card with an `available` offer in its lifecycle (`Car
 `snapshot()` is the stage: a card on it whose author has written again is pushed as the version the stage showed until the close-out.
 What the stage holds back on a card beyond its saved columns is one value, `StageHold` (`cardStage.ts`): the version still shown, another writer whose close-out releases it, an aside kept until the author's turn ends, the author's answer this turn, and a story note's wait for its merge.
 It is kept for the card's current lifecycle in memory only, and a card leaving the stack takes it along (`CardStage.leave`).
-A crewmate's answer or revision on a card the captain put aside (`Card.minimized`, "Put a card aside" in `docs/card-authoring.md`), never its interim line or a line or revision that leaves the captain's question waiting, saves the card as no longer aside, while `snapshot()` keeps it aside until that crewmate's turn ends (`StageHold.aside`, memory only), so a restart, itself a close-out, brings it back too.
+A crewmate's answer or revision on a card the captain put aside (`Card.minimized`, "Put a card aside" in `docs/card-authoring.md`), never its interim line, a line or revision that leaves the captain's question waiting, or a quiet revision ("A quiet revision"), saves the card as no longer aside, while `snapshot()` keeps it aside until that crewmate's turn ends (`StageHold.aside`, memory only), so a restart, itself a close-out, brings it back too.
 The columns are `cards.awaiting` (migration 52) and `cards.sent_back_at` (migration 59), so the hold survives a restart and a reload; the restart is itself every author's close-out, so a card that only waited on one reaches the stage at boot.
 `sentBackAt` is the reply's time; it no longer moves the card in the stack's order (`compareStack`).
 The optional declaration lives in `cards.holds_place` (migration 77); null means an ordinary arrival, and a revision without it removes it.
@@ -164,7 +164,7 @@ An interim line records no answer either: one that names the captain's message k
 Migration `clearInterimAnswers` cleared the message an older build kept on such a line, found by the line's own `message_ref` observation, and left every other line as it was.
 Under a card nobody waits on, `interim` is an ordinary reply.
 The mark crosses from a computer that runs work too: `inf:work:reply` carries `interim`, so a crewmate there keeps the reply waiting the same way (INF-1623).
-An interim line never brings back a card the captain put aside, and neither does a handoff or a revision whose `reply` is a progress note: the card comes back with the final answer (`addMessage`, the revision's `aside`).
+An interim line never brings back a card the captain put aside, and neither does a handoff, a revision whose `reply` is a progress note or a quiet revision: the card comes back with the final answer (`addMessage`, the revision's `aside`).
 The rule lives in the steer preamble and the tool's `interim` parameter, both crewmate-only, so the first mate's contract is unchanged.
 
 **A revision names the message it answers** (INF-2884, the captain's "refuse a revision whose answer neither names your message nor is marked as a progress note"): while the captain's reply waits, a crewmate's `emit_card` revision whose `reply` neither names that message in `answers_message` nor is marked `interim` is refused, and nothing is written (`CardEmits.upsertEmitted`).
@@ -294,10 +294,24 @@ Since v4.14 it also says when: the work comes first and the answer once, because
 While a captain reply waits on the author, `emit_card` under that card's id without `reply` is refused as tool text naming the fix, and the card and thread stay unchanged (`CardEmits.upsertEmitted`, `cardEmit.ts`).
 While one of a crewmate's cards waits on its answer, a new card carrying `reply` - a new id, or none - is refused naming the card that waits, since the reply rides only a revision of that card and would otherwise be lost (INF-990 friction 4).
 A `reply` under another of its cards succeeds, and its receipt names the card that still waits.
-A revision's `reply` lands right after its `revised:` line whenever the card has a thread, whether or not a reply still waits, so an earlier line that ended the wait never makes the answer vanish (INF-1623).
+A revision's `reply` lands right after its revision line whenever the card has a thread, whether or not a reply still waits, so an earlier line that ended the wait never makes the answer vanish (INF-1623).
 Every revision made while answering carries its own answer (the captain's "every"): an author that answered, with `reply(card_id, text)` or a revision's `reply` naming the message, and revises again before its close-out without `reply` is refused, card and thread unchanged (`StageHold.answering`, memory only).
 After the close-out, a revision nobody asked about needs no `reply`.
 The app reads only that typed state, never the words of the answer.
+
+**A revision's line** (INF-11335, the captain's "why this card keeps getting advised? bug?": each recheck of a review card read "revised:" and its title, whatever it changed).
+A revision of a card that has a thread writes one host line saying what it changed, read from typed facts alone (`revisionLineWords` in `src/core/orchestrator/revisionLine.ts`): the title, the question, the text under no heading, each section by its heading's words (three, then a count of the rest), the preview, the choices, or the card when nothing it changed has a place.
+On a decision whose revision asks what the version before asked (`asksTheSame`, below), the line adds that the question and its choices are unchanged, such as "Changed “Checked”; the question and its choices are unchanged".
+The line is worded in the app's language when it is written and kept as words, as the line before it was; the change links under it name the same places.
+A line saved before reads "revised:" and its title, and one saved before revisions kept their links says its links are unavailable (`isRevisedLine`).
+
+**A quiet revision** updates a decision without bringing it back or counting it as new.
+What a decision asks is its title, the fields its body asks in (`cardFormKey` in `src/shared/cardQuestions.ts`: inputs, selects, text areas, their labels and legends, and the body's scripts), its buttons, and, when its body has no field or is a playable preview, the body itself, as a plan the buttons agree to is (`askedChange` in `src/shared/quietRevision.ts`).
+A note asks nothing, and a card whose button merges or discards work acts on the version it shows, so neither has a quiet revision.
+An update released on the stage is quiet when what it asks is what the update released before it on the lifecycle asked, and nobody but the app wrote in the thread between the two (`QuietUpdates` in `src/core/storage/quietUpdates.ts`, a reader of the observations `CardStore` writes).
+The captain read a quiet update when they read any update of the quiet run it ends, back to the last update that was not quiet (`QuietUpdates.read`), so `currentUpdateSeen` holds for it on every view, the phone's push included (`docs/card-evidence.md`, "What the captain saw"), and a sighting of an earlier update in that run still counts as seeing the card when a message's work ends (`seenCards`).
+A card the captain put aside stays aside through a revision that would be quiet against the update the stage last released, with no answer, whoever wrote it (`QuietUpdates.next`, read by the revision's `aside` and by the close-out's release).
+A write that changes nothing on the card is no revision but its author showing the card again, so it brings the card back as a revision that is not quiet does.
 
 A crewmate gains one output for that answer: `reply(card_id, text)` (`crewmateTaskTools.ts`, Claude twin in `claudeTaskTools.ts`), beside `report` / `emit_card` / `note_progress` / `file_followup`.
 Its description carries call mechanics only.
@@ -312,7 +326,7 @@ The about line replaces the maybe-hint:
 
 `about: card <id> (<presentation>) "<title>" - the captain replied in its thread as message <n>; answer it with an emit_card reply on this id naming answers_message <n>, since your closing words alone leave it open`
 
-The first mate answers through the same `CARD_REPLY` shape: `emit_card` under the same id with `reply` and `answers_message` (on a revision the host writes "revised:", then the answer).
+The first mate answers through the same `CARD_REPLY` shape: `emit_card` under the same id with `reply` and `answers_message` (on a revision the host writes its revision line, then the answer).
 Its `body` is optional: left out, the call writes `reply` alone through `CardService.replyAs` and the card stays as it is (`onReplyAlone`, `firstmateTools.ts`).
 A required body made the first mate resend a card only to answer under it, and a placeholder body sent beside the answer replaced the card's own (INF-6128).
 A call with no body and no `reply` or no `id` is refused naming the fix, and nothing is shown.
@@ -526,7 +540,7 @@ Cancellation and terminal session failure retire the task's open cards through `
 - `crewmateCards.emit.test.ts` ("a card reaches the stage at its author's close-out") - the design's recorded exchanges A, B and C replayed at their offsets through the real card, thread and report paths, each answered only at its turn's end, and a card put aside that its crewmate answers mid-turn; `firstmateAgent.turns.test.ts` - case D on the first mate's own card and the mid-turn capture; `cardService.test.ts` - the kept card across a restart.
 - `tests/e2e/thread-waiting.spec.ts` - a reply under a Claude crewmate's card that meets a refusal shows the held waiting line, keeps it across a restart, and loses it to the crewmate's answer once another login serves.
   `threadWait.test.ts`, `CardThread.test.tsx` and `workPosture.test.ts` own the wait per posture, its words and the row; `cardActions.settle.test.ts` and `crewmateCards.completion.test.ts` the typed hold on the posture and the checks refusal's thread answer.
-- `cardActions.settle.test.ts` ("the card thread") - the steer's shape and its `via: "thread"` record, the refusals, the host "revised" line, the crewmate's own reply, the whose-turn fact, the context facts, a first mate card routing to a captain turn, and an image on a crewmate steer.
+- `cardActions.settle.test.ts` ("the card thread") - the steer's shape and its `via: "thread"` record, the refusals, the host's revision line, the crewmate's own reply, the whose-turn fact, the context facts, a first mate card routing to a captain turn, and an image on a crewmate steer.
 - `firstmateAgent.capture.test.ts` - the about-card line and the prose capture at turn end.
 - `cardStore.test.ts`, `reportSort.test.ts`, `threadGeometry.test.ts`, `observeService.test.ts` / `observe.frame.test.ts` (threads on the detail header).
 
@@ -535,7 +549,7 @@ Cancellation and terminal session failure retire the task's open cards through `
 Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
 - Cards as threads (phase 1, captain-approved 2026-09-20 "cards-as-threads over a decision model - ship it"; the decided design is R4 of `fm3000-card-close-decision-model-s1/report.md`, `docs/card-threads.md` is the one home).
-  Every card is the head of a thread between the captain and the card's AUTHOR: what the captain types under a card goes to that author, and the author always answers in the thread; a revision under the same id carries that answer as `reply`, after the host's one `revised: …` line.
+  Every card is the head of a thread between the captain and the card's AUTHOR: what the captain types under a card goes to that author, and the author always answers in the thread; a revision under the same id carries that answer as `reply`, after the host's one revision line.
   A reply resolves nothing but its author's signed-off line; the buttons stay pinned and explicit choices, task endings or author withdrawals retire cards.
   A reply keeps the card shown while its author answers; a revision is released at its writer's close-out, held in the core as `Card.awaiting` ("When a card reaches the stage").
   The record is `card_messages` (migration 38, owned by `CardStore` beside `card_revisions`, dying with its card in `deleteForTask`'s transaction) and `CardService.addMessage` is its ONE writer, so no row lands without the `inf:cards:thread` push that paints it; a captain reply on a crewmate's card is a captain STEER to that crewmate - the path a card click already takes - stamped `via: "thread"` with `THREAD_STEER_PREAMBLE` and the captain's words verbatim, delivered fire-and-forget the way a click's round-trip is.
@@ -625,13 +639,13 @@ Each of those still takes a reply in its thread when it has one.
 
 The record keeps who really wrote (migration `addCardContributions`).
 A thread line written by anyone but the card's answerer carries its contributor in `card_messages.contributor_json`: the first mate, or the crewmate by its task, with the host's own label such as "the crewmate on INF-12".
-A revision's `revised:` line carries it too.
+A revision's line carries it too.
 `card_contributions` keeps each contribution's operation id, card, writer, task, reason, time and the typed result it returned.
 Rows written before this change name no contributor, and nothing guesses one.
 
 Captain replies still go to the card's own answerer: the author, or the first mate for its own cards and for a crewmate's card whose task has closed.
 Any line, the answerer's own included, ends a captain question only when it names that message with `answers_message` and the card is waiting on it (the captain's "Only a line that says it answers it; a handoff stays open").
-A line without it - a handoff, a comment, the host's `revised:` - ends nothing, as the answerer's own interim line ends nothing, even one that names it; anyone else's interim mark is dropped, so their line is an ordinary one.
+A line without it - a handoff, a comment, the host's revision line - ends nothing, as the answerer's own interim line ends nothing, even one that names it; anyone else's interim mark is dropped, so their line is an ordinary one.
 The answer is saved on the line (`card_messages.answers_message`), so when the card's own answerer, queued behind the steer, comes to the same question, the host tells it who already answered and with what (`CardService.answeredByContributor`), and its own line is kept as a comment.
 A response a crewmate's `reply` correlates with the line is saved once with it (`crew_responses.card_message_id`), so a report naming the same response notifies nobody a second time (`docs/inbox.md`), and, on an open card, the captain's message the request was asked for ends on that line's card.
 
