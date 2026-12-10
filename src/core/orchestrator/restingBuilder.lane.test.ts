@@ -12,14 +12,18 @@
  * these cases own the wiring of each path that delivers a row. Each drives a
  * real CrewSupervisor over a real project folder (tests/helpers/crewHarnessGit.ts).
  */
+
+import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { describe, expect, it, vi } from "vitest";
 import { fakeCrewTimersEachTest, tick } from "../../../tests/helpers/crewHarness";
 import { APPROVED, approved } from "../../../tests/helpers/crewHarnessGit";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { recoverAtBoot } from "../bootRecovery";
 import { JobEnds, memoryJobRows } from "../session/conversationRules";
+import { UsageStore } from "../storage/usageStore";
 import type { TaskService } from "../tasks/taskService";
 import { SUPERVISOR_STEER } from "./crewRuntime";
+import { quietLookWait } from "./quietLook";
 import { Ticker } from "./ticker";
 import type { WakeFacts } from "./wakes";
 
@@ -48,8 +52,8 @@ const DEPENDENCY_CLOSED: WakeFacts = {
 };
 
 /** The approved change in the host's merge queue, its builder's conversation ended at the idle boundary. */
-async function resting(on: "host-queue" | "checks" = "host-queue") {
-  const harness = await approved();
+async function resting(on: "host-queue" | "checks" = "host-queue", ledger = false) {
+  const harness = await approved(ledger ? { usageLedger: { at: () => Date.now() } } : {});
   if (on === "host-queue") harness.forge.hostQueue = true;
   else harness.forge.states = ["pending"];
   harness.supervisor.cardActions.act(harness.card.id, "merge");
@@ -280,6 +284,34 @@ describe("a resting builder's lane (INF-10951)", () => {
     ticker.tick();
     await vi.waitFor(() => expect(h.forge.merges).toEqual([APPROVED]));
     expect(h.crewmate.promptCalls).toHaveLength(h.prompts);
+    h.supervisor.disposeAll();
+  });
+
+  // The quiet look (docs/report-sort.md) is for a wake that reaches a conversation; a resting
+  // builder's clean checks end on its timeline, so a look would only reopen it to rest again.
+  it("sends no quiet look to a builder resting while its checks run", async () => {
+    const h = await resting("checks", true);
+    seedDelivery(h.tasks, h.taskId, {
+      headSha: APPROVED,
+      ciWatch: { head: APPROVED, since: Date.now(), nextAt: Date.now() + 60 * 60_000, tries: 0 },
+    });
+    const record = h.tasks.get(h.taskId);
+    expect(record && quietLookWait(record)).toEqual({ kind: "checks" });
+    const now = Date.now();
+    new UsageStore(h.db).record({
+      taskId: h.taskId,
+      model: { provider: CLAUDE_PROVIDER_ID, id: "claude-opus-5-5" },
+      usage: { input: 6, output: 38, cacheRead: 0, cacheWrite: 41_200, cacheLifetime: "1h" },
+      requestStartedAt: now - 54 * 60_000,
+      at: now - 54 * 60_000 + 20_000,
+    });
+    const lines = h.tasks.timeline(h.taskId).length;
+    h.supervisor.watch.sendQuietLooks();
+    await tick();
+    expect(h.crewmate.promptCalls).toHaveLength(h.prompts);
+    expect(h.sessions.open).toHaveBeenCalledTimes(1);
+    expect(h.supervisor.sessions.conversationHeld(h.taskId)).toBe(false);
+    expect(h.tasks.timeline(h.taskId)).toHaveLength(lines);
     h.supervisor.disposeAll();
   });
 });

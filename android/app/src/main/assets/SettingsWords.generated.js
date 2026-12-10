@@ -24257,9 +24257,16 @@ ${events}` : prompt;
     }),
     object({ kind: _enum(["summary", "warm"]), measured: usageMeasuredSchema })
   ]);
+  const CACHE_LIFETIMES = ["1h", "5m"];
   const usageSchema = usageCountsSchema.extend({
     /** Set by the Pi session for each of its requests; Claude's usage leaves it out. */
     request: usageRequestSchema.optional(),
+    /**
+     * The lifetime of the conversation's newest cache write as of this
+     * reading's newest main request (`CACHE_LIFETIMES`), where the session
+     * read the split; absent when nothing said it. Claude's usage sets it.
+     */
+    cacheLifetime: _enum(CACHE_LIFETIMES).optional(),
     /**
      * Each model that served the turn, with its own share, when the session
      * names them (Claude does: a turn can call several). The counts above are

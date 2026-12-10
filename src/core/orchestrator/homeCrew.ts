@@ -191,7 +191,7 @@ export function startHomeCrew({
   noteCutOff: HomeQuota["noteCutOff"];
   costLimitStore: CostLimitStore;
   recordUsage: HomeUsage["recordUsage"];
-  usageStore: Pick<UsageStore, "latestForTask">;
+  usageStore: Pick<UsageStore, "latestForTask" | "cacheReadings">;
   paths: AppPaths;
   ticker: Pick<Ticker, "now">;
   credentialHealth: Pick<CredentialHealthService, "tick">;
@@ -370,6 +370,7 @@ export function startHomeCrew({
     },
     recordUsage,
     latestUsage: (taskId) => usageStore.latestForTask(taskId),
+    cacheReadings: (taskId, limit) => usageStore.cacheReadings(taskId, limit),
     paths,
     now: ticker.now,
     onWatchdogTick: (now) => {

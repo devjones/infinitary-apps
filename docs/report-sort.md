@@ -233,7 +233,7 @@ Row 4r sits after every owner the table reads: an open captain card, a running j
 A row above it that wakes the first mate on its own, such as the gate's row 4, carries the same stall facts on its wake.
 A crewmate's own check-back owns its wait, with or without a job running (INF-7775 part B): a crewmate that waits for time to pass names it as `check_back` and the app's timer wakes it, so it keeps no background sleep, and no Claude client, alive only to be woken.
 With nothing running, the check-back counts as a timed wait (row 3) for `JOB_BOUND_MS` from when it was set, as a sleep counts as a job, and no longer (`checkBackPastBound`, `jobWakes.ts`); the sort and the ladder's witnesses read that one rule.
-Past the bound, one wake names the check-back to the first mate (`check-back-bound`, under `rule:job-bound`), once per check-back even across a restart, and the ladder climbs from its first rung; a turn that starts, such as the ladder's nudge, clears the check-back as any turn does.
+Past the bound, one wake names the check-back to the first mate (`check-back-bound`, under `rule:job-bound`), once per check-back even across a restart, and the ladder climbs from its first rung; a turn that starts, such as the ladder's nudge, clears the check-back as any turn but a quiet look does ("The quiet look" below).
 If it still stands at its time, the sweep ends it with one `timed-wait-over` steer that restarts the idle episode, as for a check-back on a running job; a due check-back is never past its bound, so the ladder's reconcile, which runs before the sweep on each tick, leaves it for that steer rather than nudging.
 The report tool's `check_back` words and the report's reply say the app wakes the crewmate then and that it starts no background sleep to wait, one rule for Pi and Claude crewmates.
 `claudeTimedWait.live.test.ts` (opt-in, `INFINITARY_CLAUDE_TIMED_WAIT_LIVE=1`) holds that a real Claude crewmate served those words waits by `check_back` with no sleep, lets its client go, and carries on at the app's wake with its conversation read from the cache.
@@ -259,13 +259,34 @@ The first mate asks the captain only after every remaining viable way needs that
 When the same wait stays stuck after the idle ladder's two wakes, the ladder's last rung raises the host's stall card as for any idle task (F1, "Keep the card for you after the last wake"; "The idle ladder" below).
 The card keeps the question it already asks - a declared captain wait's, or none - and adds what the task still waits on: the newest report's work-wait observation.
 Beside it the card counts the attempts the first mate recorded as verdicts since that report and quotes the latest; an older verdict is not an attempt at it.
-Work that resolved or has an owner gets no card: a new turn ends the episode, and any witness above keeps the ladder from climbing.
+Work that resolved or has an owner gets no card: a new turn ends the episode (a quiet look is no new turn here, "The quiet look" below), and any witness above keeps the ladder from climbing.
 
 A crewmate blocked only by its own host record or a merged host fix absent from the running app files a takeover rather than polling for an alpha.
 A takeover's title begins `Take over:`, distinct from a must-merge-first `Continue:` filing (F2).
 The first mate reuses an existing takeover or starts this one immediately with `branch_from` naming the old task and the original goal and user words, hands files on with `steer_crewmate files_from`, and links the tasks as related and with a `blocks` link from the takeover to the old task, so the old author waits on its successor.
 No blocking edge runs from the old task to the takeover.
 A fresh task retains the evidence and consent requirements; it is not permission to retry an unknown effect or bypass failed checks.
+
+## The quiet look
+
+#414's ask, as the approved plan for a waiting crewmate's cache shaped it: a Claude crewmate whose wake comes more than an hour after its last request read its whole conversation again at that wake, since the provider keeps its prompt cache for one hour from the request that last read or wrote it.
+While a Claude crewmate waits for a wake the app times, the host sends it one quiet look inside that hour, as the first mate's quiet beat does for its own conversation (`docs/automation.md`, "The heartbeat"); both read the window and the cold share from `cacheHour.ts`.
+
+- The waits that count are typed facts on the record (`quietLookWait`, `src/core/orchestrator/quietLook.ts`): its change's watched checks at the current version, a workflow run the app watches, or an at-time gate - its crewmate's check-back or the first mate's hold - due at 58 minutes or later, since the gate sweep may bring that wake a minute late, past the hour.
+  A wait on an event the app does not time gets no look.
+- A look is due on the 60-second tick (`CrewWatch.sendQuietLooks`) from 50 to under 58 minutes after the conversation's last request began, when Claude served that request and the conversation's newest cache write was the one-hour lifetime (`quietLookDue`).
+  The usage ledger keeps both per row, `cache_lifetime` from the provider's own split of its cache writes and `request_started_at` from when the home heard the request begin (`docs/claude-client.md`, "The prompt cache's lifetime"), so a task on a computer that runs work is decided at the home from the rows its events record there.
+- No look goes after a five-minute write, on any other seat, or while a turn or continuation runs, a steer is parked, a row waits on its lane, or the task is not work, sits in the backlog, bypasses supervision, its lane is held (`CrewFacts.laneHeld`: a cost limit, an account, a move, an update or a computer out of reach), or its approved builder rests (`CrewFacts.laneRest`).
+- Looks rest after four in a row with no other turn among them (`LOOKS_IN_A_ROW`), or after a look whose first request read under half its input from the cache or wrote the five-minute lifetime, until a turn of another kind; each ledger row of a look names its lane row (`quiet_look`), so a restart counts the same run.
+- The look goes once per request it keeps (`quietLookOnce`) as the supervisor's steer, which records no `steered` event (`CrewSteer.recordSteer`): nothing shows on the task's timeline and the idle ladder never reads it as the first mate acting.
+  The look's one-line answer is no Now line either: the kept session tells a look's prompt by the host's own opening words (`QUIET_LOOK_OPENING`), and `CrewActions.said` reads past its answer.
+  Its words name what the crewmate still waits for and when the app wakes it, and ask it to end the turn with no tool call.
+
+A look leaves the task as it was (`CrewTurns.beginTurn`, `endTurn`): the turn that delivers only the look's row keeps the idle episode, its clock and rungs, the check-back with the gate that times it, and whatever the last report declared.
+Its closing words are no report: nothing reaches the record, the sort, the first mate or the feed, and no check-back is asked.
+A look its provider failed, or that an update or a stop cut, is dropped rather than sent again past the hour, and wakes nobody: an update's pause of a look keeps no lane row to carry it on and writes no note or restart watch (`CrewUpdates`).
+A report in a look, or another row its turn read, makes it an ordinary turn, which moves the task as any turn does.
+`quietLook.test.ts` holds the due rule over every combination of its facts; `quietLook.crew.test.ts` holds the turn under a real supervisor, a work computer's included; `crewActions.test.ts` holds the Now line; `claudeTimedWait.live.test.ts` holds, on this machine's own login, that the wake after a look reads its conversation from the cache.
 
 ## The idle ladder
 
@@ -275,9 +296,9 @@ The ladder is the same question asked of every idle crewmate on every tick, what
 The only trigger anywhere is the absence of a witness.
 
 **One durable clock per task.**
-`TaskService` (the one writer) keeps `idle_since` on the record: set at every idle boundary (a turn ending clean or failed, a resume that went idle), cleared when a turn starts.
+`TaskService` (the one writer) keeps `idle_since` on the record: set at every idle boundary (a turn ending clean or failed, a resume that went idle), cleared when a turn other than a quiet look starts.
 Beside it `recovery_rung` (0 none, 1 nudged, 2 woken, 3 card raised), `recovery_count` (wakes sent) and `recovery_at` (when the ladder last acted).
-A new turn starts a new episode and resets all of it - except the turn the ladder's own nudge started, which is the ladder acting (the steer is recorded as the supervisor's, and `onlyLadderSteers` reads that off the timeline).
+A new turn starts a new episode and resets all of it - except the turn the ladder's own nudge started, which is the ladder acting (the steer is recorded as the supervisor's, and `onlyLadderSteers` reads that off the timeline), and a quiet look, which leaves the task as it was ("The quiet look" above).
 That turn stays the ladder's when it also carries a policy, override, allowance or kept-copy notice, which could not have started a turn alone (`isStandingNotice`), so the steps go on climbing behind it.
 A report, a chat message, a restart or a wall-clock jump does not reset it.
 

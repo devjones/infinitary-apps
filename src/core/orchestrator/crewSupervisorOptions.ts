@@ -478,6 +478,14 @@ export type CrewSupervisorOptions = {
     taskId: string,
   ) => ReturnType<import("../storage/usageStore").UsageStore["latestForTask"]>;
   /**
+   * The task's newest ledger rows, newest first, as the quiet look reads its
+   * cache (`UsageStore.cacheReadings`); absent, no look goes.
+   */
+  cacheReadings?: (
+    taskId: string,
+    limit: number,
+  ) => readonly import("../storage/usageStore").CacheReading[];
+  /**
    * Each task's cost limit below the app's, the holds it placed, and the
    * app's own limit (docs/usage.md, "The cost limit"); absent, no task is
    * held.
@@ -492,6 +500,10 @@ export type CrewSupervisorOptions = {
     wokenBy?: string;
     /** A request no accounting reader had a record for, kept for Observe alone (`FmEvent` `observed`). */
     observed?: true;
+    /** When this home heard the request begin (`TaskRuntime.lastRequestStartedAt`). */
+    requestStartedAt?: number;
+    /** The quiet look whose turn made it (`TaskRuntime.quietLook`). */
+    quietLook?: number;
   }) => void;
   paths: AppPaths;
   /**

@@ -411,6 +411,13 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   The same file runs `pnpm score:kinds --provider anthropic-claude` on that boxed client.
   The session contract's shared suite (`tests/helpers/sessionContract.ts`) runs the question's cases on Claude twice, scripted (`claudeSession.contract.test.ts`) and on the same boxed client (`claudeSession.contract.integration.test.ts`), and on real Pi against the same stub API (`pi/piSession.contract.test.ts`), with identical assertions.
 
+## The prompt cache's lifetime
+
+The client marks a conversation's prompt cache for one hour on a subscription within its plan's usage, and for five minutes otherwise, such as with `FORCE_PROMPT_CACHING_5M` or past the plan's usage; each read or write starts that lifetime again from when its request began.
+The provider says which lifetime each request wrote in its usage's `cache_creation` split, and `ClaudeCallUsage` keeps the conversation's newest one, from the main conversation's requests only (`cacheWriteLifetime`): any five-minute write reads as five minutes.
+Each usage record it sends carries that lifetime as `cacheLifetime`, the usage ledger keeps it in `cache_lifetime` beside `request_started_at`, when the home heard the request begin, and a waiting crewmate's quiet look reads both (`docs/report-sort.md`, "The quiet look").
+A reattached client is a new reading: the lifetime it keeps starts from its own first request.
+
 ## App-owned automatic compaction
 
 Every Claude session enables auto-compaction through the app's flag settings, including one reopened from a saved conversation.

@@ -30,6 +30,7 @@ import { JOB_BOUND_MS } from "./idleLadder";
 import { retireLeftoverBranches } from "./leftoverBranches";
 import { MainCheckWatcher } from "./mainCheckWake";
 import { refusedKind } from "./promptContext";
+import { sendQuietLooks } from "./quietLook";
 import { RunWatcher } from "./runWatch";
 import { TAG_LOOK_MS } from "./tagWaits";
 import { ModelWaitError, NotAcceptedError } from "./taskMoves";
@@ -391,6 +392,7 @@ export class CrewWatch {
         this.core.hooks().checkQuiet?.(now),
       ),
       ticker.register("gate-sweep", WATCHDOG_TICK_MS, (now) => this.sweepGates(now)),
+      ticker.register("quiet-looks", WATCHDOG_TICK_MS, () => this.sendQuietLooks()),
       ticker.register("idle-clients", WATCHDOG_TICK_MS, (now) =>
         this.core.sessions.letGoIdleClients(now),
       ),
@@ -1057,6 +1059,27 @@ export class CrewWatch {
       task.quietLevel = 1;
       this.core.options.tasks.note(task.id, `quiet for ${minutes} minutes`, { news: true });
     }
+  }
+
+  /**
+   * The quiet looks' pass (`quietLook.ts`): a waiting Claude crewmate whose
+   * cache's hour is nearly over gets one look. Without the ledger's readings
+   * no look goes.
+   */
+  sendQuietLooks(): void {
+    const readings = this.core.options.cacheReadings;
+    if (!readings || this.core.disposed()) return;
+    sendQuietLooks({
+      now: () => this.core.now(),
+      activeTasks: () => this.core.options.tasks.listActive(),
+      readings,
+      inbox: this.core.options.inbox,
+      runtime: (taskId) => this.core.tasks.get(taskId),
+      laneHeld: (taskId) => this.core.facts.laneHeld(taskId),
+      rests: (taskId) => this.core.facts.laneRest(taskId)?.rest.rests === true,
+      bypassesSupervision: (taskId) => this.core.bypassesSupervision(taskId),
+      steer: (taskId, wake) => this.core.steer.steerInternal(taskId, wake, SUPERVISOR_STEER),
+    });
   }
 
   /** The idle reconciler over every live idle record (docs/report-sort.md; idleLadder.ts). */

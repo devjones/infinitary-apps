@@ -452,6 +452,14 @@ Null on every existing task and on every task whose builder never rested, which 
 Dropping the column reverses it: a task then reopens the conversation its record names at its newest routing row's level.
 An older build refuses the profile on its migration history ("Before services start").
 
+## A request's cache lifetime and start
+
+`usage_events.cache_lifetime`, `request_started_at` and `quiet_look` keep, per recorded request, the lifetime of the conversation's newest prompt cache write (`1h` or `5m`), when the home heard that request begin, and the lane row of the quiet look whose turn made it (`docs/report-sort.md`, "The quiet look").
+Null on every existing row, which never sends a look.
+`UsageStore.record` is their only writer; no published view reads them.
+Dropping the three columns reverses it: no look goes until a new row names its lifetime and start.
+An older build refuses the profile on its migration history ("Before services start").
+
 ## Grouping the crew animation by project
 
 Grouping the crew animation by project (`docs/crew-orbits.md`, "Grouping by project") is the `crew-grouping` settings row, written only while it is on, so a profile with nothing chosen needs no migration and an older build ignores the row and groups by computer.
