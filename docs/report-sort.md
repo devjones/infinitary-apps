@@ -183,6 +183,9 @@ The sort and the idle ladder read the same typed facts, gathered once by `IdleLa
 A policy, override, allowance or kept-copy notice alone starts no turn, so it is not counted as guidance; nor is a row created, last tried or due more than 15 minutes ago (`SERVABLE_BOUND_MS`), a leftover the sweep is not serving.
 A `captain` gate is the captain's turn while the card it names is up and the first mate's while none is - never the crewmate's - and a wait its crewmate declared is the captain's while any card of the task is up, the first mate's while none is; an `at-time` gate is a wait (moving).
 A delivery child that still has work to run is a witness the ladder alone reads (`reviewOpen`, INF-1876): an idle retained reviewer does not count as moving work for the builder.
+A review whose start was refused, left open and back on request with its start notice (`TaskStarts.returnStart`'s failed outcome; `refusedReviewStart`), counts as no open review here, for rows 0d and 0e or for the crew status: nothing retries it, and counting it open let a Careful change wait 32 hours unseen (INF-11397).
+Row 0d and 0e's wakes, the crew status line and the idle ladder's stall wake then name that review by key, its newest refusal reason and how long it has waited since its start was first refused, and tell the first mate to start that review when it can rather than file another (`unstartedReviewWords`); the ladder skips the builder's nudge for it, as for a declared wait, since only the first mate's start moves it.
+A review queued normally, waiting to start or running, still counts as open.
 The host delivers routine handoffs directly, including the first unchanged report after a findings verdict, and an unchanged report it does not return still takes the ordinary sort so a dispute or blocker reaches an owner.
 The next witness is added once.
 

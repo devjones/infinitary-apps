@@ -1,5 +1,5 @@
 import type { ProofAwaitingReader } from "@shared/liveValidation";
-import type { CarefulReviewOwed } from "./carefulReview";
+import type { CarefulReviewOwed, UnstartedReview } from "./carefulReview";
 
 /**
  * The whose-turn rule (S7c, captain call C7 A - heuristics only; the
@@ -330,6 +330,13 @@ export type Witnesses = {
    * review; the report's sort reads it.
    */
   carefulUnreviewed?: CarefulReviewOwed;
+  /**
+   * Beside `proofUnread` or `carefulUnreviewed`: the review of the task
+   * whose start was refused, which no longer counts as open
+   * (`IdleLadder.unstartedReview`). The wake names it so the first mate
+   * starts that review instead of filing another.
+   */
+  unstartedReview?: UnstartedReview;
   /**
    * The task has started and went back to the backlog (INF-2062;
    * `TaskRecord.backlogSince`): it waits for a Start, so it is nobody's

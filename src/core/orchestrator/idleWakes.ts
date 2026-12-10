@@ -13,6 +13,7 @@ import { formatDurationShort } from "@shared/quotaSignals";
 import type { WorkWait } from "@shared/recovery";
 import type { CrewStop } from "@shared/tasks";
 import { type AppToolWordsMode, appTool } from "../axi/appToolWords";
+import { type UnstartedReview, unstartedReviewWords } from "./carefulReview";
 import { type HoldRefusal, type HoldWay, renderHold } from "./holds";
 import {
   builtOnText,
@@ -64,6 +65,8 @@ export type IdleFacts =
       last?: { kind: "report" | "failed"; excerpt: string };
       /** The newest note up on the task, when one is: never "no card up" beside it (FI3-438). */
       note?: WakeNote;
+      /** Its review whose start was refused, which only the first mate's start moves. */
+      unstartedReview?: UnstartedReview;
     }
   | {
       /**
@@ -400,12 +403,19 @@ export const IDLE_WORDS: KindWords<IdleFacts> = {
       : facts.last.kind === "report"
         ? ` Its last report: ${facts.last.excerpt}`
         : ` Its last turn ${facts.last.excerpt}`;
+    // i18n-exempt: served to the first mate's model, never shown to a person
+    const unstarted = facts.unstartedReview
+      ? {
+          unnudged: "; it waits on its review, so the host did not nudge it",
+          review: ` It waits on its review: ${unstartedReviewWords(facts.unstartedReview)}.`,
+        }
+      : { unnudged: "", review: "" };
     return renderHold(
       hold(
         "idle-stall",
         facts.task,
         wake.ways,
-        `[fm-op] ${crewmate} on task ${facts.task.id} "${facts.task.title}" has been idle for ${formatDurationShort(facts.idleMs)} ${state}${facts.nudged ? "; the host's nudge did not move it" : facts.wait ? "; it reported a wait with an end, so the host did not nudge it" : ""}.${noted}${facts.wait && !facts.nudged ? ` Work wait: ${JSON.stringify(facts.wait)}.` : ""}${repeat(facts.wakes)}${last}`,
+        `[fm-op] ${crewmate} on task ${facts.task.id} "${facts.task.title}" has been idle for ${formatDurationShort(facts.idleMs)} ${state}${facts.nudged ? "; the host's nudge did not move it" : facts.wait ? "; it reported a wait with an end, so the host did not nudge it" : unstarted.unnudged}.${unstarted.review}${noted}${facts.wait && !facts.nudged ? ` Work wait: ${JSON.stringify(facts.wait)}.` : ""}${repeat(facts.wakes)}${last}`,
       ),
     );
   },

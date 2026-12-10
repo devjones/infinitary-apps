@@ -12,7 +12,12 @@ import { standingDependencyWaits } from "../tasks/dependencyWaits";
 import { builtOnRows } from "../tasks/taskQuery";
 import { TaskService } from "../tasks/taskService";
 import { cardEmitter } from "./cardEmit";
-import { type CarefulReviewOwed, carefulReviewOwed } from "./carefulReview";
+import {
+  type CarefulReviewOwed,
+  carefulReviewOwed,
+  refusedReviewStart,
+  type UnstartedReview,
+} from "./carefulReview";
 import type { TaskRuntime } from "./crewRuntime";
 import { crewHoldWays, idleStallWays } from "./holds";
 import { AccountHolds, type AccountServeability, type TaskAccount } from "./idleAccountHolds";
@@ -298,6 +303,8 @@ export class IdleLadder {
     const finishedCardUp = finished && this.ownCardFor(taskId);
     const proofUnread = record ? this.proofUnread(record) : undefined;
     const carefulUnreviewed = record ? this.carefulUnreviewed(record) : undefined;
+    const unstartedReview =
+      record && (proofUnread || carefulUnreviewed) ? this.unstartedReview(record, now) : undefined;
     const waiting = this.host.threadsAwaitingAuthor(taskId);
     return {
       threadAwaitingAuthor: waiting.length > 0,
@@ -329,6 +336,7 @@ export class IdleLadder {
       reviewOpen: record ? this.reviewOpen(record) : false,
       ...(proofUnread ? { proofUnread } : {}),
       ...(carefulUnreviewed ? { carefulUnreviewed } : {}),
+      ...(unstartedReview ? { unstartedReview } : {}),
       inBacklog: record?.status === "active" && record.backlogSince != null,
       ...(putOff ? { putOff } : {}),
     };
@@ -346,7 +354,8 @@ export class IdleLadder {
         (child) =>
           TaskService.isDeliveryChild(child) &&
           !TaskService.isClosed(child) &&
-          child.activity !== "idle",
+          child.activity !== "idle" &&
+          refusedReviewStart(child) === undefined,
       );
   }
 
@@ -360,11 +369,47 @@ export class IdleLadder {
     return this.reviewReading(record) ? undefined : proofAwaitingReaderOf(record.delivery);
   }
 
-  /** Any review of the task still open, an idle one included. */
+  /**
+   * Any review of the task still open, an idle one included. One whose
+   * start was refused reads nothing and nothing retries it, so it is not
+   * one (`refusedReviewStart`): its wait would otherwise hide the review
+   * owed for as long as nobody looks.
+   */
   private reviewReading(record: TaskRecord): boolean {
     return this.host.tasks.graph
       .openChildren(record.id)
-      .some((child) => child.shape?.kind === "review" && !TaskService.isClosed(child));
+      .some(
+        (child) =>
+          child.shape?.kind === "review" &&
+          !TaskService.isClosed(child) &&
+          refusedReviewStart(child) === undefined,
+      );
+  }
+
+  /**
+   * The task's newest review whose start was refused, with its newest
+   * reason and how long it has waited since its first could-not-start line:
+   * a later refused try keeps the same wait. With no such line kept it
+   * waits from its record's last change.
+   */
+  unstartedReview(record: TaskRecord, now: number): UnstartedReview | undefined {
+    const refused = this.host.tasks.graph
+      .openChildren(record.id)
+      .flatMap((child) => {
+        const reason = refusedReviewStart(child);
+        return reason === undefined ? [] : [{ child, reason }];
+      })
+      .sort((a, b) => b.child.createdAt - a.child.createdAt)[0];
+    if (!refused) return undefined;
+    const { child, reason } = refused;
+    let refusedAt: number | undefined;
+    for (const event of this.host.tasks.timeline(child.id)) {
+      const data = event.data as { startNotice?: unknown } | null | undefined;
+      if (event.kind === "status" && data?.startNotice !== undefined)
+        refusedAt = Math.min(refusedAt ?? event.at, event.at);
+    }
+    const since = refusedAt ?? child.updatedAt;
+    return { key: child.key || child.id, reason, waitedMs: Math.max(0, now - since) };
   }
 
   /**
@@ -381,7 +426,9 @@ export class IdleLadder {
       reviewStartedAt: () =>
         this.host.tasks.graph
           .children(record.id)
-          .filter((child) => child.shape?.kind === "review")
+          .filter(
+            (child) => child.shape?.kind === "review" && refusedReviewStart(child) === undefined,
+          )
           .reduce<number | undefined>(
             (latest, child) => Math.max(latest ?? 0, child.createdAt),
             undefined,
@@ -1015,7 +1062,12 @@ export class IdleLadder {
       // The nudge would only ask it again to finish or say what blocks it.
       // Skipped counts as taken, so the Firstmate's wake keeps its time; a
       // captain reply still waiting is answered first, so it is nudged.
-      if (turn === "nobody" && this.declaredWait(record)) {
+      // Nor would it start a review whose start was refused: only the
+      // Firstmate's start does, so its wake comes without one.
+      if (
+        turn === "nobody" &&
+        (this.declaredWait(record) || this.unstartedReview(record, now) !== undefined)
+      ) {
         this.host.tasks.turns.recordRecovery(record.id, { rung: 1, count: 0, at: null });
         return;
       }
@@ -1168,12 +1220,23 @@ export class IdleLadder {
     const nudged = turn === "nobody" || turn === "thread" ? this.episodeNudged(record) : false;
     // The wait it declared is why no nudge went (INF-2600).
     const wait = turn === "nobody" && !nudged ? this.declaredWait(record) : undefined;
+    const unstarted = turn === "nobody" ? this.unstartedReview(record, now) : undefined;
     const wake =
       turn === "owed"
         ? this.owedWake(record, idleMs, count)
         : turn === "asked"
           ? this.askedWake(record, runtime, now, count)
-          : this.stallWake(record, runtime, idleMs, count, turn === "thread", note, nudged, wait);
+          : this.stallWake(
+              record,
+              runtime,
+              idleMs,
+              count,
+              turn === "thread",
+              note,
+              nudged,
+              wait,
+              unstarted,
+            );
     this.host.tasks.turns.recordRecovery(record.id, { rung: 2, count, at: now });
     this.host.recordSort(
       record.id,
@@ -1207,6 +1270,7 @@ export class IdleLadder {
     note: WakeNote | undefined,
     nudged: boolean,
     wait: WorkWait | undefined,
+    unstartedReview: UnstartedReview | undefined,
   ): TypedWake {
     const last = this.lastWords(record);
     const facts: WakeFacts = {
@@ -1222,6 +1286,7 @@ export class IdleLadder {
       wakes,
       ...(last ? { last } : {}),
       ...(note ? { note } : {}),
+      ...(unstartedReview ? { unstartedReview } : {}),
     };
     return { facts, ways: idleStallWays(record.id) };
   }
