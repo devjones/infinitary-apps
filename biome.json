@@ -618,6 +618,7 @@
         "!src/core/computers/copies.bounded.test.ts",
         "!src/core/workspace/naming.test.ts",
         "!tests/naming-replacement.test.ts",
+        "!tests/wording-change-command.test.ts",
         "!tests/catalog-merges.test.ts",
         "!tests/docs-site-languages-merges.test.ts",
         "!src/core/workspace/worktreePool.test.ts",
