@@ -1388,6 +1388,12 @@ describe("a part that waits for an outside event", () => {
       expect(shown).not.toContain("Asks you when you approve this plan");
     });
 
+    it("is named on a plan card of steps alone, which draws no chart", async () => {
+      const h = await withAutomation([], [RELEASE_STEP]);
+      expect(strip(h.plan.body)).toBe("");
+      expect(lines(h.plan.body)).toContain("Asks you after the runtime library's release arrives");
+    });
+
     it("holds a filed step's card on update_task hold with on_event, and refuses a timed hold", async () => {
       const h = await withAutomation([], [GOOGLE_REQUEST]);
       const [step] = stepsOf(h.supervisor.startPlan(h.taskId));

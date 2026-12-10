@@ -140,7 +140,7 @@ Every need reads as its work being done, which for change work is its merge and 
 A merged need's words add its `why`, so the captain reads what must see the merge.
 A part's outside event (`waits_for`, "A part that waits for an outside event" below) is one more of its waits, read in the event's own words, so a part that waits for nothing else never reads as starting at approval.
 A step's card shows once every part and task it names is done (`captainActionReady`).
-Each line is a saved fact, so the Mac and the phone word it in the reader's language; a card that declares no parts gets no strip.
+Each line is a saved fact, so the Mac and the phone word it in the reader's language; a card that declares no parts gets no strip, and the host lists its steps instead when one carries a `when` or an outside event, so the captain reads each before approving.
 
 Whether the captain's choice approved the plan, and what words sent with it change, are the first mate's reading.
 Its `update_task start_plan` on the plan's key files the chain in one write (`startPlan`), after applying its `changes`: drop a part or step, file a part or step its `when` left out (`include`), replace a part's needs, replace or clear its outside event (`waits_for`), or change a part's title, goal, project or kind.
