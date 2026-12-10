@@ -813,6 +813,11 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/orchestrator/starts.queued.test.ts",
     ],
   },
+  // The automatic decision tests reach the decision owner through the crew harness.
+  {
+    owns: (path) => path === "src/core/orchestrator/cardDecisionActions.ts",
+    readers: ["src/core/orchestrator/cardActions.automatic.test.ts"],
+  },
   // INF-9437's audit, the captain's pick "1. Four reach rows" (the `*Tool.ts`
   // widening sits above): firstmateTools.ts reaches firstmateAgent.actions.test.ts
   // through three hops, mac-unit-gates.test.ts globs every test file, and
