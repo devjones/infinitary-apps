@@ -281,7 +281,8 @@ export function sessionHostHooks(): void {
 /**
  * The working copies a computer keeps, as far as a conversation reads them:
  * a task's is its folder under `worktrees/`, made and deleted by the test as
- * `WorkingCopies` makes and retires one, with no git.
+ * `WorkingCopies` makes and retires one, with no git, so no task branch is
+ * ever left behind without its folder.
  */
 export function folderCopies(dataDir: string): WorkingCopies {
   const worktreesDir = join(dataDir, "worktrees");
@@ -289,6 +290,8 @@ export function folderCopies(dataDir: string): WorkingCopies {
     worktreesDir,
     has: (task: string) => existsSync(join(worktreesDir, task)),
     list: () => (existsSync(join(worktreesDir, TASK)) ? [TASK] : []),
+    leftovers: () => [],
+    leftover: () => false,
   } as Partial<WorkingCopies> as WorkingCopies;
 }
 
