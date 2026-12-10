@@ -421,10 +421,11 @@ jobs:
       # chooser lists, so mark-the-change-proved can post the branch check's
       # status "Journeys the change requests" success (scripts/journey-status.ts;
       # docs/testing.md, "What a task branch requests"). A request on a task
-      # branch only: main and a contributor's call mark nothing.
+      # branch only: main and a contributor's call mark nothing; the branch check's
+      # own call (ci.yml's `journeys` job) runs on the push event.
       - id: covers
         name: Read whether the request holds the change's journeys
-        if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
+        if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && github.ref != 'refs/heads/main'
         # A chooser that cannot read the list marks nothing, and the journeys still run.
         continue-on-error: true
         run: node scripts/journey-status.ts covers --files "$NAMED" --platforms "$PLATFORMS"

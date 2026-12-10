@@ -19,7 +19,8 @@ import { affected, named, requested } from "./affected-journeys.ts";
  * and no earlier version's proof still holds ("A later version keeps a run's
  * proof"), write `hold=<how many>` and `head=<version>` to the step's
  * outputs, for ci.yml's last job to post the status failed once the branch
- * check's other jobs passed; post success when an earlier proof holds, and
+ * check's other jobs passed, and the `files`, `platforms` and `mac-once` of
+ * the journeys request ci.yml's `journeys` job makes beside the branch check; post success when an earlier proof holds, and
  * nothing when it lists none.
  *
  *   node scripts/journey-status.ts covers --files "<named>" --platforms <p>
@@ -205,7 +206,17 @@ async function branch(base: string): Promise<void> {
   // review, the captain's picks "Show the status red until the journeys
   // pass" and "Turn it red from a last job once checks pass").
   console.log(`No proof holds at ${head}: the branch check's last job holds it for ${listed.length} journeys once its other jobs pass.`);
-  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `hold=${listed.length}\nhead=${head}\n`);
+  if (process.env.GITHUB_OUTPUT) {
+    // The request ci.yml's `journeys` job makes beside the branch check: an
+    // edited journey also runs on the Mac, every test once (docs/testing.md,
+    // "What a task branch requests").
+    const edited = git(["diff", "--name-only", `${base}...${head}`]).split("\n");
+    const mac = listed.some((file) => edited.includes(file));
+    appendFileSync(
+      process.env.GITHUB_OUTPUT,
+      `hold=${listed.length}\nhead=${head}\nfiles=${listed.join(" ")}\nplatforms=${mac ? "both" : "linux"}\nmac-once=${mac}\n`,
+    );
+  }
 }
 
 /**

@@ -177,8 +177,10 @@ describe("an earlier journey proof across a rebase (scripts/journey-status.ts)",
     at.write({ "src/meter.ts": "export function reading(): number {\n  return 2;\n}\n" });
     const { head, code, posted, outputs } = await stepAfterRebase(at);
     expect(code).toBe(0);
-    // ci.yml's last job posts the failure from these, once the other jobs pass.
+    // ci.yml's last job posts the failure from the first two once the other jobs pass,
+    // and its `journeys` job requests the rest beside the branch check; the branch edits
+    // the journey, so the request adds the Mac's every-test round.
     expect(posted).toEqual([]);
-    expect(outputs).toBe(`hold=1\nhead=${head}\n`);
+    expect(outputs).toBe(`hold=1\nhead=${head}\nfiles=${JOURNEY}\nplatforms=both\nmac-once=true\n`);
   });
 });
