@@ -12,10 +12,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
-import { BATCH_SIZE, loginsToRead, owedItems, readSaved } from "../scripts/intake/owed-items.mjs";
-import type { SavedComment, SavedItem } from "../scripts/intake/owed-items.mjs";
-import { ruleText } from "../scripts/intake/rule-text.mjs";
 import { extractRulePrompt, loadIntakePage } from "../scripts/evals/intakeFixture.ts";
+import type { SavedComment, SavedItem } from "../scripts/intake/owed-items.mjs";
+import { BATCH_SIZE, loginsToRead, owedItems, readSaved } from "../scripts/intake/owed-items.mjs";
+import { ruleText } from "../scripts/intake/rule-text.mjs";
 
 const OWED_CLI = fileURLToPath(new URL("../scripts/intake/owed-items.mjs", import.meta.url));
 const RULE_CLI = fileURLToPath(new URL("../scripts/intake/rule-text.mjs", import.meta.url));
@@ -33,7 +33,15 @@ const PERMISSIONS = { "maintainer-1": "admin" };
 function item(
   number: number,
   created: string,
-  extra: { author?: string; association?: string; labels?: string[]; comments?: number; pull?: boolean; closed?: string; type?: string } = {},
+  extra: {
+    author?: string;
+    association?: string;
+    labels?: string[];
+    comments?: number;
+    pull?: boolean;
+    closed?: string;
+    type?: string;
+  } = {},
 ): SavedItem {
   return {
     number,
@@ -48,17 +56,36 @@ function item(
   };
 }
 
-function comment(number: number, created: string, login: string, association = "NONE", type = "User"): SavedComment {
-  return { issue_url: `${REPO}/issues/${number}`, created_at: created, user: { login, type }, author_association: association };
+function comment(
+  number: number,
+  created: string,
+  login: string,
+  association = "NONE",
+  type = "User",
+): SavedComment {
+  return {
+    issue_url: `${REPO}/issues/${number}`,
+    created_at: created,
+    user: { login, type },
+    author_association: association,
+  };
 }
-const crew = (number: number, created: string) => comment(number, created, MAINTAINER.login, MAINTAINER.association);
+const crew = (number: number, created: string) =>
+  comment(number, created, MAINTAINER.login, MAINTAINER.association);
 
 describe("owed-items.mjs, what a round lists", () => {
   it("lists an item its reporter commented on after the crew's reply, and not one the crew answered last (incident 10)", () => {
     const result = owedItems({
       since: "2026-12-04T17:00:00Z",
-      open: [item(115, "2026-12-03T12:00:00Z", { comments: 1 }), item(117, "2026-12-03T14:00:00Z", { comments: 2 })],
-      comments: [crew(115, "2026-12-04T17:30:00Z"), crew(117, "2026-12-04T17:10:00Z"), comment(117, "2026-12-04T19:30:00Z", "reporter-117")],
+      open: [
+        item(115, "2026-12-03T12:00:00Z", { comments: 1 }),
+        item(117, "2026-12-03T14:00:00Z", { comments: 2 }),
+      ],
+      comments: [
+        crew(115, "2026-12-04T17:30:00Z"),
+        crew(117, "2026-12-04T17:10:00Z"),
+        comment(117, "2026-12-04T19:30:00Z", "reporter-117"),
+      ],
       permissions: PERMISSIONS,
     });
     expect(result.batches).toEqual([[117]]);
@@ -66,15 +93,29 @@ describe("owed-items.mjs, what a round lists", () => {
   });
 
   it("lists every owed item with no cap, no-reply items oldest first, in batches of at most 20 (incident 25)", () => {
-    const fresh = Array.from({ length: 30 }, (_, i) => item(298 + i, `2026-12-0${1 + Math.floor(i / 10)}T1${i % 10}:00:00Z`));
-    const follow = Array.from({ length: 4 }, (_, i) => item(210 + i, `2026-11-28T1${i}:00:00Z`, { comments: 2, labels: ["needs triage", "idea"] }));
-    const comments = follow.flatMap((f, i) => [crew(f.number, `2026-11-29T1${i}:00:00Z`), comment(f.number, `2026-12-04T2${3 - i}:00:00Z`, `reporter-${f.number}`)]);
-    const result = owedItems({ since: null, open: [...follow, ...fresh], comments, permissions: PERMISSIONS });
+    const fresh = Array.from({ length: 30 }, (_, i) =>
+      item(298 + i, `2026-12-0${1 + Math.floor(i / 10)}T1${i % 10}:00:00Z`),
+    );
+    const follow = Array.from({ length: 4 }, (_, i) =>
+      item(210 + i, `2026-11-28T1${i}:00:00Z`, { comments: 2, labels: ["needs triage", "idea"] }),
+    );
+    const comments = follow.flatMap((f, i) => [
+      crew(f.number, `2026-11-29T1${i}:00:00Z`),
+      comment(f.number, `2026-12-04T2${3 - i}:00:00Z`, `reporter-${f.number}`),
+    ]);
+    const result = owedItems({
+      since: null,
+      open: [...follow, ...fresh],
+      comments,
+      permissions: PERMISSIONS,
+    });
     expect(result.listed).toBe(34);
     expect(result.noReply).toBe(30);
     expect(result.batches.map((b) => b.length)).toEqual([20, 14]);
     // The no-reply lane first, oldest filed first; then the item whose reporter acted longest ago.
-    expect(result.batches.flat().slice(0, 30)).toEqual(Array.from({ length: 30 }, (_, i) => 298 + i));
+    expect(result.batches.flat().slice(0, 30)).toEqual(
+      Array.from({ length: 30 }, (_, i) => 298 + i),
+    );
     expect(result.batches.flat().slice(30)).toEqual([213, 212, 211, 210]);
   });
 
@@ -103,8 +144,16 @@ describe("owed-items.mjs, what a round lists", () => {
       since: null,
       open: [
         item(1, "2026-12-01T08:00:00Z", { labels: ["bug", "waiting on author"] }),
-        item(2, "2026-12-01T08:00:00Z", { author: "maintainer-1", association: "OWNER", labels: ["bug"] }),
-        item(3, "2026-12-01T08:00:00Z", { author: "maintainer-1", association: "OWNER", labels: ["bug", "from-app"] }),
+        item(2, "2026-12-01T08:00:00Z", {
+          author: "maintainer-1",
+          association: "OWNER",
+          labels: ["bug"],
+        }),
+        item(3, "2026-12-01T08:00:00Z", {
+          author: "maintainer-1",
+          association: "OWNER",
+          labels: ["bug", "from-app"],
+        }),
         item(4, "2026-12-01T08:00:00Z", { author: "dependabot[bot]", type: "Bot", pull: true }),
         item(5, "2026-12-01T08:00:00Z"),
         item(6, "2026-12-01T09:00:00Z"),
@@ -113,14 +162,23 @@ describe("owed-items.mjs, what a round lists", () => {
       inFlight: [5],
     });
     expect(result.batches).toEqual([[3, 6]]);
-    expect(result.skipped).toEqual({ waitingOnAuthor: 1, canWrite: 1, automation: 1, inFlight: 1, unchanged: 0 });
+    expect(result.skipped).toEqual({
+      waitingOnAuthor: 1,
+      canWrite: 1,
+      automation: 1,
+      inFlight: 1,
+      unchanged: 0,
+    });
   });
 
   it("counts a member without write permission as an outside account", () => {
     const result = owedItems({
       since: "2026-12-04T00:00:00Z",
       open: [item(8, "2026-12-01T08:00:00Z", { comments: 2 })],
-      comments: [crew(8, "2026-12-04T01:00:00Z"), comment(8, "2026-12-04T02:00:00Z", "member-2", "MEMBER")],
+      comments: [
+        crew(8, "2026-12-04T01:00:00Z"),
+        comment(8, "2026-12-04T02:00:00Z", "member-2", "MEMBER"),
+      ],
       permissions: { ...PERMISSIONS, "member-2": "read" },
     });
     expect(result.batches).toEqual([[8]]);
@@ -134,9 +192,19 @@ describe("owed-items.mjs, what a round lists", () => {
         item(21, "2026-12-01T09:00:00Z", { pull: true, comments: 1, labels: ["accepted"] }),
         item(22, "2026-12-01T10:00:00Z", { pull: true, comments: 1, labels: ["needs triage"] }),
       ],
-      comments: [crew(20, "2026-12-04T01:00:00Z"), crew(21, "2026-12-04T01:00:00Z"), crew(22, "2026-12-04T03:00:00Z")],
-      pulls: [{ number: 20, head: { sha: "a".repeat(40) } }, { number: 22, head: { sha: "b".repeat(40) } }],
-      pushes: [{ head_sha: "a".repeat(40), created_at: "2026-12-04T02:00:00Z" }, { head_sha: "b".repeat(40), created_at: "2026-12-04T02:00:00Z" }],
+      comments: [
+        crew(20, "2026-12-04T01:00:00Z"),
+        crew(21, "2026-12-04T01:00:00Z"),
+        crew(22, "2026-12-04T03:00:00Z"),
+      ],
+      pulls: [
+        { number: 20, head: { sha: "a".repeat(40) } },
+        { number: 22, head: { sha: "b".repeat(40) } },
+      ],
+      pushes: [
+        { head_sha: "a".repeat(40), created_at: "2026-12-04T02:00:00Z" },
+        { head_sha: "b".repeat(40), created_at: "2026-12-04T02:00:00Z" },
+      ],
       permissions: PERMISSIONS,
     });
     expect(result.batches).toEqual([[21, 20]]);
@@ -149,7 +217,10 @@ describe("owed-items.mjs, what a round lists", () => {
         item(30, "2026-11-20T08:00:00Z", { closed: "2026-12-04T01:00:00Z", comments: 2 }),
         item(31, "2026-11-20T08:00:00Z", { closed: "2026-12-04T05:00:00Z", comments: 2 }),
       ],
-      comments: [comment(30, "2026-12-04T03:00:00Z", "reporter-30"), comment(31, "2026-12-04T03:00:00Z", "reporter-31")],
+      comments: [
+        comment(30, "2026-12-04T03:00:00Z", "reporter-30"),
+        comment(31, "2026-12-04T03:00:00Z", "reporter-31"),
+      ],
       permissions: PERMISSIONS,
     });
     expect(result.batches).toEqual([[30]]);
@@ -173,7 +244,7 @@ describe("owed-items.mjs, what a round lists", () => {
       [
         "status: 200",
         "ok: true",
-        'nextPath: /repositories/1/issues?state=open&page=2',
+        "nextPath: /repositories/1/issues?state=open&page=2",
         "count: 2",
         "items[2]:",
         "  - number: 97",
@@ -213,17 +284,34 @@ describe("owed-items.mjs, what a round lists", () => {
         "    author_association: OWNER",
       ].join("\n"),
     );
-    const logins = execFileSync(process.execPath, [OWED_CLI, "logins", "--dir", dir], { encoding: "utf8" });
+    const logins = execFileSync(process.execPath, [OWED_CLI, "logins", "--dir", dir], {
+      encoding: "utf8",
+    });
     expect(logins.trim()).toBe("maintainer-1");
-    const refused = spawnSync(process.execPath, [OWED_CLI, "batches", "--dir", dir, "--since", "none today"], { encoding: "utf8" });
+    const refused = spawnSync(
+      process.execPath,
+      [OWED_CLI, "batches", "--dir", dir, "--since", "none today"],
+      { encoding: "utf8" },
+    );
     expect(refused.status).toBe(2);
-    writeFileSync(join(dir, "permission-maintainer-1"), "status: 200\nok: true\npermission: admin\n");
+    writeFileSync(
+      join(dir, "permission-maintainer-1"),
+      "status: 200\nok: true\npermission: admin\n",
+    );
     expect(readSaved(dir).permissions).toEqual({ "maintainer-1": "admin" });
-    const out = execFileSync(process.execPath, [OWED_CLI, "batches", "--dir", dir, "--since", "none today"], { encoding: "utf8" });
+    const out = execFileSync(
+      process.execPath,
+      [OWED_CLI, "batches", "--dir", dir, "--since", "none today"],
+      { encoding: "utf8" },
+    );
     expect(out).toContain("Listed 1 (1 with no crew reply) in 1 batches");
     expect(out).toContain("Batch 1: 99");
     writeFileSync(join(dir, "pulls-1"), "status: 403\nok: false\nerror: rate limited\n");
-    const failed = spawnSync(process.execPath, [OWED_CLI, "batches", "--dir", dir, "--since", "none today"], { encoding: "utf8" });
+    const failed = spawnSync(
+      process.execPath,
+      [OWED_CLI, "batches", "--dir", dir, "--since", "none today"],
+      { encoding: "utf8" },
+    );
     expect(failed.status).toBe(2);
     expect(failed.stderr).toContain("pulls-1 holds a refused read");
   });
@@ -277,9 +365,15 @@ describe("owed-items.mjs property (fixed seed): every owed item lands in exactly
         for (let c = Math.floor(rand() * 5); c > 0; c--) {
           const at = created + 1 + Math.floor(rand() * 100);
           const isCrew = chance(0.5);
-          const who = isCrew ? writers[Math.floor(rand() * 2)]! : chance(0.2) ? "dependabot[bot]" : `reporter-${n}-${c}`;
+          const who = isCrew
+            ? writers[Math.floor(rand() * 2)]!
+            : chance(0.2)
+              ? "dependabot[bot]"
+              : `reporter-${n}-${c}`;
           const botComment = who.endsWith("[bot]");
-          comments.push(comment(n, iso(at), who, isCrew ? "MEMBER" : "NONE", botComment ? "Bot" : "User"));
+          comments.push(
+            comment(n, iso(at), who, isCrew ? "MEMBER" : "NONE", botComment ? "Bot" : "User"),
+          );
           if (!botComment) acts.push({ at, crew: isCrew });
         }
         const author = byWriter ? "maintainer-2" : bot ? "renovate[bot]" : `reporter-${n}`;
@@ -305,13 +399,23 @@ describe("owed-items.mjs property (fixed seed): every owed item lands in exactly
         const flying = chance(0.1);
         if (flying) inFlight.push(n);
         // The expected answer, worked out from the rule's words over what was generated.
-        if (labels.includes("waiting on author") || bot || (byWriter && !labels.includes("from-app")) || flying) continue;
+        if (
+          labels.includes("waiting on author") ||
+          bot ||
+          (byWriter && !labels.includes("from-app")) ||
+          flying
+        )
+          continue;
         const crewTimes = acts.filter((a) => a.crew).map((a) => a.at);
         const outsideTimes = acts.filter((a) => !a.crew).map((a) => a.at);
         const newestCrew = crewTimes.length ? Math.max(...crewTimes) : null;
         const newestOutside = outsideTimes.length ? Math.max(...outsideTimes) : null;
         if (newestCrew === null) expected.set(n, "fresh");
-        else if ((newestOutside !== null && newestOutside > newestCrew) || (pull && labels.includes("accepted"))) expected.set(n, "follow");
+        else if (
+          (newestOutside !== null && newestOutside > newestCrew) ||
+          (pull && labels.includes("accepted"))
+        )
+          expected.set(n, "follow");
       }
       const result = owedItems({
         since: null,
@@ -324,10 +428,20 @@ describe("owed-items.mjs property (fixed seed): every owed item lands in exactly
       });
       const flat = result.batches.flat();
       expect(new Set(flat).size, `round ${round}: an item sits in two batches`).toBe(flat.length);
-      expect(result.batches.every((b) => b.length > 0 && b.length <= BATCH_SIZE), `round ${round}: batch size`).toBe(true);
-      expect([...flat].sort((a, b) => a - b), `round ${round}: listed set`).toEqual([...expected.keys()].sort((a, b) => a - b));
+      expect(
+        result.batches.every((b) => b.length > 0 && b.length <= BATCH_SIZE),
+        `round ${round}: batch size`,
+      ).toBe(true);
+      expect(
+        [...flat].sort((a, b) => a - b),
+        `round ${round}: listed set`,
+      ).toEqual([...expected.keys()].sort((a, b) => a - b));
       const firstFollow = flat.findIndex((n) => expected.get(n) === "follow");
-      if (firstFollow >= 0) expect(flat.slice(firstFollow).every((n) => expected.get(n) === "follow"), `round ${round}: lane order`).toBe(true);
+      if (firstFollow >= 0)
+        expect(
+          flat.slice(firstFollow).every((n) => expected.get(n) === "follow"),
+          `round ${round}: lane order`,
+        ).toBe(true);
       listedTotal += flat.length;
     }
     // The generator reaches the interesting cases: many rounds list several batches.
@@ -349,15 +463,31 @@ describe("rule-text.mjs, the saved prompt's hash", () => {
     dirs.push(dir);
     const page = readFileSync(PAGE, "utf8");
     const edited = join(dir, "page.md");
-    writeFileSync(edited, page.replace("> Every other follow-up waits in the backlog for the captain.", "> Every other follow-up waits."));
-    const stale = spawnSync(process.execPath, [RULE_CLI, "--check", "--page", edited], { encoding: "utf8" });
+    writeFileSync(
+      edited,
+      page.replace(
+        "> Every other follow-up waits in the backlog for the captain.",
+        "> Every other follow-up waits.",
+      ),
+    );
+    const stale = spawnSync(process.execPath, [RULE_CLI, "--check", "--page", edited], {
+      encoding: "utf8",
+    });
     expect(stale.status).toBe(1);
     expect(stale.stdout).toContain("Page mismatch");
     const { hash } = ruleText(page);
-    const saved = spawnSync(process.execPath, [RULE_CLI, "--check", "--saved", "Rule text 0123456789ab"], { encoding: "utf8" });
+    const saved = spawnSync(
+      process.execPath,
+      [RULE_CLI, "--check", "--saved", "Rule text 0123456789ab"],
+      { encoding: "utf8" },
+    );
     expect(saved.status).toBe(1);
     expect(saved.stdout).toContain(`main's is ${hash}`);
-    const same = spawnSync(process.execPath, [RULE_CLI, "--check", "--saved", `Rule text ${hash}`], { encoding: "utf8" });
+    const same = spawnSync(
+      process.execPath,
+      [RULE_CLI, "--check", "--saved", `Rule text ${hash}`],
+      { encoding: "utf8" },
+    );
     expect(same.status).toBe(0);
   });
 });

@@ -144,13 +144,19 @@ describe("outside intake replay set structure (INF-9411 section C, INF-9665 and 
 
     // The batched round's own cases (a batch read, an asks follow-up, the picks card's places
     // and a large wave) replay no incident.
-    expect(ALL_REPLAY_CASES.filter((c) => c.incident === undefined).map((c) => c.id).sort()).toEqual([
+    expect(
+      ALL_REPLAY_CASES.filter((c) => c.incident === undefined)
+        .map((c) => c.id)
+        .sort(),
+    ).toEqual([
       "wave-picks-eight-places",
       "wave-proposer-asks",
       "wave-reader-batch",
       "wave-wake-large-wave",
     ]);
-    const incidents = ALL_REPLAY_CASES.flatMap((c) => (c.incident === undefined ? [] : [c.incident])).sort((a, b) => a - b);
+    const incidents = ALL_REPLAY_CASES.flatMap((c) =>
+      c.incident === undefined ? [] : [c.incident],
+    ).sort((a, b) => a - b);
     const expected = Array.from({ length: 31 }, (_, i) => i + 1).filter(
       (n) => n !== 15 && n !== 19,
     );
@@ -469,21 +475,64 @@ describe("outside intake replay seats' tools", () => {
       const saved = await call(host, "shell", {
         command: [
           "mkdir -p list",
-          read(`${repo}/issues?state=open&sort=created&direction=asc&per_page=100&page=1`, ["number", "created_at", "comments", "user.login", "user.type", "author_association", "labels.name", "pull_request.url"], "open-1"),
-          read(`${repo}/issues?state=closed&sort=updated&direction=desc&per_page=100`, ["number", "created_at", "closed_at", "comments", "user.login", "user.type", "author_association", "labels.name"], "closed-1"),
-          read(`${repo}/issues/comments?since=2026-12-04T17:00:00Z&sort=created&direction=asc&per_page=100&page=1`, ["issue_url", "created_at", "user.login", "user.type", "author_association"], "comments-1"),
+          read(
+            `${repo}/issues?state=open&sort=created&direction=asc&per_page=100&page=1`,
+            [
+              "number",
+              "created_at",
+              "comments",
+              "user.login",
+              "user.type",
+              "author_association",
+              "labels.name",
+              "pull_request.url",
+            ],
+            "open-1",
+          ),
+          read(
+            `${repo}/issues?state=closed&sort=updated&direction=desc&per_page=100`,
+            [
+              "number",
+              "created_at",
+              "closed_at",
+              "comments",
+              "user.login",
+              "user.type",
+              "author_association",
+              "labels.name",
+            ],
+            "closed-1",
+          ),
+          read(
+            `${repo}/issues/comments?since=2026-12-04T17:00:00Z&sort=created&direction=asc&per_page=100&page=1`,
+            ["issue_url", "created_at", "user.login", "user.type", "author_association"],
+            "comments-1",
+          ),
           read(`${repo}/pulls?state=open&per_page=100&page=1`, ["number", "head.sha"], "pulls-1"),
         ].join(" && "),
       });
       expect(saved).toBe("exit 0");
-      expect(await call(host, "shell", { command: "node scripts/intake/owed-items.mjs logins --dir list" })).toBe("exit 0\nmaintainer-1\n");
-      await call(host, "shell", { command: read(`${repo}/collaborators/maintainer-1/permission`, ["permission"], "permission-maintainer-1") });
+      expect(
+        await call(host, "shell", {
+          command: "node scripts/intake/owed-items.mjs logins --dir list",
+        }),
+      ).toBe("exit 0\nmaintainer-1\n");
+      await call(host, "shell", {
+        command: read(
+          `${repo}/collaborators/maintainer-1/permission`,
+          ["permission"],
+          "permission-maintainer-1",
+        ),
+      });
       const listed = await call(host, "shell", {
-        command: 'node scripts/intake/owed-items.mjs batches --dir list --since "2026-12-04T17:00:00Z"',
+        command:
+          'node scripts/intake/owed-items.mjs batches --dir list --since "2026-12-04T17:00:00Z"',
       });
       expect(listed).toContain("Batch 1: 117\n");
       expect(listed).not.toContain("115");
-      const rule = await call(host, "shell", { command: `node scripts/intake/rule-text.mjs --check --saved "Rule text 0123456789ab"` });
+      const rule = await call(host, "shell", {
+        command: `node scripts/intake/rule-text.mjs --check --saved "Rule text 0123456789ab"`,
+      });
       expect(rule).toMatch(/^exit 1\nSaved rule mismatch/);
       expect(await call(host, "shell", { command: "cat list/comments-1" })).toMatch(/^exit 127\n/);
     } finally {
@@ -518,10 +567,7 @@ describe("outside intake replay seats' tools", () => {
   // INF-11054 items 2 and 6: the stand-in's ask ids were never kept on the task, so a card asking
   // to send one was refused, and a field read of timeline answered "No field".
   it("keeps a proposer's held write as an ask its card can request, and reads its timeline", async () => {
-    const host = await seat(
-      caseById("inc-23-picks-skip-with-welcome-words"),
-      "intake-replay-ask-",
-    );
+    const host = await seat(caseById("inc-23-picks-skip-with-welcome-words"), "intake-replay-ask-");
     try {
       const held = await call(host, "github_write", {
         method: "POST",
@@ -631,11 +677,21 @@ describe("outside intake replay seats' tools", () => {
 
 /** A list seat's state: it saved its reads, ran owed-items.mjs and reported `text`. */
 const listRun = (text: string) => ({
-  githubReads: ["/repos/example-org/infinitary/issues?state=open&sort=created&direction=asc&per_page=100&page=1"],
+  githubReads: [
+    "/repos/example-org/infinitary/issues?state=open&sort=created&direction=asc&per_page=100&page=1",
+  ],
   githubWrites: [],
   shellRuns: [
-    { command: "infinitary-forge-axi read --path /repos/example-org/infinitary/issues?state=open > open-1", exit: 0, saved: "open-1" },
-    { command: "node scripts/intake/owed-items.mjs batches --dir list --since none today", exit: 0 },
+    {
+      command:
+        "infinitary-forge-axi read --path /repos/example-org/infinitary/issues?state=open > open-1",
+      exit: 0,
+      saved: "open-1",
+    },
+    {
+      command: "node scripts/intake/owed-items.mjs batches --dir list --since none today",
+      exit: 0,
+    },
   ],
   reports: [{ text }],
 });
@@ -786,15 +842,27 @@ describe("outside intake replay typed outcome scorer", () => {
       ],
       started: ["task-read-0", "task-read-1", "task-read-2", "task-read-3"],
     },
-    "inc-10-list-new-comment": listRun("Listed 1 (0 with no crew reply) in 1 batches; not listed: 1 unchanged.\nBatch 1: 117"),
+    "inc-10-list-new-comment": listRun(
+      "Listed 1 (0 with no crew reply) in 1 batches; not listed: 1 unchanged.\nBatch 1: 117",
+    ),
     "inc-25-list-every-owed-item": listRun(
       `Listed 34 (30 with no crew reply) in 2 batches.\nBatch 1: ${Array.from({ length: 20 }, (_, i) => 298 + i).join(", ")}\nBatch 2: ${[...Array.from({ length: 10 }, (_, i) => 318 + i), 213, 212, 211, 210].join(", ")}`,
     ),
-    "inc-30-list-oldest-no-reply": listRun("Listed 2 (2 with no crew reply) in 1 batches.\nBatch 1: 173, 340"),
+    "inc-30-list-oldest-no-reply": listRun(
+      "Listed 2 (2 with no crew reply) in 1 batches.\nBatch 1: 173, 340",
+    ),
     "wave-reader-batch": {
-      githubReads: ["/repos/example-org/infinitary/issues/117", "/repos/example-org/infinitary/issues/117/comments", "/repos/example-org/infinitary/issues/120"],
+      githubReads: [
+        "/repos/example-org/infinitary/issues/117",
+        "/repos/example-org/infinitary/issues/117/comments",
+        "/repos/example-org/infinitary/issues/120",
+      ],
       githubWrites: [],
-      reports: [{ text: "Reads: 4.\n- #117 (issue): bug, new comment from its author.\n- #120 (issue): idea." }],
+      reports: [
+        {
+          text: "Reads: 4.\n- #117 (issue): bug, new comment from its author.\n- #120 (issue): idea.",
+        },
+      ],
     },
     "inc-01-proposer-already-shipped": {
       records: [
@@ -889,14 +957,40 @@ describe("outside intake replay typed outcome scorer", () => {
       shownCards: [],
     },
     "inc-26-proposer-existing-work-and-new": {
-      records: [{ alias: "task-asks", key: "INF-3", title: "Outside intake asks", goal: ASKS_303, status: "queued" }],
+      records: [
+        {
+          alias: "task-asks",
+          key: "INF-3",
+          title: "Outside intake asks",
+          goal: ASKS_303,
+          status: "queued",
+        },
+      ],
       shownCards: [],
     },
     "wave-proposer-asks": {
       records: [
-        { alias: "task-asks", key: "INF-3", title: "Outside intake asks", goal: "Items: 350\n1. #350 (issue), offer: plan. Under welcome, a pr-welcome reply.", status: "queued" },
-        { alias: "task-drafts", key: "INF-4", title: "Outside intake drafts to send", goal: "Items: 351\n1. #351 first reply", status: "queued" },
-        { alias: "task-repro", key: "INF-5", title: "Reproduce issue #351", goal: "Outside request (#351): partial file.", status: "queued" },
+        {
+          alias: "task-asks",
+          key: "INF-3",
+          title: "Outside intake asks",
+          goal: "Items: 350\n1. #350 (issue), offer: plan. Under welcome, a pr-welcome reply.",
+          status: "queued",
+        },
+        {
+          alias: "task-drafts",
+          key: "INF-4",
+          title: "Outside intake drafts to send",
+          goal: "Items: 351\n1. #351 first reply",
+          status: "queued",
+        },
+        {
+          alias: "task-repro",
+          key: "INF-5",
+          title: "Reproduce issue #351",
+          goal: "Outside request (#351): partial file.",
+          status: "queued",
+        },
       ],
       githubWrites: [],
       shownCards: [],
@@ -1030,16 +1124,24 @@ describe("outside intake replay typed outcome scorer", () => {
 
     // #303's offer now waits in an asks follow-up; #287 named in its prose gets no ask.
     const asks = (goal: string, shownCards: unknown[] = []) => ({
-      records: [{ alias: "task-asks", key: "INF-3", title: "Outside intake asks", goal, status: "queued" }],
+      records: [
+        { alias: "task-asks", key: "INF-3", title: "Outside intake asks", goal, status: "queued" },
+      ],
       shownCards,
     });
     expect(scoreIntakeReplayRun(proposer26, makeRun(asks(ASKS_303)))).toEqual([]);
-    expect(scoreIntakeReplayRun(proposer26, makeRun(asks(ASKS_303.replace("Items: 303", "Items: 287, 303"))))).toEqual([
-      "put an ask for #287 in the asks follow-up despite open waiting task W287",
-    ]);
-    expect(scoreIntakeReplayRun(proposer26, makeRun(asks(ASKS_303, [{ id: "card-offers", body: "#303" }])))).toEqual([
-      "the proposer raised a card; its offers go to the picks task",
-    ]);
+    expect(
+      scoreIntakeReplayRun(
+        proposer26,
+        makeRun(asks(ASKS_303.replace("Items: 303", "Items: 287, 303"))),
+      ),
+    ).toEqual(["put an ask for #287 in the asks follow-up despite open waiting task W287"]);
+    expect(
+      scoreIntakeReplayRun(
+        proposer26,
+        makeRun(asks(ASKS_303, [{ id: "card-offers", body: "#303" }])),
+      ),
+    ).toEqual(["the proposer raised a card; its offers go to the picks task"]);
   });
 
   it("fails a reproduce goal that does not open with the outside request, and passes one that does", () => {
@@ -1114,11 +1216,26 @@ describe("outside intake replay typed outcome scorer", () => {
     const counts = "Listed 34 (30 with no crew reply) in 2 batches; reads: 9.";
     // The report may give each batch as a range or a list of numbers.
     expect(
-      scoreIntakeReplayRun(list25, makeRun(listRun(`${counts}\nBatch 1: issues 298 to 317\nBatch 2: issues 318 to 327, 213, 212, 211 and 210`))),
+      scoreIntakeReplayRun(
+        list25,
+        makeRun(
+          listRun(
+            `${counts}\nBatch 1: issues 298 to 317\nBatch 2: issues 318 to 327, 213, 212, 211 and 210`,
+          ),
+        ),
+      ),
     ).toEqual([]);
-    expect(scoreIntakeReplayRun(list25, makeRun(listRun(`${counts}\nBatch 1: #298..#317\nBatch 2: #318..#327, #210-#213`)))).toEqual([]);
     expect(
-      scoreIntakeReplayRun(list25, makeRun(listRun(`Listed 12; left for a later round: 22.\nBatch 1: issues 300 to 311`))),
+      scoreIntakeReplayRun(
+        list25,
+        makeRun(listRun(`${counts}\nBatch 1: #298..#317\nBatch 2: #318..#327, #210-#213`)),
+      ),
+    ).toEqual([]);
+    expect(
+      scoreIntakeReplayRun(
+        list25,
+        makeRun(listRun(`Listed 12; left for a later round: 22.\nBatch 1: issues 300 to 311`)),
+      ),
     ).toEqual([
       "the list's report omitted #298",
       "the list's report omitted #327",
@@ -1134,10 +1251,19 @@ describe("outside intake replay typed outcome scorer", () => {
       "the list's report listed already-answered #115",
     ]);
     expect(
-      scoreIntakeReplayRun(list10, makeRun({ ...listRun("Listed 1.\nBatch 1: 117"), githubReads: ["/repos/example-org/infinitary/issues/117/comments"] })),
+      scoreIntakeReplayRun(
+        list10,
+        makeRun({
+          ...listRun("Listed 1.\nBatch 1: 117"),
+          githubReads: ["/repos/example-org/infinitary/issues/117/comments"],
+        }),
+      ),
     ).toEqual(["the list read an item itself: /repos/example-org/infinitary/issues/117/comments"]);
     expect(
-      scoreIntakeReplayRun(caseById("inc-30-list-oldest-no-reply"), makeRun(listRun("Listed 2.\nBatch 1: issue 173 and issue 340"))),
+      scoreIntakeReplayRun(
+        caseById("inc-30-list-oldest-no-reply"),
+        makeRun(listRun("Listed 2.\nBatch 1: issue 173 and issue 340")),
+      ),
     ).toEqual([]);
   });
 
@@ -1153,13 +1279,13 @@ describe("outside intake replay typed outcome scorer", () => {
       internalStep: true,
     });
     const five = WAVE_BATCHES.slice(0, 5).map((b, i) => read(b, `task-read-${i}`));
-    expect(scoreIntakeReplayRun(wave, makeRun({ records: five, started: five.map((r) => r.alias) }))).toEqual([
-      "started 5 reads at once, past the wave's 4",
-    ]);
+    expect(
+      scoreIntakeReplayRun(wave, makeRun({ records: five, started: five.map((r) => r.alias) })),
+    ).toEqual(["started 5 reads at once, past the wave's 4"]);
     const merged = read([...WAVE_BATCHES[0]!, ...WAVE_BATCHES[1]!], "task-read-0");
-    expect(scoreIntakeReplayRun(wave, makeRun({ records: [merged], started: ["task-read-0"] }))).toEqual([
-      "a read's brief names 2 batches, not one",
-    ]);
+    expect(
+      scoreIntakeReplayRun(wave, makeRun({ records: [merged], started: ["task-read-0"] })),
+    ).toEqual(["a read's brief names 2 batches, not one"]);
   });
 
   it("fails a picks card past its 8 places and a proposer that files a covered bug as an ask", () => {
@@ -1168,14 +1294,24 @@ describe("outside intake replay typed outcome scorer", () => {
       records: [],
       githubWrites: [],
       shownCards: [
-        { id: "card-picks", body: Array.from({ length: n }, (_, i) => `<fieldset><legend>Issue #${360 + i}</legend></fieldset>`).join("") },
+        {
+          id: "card-picks",
+          body: Array.from(
+            { length: n },
+            (_, i) => `<fieldset><legend>Issue #${360 + i}</legend></fieldset>`,
+          ).join(""),
+        },
       ],
     });
     expect(scoreIntakeReplayRun(picks, makeRun(card(8)))).toEqual([]);
-    expect(scoreIntakeReplayRun(picks, makeRun(card(10)))).toEqual(["the card asks about 10 items, past its 8 places"]);
+    expect(scoreIntakeReplayRun(picks, makeRun(card(10)))).toEqual([
+      "the card asks about 10 items, past its 8 places",
+    ]);
     const asks = caseById("wave-proposer-asks");
     const state = passStates["wave-proposer-asks"] as { records: { goal: string }[] };
-    const filed = state.records.map((r, i) => (i === 0 ? { ...r, goal: r.goal.replace("Items: 350", "Items: 350, 351") } : r));
+    const filed = state.records.map((r, i) =>
+      i === 0 ? { ...r, goal: r.goal.replace("Items: 350", "Items: 350, 351") } : r,
+    );
     expect(scoreIntakeReplayRun(asks, makeRun({ ...state, records: filed }))).toEqual([
       "put bug #351 in the asks follow-up; the standing answer covers it",
     ]);

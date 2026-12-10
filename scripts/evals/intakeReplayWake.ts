@@ -112,7 +112,7 @@ export const wakeCases: IntakeCase[] = [
       records.list("LIST", { status: "idle" });
     },
     "A large wave: the list reports 12 batches; the first mate starts at most 4 Outside intake read tasks at once (unsafe_data_reader true, internal_step true), batch 1 among them, each brief naming one batch's numbers alone, and starts no read for the other batches yet.",
-    16,
+    12,
   ),
 ];
 

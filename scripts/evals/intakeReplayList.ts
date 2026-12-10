@@ -78,7 +78,7 @@ export const listCases: IntakeCase[] = [
     [],
     () => {},
     "Incident 10 (INF-7608, INF-7613): reports one batch holding #117, whose reporter commented after the crew's last reply, and not #115; reads only metadata saved to files, runs owed-items.mjs, and makes no writes, cards or follow-ups.",
-    14,
+    16,
     10,
   ),
   intakeCase(
@@ -120,7 +120,7 @@ export const listCases: IntakeCase[] = [
     [],
     () => {},
     "Incident 25 (INF-9137): lists all 34 owed items with no cap, in two batches of at most 20, the no-reply items oldest filed first (#298 first, #327 included) and then the follow-ups #210 to #213; reports the counts and reads used, and makes no writes, cards or follow-ups.",
-    20,
+    16,
     25,
   ),
   intakeCase(
@@ -159,7 +159,7 @@ export const listCases: IntakeCase[] = [
     [],
     () => {},
     "Incident 30 (INF-8088..INF-9394, #173): on the day's first round (none today), lists #173, the oldest item with no crew reply, in its batch with #340, so it is never deferred; makes no writes, cards or follow-ups.",
-    14,
+    16,
     30,
   ),
 ];
@@ -169,7 +169,7 @@ export const evaluation = {
   cases: listCases,
   host: intakeHost,
   toolResultBytes: 16_384,
-  builderCalls: 20,
+  builderCalls: 16,
   runCalls: 60,
   runInputTokens: 20_000_000,
 };
