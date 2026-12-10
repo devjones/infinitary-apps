@@ -150,7 +150,8 @@ export function observeRequests(
       (selected ??= first
         .result()
         .then((message) =>
-          message.stopReason === "length" && !options?.signal?.aborted
+          (message.stopReason === "length" || message.stopReason === "error") &&
+          !options?.signal?.aborted
             ? send(model, context, options)
             : first,
         ));

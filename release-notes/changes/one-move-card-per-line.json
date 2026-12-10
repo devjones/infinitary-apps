@@ -17,7 +17,7 @@
       "kind": "fix",
       "area": "firstmate",
       "title": "Custom models try shorter conversation summaries first",
-      "body": "The app asks for a shorter summary to leave room for the next reply. If the model runs out of room while writing it, the app tries once at the model's normal reply limit.",
+      "body": "The app asks for a shorter summary to leave room for the next reply. If the shorter attempt fails or runs out of room, the app tries once at the model's normal reply limit.",
       "noPicture": "The fix changes the requests behind a conversation, not how a successful reply is drawn.",
       "provenance": {
         "origin": "change"

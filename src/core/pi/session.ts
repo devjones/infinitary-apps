@@ -1287,7 +1287,7 @@ function budgetCustomCompaction(
     },
   });
   // Size the first summary attempt from the history reserve, not from an
-  // earlier trigger for price. The request observer handles a length stop.
+  // earlier trigger for price. The request observer handles a failed attempt.
   summaryBudget.maxTokens = custom ? Math.max(1, Math.floor(reserve * summaryShare)) : undefined;
   return reserve;
 }

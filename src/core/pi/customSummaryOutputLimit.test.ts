@@ -101,7 +101,8 @@ function chatServer(first: Finish, second: Finish, cancel?: AbortController) {
 }
 
 // The captain's f18 choice and docs/custom-api.md: try the reserved output budget first
-// for a custom summary; only a length stop may add one attempt at the normal model limit.
+// for a custom summary; if the cap cuts the summary short or the attempt fails, try
+// once at the normal model limit so the cap cannot prevent that attempt.
 it("keeps summary retries within the chosen request policy", async () => {
   const budgets = [
     { available: undefined, customLimit: 8_192 },
@@ -121,7 +122,7 @@ it("keeps summary retries within the chosen request policy", async () => {
             const options = summary ? { cacheRetention: "none" as const } : undefined;
             const source = observed.runtime.streamSimple({ ...model, provider }, context, options);
             const result = await source.result();
-            const retried = first === "length" && firstLimit !== 8_192;
+            const retried = first !== "stop" && firstLimit !== 8_192;
             const expected = retried ? second : first;
             const reasons = { stop: "stop", length: "length", refused: "error" };
             const caseName = `${provider} ${summary ? "summary" : "turn"}, ${available}: ${first}, ${second}`;
