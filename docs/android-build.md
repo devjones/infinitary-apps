@@ -73,5 +73,5 @@ Macrobenchmark refuses emulators unless told otherwise, so the module passes `an
 
 `./gradlew :app:generateBaselineProfile` with the same two arguments runs `BaselineProfileGenerator` on the connected emulator and writes `android/app/src/main/generated/baselineProfiles/baseline-prof.txt`, which the release build compiles in through `profileinstaller`.
 The app merges the profile into `src/main`, since the repository ignores every `release/` folder.
-Commit the regenerated file after a change to the paths it walks: the app's start, joining, Home's cards and the crew scene.
+Commit the regenerated file after a change to the paths it walks: the app's start, joining, Home's cards, the crew scene and scrolling Tasks.
 An emulator's timings catch regressions between two runs on the same emulator, never a real phone's frame budget (`docs/android.md`, "Quality without a phone of our own").
