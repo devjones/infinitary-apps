@@ -310,7 +310,11 @@ describe("the second-copies ledger", () => {
     ].join("\n");
     const files: Record<string, string> = { [STARTS]: startsText, [SPENT]: spentText };
     const baseline = (flags: number, names: number, twins: number): Ledger => ({
-      branches: { [STARTS]: [{ stands: "owns", why: "the working copy is made where the task runs", count: 1 }] },
+      branches: {
+        [STARTS]: [
+          { stands: "owns", why: "the working copy is made where the task runs", count: 1 },
+        ],
+      },
       pairs: {},
       nameOnly: {},
       flags: { [STARTS]: [{ stands: "owns", why: "the same branch, read again", count: flags }] },
@@ -327,7 +331,9 @@ describe("the second-copies ledger", () => {
 
     it("counts place names that are no branch or flag use already, and reads placed as a word only where a computer's id is handled", () => {
       expect(
-        placeNamesIn("const a = LOCAL_MACHINE_ID;\n  placed,\n  const b = elsewhere();\n  if (row.computerId === null) return;"),
+        placeNamesIn(
+          "const a = LOCAL_MACHINE_ID;\n  placed,\n  const b = elsewhere();\n  if (row.computerId === null) return;",
+        ),
       ).toEqual([2, 3, 4]);
       expect(placeNamesIn("  const placed = new Set<string>();\n  placed.add(id);")).toEqual([]);
       expect(placeNamesIn(startsText)).toEqual([11]);
@@ -343,18 +349,26 @@ describe("the second-copies ledger", () => {
       expect(ledgerProblems(found, baseline(5, 4, 3), baseline(5, 4, 3))).toEqual([]);
 
       const grown = treeOf(Object.keys(files), (path) =>
-        path === STARTS ? `${startsText}\n    if (placed) return;\n    placed ? 1 : 2;` : files[path],
+        path === STARTS
+          ? `${startsText}\n    if (placed) return;\n    placed ? 1 : 2;`
+          : files[path],
       );
       const problems = ledgerProblems(grown, baseline(3, 1, 1), baseline(3, 1, 1));
       expect(problems).toHaveLength(1);
-      expect(problems[0]).toContain(`${STARTS}:6,7,8,12,13: 5 later uses of a flag derived from where a task or account lives, 3 in the ledger's flags`);
+      expect(problems[0]).toContain(
+        `${STARTS}:6,7,8,12,13: 5 later uses of a flag derived from where a task or account lives, 3 in the ledger's flags`,
+      );
       expect(problems[0]).toContain('flags["src/core/orchestrator/starts.ts"]');
       expect(problems[0]).toContain('{ stands: "<reason>", why: "<why>", count: 2 }');
     });
 
     it("refuses a new place name and a new twin, and a part's baseline raised to cover one", () => {
-      const named = treeOf(Object.keys(files), (path) => (path === STARTS ? `${startsText}\n  const elsewhere = 1;` : files[path]));
-      expect(ledgerProblems(named, baseline(3, 1, 1), baseline(3, 1, 1))[0]).toContain(`${STARTS}:11,12: 2 lines that name a place`);
+      const named = treeOf(Object.keys(files), (path) =>
+        path === STARTS ? `${startsText}\n  const elsewhere = 1;` : files[path],
+      );
+      expect(ledgerProblems(named, baseline(3, 1, 1), baseline(3, 1, 1))[0]).toContain(
+        `${STARTS}:11,12: 2 lines that name a place`,
+      );
       const twinned = treeOf(Object.keys(files), (path) =>
         path === SPENT ? `${spentText}\nexport function heldHere(): void {}` : files[path],
       );
@@ -370,11 +384,20 @@ describe("the second-copies ledger", () => {
 
     it("lets a file with only ordinary words stand out of the names, until it compares a computer's id with nothing", () => {
       const rows = "src/panels/now/rows.ts";
-      const text = "const x = deviceId;\n  const placed = new Set<string>();\n  if (placed.has(id)) return;";
+      const text =
+        "const x = deviceId;\n  const placed = new Set<string>();\n  if (placed.has(id)) return;";
       const sets = (extra: string) => treeOf([rows], () => `${text}${extra}`);
-      const spoken: Ledger = { branches: {}, pairs: {}, nameOnly: {}, flags: {}, wordsOnly: { [rows]: "placed is the set of rows already drawn" } };
+      const spoken: Ledger = {
+        branches: {},
+        pairs: {},
+        nameOnly: {},
+        flags: {},
+        wordsOnly: { [rows]: "placed is the set of rows already drawn" },
+      };
       expect(ledgerProblems(sets(""), spoken, spoken)).toEqual([]);
-      expect(ledgerProblems(sets("\n  if (row.computerId === null) return;"), spoken, spoken)[0]).toContain(`${rows}`);
+      expect(
+        ledgerProblems(sets("\n  if (row.computerId === null) return;"), spoken, spoken)[0],
+      ).toContain(`${rows}`);
     });
 
     it("asks a slice of a baseline to stand with a reason that says why", () => {
