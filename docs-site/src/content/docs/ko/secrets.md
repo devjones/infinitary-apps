@@ -19,7 +19,7 @@ source:
   "#approve-from-your-phone":
     "b52e6b6584befbef"
   "#move-secrets-from-another-tool":
-    "7b2810b82d0fe005"
+    "7d70b65ca7f3fe05"
   "#keys-for-your-integrations":
     "c72fde7454e5ffb9"
   "#use-history-and-backups":
@@ -202,6 +202,7 @@ Automic Vault, .env 파일, Mac의 키체인 같은 다른 도구에 비밀 정�
 카드는 그래도 일등항해사가 있는 컴퓨터에 뜨고, 명령이 실행되는 컴퓨터 이름이 **컴퓨터** 줄에 나와요.
 **비밀 정보로 가져오기**를 고르면 그 컴퓨터가 명령을 실행하고, 체크한 비밀 정보만 컴퓨터 사이의 연결로 한 번 보내요.
 **읽기**는 카드에 이름을 보여 주려고 파일에 든 모든 값을 한 번 보내고, 비밀 정보에는 그래도 체크한 것만 보관돼요.
+그 명령에 비밀 정보가 보관한 키가 필요하면 같은 방식으로 확인하고, Infinitary는 그 한 번의 실행을 위해서만 그 키를 그 컴퓨터로 보내요.
 
 ## 연동을 위한 키 {#keys-for-your-integrations}
 

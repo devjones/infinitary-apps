@@ -19,7 +19,7 @@ source:
   "#approve-from-your-phone":
     "b52e6b6584befbef"
   "#move-secrets-from-another-tool":
-    "7b2810b82d0fe005"
+    "7d70b65ca7f3fe05"
   "#keys-for-your-integrations":
     "c72fde7454e5ffb9"
   "#use-history-and-backups":
@@ -202,6 +202,7 @@ Si l’outil se trouve sur un autre de vos ordinateurs qui exécutent du travail
 La carte s’affiche toujours sur l’ordinateur où vit votre second, avec une ligne **Sur l’ordinateur** qui nomme l’ordinateur où la commande s’exécute.
 Quand vous choisissez **Importer dans Secrets**, cet ordinateur exécute la commande et n’envoie que les secrets que vous avez cochés, une seule fois, par la connexion entre vos ordinateurs.
 **Le lire** envoie une fois chaque valeur que contient le fichier, pour que la carte puisse lister leurs noms, et Secrets ne garde toujours que ce que vous cochez.
+Quand cette commande a besoin d’une clé que Secrets conserve, vous confirmez de la même façon, et Infinitary envoie la clé à cet ordinateur pour cette seule exécution.
 
 ## Les clés de vos intégrations {#keys-for-your-integrations}
 

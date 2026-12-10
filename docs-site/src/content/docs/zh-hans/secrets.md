@@ -19,7 +19,7 @@ source:
   "#approve-from-your-phone":
     "b52e6b6584befbef"
   "#move-secrets-from-another-tool":
-    "7b2810b82d0fe005"
+    "7d70b65ca7f3fe05"
   "#keys-for-your-integrations":
     "c72fde7454e5ffb9"
   "#use-history-and-backups":
@@ -202,6 +202,7 @@ Infinitary 会自己运行命令或读取文件，并且只保存你勾选的内
 卡片仍然显示在大副所在的电脑上，并有一行**所在电脑**，写明运行命令的电脑。
 当你选择**导入机密**时，那台电脑会运行命令，并通过你的电脑之间的连接，只把你勾选的机密发送一次。
 **读取**会把文件中的每个值发送一次，以便卡片列出它们的名称，机密仍然只保存你勾选的内容。
+当该命令需要机密中保存的密钥时，你也以同样的方式确认，Infinitary 只为那一次运行把密钥发送到那台电脑。
 
 ## 集成的密钥 {#keys-for-your-integrations}
 
