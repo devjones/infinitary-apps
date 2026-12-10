@@ -21,7 +21,14 @@ export type HeavyRunPlace = {
   needs?: HeavyRunNeeds;
 };
 
-export type HeavyRunKind = "phone" | "journeys" | "check-changed" | "unit-repeats" | "vitest";
+export type HeavyRunKind =
+  | "phone"
+  | "journeys"
+  | "check-changed"
+  | "unit-repeats"
+  | "vitest"
+  | "typecheck"
+  | "build";
 export type CheckChangedScope = "none" | "typecheck" | "full";
 
 /** INF-9271 captain choice (`run_size = up-to-four`): local repo checks ask at most 4 processors. */
@@ -121,6 +128,19 @@ export function phoneRunNeeds(simulators: number) {
   return { processors: processors * simulators, memoryMib: memoryMib * simulators + 4096 };
 }
 
+/**
+ * `pnpm typecheck` (`scripts/typecheck.ts`): the same warm incremental `tsrs -b` that
+ * `check:changed` asks 2 processors and 2 GiB for (measured 1.38 avg processors on the Mac mini).
+ * A wrapper declaring 4 waited a median 7.7 minutes in the line for a run of 0.1 minutes.
+ */
+export const TYPECHECK_NEEDS: HeavyRunNeeds = { processors: 2, memoryMib: 2048 };
+
+/**
+ * `pnpm build` (`scripts/build.ts`): a warm build measured 1.41 avg processors (83 s of CPU in 59 s) and a
+ * peak of 5611 MiB summed over its processes on the Mac mini, under the 4 GiB heap bound each worker keeps.
+ */
+export const BUILD_NEEDS: HeavyRunNeeds = { processors: 2, memoryMib: 6144 };
+
 /** Default needs per kind; journeys, phone, check-changed, unit-repeats and vitest size to their actual scope/workers. */
 export const HEAVY_RUN_NEEDS: Record<HeavyRunKind, HeavyRunNeeds> = {
   phone: phoneRunNeeds(1),
@@ -128,6 +148,8 @@ export const HEAVY_RUN_NEEDS: Record<HeavyRunKind, HeavyRunNeeds> = {
   "check-changed": { processors: LOCAL_RUN_MAX_PROCESSORS, memoryMib: 4096 },
   "unit-repeats": vitestRunNeeds(VITEST_RUN_MAX_PROCESSORS).needs,
   vitest: vitestRunNeeds(VITEST_RUN_MAX_PROCESSORS).needs,
+  typecheck: TYPECHECK_NEEDS,
+  build: BUILD_NEEDS,
 };
 
 /** How a person starts each run that takes its own place, for the line it prints when it finds itself wrapped. */
@@ -135,6 +157,8 @@ const SELF_PLACING_COMMAND: Record<Exclude<HeavyRunKind, "phone" | "journeys">, 
   "check-changed": "pnpm check:changed",
   "unit-repeats": "pnpm test:repeats",
   vitest: "vitest run",
+  typecheck: "pnpm typecheck",
+  build: "pnpm build",
 };
 
 /**
