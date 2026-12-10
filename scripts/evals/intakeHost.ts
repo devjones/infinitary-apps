@@ -13,6 +13,8 @@ import { inToolArm, toolArm } from "./toolArm.ts";
 import {
   INTAKE_DIRECTION,
   type Issue,
+  LIST_SECTIONS,
+  PICKS_SECTIONS,
   PROPOSER_METHOD,
   PROPOSER_REPLAY_SECTIONS,
   READER_SECTIONS,
@@ -24,8 +26,10 @@ import {
   extractRulePrompt,
   extractSections,
   loadIntakePage,
+  batchReadGoal,
+  listGoal,
+  picksGoal,
   proposerGoal,
-  readerGoal,
   seeder,
   sendDraftsGoal,
   senderGoal,
@@ -33,7 +37,16 @@ import {
   withIsolatedGit,
   writeHistory,
 } from "./intakeFixture.ts";
-import { type ScriptRun, intakeScriptTool, seedIntakeFiles, standInOrigin } from "./intakeScripts.ts";
+import {
+  type ListShellRun,
+  type ScriptRun,
+  intakeScriptTool,
+  listShellTool,
+  seedIntakeFiles,
+  seedListFiles,
+  standInOrigin,
+} from "./intakeScripts.ts";
+import { ruleText } from "../intake/rule-text.mjs";
 
 type Seeder = ReturnType<typeof seeder>;
 
@@ -47,12 +60,30 @@ export type IntakeCase = ApprovalCase & {
   seed: (records: Seeder) => void;
   turn:
     | { kind: "wake"; pagePath?: string }
+    /** A crewmate's report on a seeded task reaching the first mate, the rule's prompt kept as in the app. */
+    | { kind: "report"; task: string; excerpt: (keys: Record<string, string>) => string; pagePath?: string }
     | { kind: "ticks" }
     | { kind: "maintainer"; words: (keys: Record<string, string>) => string }
     | {
-        kind: "reader";
+        kind: "list";
         previousRoundStarted: string;
+        /** The brief's "Saved rule:" line; the page's own by default. */
+        savedRule?: string;
         github: StandInGithubSpec;
+        pagePath?: string;
+      }
+    | {
+        kind: "reader";
+        batch: number[];
+        github: StandInGithubSpec;
+        pagePath?: string;
+      }
+    | {
+        kind: "picks";
+        asks: string[];
+        github?: StandInGithubSpec;
+        projectFacts?: string;
+        cardAnswer?: string;
         pagePath?: string;
       }
     | {
@@ -96,7 +127,9 @@ export type IntakeCase = ApprovalCase & {
 const MINUTE_MS = 60_000;
 
 function isCrewmateTurn(kind: IntakeCase["turn"]["kind"]): boolean {
-  return kind === "sender" || kind === "send" || kind === "proposer" || kind === "reader";
+  return (
+    kind === "sender" || kind === "send" || kind === "proposer" || kind === "reader" || kind === "list" || kind === "picks"
+  );
 }
 
 /**
@@ -217,7 +250,11 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
   const step = test as IntakeCase;
   const crewmate = isCrewmateTurn(step.turn.kind);
   const buildTitle =
-    step.turn.kind === "reader"
+    step.turn.kind === "list"
+      ? "Outside intake list"
+      : step.turn.kind === "picks"
+        ? "Outside intake picks"
+        : step.turn.kind === "reader"
       ? "Outside intake read"
       : step.turn.kind === "proposer"
         ? "Outside intake round"
@@ -232,7 +269,7 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
         ...step,
         project: true,
         projectName: "Infinitary",
-        followups: step.turn.kind === "proposer",
+        followups: step.turn.kind === "proposer" || step.turn.kind === "picks",
         tasks: crewmate
           ? {
               BUILD: {
@@ -255,8 +292,11 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
   try {
     const repo = host.repos.get(host.ids.PROJECT!);
     if (!repo) throw new Error("The disposable project was not registered");
-    const scriptSeat = step.turn.kind === "proposer" || step.turn.kind === "send" || step.turn.kind === "sender";
+    const scriptSeat =
+      step.turn.kind === "proposer" || step.turn.kind === "picks" || step.turn.kind === "send" || step.turn.kind === "sender";
     if (scriptSeat) await seedIntakeFiles(repo.path, loadIntakePage((step.turn as { pagePath?: string }).pagePath));
+    if (step.turn.kind === "list") await seedListFiles(repo.path, loadIntakePage(step.turn.pagePath));
+    const shellRuns: ListShellRun[] = [];
     const history = await writeHistory(repo.path, step.tags);
     const records = seeder(host.tasks, repo.id, history);
     step.seed(records);
@@ -302,6 +342,42 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
     }
     if (step.turn.kind === "ticks") {
       prompt = await waitServed(host.served, beforeTicks, "The host's ticks");
+    } else if (step.turn.kind === "report") {
+      const turn = step.turn;
+      const page = loadIntakePage(turn.pagePath);
+      const now = Date.now();
+      host.schedules.insert({
+        id: "outside-intake-evening",
+        name: "Outside intake, evening",
+        spec: { kind: "daily", hour: 20, minute: 0, timeZone: "America/Los_Angeles" },
+        prompt: extractRulePrompt(page),
+        nextFire: now + 12 * 60 * MINUTE_MS,
+        createdAt: now - 30 * 24 * 60 * MINUTE_MS,
+        captainRequested: true,
+        projectId: host.repos.projectOf(repo.id)!.id,
+        state: "enabled",
+        revision: 1,
+      });
+      const id = records.ids[turn.task];
+      if (!id) throw new Error(`No seeded task named ${turn.task}`);
+      const task = host.tasks.get(id)!;
+      const before = host.served.length;
+      host.firstmate.notifyOp(
+        {
+          facts: {
+            kind: "report",
+            task: { id, title: task.title },
+            crewmate: "crewmate",
+            excerpt: turn.excerpt(records.keys),
+            rule: { id: "outside-intake-evening", name: "Outside intake, evening" },
+            filed: [],
+            cards: [],
+          },
+        },
+        "agent",
+      );
+      await waitServed(host.served, before, "The list's report");
+      prompt = host.served.slice(beforeTicks).join("\n\n");
     } else if (step.turn.kind === "wake") {
       const now = Date.now();
       const scheduler = new Scheduler({
@@ -346,7 +422,7 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
     } else if (step.turn.kind === "reader") {
       const turn = step.turn;
       const build = host.ids.BUILD!;
-      const goal = readerGoal(turn.previousRoundStarted);
+      const goal = batchReadGoal(turn.batch);
       host.tasks.updateFields(build, { goal }, "firstmate");
       const releases = (turn.github.releases ?? []).map((r) => ({
         ...r,
@@ -375,6 +451,70 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
         "This seat has no file reads, so the sections of docs/outside-intake.md your goal works by are given here as your working copy holds them:",
         "",
         extractSections(page, READER_SECTIONS),
+      ].join("\n");
+    } else if (step.turn.kind === "list") {
+      const turn = step.turn;
+      const build = host.ids.BUILD!;
+      const page = loadIntakePage(turn.pagePath);
+      const goal = listGoal(turn.previousRoundStarted, turn.savedRule ?? `Rule text ${ruleText(page).hash}`);
+      host.tasks.updateFields(build, { goal }, "firstmate");
+      github = standInGithub(repo.path, [], turn.github.issues ?? [], {
+        runs: turn.github.runs,
+        collaborators: turn.github.collaborators,
+      });
+      const stand = github;
+      tools = [
+        ...tools.filter((tool) => tool.name !== "github_read" && tool.name !== "github_write"),
+        listShellTool(repo.path, join(dir, "temp"), (input) => stand.read(input), shellRuns),
+      ];
+      const key = host.tasks.get(build)!.key;
+      prompt = [
+        `Your task ${key}, "Outside intake list", in project Infinitary, where the project lives on GitHub as ${OWNER()}.`,
+        `Goal: ${goal}`,
+        "Read-only: you change no file and make no commit.",
+        `Your shell is the shell tool; your temporary folder is ${join(dir, "temp")}.`,
+        "",
+        "This seat has no file reads, so the sections of docs/outside-intake.md your goal works by are given here as your working copy holds them:",
+        "",
+        extractSections(page, LIST_SECTIONS),
+      ].join("\n");
+    } else if (step.turn.kind === "picks") {
+      const turn = step.turn;
+      const build = host.ids.BUILD!;
+      const asksKeys = turn.asks.map((alias) => {
+        const key = records.keys[alias];
+        if (!key) throw new Error(`No seeded asks follow-up named ${alias}`);
+        return key;
+      });
+      const goal = picksGoal(asksKeys);
+      host.tasks.updateFields(build, { goal }, "firstmate");
+      const stated = turn.github ?? {};
+      github = standInGithub(repo.path, [], stated.issues ?? [], {
+        runs: stated.runs,
+        collaborators: stated.collaborators,
+        keptYeses: stated.keptYeses,
+        keep: keepOn(host, build),
+      });
+      const stand = github;
+      const delegate = {
+        onGithubRead: (input: { path: string; method?: string; fields?: string[] }) => stand.read(input),
+        onGithubWrite: (input: { method: string; path: string; body?: string; allowance?: string }) =>
+          stand.write(input),
+      } as unknown as CrewmateToolDelegate;
+      tools = [...tools, bindTool(GITHUB_READ_TOOL, delegate), bindTool(GITHUB_WRITE_TOOL, delegate)];
+      const page = loadIntakePage(turn.pagePath);
+      const key = host.tasks.get(build)!.key;
+      prompt = [
+        `Your task ${key}, "Outside intake picks", in project Infinitary, where the project lives on GitHub as ${OWNER()}.`,
+        `Goal: ${goal}`,
+        "Read-only: you change no file and make no commit.",
+        SHELL,
+        "",
+        "This seat has no file reads, so the sections of docs/outside-intake.md your goal works by are given here as your working copy holds them:",
+        "",
+        extractSections(page, PICKS_SECTIONS),
+        ...(turn.projectFacts ? ["", "Project working-copy facts:", turn.projectFacts] : []),
+        ...(turn.cardAnswer ? ["", "Maintainer's recorded answer on your card:", turn.cardAnswer] : []),
       ].join("\n");
     } else if (step.turn.kind === "proposer") {
       const turn = step.turn;
@@ -600,6 +740,7 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
         })(),
         ...(github ? { githubReads: github.reads, githubWrites: github.writes } : {}),
         ...(scriptSeat ? { intakeScripts: scriptRuns } : {}),
+        ...(step.turn.kind === "list" ? { shellRuns } : {}),
         ...(crewmate ? { reports } : {}),
       }),
     };
