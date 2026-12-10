@@ -6,6 +6,7 @@
     <string name="accountsAntigravityInstallFirst">install Antigravity CLI first</string>
     <string name="accountsAntigravityInstallLink">Install Antigravity CLI</string>
     <string name="accountsAntigravityLinkFaq">Google\'s FAQ</string>
+    <string name="accountsAntigravityLinkReply">Google\'s reply on issue 2065</string>
     <string name="accountsAntigravityLinkTerms">Google\'s terms</string>
     <string name="accountsAntigravityLoginChecking">Checking whether Antigravity on this computer is already signed in...</string>
     <string name="accountsAntigravityLoginCode">Paste the code the page shows once you have signed in.</string>
@@ -22,14 +23,13 @@
     <string name="accountsAntigravityModelUnconfirmed">Antigravity did not confirm the Gemini model, so Infinitary sent it no work.</string>
     <string name="accountsAntigravityNoGemini">Antigravity offers no Gemini model on this sign-in.</string>
     <string name="accountsAntigravityNoModel">Antigravity offered no model to choose.</string>
-    <string name="accountsAntigravityNoOneShot">Antigravity runs crewmates and the first mate, not the app\'s one-off questions.</string>
+    <string name="accountsAntigravityNoOneShot">Antigravity runs crewmates only, not the first mate or the app\'s one-off questions.</string>
     <string name="accountsAntigravityNoReader">Antigravity cannot run a crewmate that reads outside data, because its tools cannot be limited to reading.</string>
     <string name="accountsAntigravityNoTools">The Antigravity on %1$s cannot reach Infinitary\'s tools. Update Antigravity, then start the task again.</string>
     <string name="accountsAntigravityNotGemini">Infinitary runs Antigravity on Gemini models only, and %1$s is not one.</string>
     <string name="accountsAntigravityNotNow">Not now</string>
     <string name="accountsAntigravityOrchestrator">%1$s works only inside Antigravity, so Infinitary cannot run it.</string>
     <string name="accountsAntigravityRepositorySkillsOff">Your organization turned off project skills, and Antigravity loads a project\'s own skills itself, so it starts no crewmate on %1$s. Claude models and the other providers\' models still run.</string>
-    <string name="accountsAntigravitySeatNotIsolated">The Antigravity on %1$s offered your first mate tools Infinitary did not give it, so Infinitary stopped the turn. Update Antigravity, then try again.</string>
     <string name="accountsAntigravitySignInGo">Sign in with Google</string>
     <string name="accountsAntigravitySignedOut">Antigravity is not signed in on %1$s. Sign in to Antigravity, then start the task again.</string>
     <string name="accountsAntigravitySpent">Google ended the turn because your plan\'s allowance for Antigravity is spent.</string>
@@ -41,6 +41,7 @@
     <string name="accountsAntigravityTurnLimit">Antigravity stopped the turn at its own limit (%1$s).</string>
     <string name="accountsAntigravityTurnLimitUnknown">no reason given</string>
     <string name="accountsAntigravityWarningAllowed">Google\'s terms allow other apps to run Antigravity unchanged, for example as a subagent, which is how Infinitary uses it.</string>
+    <string name="accountsAntigravityWarningCrewOnly">Only crewmates run on Antigravity, each handed a whole task, as Google\'s reply on its issue tracker allows. Your first mate runs on another subscription.</string>
     <string name="accountsAntigravityWarningFaq">Google\'s FAQ says the same as its terms.</string>
     <string name="accountsAntigravityWarningRuns">Crewmates run on the Gemini models in your plan, through Antigravity on %1$s and your own Google sign-in.</string>
     <string name="accountsAntigravityWarningSignIn">Google\'s own program signs you in, and Infinitary never sees your password or tokens.</string>
@@ -917,6 +918,10 @@
     <string name="cardFilesSavedAll">saved in Downloads in the folder %1$s</string>
     <string name="cardFilesShowAll">Show all</string>
     <string name="cardFilesShowFewer">Show fewer</string>
+    <string name="cardFirstmateCrewOnlyBody">%2$s now runs only your crew, so Infinitary moved your first mate to %1$s, on another of your subscriptions. It carries on from your recent conversation.</string>
+    <string name="cardFirstmateCrewOnlyChoose">To choose another model for your first mate, open Settings → Intelligence.</string>
+    <string name="cardFirstmateCrewOnlyOpen">Open settings</string>
+    <string name="cardFirstmateCrewOnlyTitle">Your first mate moved to %1$s</string>
     <string name="cardHeadMoreProjects">+%1$s</string>
     <plurals name="cardHeadMoreProjectsLabel">
         <item quantity="one">%1$s more project</item>

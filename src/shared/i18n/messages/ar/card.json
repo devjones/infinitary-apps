@@ -338,6 +338,10 @@
   "cardFilesSavedAll": "حُفظ في التنزيلات في المجلد {folder}",
   "cardFilesShowAll": "عرض الكل",
   "cardFilesShowFewer": "عرض أقل",
+  "cardFirstmateCrewOnlyBody": "صار {provider} يشغّل طاقمك فقط، لذلك نقل Infinitary نائب القبطان إلى {model} على اشتراك آخر من اشتراكاتك. يكمل من محادثتك الأخيرة.",
+  "cardFirstmateCrewOnlyChoose": "لاختيار نموذج آخر لنائب القبطان، افتح الإعدادات ← الذكاء.",
+  "cardFirstmateCrewOnlyOpen": "افتح الإعدادات",
+  "cardFirstmateCrewOnlyTitle": "انتقل نائب القبطان إلى {model}",
   "cardHeadMoreProjects": "+{count}",
   "cardHeadMoreProjectsLabel": {
     "plural": "count",

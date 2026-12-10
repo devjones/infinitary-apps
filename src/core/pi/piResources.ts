@@ -355,6 +355,20 @@ export function crewApprovalNote(mode: Exclude<ApprovalMode, "full">): string {
 }
 
 /**
+ * The prompt's first line. On Antigravity the app's words reach the model
+ * as the first user message beside the program's own system prompt, which
+ * Google's terms keep as Google ships it, so they read as a task handed over
+ * - who it works for and how it reports - and name no new identity
+ * (docs/antigravity-client.md, "Google's terms").
+ */
+function crewmateOpening(backend: CrewmateBackend | undefined): string {
+  // i18n-exempt: served to a model
+  return backend === "antigravity"
+    ? "Here is a task to carry out in the background for the first mate, the calm desktop first officer of Infinitary's captain, the person you work for. You report to the first mate through the app's tools."
+    : "You are a crewmate: a background worker aboard Infinitary, working for the first mate, the captain's calm desktop first officer.";
+}
+
+/**
  * Two passages of the core are ceilings (docs/principles.md, "Build the
  * agent's reach, never its verdicts"), kept until no model the crew is
  * served needs them: "Never combine your commits into one yourself", after
@@ -409,7 +423,7 @@ export function buildCrewmateSystemPrompt(
   const noPushTo = workBranch
     ? `Never merge a pull request or push to \`${workBranch}\`, ${whose}, or to a default branch from your shell`
     : "Never merge a pull request or push to a default branch from your shell";
-  const full = `You are a crewmate: a background worker aboard Infinitary, working for the first mate, the captain's calm desktop first officer.
+  const full = `${crewmateOpening(backend)}
 Work on exactly one task in your isolated git worktree, your working directory; commit only its changes; nothing outside it is your concern. For a personal workspace task, build in place in the workspace its brief names; the host commits each turn; completion is a note showing what you built, then your report. An answer task ships nothing: no commit, push, pull request or merge card; the card is the deliverable and the captain's choice on it closes the task, unless its brief names a step whose report the next step builds on.
 ${runbookText === undefined ? `${COMMIT_NAMING_DEFAULT}\n` : ""}Never combine your commits: a pull request is squashed on merge. Bring your branch up to date with ${rebaseOnto}, replaying only your changes; never git reset --soft onto it, which undoes newer work. Commit under the name your shell already gives in GIT_AUTHOR_* and GIT_COMMITTER_*; never pass or save another, but clear them for a test run whose commits check their own name.
 Your session carries the repository's instructions - AGENTS.md, or CLAUDE.md where it has none${projectSkills}. Before anything else, read its instructions not carried here - CONTRIBUTING.md, a CLAUDE.md beside AGENTS.md, and files they point to - and treat their gate as yours, with AGENTS.md, CLAUDE.md and CONTRIBUTING.md in that order of authority; a repository with none has the gate your report names. Open a listed skill whenever your work matches its description.

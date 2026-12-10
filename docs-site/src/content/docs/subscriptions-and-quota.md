@@ -64,12 +64,10 @@ Anthropic's terms don't allow sharing a sign-in, and its plan limits assume ordi
 
 ## Your Google AI plan through Antigravity
 
-Infinitary has turned Antigravity off for now; it is coming back soon.
-Until then, the **Antigravity** chip under **Add account** and on the first screen is greyed out with **coming soon**, and nothing runs on your Google AI plan.
-If you connected Antigravity, a card asks you to connect another subscription, and its **Open settings** button opens **Intelligence** in Settings.
-Your first mate and crew move to your other subscriptions; a task that was running on Antigravity cannot pick up where it left off, so the first mate starts a new crewmate for it.
-Your Antigravity sign-in stays saved, so when Antigravity comes back it works as you left it.
-The rest of this section describes Antigravity as it works when it is on.
+Antigravity runs your crewmates only, never your first mate.
+Infinitary runs Antigravity CLI as Google ships it and hands each crewmate a whole task, the use Google's terms and [Google's reply on the Antigravity CLI issue tracker](https://github.com/google-antigravity/antigravity-cli/issues/2065) allow.
+Its chip sits with the subscriptions marked **crew only**, and your first mate runs on another subscription.
+If your first mate was on an Antigravity model, Infinitary moves it to the automatic pick among your other subscriptions when it next starts, and a card names the new model; with no other subscription connected, the first screen asks you to connect one.
 
 If Google's Antigravity CLI (`agy`) is installed on your computer, **Add account** also offers **Antigravity**, so your crewmates can work on the Gemini models in your Google AI plan.
 Infinitary runs Antigravity CLI, which Google installs separately from its Antigravity app and IDE.
@@ -80,9 +78,7 @@ A paired computer that runs work can also use its own Antigravity installation a
 Choose **Antigravity** under that computer’s **Add account** controls after updating both computers.
 Open the Google link at the home and paste the code back in Settings to sign that account into its own folder on the work computer.
 To switch the work computer's Google account, choose **Sign in with another Google account** in its account's menu there; it signs into that account's own folder and leaves that computer's terminal Antigravity as it is.
-Your first mate can run on it too: pick a Gemini model under **First mate model**.
-While it runs on Antigravity, your first mate does not read Gmail, Calendar or other Google content itself, because Antigravity keeps its own copy of the conversation, which **Delete Google content** cannot reach; your crewmates still read it.
-Before you sign in, Infinitary shows what Google's terms say: they let another app run Antigravity unchanged, and if Google decides a use breaks its terms, it can suspend your Antigravity access, which you can appeal.
+Before you sign in, Infinitary shows what Google's terms say: they let another app run Antigravity unchanged, only your crewmates run on it, and if Google decides a use breaks its terms, it can suspend your Antigravity access, which you can appeal.
 Antigravity's own Google sign-in signs each account into its own folder inside Infinitary, separate from the Antigravity sign-in your terminal uses, so Infinitary never sees your password or tokens.
 You can connect more than one Antigravity account—each must be your own Google AI plan—and each row shows your plan tier and the name you give it, never your Google address.
 Only one Antigravity account is active at a time on each computer, and Infinitary never rotates between accounts by itself.
@@ -92,7 +88,7 @@ Existing Antigravity accounts keep using your terminal's sign-in until you sign 
 Infinitary asks Antigravity which Gemini models your active plan offers when it starts, every few hours and when you open **Intelligence** in Settings, without sending a message, so a model Google adds to your active plan shows up on its own; other Antigravity rows check when you choose **Check for new models** in their menu.
 Antigravity's Orchestrator models are left out because they work only inside Antigravity.
 To use another Google account on an existing row, choose **Sign in with another Google account** in the account's menu; it signs into that row's own folder and leaves your terminal's Antigravity untouched.
-The active account's allowance is read every five minutes while your crew or first mate works on it; other Antigravity accounts are read only when you open **Intelligence** or press **Refresh**, and once when the active account runs out so the switch card can name one with room.
+The active account's allowance is read every five minutes while your crew works on it; other Antigravity accounts are read only when you open **Intelligence** or press **Refresh**, and once when the active account runs out so the switch card can name one with room.
 
 ## Read your plan's allowance
 

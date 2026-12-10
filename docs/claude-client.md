@@ -454,10 +454,10 @@ This transport check calls no live model and does not establish that a model act
 
 ### Paged first mate answers
 
-Each client's control profile says how long a first mate tool answer it takes whole (`toolAnswerWhole`, `src/core/session/session.ts`): `CLAUDE_FIRSTMATE_TOOL_RESULT_CHARACTERS` here, 9,000 bytes on Antigravity ([Antigravity client](antigravity-client.md#the-first-mates-seat)), and none on Pi, which hands the model any answer whole.
+Each client's control profile says how long a first mate tool answer it takes whole (`toolAnswerWhole`, `src/core/session/session.ts`): `CLAUDE_FIRSTMATE_TOOL_RESULT_CHARACTERS` here and none on Pi, which hands the model any answer whole.
 The seat builds its tools with that size (`buildFirstmateTools`, `pageToolAnswers` in `src/core/session/answerPages.ts`), so a longer answer, in characters or UTF-8 bytes, arrives as its first page instead of a client's cut or saved file.
 The first page opens with a note to read the rest before acting, a `pageOffsets` line listing every later page's offset, and a page line naming the answer, its offset, `nextOffset` and its length; each page ends after a line break when one falls in its second half, and never splits a character.
-The list lets the first mate read every page in one round of calls, which the seat counts as one model request on every client ([Antigravity client](antigravity-client.md#the-first-mates-seat)); a turn stops at 40 (`FIRSTMATE_MAX_MODEL_TURNS`).
+The list lets the first mate read every page in one round of calls, which the seat counts as one model request on every client; a turn stops at 40 (`FIRSTMATE_MAX_MODEL_TURNS`).
 An answer whose list would fill more than half a page leaves it out and is read page by page through `nextOffset`.
 `read_more` reads a page from the copy the seat's tools keep, the newest 16 long answers, so reading on never runs the tool again; an answer no longer kept is named, and the first mate calls its tool again.
 Every client serves `read_more`, so the tool list is the same whichever client holds the seat.

@@ -6,6 +6,7 @@
     <string name="accountsAntigravityInstallFirst">primero instala Antigravity CLI</string>
     <string name="accountsAntigravityInstallLink">Instalar Antigravity CLI</string>
     <string name="accountsAntigravityLinkFaq">Preguntas frecuentes de Google</string>
+    <string name="accountsAntigravityLinkReply">La respuesta de Google en la incidencia 2065</string>
     <string name="accountsAntigravityLinkTerms">Condiciones de Google</string>
     <string name="accountsAntigravityLoginChecking">Comprobando si Antigravity ya tiene la sesión iniciada en esta computadora...</string>
     <string name="accountsAntigravityLoginCode">Pega el código que muestra la página después de iniciar sesión.</string>
@@ -22,14 +23,13 @@
     <string name="accountsAntigravityModelUnconfirmed">Antigravity no confirmó el modelo Gemini, así que Infinitary no le envió trabajo.</string>
     <string name="accountsAntigravityNoGemini">Antigravity no ofrece ningún modelo Gemini con este inicio de sesión.</string>
     <string name="accountsAntigravityNoModel">Antigravity no ofreció ningún modelo para elegir.</string>
-    <string name="accountsAntigravityNoOneShot">Antigravity ejecuta a los tripulantes y al primer oficial, no las preguntas sueltas de la app.</string>
+    <string name="accountsAntigravityNoOneShot">Antigravity solo ejecuta a los tripulantes, no al primer oficial ni las preguntas sueltas de la app.</string>
     <string name="accountsAntigravityNoReader">Antigravity no puede ejecutar un tripulante que lee datos de fuera, porque sus herramientas no se pueden limitar a leer.</string>
     <string name="accountsAntigravityNoTools">El Antigravity de %1$s no puede acceder a las herramientas de Infinitary. Actualiza Antigravity y vuelve a iniciar la tarea.</string>
     <string name="accountsAntigravityNotGemini">Infinitary usa Antigravity solo con modelos Gemini, y %1$s no es uno de ellos.</string>
     <string name="accountsAntigravityNotNow">Ahora no</string>
     <string name="accountsAntigravityOrchestrator">%1$s solo funciona dentro de Antigravity, así que Infinitary no puede ejecutarlo.</string>
     <string name="accountsAntigravityRepositorySkillsOff">Tu organización desactivó las habilidades del proyecto, y Antigravity carga por sí mismo las habilidades de un proyecto, así que no inicia ningún tripulante en %1$s. Los modelos de Claude y los de los demás proveedores siguen funcionando.</string>
-    <string name="accountsAntigravitySeatNotIsolated">El Antigravity de %1$s ofreció a tu primer oficial herramientas que Infinitary no le dio, así que Infinitary detuvo el turno. Actualiza Antigravity y vuelve a intentarlo.</string>
     <string name="accountsAntigravitySignInGo">Iniciar sesión con Google</string>
     <string name="accountsAntigravitySignedOut">Antigravity no tiene la sesión iniciada en %1$s. Inicia sesión en Antigravity y vuelve a iniciar la tarea.</string>
     <string name="accountsAntigravitySpent">Google terminó el turno porque se agotó la cuota de tu plan para Antigravity.</string>
@@ -41,6 +41,7 @@
     <string name="accountsAntigravityTurnLimit">Antigravity detuvo el turno en su propio límite (%1$s).</string>
     <string name="accountsAntigravityTurnLimitUnknown">sin motivo indicado</string>
     <string name="accountsAntigravityWarningAllowed">Las condiciones de Google permiten que otras apps ejecuten Antigravity sin modificarlo, por ejemplo como subagente, que es como lo usa Infinitary.</string>
+    <string name="accountsAntigravityWarningCrewOnly">En Antigravity solo trabajan los tripulantes, cada uno con una tarea completa, como permite la respuesta de Google en su gestor de incidencias. Tu primer oficial trabaja en otra suscripción.</string>
     <string name="accountsAntigravityWarningFaq">Las preguntas frecuentes de Google dicen lo mismo que sus condiciones.</string>
     <string name="accountsAntigravityWarningRuns">Los tripulantes usan los modelos Gemini de tu plan, a través de Antigravity en %1$s y tu propio inicio de sesión de Google.</string>
     <string name="accountsAntigravityWarningSignIn">El propio programa de Google inicia tu sesión, e Infinitary nunca ve tu contraseña ni tus tokens.</string>
@@ -959,6 +960,10 @@
     <string name="cardFilesSavedAll">guardado en Descargas en la carpeta %1$s</string>
     <string name="cardFilesShowAll">Mostrar todo</string>
     <string name="cardFilesShowFewer">Mostrar menos</string>
+    <string name="cardFirstmateCrewOnlyBody">%2$s ahora solo ejecuta a tu tripulación, así que Infinitary pasó a tu primer oficial a %1$s, en otra de tus suscripciones. Sigue desde tu conversación reciente.</string>
+    <string name="cardFirstmateCrewOnlyChoose">Para elegir otro modelo para tu primer oficial, abre Configuración → Inteligencia.</string>
+    <string name="cardFirstmateCrewOnlyOpen">Abrir Configuración</string>
+    <string name="cardFirstmateCrewOnlyTitle">Tu primer oficial pasó a %1$s</string>
     <string name="cardHeadMoreProjects">+%1$s</string>
     <plurals name="cardHeadMoreProjectsLabel">
         <item quantity="one">%1$s proyecto más</item>

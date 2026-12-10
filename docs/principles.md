@@ -24,6 +24,7 @@ Settings writes the same `repos` row `app_change project-settings` writes (`inf:
 
 Supported subscriptions are only those that run through Pi; Claude and Antigravity are the two exceptions.
 The captain granted the Antigravity exception on 2026-11-11 (INF-3776): it runs on the person's installed Antigravity program, on the sign-in that program holds (`docs/antigravity-client.md`).
+The exception covers crewmates only: each runs Antigravity's own agent as Google ships it on a whole delegated task, and the first mate never runs on Antigravity, the use Google's reply on its issue tracker allows (https://github.com/google-antigravity/antigravity-cli/issues/2065).
 
 ## Principles (captain, 2026-09-23)
 

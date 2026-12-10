@@ -287,6 +287,10 @@
   "cardFilesSavedAll": "enregistré dans Téléchargements, dans le dossier {folder}",
   "cardFilesShowAll": "Tout afficher",
   "cardFilesShowFewer": "Afficher moins",
+  "cardFirstmateCrewOnlyBody": "{provider} ne fait plus travailler que votre équipage, alors Infinitary a passé votre second à {model}, sur un autre de vos abonnements. Il reprend là où votre conversation récente s’est arrêtée.",
+  "cardFirstmateCrewOnlyChoose": "Pour choisir un autre modèle pour votre second, ouvrez Réglages → Intelligence.",
+  "cardFirstmateCrewOnlyOpen": "Ouvrir les Réglages",
+  "cardFirstmateCrewOnlyTitle": "Votre second est passé à {model}",
   "cardHeadMoreProjects": "+{count}",
   "cardHeadMoreProjectsLabel": {
     "plural": "count",

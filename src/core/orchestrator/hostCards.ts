@@ -1010,6 +1010,36 @@ export function antigravityOwnFolderCard(input: {
   });
 }
 
+/** The card naming where a first mate moved from a provider that runs crewmates only (`firstmateCrewOnlyCard`). */
+export const FIRSTMATE_CREW_ONLY_CARD_ID = "card-fm-crew-only";
+
+/**
+ * The one card a first mate saved on a provider that now runs crewmates
+ * only gets when it moves (docs/architecture.md, "A first mate saved on a
+ * crew-only provider"): it names the model it moved to, the Auto pick, and
+ * where to choose another.
+ */
+export function firstmateCrewOnlyCard(input: { provider: string; model: string }): HostCard {
+  return hostCard({
+    id: FIRSTMATE_CREW_ONLY_CARD_ID,
+    title: m.cardFirstmateCrewOnlyTitle({ model: input.model }),
+    meta: FIRSTMATE_CARD_META,
+    body: [
+      `<p>${escapeHtml(m.cardFirstmateCrewOnlyBody({ provider: input.provider, model: input.model }))}</p>`,
+      `<p>${escapeHtml(m.cardFirstmateCrewOnlyChoose())}</p>`,
+    ].join(""),
+    actions: [
+      {
+        id: "open-settings",
+        label: m.cardFirstmateCrewOnlyOpen(),
+        variant: "primary",
+        default: true,
+        effect: { kind: "open", target: "settings" },
+      },
+    ],
+  });
+}
+
 /** The card asking whoever holds a sign-in of a provider turned off for now to move (`comingSoonCard`). */
 export function comingSoonCardId(providerId: string): string {
   return `card-coming-soon-${providerId}`;
@@ -1017,7 +1047,7 @@ export function comingSoonCardId(providerId: string): string {
 
 /**
  * The one card a saved sign-in of a provider turned off for now gets
- * (docs/antigravity-client.md, "Off for now"): the provider no longer runs
+ * (docs/architecture.md, "Provider set"): the provider no longer runs
  * the first mate or crew, so it asks for another subscription and lands on
  * the Intelligence tab, where the provider's chip reads coming soon.
  */

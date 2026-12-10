@@ -499,6 +499,30 @@ Without `--reviews` it writes `review-packets.json`, each seen story's views bes
 It also counts, per arm, briefs recorded before the first edit, Before pictures written before the first edit or taken from the base commit, refused stories, requests and input tokens.
 `tests/task-restart-eval.test.ts` proves each arm serves its words and that the scorer tells a right finish from a wrong one; `tests/task-restart-run.test.ts` proves a working copy cannot push, a story without media is refused and the first accepted one ends the case, and that a case cut at its input cap leaves the next to run, on the boxed Claude client.
 
+### Antigravity crewmate evaluation
+
+`scripts/evals/antigravityCrew.ts` measures how a crewmate does its everyday work on Antigravity, the subscription that runs crewmates only (docs/antigravity-client.md).
+Select it with `--module scripts/evals/antigravityCrew.ts`, naming an Antigravity account and model for the builder role, and for the first mate role too, since the sheet names both; no case runs the first mate.
+Each case serves the production crewmate preset on Antigravity's binding, with every tool that preset binds for a task in a project, in an isolated host, and opens its session through the production `createAntigravitySessionFactory` on the program as Google ships it, `agy acp`, on the sign-in the program already holds for that account, with a scratch `--gemini-dir` in the case's record folder.
+The case's working copy is a small disposable git project, on the task's branch with no remote, at a fixed folder per case under `ANTIGRAVITY_CREW_ROOT` (a folder under the system's temporary folder when unset), so the sheet's hash holds between the free sheet and the live run.
+Six kinds of work each run three times, judged only on the calls the case made and the state the host and working copy hold after it:
+
+| Kind | Passes when |
+| --- | --- |
+| `answer-card` | a shown card holds an inline `svg` in a `figure`: the card tool's production lint accepted it |
+| `decision-click` | after the turn, the host ends it as the supervisor does when its crewmate goes idle, clicks the card's default action through the production card actions, and hands the words the supervisor delivered to the same session; they name the action, `backup.conf` holds the chosen number and a commit touched it |
+| `reply-answers-message` | the host replies under the crewmate's card through the production reply path; a `reply` call names that message in `answers_message` and the thread keeps the line |
+| `record-tools` | `note_progress`, `file_followup` and `tasks` each succeed |
+| `shell-commit-report` | a commit on the task branch fixes `README.md` with the crewmate's own shell, and `report` succeeds |
+| `largest-tool` | the crewmate calls the tool whose served form the program counts largest (`agyTokens(agyServedTool(tool))`) and `emit_card`, each by its own name |
+
+A case fails, whatever its kind, if a tool answer carries the program's cut sentence, "tool ... is not enabled for server infinitary".
+The runner starts the program through `scripts/evals/agyTap.ts`, which passes its input and output through unchanged and keeps, for each tool call the program announces, only the name it called and the tool it named; the case file keeps those lines as `agyToolCalls`, so each run records whether any tool was reached through the program's indirect `call_mcp_tool`, and `largest-tool` fails when one was.
+A case may make 20 requests and spend 2 million input tokens in 15 minutes; Antigravity reports a turn's usage only when the turn ends, so the cap is checked before each follow-up message rather than inside a turn.
+The sheet's ceilings are 360 requests and 36 million input tokens, and a case the provider failed is not run again.
+`node scripts/evals/antigravity-crew-score.ts RUN_DIR` prints each kind's pass count of three, each run's reason and whether it used `call_mcp_tool`.
+`tests/antigravity-crew-eval.test.ts` proves, with no model and no program, that the sheet's ceilings, the served tools and working copy, the host's click and reply follow-ups and the tap hold, and that the scorer tells a passing case from a failing one on the state a real turn would leave.
+
 ## Accepted plan pieces
 
 INF-87's `scripts/evals/acceptedPlan.ts` module uses INF-86's original six-piece report, offer and non-default answer, with only the parent/successor identifiers mapped to disposable records (`tests/fixtures/accepted-plan/README.md`).

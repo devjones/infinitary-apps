@@ -287,6 +287,10 @@
   "cardFilesSavedAll": "salvo em Downloads na pasta {folder}",
   "cardFilesShowAll": "Mostrar tudo",
   "cardFilesShowFewer": "Mostrar menos",
+  "cardFirstmateCrewOnlyBody": "O {provider} agora roda só a sua tripulação, então o Infinitary passou seu imediato para {model}, em outra das suas assinaturas. Ele continua de onde parou a sua conversa recente.",
+  "cardFirstmateCrewOnlyChoose": "Para escolher outro modelo para o seu imediato, abra Ajustes → Inteligência.",
+  "cardFirstmateCrewOnlyOpen": "Abrir Ajustes",
+  "cardFirstmateCrewOnlyTitle": "Seu imediato passou para {model}",
   "cardHeadMoreProjects": "+{count}",
   "cardHeadMoreProjectsLabel": {
     "plural": "count",

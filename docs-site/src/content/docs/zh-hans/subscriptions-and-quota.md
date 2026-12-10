@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "9a7984d01b26bcd3"
+    "f87bb8fc09cdf743"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -111,12 +111,10 @@ Anthropic 的条款不允许共享登录，其套餐限额也以普通的个人�
 
 ## 通过 Antigravity 使用 Google AI 套餐 {#your-google-ai-plan-through-antigravity}
 
-Infinitary 暂时关闭了 Antigravity，它很快会回来。
-在此之前，**添加账户** 下和首屏上的 **Antigravity** 按钮显示为灰色并标有 **即将推出**，你的 Google AI 套餐上不会运行任何工作。
-如果你连接过 Antigravity，会有一张卡片请你连接另一个订阅，卡片上的 **打开设置** 按钮会打开设置里的 **智能**。
-你的大副和船员们会转到你的其他订阅；在 Antigravity 上运行的任务无法从中断处继续，所以大副会为它启动一个新的船员。
-你的 Antigravity 登录会一直保存，Antigravity 回来后会照你离开时的样子工作。
-本节其余部分介绍 Antigravity 开启时的工作方式。
+Antigravity 只运行你的船员，从不运行大副。
+Infinitary 按 Google 发布的原样运行 Antigravity CLI，并把一整项任务交给每位船员，这是 Google 条款和 [Google 在 Antigravity CLI 问题跟踪器上的回复](https://github.com/google-antigravity/antigravity-cli/issues/2065) 所允许的用法。
+它的按钮和标有 **仅限船员** 的订阅放在一起，你的大副在另一个订阅上运行。
+如果你的大副用的是 Antigravity 模型，Infinitary 会在它下次启动时把它换到你其他订阅中的自动选择，并用一张卡片说明新模型；如果没有连接其他订阅，首屏会请你连接一个。
 
 如果你的电脑上安装了 Google 的 Antigravity CLI（`agy`），**添加账户** 也会提供 **Antigravity**，让你的船员使用你 Google AI 套餐里的 Gemini 模型工作。
 Infinitary 运行的是 Antigravity CLI，Google 将它与 Antigravity 应用和 IDE 分开安装。
@@ -127,9 +125,7 @@ Infinitary 运行的是 Antigravity CLI，Google 将它与 Antigravity 应用和
 更新两台电脑后，在该电脑的添加账户选项中选择 **Antigravity**。
 在主电脑上打开 Google 链接并将代码粘贴回设置，即可在工作电脑上将该账户登录到它自己的文件夹。
 要切换工作电脑的 Google 账户，请在它的账户菜单中选择 **使用其他 Google 账户登录**；这会登录到该账户自己的文件夹，该电脑终端中的 Antigravity 保持不变。
-你的大副也可以用它工作：在 **大副模型** 里选一个 Gemini 模型。
-大副在 Antigravity 上运行时，不会自己读取 Gmail、日历或其他 Google 内容，因为 Antigravity 会保留自己的一份对话副本，**删除 Google 内容** 无法触及；你的船员仍然可以读取。
-登录之前，Infinitary 会显示 Google 条款的内容：条款允许其他应用不加修改地运行 Antigravity；如果 Google 认定某种用法违反条款，可以暂停你的 Antigravity 访问权限，你可以提出申诉。
+登录之前，Infinitary 会显示 Google 条款的内容：条款允许其他应用不加修改地运行 Antigravity，只有你的船员在它上面运行；如果 Google 认定某种用法违反条款，可以暂停你的 Antigravity 访问权限，你可以提出申诉。
 Antigravity 自己的 Google 登录会将每个账户登录到 Infinitary 内各自的专用文件夹，与终端中的 Antigravity 登录分开，因此 Infinitary 永远看不到你的密码或令牌。
 你可以连接多个 Antigravity 账户——每个都必须是你自己的 Google AI 套餐——每行只显示套餐等级和你起的名字，从不显示你的 Google 地址。
 每台电脑同一时间只有一个 Antigravity 账户处于当前状态，Infinitary 从不自动在账户之间轮换。
@@ -139,7 +135,7 @@ Antigravity 自己的 Google 登录会将每个账户登录到 Infinitary 内各
 Infinitary 会在启动时、每隔几小时以及你在设置中打开 **智能** 时询问 Antigravity 你的活跃套餐提供哪些 Gemini 模型，不发送任何消息，所以 Google 为活跃套餐新增的模型会自动出现；其他 Antigravity 行只在你从其菜单选择 **检查新模型** 时检查。
 Antigravity 的 Orchestrator 模型只能在 Antigravity 内使用，因此不包含在内。
 要在已有行上使用其他 Google 账户，请在账户菜单中选择 **使用其他 Google 账户登录**；它会登录到该行自己的文件夹，不影响终端中的 Antigravity。
-船员或大副使用活跃账户工作时，它的额度每五分钟读取一次；其他 Antigravity 账户只在你打开 **智能** 或点击 **刷新** 时读取，以及在活跃账户用尽时读取一次，以便切换卡片列出仍有余量的账户。
+船员使用活跃账户工作时，它的额度每五分钟读取一次；其他 Antigravity 账户只在你打开 **智能** 或点击 **刷新** 时读取，以及在活跃账户用尽时读取一次，以便切换卡片列出仍有余量的账户。
 
 ## 查看你的套餐额度 {#read-your-plans-allowance}
 

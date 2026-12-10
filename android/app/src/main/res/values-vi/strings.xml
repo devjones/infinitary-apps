@@ -6,6 +6,7 @@
     <string name="accountsAntigravityInstallFirst">hãy cài đặt Antigravity CLI trước</string>
     <string name="accountsAntigravityInstallLink">Cài đặt Antigravity CLI</string>
     <string name="accountsAntigravityLinkFaq">Câu hỏi thường gặp của Google</string>
+    <string name="accountsAntigravityLinkReply">Câu trả lời của Google ở vấn đề 2065</string>
     <string name="accountsAntigravityLinkTerms">Điều khoản của Google</string>
     <string name="accountsAntigravityLoginChecking">Đang kiểm tra xem Antigravity trên máy tính này đã đăng nhập chưa...</string>
     <string name="accountsAntigravityLoginCode">Dán mã mà trang hiển thị sau khi bạn đăng nhập xong.</string>
@@ -22,14 +23,13 @@
     <string name="accountsAntigravityModelUnconfirmed">Antigravity không xác nhận mô hình Gemini, nên Infinitary đã không gửi công việc.</string>
     <string name="accountsAntigravityNoGemini">Antigravity không cung cấp mô hình Gemini nào trên tài khoản đăng nhập này.</string>
     <string name="accountsAntigravityNoModel">Antigravity không cung cấp mô hình nào để chọn.</string>
-    <string name="accountsAntigravityNoOneShot">Antigravity chạy các thủy thủ và thuyền phó, không chạy các câu hỏi đơn lẻ của ứng dụng.</string>
+    <string name="accountsAntigravityNoOneShot">Antigravity chỉ chạy các thủy thủ, không chạy thuyền phó hay các câu hỏi đơn lẻ của ứng dụng.</string>
     <string name="accountsAntigravityNoReader">Antigravity không thể chạy thủy thủ đọc dữ liệu bên ngoài, vì không thể giới hạn công cụ của nó ở chế độ chỉ đọc.</string>
     <string name="accountsAntigravityNoTools">Antigravity trên %1$s không thể truy cập các công cụ của Infinitary. Hãy cập nhật Antigravity, rồi khởi chạy lại tác vụ.</string>
     <string name="accountsAntigravityNotGemini">Infinitary chỉ chạy Antigravity trên các mô hình Gemini, và %1$s không thuộc nhóm này.</string>
     <string name="accountsAntigravityNotNow">Để sau</string>
     <string name="accountsAntigravityOrchestrator">%1$s chỉ hoạt động bên trong Antigravity, nên Infinitary không thể chạy mô hình này.</string>
     <string name="accountsAntigravityRepositorySkillsOff">Tổ chức của bạn đã tắt kỹ năng của dự án, và Antigravity tự nạp kỹ năng của dự án, nên nó không khởi động thủy thủ nào trên %1$s. Các mô hình Claude và mô hình của nhà cung cấp khác vẫn chạy.</string>
-    <string name="accountsAntigravitySeatNotIsolated">Antigravity trên %1$s đã cấp cho thuyền phó của bạn những công cụ mà Infinitary không cấp, nên Infinitary đã dừng lượt chạy. Hãy cập nhật Antigravity, rồi thử lại.</string>
     <string name="accountsAntigravitySignInGo">Đăng nhập bằng Google</string>
     <string name="accountsAntigravitySignedOut">Antigravity chưa đăng nhập trên %1$s. Hãy đăng nhập vào Antigravity, rồi khởi chạy lại tác vụ.</string>
     <string name="accountsAntigravitySpent">Google đã kết thúc lượt chạy vì hạn mức gói của bạn cho Antigravity đã hết.</string>
@@ -41,6 +41,7 @@
     <string name="accountsAntigravityTurnLimit">Antigravity đã dừng lượt chạy theo giới hạn riêng của nó (%1$s).</string>
     <string name="accountsAntigravityTurnLimitUnknown">không có lý do cụ thể</string>
     <string name="accountsAntigravityWarningAllowed">Điều khoản của Google cho phép các ứng dụng khác chạy nguyên bản Antigravity, ví dụ như làm tác nhân phụ, đó là cách Infinitary sử dụng nó.</string>
+    <string name="accountsAntigravityWarningCrewOnly">Chỉ các thủy thủ chạy trên Antigravity, mỗi người nhận trọn một nhiệm vụ, đúng như câu trả lời của Google trên trình theo dõi vấn đề của họ cho phép. Thuyền phó của bạn chạy trên một gói đăng ký khác.</string>
     <string name="accountsAntigravityWarningFaq">Câu hỏi thường gặp của Google cũng nêu giống như điều khoản.</string>
     <string name="accountsAntigravityWarningRuns">Các thủy thủ chạy trên các mô hình Gemini trong gói của bạn, thông qua Antigravity trên %1$s và tài khoản đăng nhập Google của chính bạn.</string>
     <string name="accountsAntigravityWarningSignIn">Chương trình của chính Google thực hiện việc đăng nhập, và Infinitary không bao giờ thấy mật khẩu hay mã thông báo của bạn.</string>
@@ -875,6 +876,10 @@
     <string name="cardFilesSavedAll">đã lưu trong thư mục Downloads tại thư mục %1$s</string>
     <string name="cardFilesShowAll">Hiện tất cả</string>
     <string name="cardFilesShowFewer">Thu gọn</string>
+    <string name="cardFirstmateCrewOnlyBody">%2$s giờ chỉ chạy thủy thủ đoàn, nên Infinitary đã chuyển thuyền phó của bạn sang %1$s trên một gói đăng ký khác của bạn. Thuyền phó tiếp tục từ cuộc trò chuyện gần đây của bạn.</string>
+    <string name="cardFirstmateCrewOnlyChoose">Để chọn mô hình khác cho thuyền phó, hãy mở Cài đặt → Trí tuệ.</string>
+    <string name="cardFirstmateCrewOnlyOpen">Mở Cài đặt</string>
+    <string name="cardFirstmateCrewOnlyTitle">Thuyền phó của bạn đã chuyển sang %1$s</string>
     <string name="cardHeadMoreProjects">+%1$s</string>
     <plurals name="cardHeadMoreProjectsLabel">
         <item quantity="other">Thêm %1$s dự án</item>

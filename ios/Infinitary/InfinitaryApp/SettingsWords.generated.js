@@ -6412,6 +6412,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Google's FAQ`;
   }
+  function accountsAntigravityLinkReply() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ردّ Google على المشكلة 2065`;
+      case "de":
+        return `Googles Antwort auf Issue 2065`;
+      case "es":
+        return `La respuesta de Google en la incidencia 2065`;
+      case "fr":
+        return `La réponse de Google au ticket 2065`;
+      case "ja":
+        return `課題 2065 への Google の返答`;
+      case "ko":
+        return `이슈 2065에 대한 Google의 답변`;
+      case "pt-BR":
+        return `A resposta do Google no problema 2065`;
+      case "ru":
+        return `Ответ Google в задаче 2065`;
+      case "vi":
+        return `Câu trả lời của Google ở vấn đề 2065`;
+      case "zh-Hans":
+        return `Google 对问题 2065 的回复`;
+      case "zh-Hant":
+        return `Google 對問題 2065 的回覆`;
+      case "en-XA":
+        return `[Ĝööĝļé'š ŕéþļý öñ îššûé 2065 ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Google's reply on issue 2065‬`;
+    }
+    return `Google's reply on issue 2065`;
+  }
   function accountsAntigravityLinkTerms() {
     switch (currentLanguage()) {
       case "ar":
@@ -6535,6 +6566,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Google's terms allow other apps to run Antigravity unchanged, for example as a subagent, which is how Infinitary uses it.‬`;
     }
     return `Google's terms allow other apps to run Antigravity unchanged, for example as a subagent, which is how Infinitary uses it.`;
+  }
+  function accountsAntigravityWarningCrewOnly() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعمل على Antigravity أفراد الطاقم فقط، ويُسلَّم كل منهم مهمة كاملة، كما يسمح ردّ Google على متتبّع المشكلات الخاص به. يعمل نائب القبطان على اشتراك آخر.`;
+      case "de":
+        return `Auf Antigravity laufen nur Crewmitglieder, jedes mit einer ganzen Aufgabe, wie es Googles Antwort in seinem Issue-Tracker erlaubt. Dein erster Offizier läuft auf einem anderen Abo.`;
+      case "es":
+        return `En Antigravity solo trabajan los tripulantes, cada uno con una tarea completa, como permite la respuesta de Google en su gestor de incidencias. Tu primer oficial trabaja en otra suscripción.`;
+      case "fr":
+        return `Seuls les équipiers tournent sur Antigravity, chacun avec une tâche entière, comme le permet la réponse de Google dans son suivi des tickets. Votre second tourne sur un autre abonnement.`;
+      case "ja":
+        return `Antigravity で動くのは乗組員だけで、それぞれにタスク全体を渡します。これは Google が課題トラッカーでの返答で認めている使い方です。一等航海士は別のサブスクリプションで動きます。`;
+      case "ko":
+        return `Antigravity에서는 선원만 실행되고, 각 선원에게 작업 전체를 맡겨요. Google이 이슈 트래커 답변에서 허용한 방식이에요. 일등항해사는 다른 구독에서 실행돼요.`;
+      case "pt-BR":
+        return `Só os tripulantes rodam no Antigravity, cada um com uma tarefa inteira, como a resposta do Google no rastreador de problemas dele permite. Seu imediato roda em outra assinatura.`;
+      case "ru":
+        return `На Antigravity работают только члены экипажа, каждый получает задачу целиком, как разрешает ответ Google в его трекере задач. Старпом работает на другой подписке.`;
+      case "vi":
+        return `Chỉ các thủy thủ chạy trên Antigravity, mỗi người nhận trọn một nhiệm vụ, đúng như câu trả lời của Google trên trình theo dõi vấn đề của họ cho phép. Thuyền phó của bạn chạy trên một gói đăng ký khác.`;
+      case "zh-Hans":
+        return `Antigravity 上只运行船员，每位船员接手一整项任务，这是 Google 在其问题跟踪器中的回复所允许的。你的大副在另一个订阅上运行。`;
+      case "zh-Hant":
+        return `Antigravity 上只執行船員，每位船員接手一整項任務，這是 Google 在其問題追蹤器中的回覆所允許的。你的大副在另一個訂閱方案上執行。`;
+      case "en-XA":
+        return `[Öñļý çŕéŵɱáţéš ŕûñ öñ Åñţîĝŕáṽîţý, éáçĥ ĥáñðéð á ŵĥöļé ţášķ, áš Ĝööĝļé'š ŕéþļý öñ îţš îššûé ţŕáçķéŕ áļļöŵš. Ýöûŕ ƒîŕšţ ɱáţé ŕûñš öñ áñöţĥéŕ šûƀšçŕîþţîöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Only crewmates run on Antigravity, each handed a whole task, as Google's reply on its issue tracker allows. Your first mate runs on another subscription.‬`;
+    }
+    return `Only crewmates run on Antigravity, each handed a whole task, as Google's reply on its issue tracker allows. Your first mate runs on another subscription.`;
   }
   function accountsAntigravityWarningFaq() {
     switch (currentLanguage()) {
@@ -19015,6 +19077,7 @@ ${events}` : prompt;
   const ANTIGRAVITY_PROVIDER_ID = "google-antigravity";
   const ANTIGRAVITY_TERMS_URL = "https://antigravity.google/terms";
   const ANTIGRAVITY_FAQ_URL = "https://antigravity.google/docs/faq";
+  const ANTIGRAVITY_TERMS_REPLY_URL = "https://github.com/google-antigravity/antigravity-cli/issues/2065";
   const ANTIGRAVITY_SIGN_IN_WORDS = {
     get title() {
       return accountsAntigravityWarningTitle();
@@ -19024,6 +19087,7 @@ ${events}` : prompt;
         accountsAntigravityWarningRuns({ here }),
         accountsAntigravityWarningSignIn(),
         accountsAntigravityWarningAllowed(),
+        accountsAntigravityWarningCrewOnly(),
         accountsAntigravityWarningSuspend(),
         accountsAntigravityWarningFaq()
       ];
@@ -19036,6 +19100,9 @@ ${events}` : prompt;
     },
     get faq() {
       return accountsAntigravityLinkFaq();
+    },
+    get reply() {
+      return accountsAntigravityLinkReply();
     },
     get go() {
       return accountsAntigravitySignInGo();
@@ -19054,7 +19121,8 @@ ${events}` : prompt;
     get links() {
       return [
         { label: ANTIGRAVITY_SIGN_IN_WORDS.terms, url: ANTIGRAVITY_TERMS_URL },
-        { label: ANTIGRAVITY_SIGN_IN_WORDS.faq, url: ANTIGRAVITY_FAQ_URL }
+        { label: ANTIGRAVITY_SIGN_IN_WORDS.faq, url: ANTIGRAVITY_FAQ_URL },
+        { label: ANTIGRAVITY_SIGN_IN_WORDS.reply, url: ANTIGRAVITY_TERMS_REPLY_URL }
       ];
     },
     get go() {
@@ -19218,15 +19286,17 @@ ${events}` : prompt;
     },
     {
       // Google's own installed Antigravity program, in its mode for other
-      // apps, on the person's own sign-in (INF-3776, INF-7957): crewmates and
-      // the first mate's seat, and the sign-in says what Google's terms and
-      // FAQ say before it starts.
+      // apps, on the person's own sign-in (INF-3776): crewmates only, each
+      // handed a whole task on the program as Google ships it, the use Google's
+      // terms and its reply on agy issue #2065 allow. The first mate never
+      // runs on it: as the orchestrator it would be the external agent loop
+      // the terms forbid (docs/antigravity-client.md, "Google's terms").
       id: ANTIGRAVITY_PROVIDER_ID,
       name: "Antigravity",
       // i18n-exempt: a product's own name
       tier: "subscription",
       backend: "antigravity",
-      roles: ["firstmate", "crewmate"],
+      roles: ["crewmate"],
       accountMode: "one_active",
       signInWarning: ANTIGRAVITY_SIGN_IN_WARNING,
       // The program's own search tool (INF-10079).

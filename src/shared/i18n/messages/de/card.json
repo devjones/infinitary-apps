@@ -270,6 +270,10 @@
   "cardFilesSavedAll": "in „Downloads“ im Ordner {folder} gesichert",
   "cardFilesShowAll": "Alle anzeigen",
   "cardFilesShowFewer": "Weniger anzeigen",
+  "cardFirstmateCrewOnlyBody": "{provider} führt jetzt nur noch deine Crew aus, deshalb hat Infinitary deinen ersten Offizier zu {model} auf einem deiner anderen Abos verlegt. Er macht bei deinem letzten Gespräch weiter.",
+  "cardFirstmateCrewOnlyChoose": "Um ein anderes Modell für deinen ersten Offizier zu wählen, öffne Einstellungen → Intelligenz.",
+  "cardFirstmateCrewOnlyOpen": "Einstellungen öffnen",
+  "cardFirstmateCrewOnlyTitle": "Dein erster Offizier ist zu {model} gewechselt",
   "cardHeadMoreProjects": "+{count}",
   "cardHeadMoreProjectsLabel": {
     "plural": "count",

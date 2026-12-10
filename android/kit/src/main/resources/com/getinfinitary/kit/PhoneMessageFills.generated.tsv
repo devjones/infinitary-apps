@@ -3,6 +3,7 @@ accountsAntigravityEnded
 accountsAntigravityInstallFirst		
 accountsAntigravityInstallLink		
 accountsAntigravityLinkFaq		
+accountsAntigravityLinkReply		
 accountsAntigravityLinkTerms		
 accountsAntigravityLoginChecking		
 accountsAntigravityLoginCode		
@@ -26,7 +27,6 @@ accountsAntigravityNotGemini	model
 accountsAntigravityNotNow		
 accountsAntigravityOrchestrator	model	
 accountsAntigravityRepositorySkillsOff	here	
-accountsAntigravitySeatNotIsolated	here	
 accountsAntigravitySignInGo		
 accountsAntigravitySignedOut	here	
 accountsAntigravitySpent		
@@ -38,6 +38,7 @@ accountsAntigravityToolsOverBudget	tools
 accountsAntigravityTurnLimit	reason	
 accountsAntigravityTurnLimitUnknown		
 accountsAntigravityWarningAllowed		
+accountsAntigravityWarningCrewOnly		
 accountsAntigravityWarningFaq		
 accountsAntigravityWarningRuns	here	
 accountsAntigravityWarningSignIn		
@@ -788,6 +789,10 @@ cardFilesSaveAll
 cardFilesSavedAll	folder	
 cardFilesShowAll		
 cardFilesShowFewer		
+cardFirstmateCrewOnlyBody	model,provider	
+cardFirstmateCrewOnlyChoose		
+cardFirstmateCrewOnlyOpen		
+cardFirstmateCrewOnlyTitle	model	
 cardHeadMoreProjects	count	
 cardHeadMoreProjectsLabel	count	count
 cardHeadProject	key	

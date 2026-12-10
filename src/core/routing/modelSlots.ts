@@ -19,7 +19,7 @@ import {
   starterMap,
   starterSlots,
 } from "@shared/modelSlots";
-import { backendForProvider, catalogEntry } from "@shared/providers";
+import { backendForProvider, catalogEntry, providerServesRole } from "@shared/providers";
 import type { ModelsCatalogView } from "@shared/quota";
 import { servedModelKey } from "@shared/quota";
 import { levelDefaultReasoning } from "@shared/routingPolicy";
@@ -195,6 +195,18 @@ export class ModelSlots {
     }
     if (changed) this.write(state);
     return notices;
+  }
+
+  /**
+   * `routable`'s ladder over the providers that can answer the first mate: a
+   * provider that runs crewmates only (Antigravity) keeps its starter rows,
+   * and over the whole pool those rows alone would hide every other
+   * subscription from the first mate, such as an OpenRouter key with none.
+   */
+  firstmateRoutable(available: PiModelRef[]): ReturnType<ModelSlots["routable"]> {
+    return this.routable(
+      available.filter((model) => providerServesRole(model.provider, "firstmate")),
+    );
   }
 
   /**

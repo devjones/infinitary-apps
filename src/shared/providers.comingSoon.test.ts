@@ -11,13 +11,21 @@ import {
   PROVIDER_CATALOG,
   providerServesRole,
   runComingSoonProviders,
+  setComingSoonProviders,
 } from "./providers.ts";
 
-// The ask: turn Antigravity off for now; a new install sees it greyed out,
-// saying coming soon, and nothing runs on it.
-describe("Antigravity turned off for now", () => {
-  beforeEach(() => runComingSoonProviders(false));
-  afterEach(() => runComingSoonProviders(true));
+// An earlier ask: turn Antigravity off for now; a new install sees it greyed
+// out, saying coming soon, and nothing runs on it. The switch stays for the
+// next provider turned off, so these cases turn Antigravity off themselves.
+describe("a provider turned off for now", () => {
+  beforeEach(() => {
+    setComingSoonProviders([ANTIGRAVITY_PROVIDER_ID]);
+    runComingSoonProviders(false);
+  });
+  afterEach(() => {
+    setComingSoonProviders([]);
+    runComingSoonProviders(true);
+  });
 
   it("stays in the catalog, offered nowhere and serving no role", () => {
     expect(catalogEntry(ANTIGRAVITY_PROVIDER_ID)?.name).toBe("Antigravity");
@@ -28,8 +36,8 @@ describe("Antigravity turned off for now", () => {
     expect(providerServesRole(ANTIGRAVITY_PROVIDER_ID, "crewmate")).toBe(false);
   });
 
-  it("keeps its chip with the providers that can run the first mate", () => {
-    expect(catalogServesRole(ANTIGRAVITY_PROVIDER_ID, "firstmate")).toBe(true);
+  it("keeps its chip in its catalog group", () => {
+    expect(catalogServesRole(ANTIGRAVITY_PROVIDER_ID, "crewmate")).toBe(true);
     // Not retired: a retired provider loses its chip as well.
     expect(isRetiredProvider(ANTIGRAVITY_PROVIDER_ID)).toBe(false);
   });
@@ -51,6 +59,21 @@ describe("Antigravity turned off for now", () => {
     runComingSoonProviders(true);
     expect(isComingSoonProvider(ANTIGRAVITY_PROVIDER_ID)).toBe(false);
     expect(isOfferedProvider(ANTIGRAVITY_PROVIDER_ID)).toBe(true);
-    expect(providerServesRole(ANTIGRAVITY_PROVIDER_ID, "firstmate")).toBe(true);
+    expect(providerServesRole(ANTIGRAVITY_PROVIDER_ID, "crewmate")).toBe(true);
+  });
+});
+
+// The ask: Antigravity comes back for crewmates only, on its program as Google
+// ships it; the first mate never runs on it.
+describe("Antigravity as this build ships it", () => {
+  beforeEach(() => runComingSoonProviders(false));
+  afterEach(() => runComingSoonProviders(true));
+
+  it("is on, and serves crewmates but never the first mate", () => {
+    expect(isComingSoonProvider(ANTIGRAVITY_PROVIDER_ID)).toBe(false);
+    expect(isOfferedProvider(ANTIGRAVITY_PROVIDER_ID)).toBe(true);
+    expect(providerServesRole(ANTIGRAVITY_PROVIDER_ID, "crewmate")).toBe(true);
+    expect(providerServesRole(ANTIGRAVITY_PROVIDER_ID, "firstmate")).toBe(false);
+    expect(catalogServesRole(ANTIGRAVITY_PROVIDER_ID, "firstmate")).toBe(false);
   });
 });
