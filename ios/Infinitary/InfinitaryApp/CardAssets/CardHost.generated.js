@@ -207364,6 +207364,114 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     files: sentFilesSchema.optional(),
     words: string().optional()
   };
+  const CARD_MAX_ANSWERS = 256;
+  const CARD_MAX_ANSWER_VALUES = 256;
+  const CARD_ANSWER_NAME_MAX = 200;
+  const CARD_ANSWER_TEXT_MAX = 16384;
+  const CARD_ANSWERS_MAX_BYTES = 64 * 1024;
+  `The card's answers must be JSON no larger than ${servedNumber(CARD_ANSWERS_MAX_BYTES)} bytes.`;
+  const CARD_WRITTEN_MAX = 500;
+  const CARD_REPLY_MAX_CHARS = 4e3;
+  const ANYTHING_ELSE_MAX_CHARS = CARD_REPLY_MAX_CHARS;
+  const cardAnswerSchema = strictObject({
+    name: string().min(1).max(CARD_ANSWER_NAME_MAX),
+    values: array(string().max(CARD_ANSWER_TEXT_MAX)).max(CARD_MAX_ANSWER_VALUES),
+    labels: array(string().max(CARD_ANSWER_TEXT_MAX)).max(CARD_MAX_ANSWER_VALUES).optional(),
+    changed: boolean(),
+    json: literal(true).optional(),
+    // The Something else field holds itself to CARD_WRITTEN_MAX; the words
+    // the card's field sends with a choice are the longest written there is.
+    written: string().min(1).max(ANYTHING_ELSE_MAX_CHARS).optional(),
+    // A question the captain may skip and left untouched (INF-4425,
+    // `card-answer-skipped.md`): `values` and `labels` hold the Default the
+    // skip sent, as the card proposed it, never a pick of the captain's.
+    skipped: literal(true).optional()
+  });
+  const cardAnswersSchema = array(cardAnswerSchema).max(CARD_MAX_ANSWERS);
+  const CARD_QUESTION_LABEL_MAX = 500;
+  const CARD_QUESTIONS_MAX_BYTES = 64 * 1024;
+  const CARD_QUESTION_KINDS = ["single", "multiple", "text", "opaque"];
+  const CARD_QUESTION_GAPS = [
+    // No wording is bound to the question itself (an option's label labels the option).
+    "no-prompt",
+    // The controls sit in different labelled containers, so no one wording is theirs.
+    "conflicting-prompt",
+    // The wording or an option label ran past CARD_QUESTION_LABEL_MAX.
+    "label-truncated",
+    // Two options share a value, so a picked value names neither for sure.
+    "duplicate-values",
+    // One name spans different kinds of control.
+    "mixed-controls",
+    // A hidden field or a staged snapshot: a setting, not a visible choice.
+    "opaque"
+  ];
+  const cardQuestionOptionSchema = strictObject({
+    /** The control's authored value: the option's id. */
+    value: string().max(CARD_ANSWER_TEXT_MAX),
+    /** The words bound to the option, when any are. */
+    label: string().max(CARD_QUESTION_LABEL_MAX).nullable(),
+    authoredDefault: boolean(),
+    disabled: boolean(),
+    /** Laid out with no box: in the body, but not on screen. */
+    hidden: boolean()
+  });
+  const cardQuestionSchema = strictObject({
+    name: string().min(1).max(CARD_ANSWER_NAME_MAX),
+    kind: _enum(CARD_QUESTION_KINDS),
+    /** The control type the author used, kept for a reader that wants it. */
+    control: _enum([
+      "radio",
+      "checkbox",
+      "select",
+      "select-multiple",
+      "text",
+      "textarea",
+      "hidden",
+      "staged",
+      "mixed"
+    ]),
+    prompt: string().max(CARD_QUESTION_LABEL_MAX).nullable(),
+    promptBasis: _enum(["legend", "labelledby", "aria-label", "label"]).nullable(),
+    /** In display order; empty for words and opaque values. */
+    options: array(cardQuestionOptionSchema).max(CARD_MAX_ANSWER_VALUES),
+    /**
+     * Where the proposal came from: the author's own checked/selected/filled
+     * state, a single select's first option the browser picks by itself
+     * (`implicit-first`, not the author's recommendation), or none.
+     */
+    defaultBasis: _enum(["authored", "implicit-first", "none"]),
+    required: boolean(),
+    gaps: array(_enum(CARD_QUESTION_GAPS)).max(CARD_QUESTION_GAPS.length),
+    /** A visible question with its wording and every option read whole. */
+    complete: boolean(),
+    /**
+     * The question also offered a Something else row (`data-inf-write-in`,
+     * FI3-1002), which `options` leaves out: the captain could write an
+     * answer of their own. Absent when it offered none.
+     */
+    writeIn: literal(true).optional()
+  });
+  const cardQuestionsSchema = array(cardQuestionSchema).max(CARD_MAX_ANSWERS);
+  const cardQuestionsGapSchema = _enum(["no-fresh-reading", "too-large", "invalid"]);
+  const cardPressInputSchema = strictObject({
+    kind: _enum(["pointer", "key", "command-search"]),
+    pointer: _enum(["mouse", "pen", "touch"]).optional(),
+    key: _enum(["Enter", "Space"]).optional(),
+    command: string().max(64).optional(),
+    keys: array(string().max(32)).max(8).optional()
+  });
+  strictObject({
+    id: string().min(8).max(64),
+    lifecycleId: string().max(64).optional(),
+    offerId: string().max(64).optional(),
+    reading: _enum(["fresh", "fallback", "none"]).optional(),
+    /** The card showed another offer by the time the reading came back. */
+    remounted: literal(true).optional(),
+    questions: cardQuestionsSchema.optional(),
+    questionsGap: cardQuestionsGapSchema.optional(),
+    /** What pressed the button, on an action or a note's own button (`card-press-input.md`). */
+    input: cardPressInputSchema.optional()
+  });
   const deviceAbilitySchema = _enum(["control", "work"]);
   const abilityFixedSchema = _enum([
     "phone",
@@ -208044,114 +208152,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     marks: array(number().int().nonnegative()).max(CARD_CHANGE_MARKS_MAX)
   });
   _enum(["chrome", "frame"]);
-  const CARD_MAX_ANSWERS = 256;
-  const CARD_MAX_ANSWER_VALUES = 256;
-  const CARD_ANSWER_NAME_MAX = 200;
-  const CARD_ANSWER_TEXT_MAX = 16384;
-  const CARD_ANSWERS_MAX_BYTES = 64 * 1024;
-  `The card's answers must be JSON no larger than ${servedNumber(CARD_ANSWERS_MAX_BYTES)} bytes.`;
-  const CARD_WRITTEN_MAX = 500;
-  const CARD_REPLY_MAX_CHARS = 4e3;
-  const ANYTHING_ELSE_MAX_CHARS = CARD_REPLY_MAX_CHARS;
-  const cardAnswerSchema = strictObject({
-    name: string().min(1).max(CARD_ANSWER_NAME_MAX),
-    values: array(string().max(CARD_ANSWER_TEXT_MAX)).max(CARD_MAX_ANSWER_VALUES),
-    labels: array(string().max(CARD_ANSWER_TEXT_MAX)).max(CARD_MAX_ANSWER_VALUES).optional(),
-    changed: boolean(),
-    json: literal(true).optional(),
-    // The Something else field holds itself to CARD_WRITTEN_MAX; the words
-    // the card's field sends with a choice are the longest written there is.
-    written: string().min(1).max(ANYTHING_ELSE_MAX_CHARS).optional(),
-    // A question the captain may skip and left untouched (INF-4425,
-    // `card-answer-skipped.md`): `values` and `labels` hold the Default the
-    // skip sent, as the card proposed it, never a pick of the captain's.
-    skipped: literal(true).optional()
-  });
-  const cardAnswersSchema = array(cardAnswerSchema).max(CARD_MAX_ANSWERS);
-  const CARD_QUESTION_LABEL_MAX = 500;
-  const CARD_QUESTIONS_MAX_BYTES = 64 * 1024;
-  const CARD_QUESTION_KINDS = ["single", "multiple", "text", "opaque"];
-  const CARD_QUESTION_GAPS = [
-    // No wording is bound to the question itself (an option's label labels the option).
-    "no-prompt",
-    // The controls sit in different labelled containers, so no one wording is theirs.
-    "conflicting-prompt",
-    // The wording or an option label ran past CARD_QUESTION_LABEL_MAX.
-    "label-truncated",
-    // Two options share a value, so a picked value names neither for sure.
-    "duplicate-values",
-    // One name spans different kinds of control.
-    "mixed-controls",
-    // A hidden field or a staged snapshot: a setting, not a visible choice.
-    "opaque"
-  ];
-  const cardQuestionOptionSchema = strictObject({
-    /** The control's authored value: the option's id. */
-    value: string().max(CARD_ANSWER_TEXT_MAX),
-    /** The words bound to the option, when any are. */
-    label: string().max(CARD_QUESTION_LABEL_MAX).nullable(),
-    authoredDefault: boolean(),
-    disabled: boolean(),
-    /** Laid out with no box: in the body, but not on screen. */
-    hidden: boolean()
-  });
-  const cardQuestionSchema = strictObject({
-    name: string().min(1).max(CARD_ANSWER_NAME_MAX),
-    kind: _enum(CARD_QUESTION_KINDS),
-    /** The control type the author used, kept for a reader that wants it. */
-    control: _enum([
-      "radio",
-      "checkbox",
-      "select",
-      "select-multiple",
-      "text",
-      "textarea",
-      "hidden",
-      "staged",
-      "mixed"
-    ]),
-    prompt: string().max(CARD_QUESTION_LABEL_MAX).nullable(),
-    promptBasis: _enum(["legend", "labelledby", "aria-label", "label"]).nullable(),
-    /** In display order; empty for words and opaque values. */
-    options: array(cardQuestionOptionSchema).max(CARD_MAX_ANSWER_VALUES),
-    /**
-     * Where the proposal came from: the author's own checked/selected/filled
-     * state, a single select's first option the browser picks by itself
-     * (`implicit-first`, not the author's recommendation), or none.
-     */
-    defaultBasis: _enum(["authored", "implicit-first", "none"]),
-    required: boolean(),
-    gaps: array(_enum(CARD_QUESTION_GAPS)).max(CARD_QUESTION_GAPS.length),
-    /** A visible question with its wording and every option read whole. */
-    complete: boolean(),
-    /**
-     * The question also offered a Something else row (`data-inf-write-in`,
-     * FI3-1002), which `options` leaves out: the captain could write an
-     * answer of their own. Absent when it offered none.
-     */
-    writeIn: literal(true).optional()
-  });
-  const cardQuestionsSchema = array(cardQuestionSchema).max(CARD_MAX_ANSWERS);
-  const cardQuestionsGapSchema = _enum(["no-fresh-reading", "too-large", "invalid"]);
-  const cardPressInputSchema = strictObject({
-    kind: _enum(["pointer", "key", "command-search"]),
-    pointer: _enum(["mouse", "pen", "touch"]).optional(),
-    key: _enum(["Enter", "Space"]).optional(),
-    command: string().max(64).optional(),
-    keys: array(string().max(32)).max(8).optional()
-  });
-  strictObject({
-    id: string().min(8).max(64),
-    lifecycleId: string().max(64).optional(),
-    offerId: string().max(64).optional(),
-    reading: _enum(["fresh", "fallback", "none"]).optional(),
-    /** The card showed another offer by the time the reading came back. */
-    remounted: literal(true).optional(),
-    questions: cardQuestionsSchema.optional(),
-    questionsGap: cardQuestionsGapSchema.optional(),
-    /** What pressed the button, on an action or a note's own button (`card-press-input.md`). */
-    input: cardPressInputSchema.optional()
-  });
   const CARD_ASKED_KINDS = [
     "asked",
     "said",
