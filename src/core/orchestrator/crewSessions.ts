@@ -203,7 +203,8 @@ export class CrewSessions {
         : { noAppSearch: true as const }),
       ...crewWebSearch(this.core.options, task.id, crewmate, binding),
     };
-    const policy = this.core.options.policyOf?.(task.id) ?? NO_POLICY;
+    const ownPolicy = () => this.core.options.policyOf?.(task.id) ?? NO_POLICY;
+    const policy = ownPolicy();
     if (policy.disableRepositorySkills && !this.core.facts.isPersonalTask(task.id))
       Object.assign(briefed, { noRepositorySkills: true as const });
     task.backend = binding.backend;
@@ -214,7 +215,6 @@ export class CrewSessions {
         this.core.briefs.runbookFacts(task.id, briefed.procedure, binding.backend),
         crewServing(policy),
       );
-      // The computer that runs the session holds these to its own policy (`sessionPolicy`).
       const shaped = sessionPolicy({ runbooks: served.served }, policy);
       if (shaped.refusal) throw new SessionPolicyRefusal(shaped.refusal);
       servedRunbooks = shaped.runbooks;
@@ -271,10 +271,7 @@ export class CrewSessions {
     const crewApproval = this.core.options.crewApproval;
     if (crewApproval)
       spec.approval = () =>
-        sessionPolicy(
-          { approval: crewApproval(crewmate.machineId) },
-          this.core.options.policyOf?.(task.id) ?? NO_POLICY,
-        ).approval;
+        sessionPolicy({ approval: crewApproval(crewmate.machineId) }, ownPolicy()).approval;
     if (runbookSkills && !spec.fenced) spec.runbookSkills = runbookSkills;
     if (servedRunbooks) spec.runbooks = servedRunbooks;
     // A computer that runs work resolves its own (`SessionHost`); a fenced
