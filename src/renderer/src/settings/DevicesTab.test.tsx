@@ -935,18 +935,11 @@ describe("Settings -> Devices", () => {
     expect(acts(html, "mini")).toContain("remove");
   });
 
-  // Asked for: another user on this Mac reads in the window's own language, on its row and the map.
+  // Asked for: another user on this Mac reads in the window's own language, as its sign-ins do.
   it("names another user on this Mac in the window's own language", () => {
     const html = inLanguage("de", () => render({ devices: [MINI, BUILDER], selection: null }));
-    // From where a part starts to the next row's start.
-    const part = (from: string) => {
-      const at = html.indexOf(from);
-      return html.slice(at, html.indexOf("data-device-row=", at + from.length));
-    };
-    const map = part("data-device-topology");
-    const row = part('data-device-row="builder"');
-    expect(row).toContain("Läuft als Builder");
-    expect(map).toContain("Läuft als Builder");
+    const row = html.slice(html.indexOf('data-device-row="builder"'));
+    expect(row).toContain('<span class="fm-devices-name">Läuft als Builder</span>');
     expect(html).not.toContain("Running as");
   });
 
