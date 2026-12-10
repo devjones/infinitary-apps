@@ -82,7 +82,9 @@ fun ActivityPane(session: PhoneSession, focus: ProjectFocus, frosted: Boolean, o
         snapshotFlow { state.isScrollInProgress }.drop(1).filter { !it }
             .collect { pinned = atBottom || state.layoutInfo.totalItemsCount == 0 }
     }
-    LaunchedEffect(lines.size, lines.lastOrNull()?.at, lines.lastOrNull()?.text) {
+    // The list's height changes too when the reach line above it comes or goes; the newest line stays in view.
+    val viewport by remember { derivedStateOf { state.layoutInfo.viewportSize } }
+    LaunchedEffect(lines.size, lines.lastOrNull()?.at, lines.lastOrNull()?.text, viewport) {
         if (pinned && lines.isNotEmpty()) state.scrollToItem(lines.lastIndex)
     }
 

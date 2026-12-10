@@ -99,8 +99,9 @@ class PhoneScreensTest {
         dark: Boolean = false,
         cards: JsonElement = StandInComputer.home,
         appearance: PhoneAppearance? = null,
+        now: () -> Long = { System.nanoTime() / 1_000_000 },
     ): PhoneSession {
-        val session = PhoneSession(mac, { computer }, scope, "1.0.0")
+        val session = PhoneSession(mac, { computer }, scope, "1.0.0", now = now)
         // Home is on screen first: the test's main looper runs the session only while Compose has content to idle.
         compose.setContent {
             PhoneLook(dark = dark, appearance = appearance) { PhoneWorkspace(PhoneHome(context, scope, "1.0.0"), session, appearance) }
@@ -415,6 +416,25 @@ class PhoneScreensTest {
         compose.waitForIdle()
         compose.onNodeWithText(shown.first()).assertDoesNotExist()
         compose.onNodeWithText(shown.last()).assertIsDisplayed()
+    }
+
+    /** The activity scenario's adverse case: out of reach the lines stay, the newest whole under the reach line. */
+    @Test @Config(qualifiers = "w411dp-h260dp-xxhdpi", fontScale = 2.0f) fun activityKeepsItsNewestLineWholeOutOfReach() {
+        val shown = projectFocus["kept"].list.single { it["focus"].text == null }["lines"].list.map { it.text!! }
+        val computer = StandInComputer(mapOf(PhoneRequest.`board`.raw to projectFocus["board"]!!, PhoneContract.feed to projectFocus["lines"]!!))
+        var clock = 0L
+        val session = inReach(computer, now = { clock })
+        compose.onNodeWithTag("tab-activity").performClick()
+        compose.waitForIdle()
+        computer.cancel(1001)
+        // The reach words wait out the session's patience, read on the session's own clock.
+        clock += PhoneSession.PATIENCE_MS + 1
+        until { session.reach.value != PhoneReach.InReach }
+        compose.waitForIdle()
+        val pane = compose.onNodeWithTag("activity-pane").fetchSemanticsNode().boundsInRoot
+        // Bounds in root are clipped to the list; the line's own position and size say where it really ends.
+        val newest = compose.onNodeWithText(shown.last()).fetchSemanticsNode().let { it.positionInRoot.y + it.size.height }
+        assertTrue("the newest line ends at $newest, below the list's ${pane.bottom}", newest <= pane.bottom)
     }
 
     /** Activity keeps only the focused project's lines, as the kit's recorded `kept` reading names them. */
