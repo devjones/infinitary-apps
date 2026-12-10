@@ -24,6 +24,7 @@
   "feedBatchHeldUnanswered": "{project}: {label} đang tạm giữ vì {place} không xác nhận việc gộp và pull request vẫn đang mở ở đó. Không có gì được gửi lại: nhấn Thử lại để gửi một lần gộp mới.",
   "feedBatchHeldUnansweredHost": "{project}: {label} đang tạm giữ vì máy chủ dự án không xác nhận việc gộp và pull request vẫn đang mở ở đó. Không có gì được gửi lại: nhấn Thử lại để gửi một lần gộp mới.",
   "feedBatchHeldUnnamed": "{project}: {label} đang tạm giữ vì các kiểm tra của nó thất bại. Các thay đổi được duyệt trong lúc này sẽ chờ lô này.",
+  "feedBatchLeftForWords": "{project}: {task} đã rời {label} vì thủy thủ của nó chưa trả lời lời mới của bạn sau 30 phút kể từ khi các kiểm tra đạt. Các thay đổi khác tiếp tục mà không có nó, và {task} quay lại hàng chờ khi thủy thủ trả lời.",
   "feedBatchMergeRunning": "{project}: {place} đã nhận lệnh gộp {label} và vẫn báo đang chạy, nên không có gì được gửi lại và các thay đổi được duyệt trong lúc này sẽ chờ. Nhấn Thử lại trong Cài đặt → Dự án để đóng pull request đó và gom các thay đổi vào một pull request mới.",
   "feedBatchMergeRunningHost": "{project}: máy chủ dự án đã nhận lệnh gộp {label} và vẫn báo đang chạy, nên không có gì được gửi lại và các thay đổi được duyệt trong lúc này sẽ chờ. Nhấn Thử lại trong Cài đặt → Dự án để đóng pull request đó và gom các thay đổi vào một pull request mới.",
   "feedBatchMergedMany": {
@@ -39,6 +40,7 @@
   "feedBatchTrial": "{project}: {label} đang chạy các kiểm tra cùng bản sửa đã khai báo trước khi bản sửa được duyệt. Khi bản sửa được duyệt ở phiên bản này và các kiểm tra này đạt, lô sẽ được gộp nguyên trạng.",
   "feedBatchTrialFailed": "{project}: {label} vẫn đang tạm giữ vì {checks} thất bại với bản sửa đã khai báo. Thủy thủ phụ trách bản sửa đang sửa lại ở một phiên bản mới.",
   "feedBatchTrialFailedUnnamed": "{project}: {label} vẫn đang tạm giữ vì các kiểm tra thất bại với bản sửa đã khai báo. Thủy thủ phụ trách bản sửa đang sửa lại ở một phiên bản mới.",
+  "feedBatchWaitsForWords": "{project}: {label} đã đạt các kiểm tra và đang chờ {task}, thủy thủ của nó chưa trả lời lời mới của bạn. Lô sẽ được gộp khi thủy thủ trả lời, hoặc tiếp tục mà không có {task} sau 30 phút.",
   "feedBranchPushed": "Đã đẩy nhánh lên",
   "feedBuildRowKept": "Đã đưa “{title}” vào kho chờ dưới tên {task} để làm sau.",
   "feedBuildRowNotFiled": "Không đưa “{title}” vào kho chờ.",
@@ -103,6 +105,7 @@
   "feedFirstMateSet": "Thuyền phó · {text}",
   "feedFirstmateStepFiled": "Đã chuyển cho thuyền phó của bạn khi {change} được gộp, đúng như thẻ gộp đã liệt kê",
   "feedFirstmateStepFiledWhy": "Đã chuyển cho thuyền phó của bạn khi {change} được gộp, đúng như thẻ gộp đã liệt kê: {why}",
+  "feedGuidanceKeepsPlace": "Lệnh gộp \"{task}\" của bạn vẫn được giữ, và thay đổi của nó giữ nguyên chỗ. Nó được gộp khi thủy thủ nói rằng lời mới của bạn để nguyên công việc bạn đã duyệt.",
   "feedHandedToFirstmate": "Đã giao cho thuyền phó của bạn để tự thực hiện bằng các công cụ của mình",
   "feedMerged": "Đã gộp",
   "feedMergesOnItsOwn": "tự động gộp",

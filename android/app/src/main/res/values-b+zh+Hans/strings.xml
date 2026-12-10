@@ -563,6 +563,7 @@
     <string name="batchesPanelStateCombining">正在最新的主分支上重新合成这些改动</string>
     <string name="batchesPanelStateOpening">正在创建这批改动的拉取请求</string>
     <string name="batchesPanelStateQueue">检查已通过，正在项目的合并队列中等待</string>
+    <string name="batchesPanelStateWaitsForWords">检查已通过；自 %2$s 起等待 %1$s 的船员回答你的新话</string>
     <string name="batchesPanelStop">停止</string>
     <string name="batchesPanelStopAsk">停止第 #%1$s 批？</string>
     <string name="batchesPanelStopConfirm">停止这批</string>
@@ -588,6 +589,7 @@
     <string name="batchesPanelWaitsFits">可直接进入下一批次</string>
     <string name="batchesPanelWaitsFitsAfter">紧随 %1$s 之后进入下一批次</string>
     <string name="batchesPanelWaitsFix">作为修复加入暂缓的这批改动</string>
+    <string name="batchesPanelWaitsForWords">等待 %2$s %1$s</string>
     <string name="batchesPanelWaitsGap">%1$s 加入下一批改动</string>
     <string name="batchesPanelWaitsNow">加入下一批改动</string>
     <string name="batchesPanelWaitsPaused">你开始或恢复新的一批后，加入下一批</string>
@@ -1892,6 +1894,7 @@
     <string name="feedBatchHeldUnanswered">%3$s：%2$s 没有确认合并，拉取请求在那里仍然开着，%1$s 已暂缓。没有再次发送任何内容：重试会发送一次新的合并。</string>
     <string name="feedBatchHeldUnansweredHost">%2$s：项目的托管平台没有确认合并，拉取请求在那里仍然开着，%1$s 已暂缓。没有再次发送任何内容：重试会发送一次新的合并。</string>
     <string name="feedBatchHeldUnnamed">%2$s：检查失败，%1$s 已暂缓。期间批准的改动会等它。</string>
+    <string name="feedBatchLeftForWords">%2$s：检查通过 30 分钟后，%3$s 的船员仍未回答你的新话，所以 %3$s 已离开 %1$s。其他改动不带它继续，等船员回答后 %3$s 会重新排队。</string>
     <string name="feedBatchMergeRunning">%3$s：%2$s 已接受 %1$s 的合并，仍显示为进行中，因此不会再次发送任何内容，期间批准的改动也在等待。在“设置” → “项目”中重试会关闭那个拉取请求，并把这些改动组合到一个新的拉取请求中。</string>
     <string name="feedBatchMergeRunningHost">%2$s：项目的托管平台已接受 %1$s 的合并，仍显示为进行中，因此不会再次发送任何内容，期间批准的改动也在等待。在“设置” → “项目”中重试会关闭那个拉取请求，并把这些改动组合到一个新的拉取请求中。</string>
     <plurals name="feedBatchMergedMany">
@@ -1906,6 +1909,7 @@
     <string name="feedBatchTrial">%2$s：%1$s 在声明的修正获批前，就带着这个修正运行检查。修正在这个版本获批且这些检查通过后，这批改动会原样合并。</string>
     <string name="feedBatchTrialFailed">%3$s：带着声明的修正，以下检查失败，所以 %2$s 仍暂缓：%1$s。修正的船员会用新版本修好它。</string>
     <string name="feedBatchTrialFailedUnnamed">%2$s：带着声明的修正，检查失败，所以 %1$s 仍暂缓。修正的船员会用新版本修好它。</string>
+    <string name="feedBatchWaitsForWords">%2$s：%1$s 已通过检查，正在等 %3$s，它的船员还没回答你的新话。船员回答后就会合并，30 分钟后则不带 %3$s 继续。</string>
     <string name="feedBranchPushed">已推送分支</string>
     <string name="feedBuildRowKept">已将“%2$s”创建为 %1$s，留待以后。</string>
     <string name="feedBuildRowNotFiled">未放入“%1$s”。</string>
@@ -1969,6 +1973,7 @@
     <string name="feedFirstMateSet">大副 · %1$s</string>
     <string name="feedFirstmateStepFiled">%1$s 合并时，按其合并卡片所列，记为大副的任务</string>
     <string name="feedFirstmateStepFiledWhy">%1$s 合并时，按其合并卡片所列，记为大副的任务：%2$s</string>
+    <string name="feedGuidanceKeepsPlace">你对“%1$s”的合并仍然保留，它的改动也保留原位。等船员说你的新话不改变你批准的工作后，它就会合并。</string>
     <string name="feedHandedToFirstmate">已交给大副，由大副用自己的工具完成</string>
     <string name="feedMerged">已合并</string>
     <string name="feedMergesOnItsOwn">自动合并</string>

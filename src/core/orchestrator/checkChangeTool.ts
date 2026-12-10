@@ -255,6 +255,16 @@ export class CheckChangeTool {
       );
       if (!declaration.read) return declaration.text;
       declared = declaration.text;
+      // Words that changed the work take the change out of its batch at once; words that left
+      // it as it was let its batch, which kept it, look again now (docs/forge.md, "Words to a
+      // change's crewmate").
+      if (captainGuidance.impact === "changed-work")
+        this.options.guidanceChangedWork?.(located.record.id);
+      else {
+        const target = this.options.tasks.get(located.record.id)?.delivery?.mergeAuthorization
+          ?.target;
+        if (target) void this.options.batches?.()?.pass(target.repoId);
+      }
     }
     if (conflictRepair) {
       if (checkInput.declaration || checkInput.diagnosis || checkInput.repair || checkInput.rerun) {

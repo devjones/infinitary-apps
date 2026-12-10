@@ -498,6 +498,7 @@
 "batchesPanelStateCombining" = "Nouveau regroupement des modifications sur la branche principale la plus récente";
 "batchesPanelStateOpening" = "Ouverture de la demande de tirage du lot";
 "batchesPanelStateQueue" = "Vérifications réussies, en attente dans la file de fusion de votre projet";
+"batchesPanelStateWaitsForWords" = "Vérifications réussies ; attend depuis %2$@ que l’équipier de %1$@ réponde à tes nouveaux mots";
 "batchesPanelStop" = "Arrêter";
 "batchesPanelStopAsk" = "Arrêter le lot #%1$@ ?";
 "batchesPanelStopConfirm" = "Arrêter le lot";
@@ -514,6 +515,7 @@
 "batchesPanelWaitsFits" = "Prêt pour le prochain lot";
 "batchesPanelWaitsFitsAfter" = "Prêt pour le prochain lot juste derrière %1$@";
 "batchesPanelWaitsFix" = "Rejoint le lot retenu comme correctif";
+"batchesPanelWaitsForWords" = "attend %2$@ depuis %1$@";
 "batchesPanelWaitsGap" = "Rejoint le prochain lot à %1$@";
 "batchesPanelWaitsNow" = "Rejoint le prochain lot";
 "batchesPanelWaitsPaused" = "Rejoint le prochain lot dès que vous démarrez ou reprenez les nouveaux lots";
@@ -1689,6 +1691,7 @@
 "feedBatchHeldUnanswered" = "%3$@ : %1$@ est retenu, car %2$@ n’a pas confirmé la fusion et la demande de tirage y est toujours ouverte. Rien n’a été renvoyé : Réessayer envoie une nouvelle fusion.";
 "feedBatchHeldUnansweredHost" = "%2$@ : %1$@ est retenu, car l’hébergeur du projet n’a pas confirmé la fusion et la demande de tirage y est toujours ouverte. Rien n’a été renvoyé : Réessayer envoie une nouvelle fusion.";
 "feedBatchHeldUnnamed" = "%2$@ : %1$@ est retenu, car ses vérifications ont échoué. Les modifications approuvées entre-temps l’attendent.";
+"feedBatchLeftForWords" = "%2$@ : %3$@ a quitté %1$@, car son équipier n’avait pas répondu à tes nouveaux mots 30 minutes après la réussite des vérifications. Les autres modifications continuent sans elle, et %3$@ reprend sa place dans la file dès que son équipier répond.";
 "feedBatchMergeRunning" = "%3$@ : %2$@ a accepté la fusion de %1$@ et l’indique toujours comme en cours, donc rien n’est renvoyé et les modifications approuvées entre-temps attendent. Réessayer dans Réglages → Projets ferme cette demande de tirage et regroupe les modifications dans une nouvelle.";
 "feedBatchMergeRunningHost" = "%2$@ : l’hébergeur du projet a accepté la fusion de %1$@ et l’indique toujours comme en cours, donc rien n’est renvoyé et les modifications approuvées entre-temps attendent. Réessayer dans Réglages → Projets ferme cette demande de tirage et regroupe les modifications dans une nouvelle.";
 "feedBatchMergedOne" = "%2$@ : %1$@ a été fusionné.";
@@ -1700,6 +1703,7 @@
 "feedBatchTrial" = "%2$@ : %1$@ exécute ses vérifications avec son correctif déclaré, avant l’approbation du correctif. Une fois le correctif approuvé à cette version et ces vérifications réussies, le lot est fusionné tel quel.";
 "feedBatchTrialFailed" = "%3$@ : %2$@ reste retenu, car ces vérifications ont échoué avec son correctif déclaré : %1$@. L’équipier du correctif le répare dans une nouvelle version.";
 "feedBatchTrialFailedUnnamed" = "%2$@ : %1$@ reste retenu, car ses vérifications ont échoué avec son correctif déclaré. L’équipier du correctif le répare dans une nouvelle version.";
+"feedBatchWaitsForWords" = "%2$@ : %1$@ a réussi ses vérifications et attend %3$@, dont l’équipier n’a pas encore répondu à tes nouveaux mots. Il sera fusionné dès sa réponse, ou continuera sans %3$@ après 30 minutes.";
 "feedBranchPushed" = "Branche poussée";
 "feedBuildRowKept" = "« %2$@ » classée comme %1$@ pour plus tard.";
 "feedBuildRowNotFiled" = "« %1$@ » n’a pas été classée.";
@@ -1760,6 +1764,7 @@
 "feedFirstMateSet" = "Second · %1$@";
 "feedFirstmateStepFiled" = "Enregistrée pour votre second quand %1$@ a été fusionnée, comme sa carte de fusion l’indiquait";
 "feedFirstmateStepFiledWhy" = "Enregistrée pour votre second quand %1$@ a été fusionnée, comme sa carte de fusion l’indiquait : %2$@";
+"feedGuidanceKeepsPlace" = "Ta fusion de « %1$@ » est conservée, et sa modification garde sa place. Elle sera fusionnée dès que son équipier dira que tes nouveaux mots laissent le travail approuvé tel quel.";
 "feedHandedToFirstmate" = "Remise à votre second, qui la fait avec ses propres outils";
 "feedMerged" = "Fusionnée";
 "feedMergesOnItsOwn" = "fusionne seul";

@@ -334,8 +334,13 @@ export function stateShort(open: Open, now: number, hold: HoldState | null = nul
       return m.batchesPanelCombining();
     case "opening":
       return m.batchesPanelOpening();
-    case "checking":
-      return m.batchesPanelChecking({ duration: took(now - open.since) });
+    case "checking": {
+      // Ready to merge, it waits for a member's crewmate to answer the captain's newer words.
+      const wait = open.waits?.[0];
+      return wait
+        ? m.batchesPanelWaitsForWords({ key: taskName(wait), duration: took(now - wait.since) })
+        : m.batchesPanelChecking({ duration: took(now - open.since) });
+    }
   }
 }
 
@@ -358,8 +363,12 @@ export function stateFull(open: Open): string {
       return m.batchesPanelStateCombining();
     case "opening":
       return m.batchesPanelStateOpening();
-    default:
-      return m.batchesPanelStateChecking({ time: clock(open.since) });
+    default: {
+      const wait = open.waits?.[0];
+      return wait
+        ? m.batchesPanelStateWaitsForWords({ key: taskName(wait), time: clock(wait.since) })
+        : m.batchesPanelStateChecking({ time: clock(open.since) });
+    }
   }
 }
 

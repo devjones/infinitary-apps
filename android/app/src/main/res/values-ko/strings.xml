@@ -563,6 +563,7 @@
     <string name="batchesPanelStateCombining">최신 기본 분기에서 변경을 다시 묶고 있어요</string>
     <string name="batchesPanelStateOpening">일괄 끌어오기 요청을 여는 중이에요</string>
     <string name="batchesPanelStateQueue">검사를 통과해 프로젝트의 병합 대기열에서 기다리고 있어요</string>
+    <string name="batchesPanelStateWaitsForWords">검사 통과, %2$s부터 %1$s의 선원이 선장님의 새 말에 답하기를 기다려요</string>
     <string name="batchesPanelStop">중지</string>
     <string name="batchesPanelStopAsk">일괄 끌어오기 요청 #%1$s을(를) 중지할까요?</string>
     <string name="batchesPanelStopConfirm">중지하기</string>
@@ -588,6 +589,7 @@
     <string name="batchesPanelWaitsFits">다음 배치에 적합합니다</string>
     <string name="batchesPanelWaitsFitsAfter">%1$s 바로 뒤에서 다음 배치에 적합합니다</string>
     <string name="batchesPanelWaitsFix">보류된 일괄 끌어오기 요청에 수정으로 들어가요</string>
+    <string name="batchesPanelWaitsForWords">%2$s 기다리는 중 %1$s</string>
     <string name="batchesPanelWaitsGap">%1$s에 다음 일괄 끌어오기 요청에 들어가요</string>
     <string name="batchesPanelWaitsNow">다음 일괄 끌어오기 요청에 들어가요</string>
     <string name="batchesPanelWaitsPaused">새 일괄 끌어오기 요청을 시작하거나 재개하면 다음 일괄 끌어오기 요청에 들어가요</string>
@@ -1892,6 +1894,7 @@
     <string name="feedBatchHeldUnanswered">%3$s: %2$s이(가) 병합을 확인하지 않았고 끌어오기 요청이 그곳에서 아직 열려 있어서 %1$s이(가) 보류됐어요. 아무것도 다시 보내지 않았어요. 다시 시도하면 새 병합을 보내요.</string>
     <string name="feedBatchHeldUnansweredHost">%2$s: 프로젝트 호스트가 병합을 확인하지 않았고 끌어오기 요청이 그곳에서 아직 열려 있어서 %1$s이(가) 보류됐어요. 아무것도 다시 보내지 않았어요. 다시 시도하면 새 병합을 보내요.</string>
     <string name="feedBatchHeldUnnamed">%2$s: 검사가 실패해서 %1$s이(가) 보류됐어요. 그동안 승인된 변경은 이것을 기다려요.</string>
+    <string name="feedBatchLeftForWords">%2$s: 검사를 통과하고 30분이 지나도 선원이 선장님의 새 말에 답하지 않아 %3$s이(가) %1$s에서 빠졌어요. 다른 변경은 그대로 진행되고, %3$s은(는) 선원이 답하면 다시 줄에 들어가요.</string>
     <string name="feedBatchMergeRunning">%3$s: %2$s이(가) %1$s의 병합을 받았고 아직 진행 중으로 표시해서, 아무것도 다시 보내지 않고 그동안 승인된 변경은 기다려요. 설정 → 프로젝트에서 다시 시도하면 그 끌어오기 요청을 닫고 변경을 새 요청으로 묶어요.</string>
     <string name="feedBatchMergeRunningHost">%2$s: 프로젝트 호스트가 %1$s의 병합을 받았고 아직 진행 중으로 표시해서, 아무것도 다시 보내지 않고 그동안 승인된 변경은 기다려요. 설정 → 프로젝트에서 다시 시도하면 그 끌어오기 요청을 닫고 변경을 새 요청으로 묶어요.</string>
     <plurals name="feedBatchMergedMany">
@@ -1906,6 +1909,7 @@
     <string name="feedBatchTrial">%2$s: %1$s은(는) 선언된 수정이 승인되기 전에 그 수정을 포함해 검사를 실행해요. 수정이 이 버전으로 승인되고 이 검사가 통과하면 묶음은 그대로 병합돼요.</string>
     <string name="feedBatchTrialFailed">%3$s: 선언된 수정을 포함해 다음 검사가 실패해서 %2$s은(는) 계속 보류돼요: %1$s. 수정의 선원이 새 버전으로 고쳐요.</string>
     <string name="feedBatchTrialFailedUnnamed">%2$s: 선언된 수정을 포함해 검사가 실패해서 %1$s은(는) 계속 보류돼요. 수정의 선원이 새 버전으로 고쳐요.</string>
+    <string name="feedBatchWaitsForWords">%2$s: %1$s은(는) 검사를 통과했고 %3$s을(를) 기다려요. 그 선원이 아직 선장님의 새 말에 답하지 않았어요. 답하면 병합되고, 30분이 지나면 %3$s 없이 진행돼요.</string>
     <string name="feedBranchPushed">분기를 푸시했어요</string>
     <string name="feedBuildRowKept">“%2$s” 작업을 나중에 하도록 %1$s(으)로 등록했습니다.</string>
     <string name="feedBuildRowNotFiled">“%1$s” 작업은 등록하지 않았습니다.</string>
@@ -1969,6 +1973,7 @@
     <string name="feedFirstMateSet">일등항해사 · %1$s</string>
     <string name="feedFirstmateStepFiled">%1$s 병합 때 병합 카드에 적힌 대로 일등항해사의 일로 등록함</string>
     <string name="feedFirstmateStepFiledWhy">%1$s 병합 때 병합 카드에 적힌 대로 일등항해사의 일로 등록함: %2$s</string>
+    <string name="feedGuidanceKeepsPlace">\"%1$s\" 병합은 유지되고, 그 변경은 자리를 지켜요. 선원이 선장님의 새 말이 승인한 작업을 바꾸지 않는다고 답하면 병합돼요.</string>
     <string name="feedHandedToFirstmate">일등항해사에게 넘김. 일등항해사가 자기 도구로 해요</string>
     <string name="feedMerged">병합됨</string>
     <string name="feedMergesOnItsOwn">알아서 병합</string>

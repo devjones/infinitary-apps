@@ -7,6 +7,8 @@ import {
   leftOutNext as panelLeftOutNext,
   practiceSummary,
   shortCheckName,
+  stateFull,
+  stateShort,
   waitFull,
 } from "../../resources/runbooks/batches/panel/words";
 import {
@@ -586,7 +588,7 @@ describe("the controls the Batches panel offers", () => {
   const waiting = { ...change, at: 1_000, afterKey: null, fix: false };
   const open = (
     over: Partial<NonNullable<PanelBatchRepo["open"]>> = {},
-  ): PanelBatchRepo["open"] => ({
+  ): NonNullable<PanelBatchRepo["open"]> => ({
     number: 31,
     url: "https://github.com/acme/meter/pull/31",
     head: "9f1e2d3c4b5a69788796a5b4c3d2e1f0a9b8c7d6",
@@ -617,6 +619,17 @@ describe("the controls the Batches panel offers", () => {
     leftOut: [],
     finished: [],
     ...over,
+  });
+
+  // Intent: INF-11419's approved plan (keep-batch-place): while a batch ready to merge waits for a
+  // member's crewmate to answer the captain's newer words, the panel names the task it waits for.
+  it("names the task a batch ready to merge waits for, and how long, in place of checking", () => {
+    const waits = [{ ...change, since: 61_000 }];
+    expect(stateShort(open(), 61_000 + 5 * 60_000)).toBe("checking 6m");
+    expect(stateShort(open({ waits }), 61_000 + 5 * 60_000)).toBe("waits for INF-12 5m");
+    expect(stateFull(open({ waits }))).toMatch(
+      /^Checks passed; waiting since .+ for INF-12’s crewmate to answer your newer words$/,
+    );
   });
 
   it("offers Start now and Pause for changes in line, and Start now and Resume while paused", () => {

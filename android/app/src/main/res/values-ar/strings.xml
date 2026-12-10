@@ -668,6 +668,7 @@
     <string name="batchesPanelStateCombining">يُعاد جمع التغييرات على أحدث نسخة من الفرع الرئيسي</string>
     <string name="batchesPanelStateOpening">يُفتح طلب السحب الخاص بالدفعة</string>
     <string name="batchesPanelStateQueue">نجحت فحوصاتها وتنتظر في قائمة انتظار الدمج في مشروعك</string>
+    <string name="batchesPanelStateWaitsForWords">نجحت الفحوصات؛ تنتظر منذ %2$s أن يُجيب فرد طاقم %1$s عن كلماتك الأحدث</string>
     <string name="batchesPanelStop">إيقاف</string>
     <string name="batchesPanelStopAsk">إيقاف الدفعة #%1$s؟</string>
     <string name="batchesPanelStopConfirm">إيقاف الدفعة</string>
@@ -708,6 +709,7 @@
     <string name="batchesPanelWaitsFits">جاهز للدفعة التالية</string>
     <string name="batchesPanelWaitsFitsAfter">جاهز للدفعة التالية مباشرة بعد %1$s</string>
     <string name="batchesPanelWaitsFix">ينضم إلى الدفعة المعلّقة كإصلاح لها</string>
+    <string name="batchesPanelWaitsForWords">ينتظر %2$s منذ %1$s</string>
     <string name="batchesPanelWaitsGap">ينضم إلى الدفعة التالية عند %1$s</string>
     <string name="batchesPanelWaitsNow">ينضم إلى الدفعة التالية</string>
     <string name="batchesPanelWaitsPaused">ينضم إلى الدفعة التالية حين تبدأ الدفعات الجديدة أو تستأنفها</string>
@@ -2227,6 +2229,7 @@
     <string name="feedBatchHeldUnanswered">%3$s: الدفعة %1$s معلّقة لأن %2$s لم يؤكد الدمج وطلب السحب ما زال مفتوحًا هناك. لم يُرسل شيء مرة أخرى: إعادة المحاولة ترسل دمجًا جديدًا.</string>
     <string name="feedBatchHeldUnansweredHost">%2$s: الدفعة %1$s معلّقة لأن مستضيف المشروع لم يؤكد الدمج وطلب السحب ما زال مفتوحًا هناك. لم يُرسل شيء مرة أخرى: إعادة المحاولة ترسل دمجًا جديدًا.</string>
     <string name="feedBatchHeldUnnamed">%2$s: الدفعة %1$s معلّقة لأن فحوصاتها فشلت. تنتظرها التغييرات الموافق عليها في الأثناء.</string>
+    <string name="feedBatchLeftForWords">%2$s: خرج %3$s من الدفعة %1$s لأن فرد طاقمه لم يُجب عن كلماتك الأحدث بعد 30 دقيقة من نجاح الفحوصات. تمضي التغييرات الأخرى من دونه، ويعود %3$s إلى الصف حالما يُجيب فرد طاقمه.</string>
     <string name="feedBatchMergeRunning">%3$s: قبِل %2$s دمج الدفعة %1$s وما زال يعرضه قيد التنفيذ، لذا لا يُرسل شيء مرة أخرى وتنتظر التغييرات الموافق عليها في الأثناء. إعادة المحاولة في الإعدادات ← المشاريع تغلق طلب السحب ذاك وتجمع التغييرات في طلب جديد.</string>
     <string name="feedBatchMergeRunningHost">%2$s: قبِل مستضيف المشروع دمج الدفعة %1$s وما زال يعرضه قيد التنفيذ، لذا لا يُرسل شيء مرة أخرى وتنتظر التغييرات الموافق عليها في الأثناء. إعادة المحاولة في الإعدادات ← المشاريع تغلق طلب السحب ذاك وتجمع التغييرات في طلب جديد.</string>
     <plurals name="feedBatchMergedMany">
@@ -2246,6 +2249,7 @@
     <string name="feedBatchTrial">%2$s: تشغّل الدفعة %1$s فحوصاتها مع التصحيح المعلَن قبل الموافقة على التصحيح. حين يُوافق على التصحيح بهذا الإصدار وتنجح هذه الفحوصات، تُدمج الدفعة كما هي.</string>
     <string name="feedBatchTrialFailed">%3$s: تبقى الدفعة %2$s معلّقة لأن هذه الفحوصات فشلت مع التصحيح المعلَن: %1$s. يصلحه فرد طاقم التصحيح في إصدار جديد.</string>
     <string name="feedBatchTrialFailedUnnamed">%2$s: تبقى الدفعة %1$s معلّقة لأن فحوصاتها فشلت مع التصحيح المعلَن. يصلحه فرد طاقم التصحيح في إصدار جديد.</string>
+    <string name="feedBatchWaitsForWords">%2$s: نجحت فحوصات الدفعة %1$s، وهي تنتظر %3$s الذي لم يُجب فرد طاقمه بعد عن كلماتك الأحدث. تُدمج حالما يُجيب، أو تمضي من دون %3$s بعد 30 دقيقة.</string>
     <string name="feedBranchPushed">دُفع الفرع</string>
     <string name="feedBuildRowKept">أُدرجت «%2$s» باسم %1$s لوقت لاحق.</string>
     <string name="feedBuildRowNotFiled">لم تُدرج «%1$s».</string>
@@ -2314,6 +2318,7 @@
     <string name="feedFirstMateSet">نائب القبطان · %1$s</string>
     <string name="feedFirstmateStepFiled">سُجّلت لنائب القبطان عند دمج %1$s، كما ذكرت بطاقة الدمج</string>
     <string name="feedFirstmateStepFiledWhy">سُجّلت لنائب القبطان عند دمج %1$s، كما ذكرت بطاقة الدمج: %2$s</string>
+    <string name="feedGuidanceKeepsPlace">دمجك لـ\"%1$s\" محفوظ، ويبقى تغييره في مكانه. يُدمج حالما يقول فرد الطاقم إن كلماتك الأحدث تُبقي العمل الذي وافقت عليه كما هو.</string>
     <string name="feedHandedToFirstmate">سُلّمت إلى نائب القبطان، الذي ينفّذها بأدواته الخاصة</string>
     <string name="feedMerged">دُمجت</string>
     <string name="feedMergesOnItsOwn">يدمج تلقائيًا</string>

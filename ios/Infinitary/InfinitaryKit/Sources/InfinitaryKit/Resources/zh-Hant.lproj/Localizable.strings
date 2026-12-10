@@ -498,6 +498,7 @@
 "batchesPanelStateCombining" = "正在最新的主分支上重新合成這些變更";
 "batchesPanelStateOpening" = "正在開啟這個批次的 pull request";
 "batchesPanelStateQueue" = "檢查已通過，正在專案的合併佇列中等待";
+"batchesPanelStateWaitsForWords" = "檢查已通過；從 %2$@ 起等待 %1$@ 的船員回答你的新話";
 "batchesPanelStop" = "停止";
 "batchesPanelStopAsk" = "停止批次 #%1$@？";
 "batchesPanelStopConfirm" = "停止批次";
@@ -514,6 +515,7 @@
 "batchesPanelWaitsFits" = "可直接進入下一批次";
 "batchesPanelWaitsFitsAfter" = "緊隨 %1$@ 之後進入下一批次";
 "batchesPanelWaitsFix" = "作為修正加入暫緩的批次";
+"batchesPanelWaitsForWords" = "等待 %2$@ %1$@";
 "batchesPanelWaitsGap" = "%1$@ 加入下一個批次";
 "batchesPanelWaitsNow" = "加入下一個批次";
 "batchesPanelWaitsPaused" = "你開始或繼續新批次後，加入下一個批次";
@@ -1689,6 +1691,7 @@
 "feedBatchHeldUnanswered" = "%3$@：%2$@ 沒有確認合併，pull request 在那裡仍然開著，%1$@ 已暫緩。沒有再次傳送任何內容：再試一次會傳送一次新的合併。";
 "feedBatchHeldUnansweredHost" = "%2$@：專案的主機沒有確認合併，pull request 在那裡仍然開著，%1$@ 已暫緩。沒有再次傳送任何內容：再試一次會傳送一次新的合併。";
 "feedBatchHeldUnnamed" = "%2$@：檢查失敗，%1$@ 已暫緩。期間核准的變更會等它。";
+"feedBatchLeftForWords" = "%2$@：檢查通過 30 分鐘後，%3$@ 的船員仍未回答你的新話，所以 %3$@ 已離開 %1$@。其他變更不帶它繼續，等船員回答後 %3$@ 會重新排隊。";
 "feedBatchMergeRunning" = "%3$@：%2$@ 已接受 %1$@ 的合併，仍顯示為進行中，因此不會再次傳送任何內容，期間核准的變更也在等待。在「設定 → 專案」中按再試一次會關閉那個 pull request，並把這些變更組合到新的 pull request 中。";
 "feedBatchMergeRunningHost" = "%2$@：專案的主機已接受 %1$@ 的合併，仍顯示為進行中，因此不會再次傳送任何內容，期間核准的變更也在等待。在「設定 → 專案」中按再試一次會關閉那個 pull request，並把這些變更組合到新的 pull request 中。";
 "feedBatchMergedOne" = "%2$@：%1$@ 已合併。";
@@ -1700,6 +1703,7 @@
 "feedBatchTrial" = "%2$@：%1$@ 在宣告的修正核准前，就帶著這個修正執行檢查。修正在這個版本核准且這些檢查通過後，這批變更會原樣合併。";
 "feedBatchTrialFailed" = "%3$@：帶著宣告的修正，以下檢查失敗，所以 %2$@ 仍暫緩：%1$@。修正的船員會用新版本修好它。";
 "feedBatchTrialFailedUnnamed" = "%2$@：帶著宣告的修正，檢查失敗，所以 %1$@ 仍暫緩。修正的船員會用新版本修好它。";
+"feedBatchWaitsForWords" = "%2$@：%1$@ 已通過檢查，正在等 %3$@，它的船員還沒回答你的新話。船員回答後就會合併，30 分鐘後則不帶 %3$@ 繼續。";
 "feedBranchPushed" = "已推送分支";
 "feedBuildRowKept" = "已將「%2$@」建立為 %1$@，留待以後。";
 "feedBuildRowNotFiled" = "未排入「%1$@」。";
@@ -1760,6 +1764,7 @@
 "feedFirstMateSet" = "大副 · %1$@";
 "feedFirstmateStepFiled" = "%1$@ 合併時，依其合併卡片所列，記為大副的任務";
 "feedFirstmateStepFiledWhy" = "%1$@ 合併時，依其合併卡片所列，記為大副的任務：%2$@";
+"feedGuidanceKeepsPlace" = "你對「%1$@」的合併仍然保留，它的變更也留在原位。等船員說你的新話不改變你核准的工作後，它就會合併。";
 "feedHandedToFirstmate" = "已交給大副，由大副用自己的工具完成";
 "feedMerged" = "已合併";
 "feedMergesOnItsOwn" = "自行合併";

@@ -498,6 +498,7 @@
 "batchesPanelStateCombining" = "正在最新的主分支上重新合成这些改动";
 "batchesPanelStateOpening" = "正在创建这批改动的拉取请求";
 "batchesPanelStateQueue" = "检查已通过，正在项目的合并队列中等待";
+"batchesPanelStateWaitsForWords" = "检查已通过；自 %2$@ 起等待 %1$@ 的船员回答你的新话";
 "batchesPanelStop" = "停止";
 "batchesPanelStopAsk" = "停止第 #%1$@ 批？";
 "batchesPanelStopConfirm" = "停止这批";
@@ -514,6 +515,7 @@
 "batchesPanelWaitsFits" = "可直接进入下一批次";
 "batchesPanelWaitsFitsAfter" = "紧随 %1$@ 之后进入下一批次";
 "batchesPanelWaitsFix" = "作为修复加入暂缓的这批改动";
+"batchesPanelWaitsForWords" = "等待 %2$@ %1$@";
 "batchesPanelWaitsGap" = "%1$@ 加入下一批改动";
 "batchesPanelWaitsNow" = "加入下一批改动";
 "batchesPanelWaitsPaused" = "你开始或恢复新的一批后，加入下一批";
@@ -1689,6 +1691,7 @@
 "feedBatchHeldUnanswered" = "%3$@：%2$@ 没有确认合并，拉取请求在那里仍然开着，%1$@ 已暂缓。没有再次发送任何内容：重试会发送一次新的合并。";
 "feedBatchHeldUnansweredHost" = "%2$@：项目的托管平台没有确认合并，拉取请求在那里仍然开着，%1$@ 已暂缓。没有再次发送任何内容：重试会发送一次新的合并。";
 "feedBatchHeldUnnamed" = "%2$@：检查失败，%1$@ 已暂缓。期间批准的改动会等它。";
+"feedBatchLeftForWords" = "%2$@：检查通过 30 分钟后，%3$@ 的船员仍未回答你的新话，所以 %3$@ 已离开 %1$@。其他改动不带它继续，等船员回答后 %3$@ 会重新排队。";
 "feedBatchMergeRunning" = "%3$@：%2$@ 已接受 %1$@ 的合并，仍显示为进行中，因此不会再次发送任何内容，期间批准的改动也在等待。在“设置” → “项目”中重试会关闭那个拉取请求，并把这些改动组合到一个新的拉取请求中。";
 "feedBatchMergeRunningHost" = "%2$@：项目的托管平台已接受 %1$@ 的合并，仍显示为进行中，因此不会再次发送任何内容，期间批准的改动也在等待。在“设置” → “项目”中重试会关闭那个拉取请求，并把这些改动组合到一个新的拉取请求中。";
 "feedBatchMergedOne" = "%2$@：%1$@ 已合并。";
@@ -1700,6 +1703,7 @@
 "feedBatchTrial" = "%2$@：%1$@ 在声明的修正获批前，就带着这个修正运行检查。修正在这个版本获批且这些检查通过后，这批改动会原样合并。";
 "feedBatchTrialFailed" = "%3$@：带着声明的修正，以下检查失败，所以 %2$@ 仍暂缓：%1$@。修正的船员会用新版本修好它。";
 "feedBatchTrialFailedUnnamed" = "%2$@：带着声明的修正，检查失败，所以 %1$@ 仍暂缓。修正的船员会用新版本修好它。";
+"feedBatchWaitsForWords" = "%2$@：%1$@ 已通过检查，正在等 %3$@，它的船员还没回答你的新话。船员回答后就会合并，30 分钟后则不带 %3$@ 继续。";
 "feedBranchPushed" = "已推送分支";
 "feedBuildRowKept" = "已将“%2$@”创建为 %1$@，留待以后。";
 "feedBuildRowNotFiled" = "未放入“%1$@”。";
@@ -1760,6 +1764,7 @@
 "feedFirstMateSet" = "大副 · %1$@";
 "feedFirstmateStepFiled" = "%1$@ 合并时，按其合并卡片所列，记为大副的任务";
 "feedFirstmateStepFiledWhy" = "%1$@ 合并时，按其合并卡片所列，记为大副的任务：%2$@";
+"feedGuidanceKeepsPlace" = "你对“%1$@”的合并仍然保留，它的改动也保留原位。等船员说你的新话不改变你批准的工作后，它就会合并。";
 "feedHandedToFirstmate" = "已交给大副，由大副用自己的工具完成";
 "feedMerged" = "已合并";
 "feedMergesOnItsOwn" = "自动合并";

@@ -72,6 +72,12 @@ export type ChangeDeliveryOptions = {
    * read late, since it is built after the owners that use it.
    */
   batches?: () => Batches | undefined;
+  /**
+   * Its crewmate declared that the captain's words change the approved work, which ended the
+   * approval: its change leaves the line and the batch at once (`KeptApproval.guidanceChangedWork`).
+   * Read late, since the kept approval is built after the owners that use it.
+   */
+  guidanceChangedWork?: (taskId: string) => void;
   /** The forge for a task's repository (`createForgeResolver` in `src/core/forge/`). */
   forgeFor: (repo: ForgeRepo | undefined, fallbackDir?: string) => Forge;
   now?: () => number;

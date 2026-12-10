@@ -605,6 +605,7 @@
     <string name="batchesPanelStateCombining">Combinando los cambios de nuevo sobre la rama principal más reciente</string>
     <string name="batchesPanelStateOpening">Abriendo la solicitud de incorporación de cambios del lote</string>
     <string name="batchesPanelStateQueue">Superó sus comprobaciones y espera en la cola de fusión de tu proyecto</string>
+    <string name="batchesPanelStateWaitsForWords">Comprobaciones superadas; espera desde las %2$s a que el tripulante de %1$s responda a tus palabras más recientes</string>
     <string name="batchesPanelStop">Detener</string>
     <string name="batchesPanelStopAsk">¿Detener el lote #%1$s?</string>
     <string name="batchesPanelStopConfirm">Detener lote</string>
@@ -636,6 +637,7 @@
     <string name="batchesPanelWaitsFits">Encaja en el siguiente lote</string>
     <string name="batchesPanelWaitsFitsAfter">Encaja en el siguiente lote justo detrás de %1$s</string>
     <string name="batchesPanelWaitsFix">Entra en el lote retenido como su corrección</string>
+    <string name="batchesPanelWaitsForWords">espera a %2$s %1$s</string>
     <string name="batchesPanelWaitsGap">Entra en el próximo lote a las %1$s</string>
     <string name="batchesPanelWaitsNow">Entra en el próximo lote</string>
     <string name="batchesPanelWaitsPaused">Entra en el próximo lote cuando inicies o reanudes los lotes nuevos</string>
@@ -2026,6 +2028,7 @@
     <string name="feedBatchHeldUnanswered">%3$s: %1$s está retenido porque %2$s no confirmó la fusión y la solicitud de incorporación de cambios sigue abierta allí. No se volvió a enviar nada: Volver a intentar envía una fusión nueva.</string>
     <string name="feedBatchHeldUnansweredHost">%2$s: %1$s está retenido porque el sitio que aloja el proyecto no confirmó la fusión y la solicitud de incorporación de cambios sigue abierta allí. No se volvió a enviar nada: Volver a intentar envía una fusión nueva.</string>
     <string name="feedBatchHeldUnnamed">%2$s: %1$s está retenido porque fallaron sus comprobaciones. Los cambios aprobados mientras tanto lo esperan.</string>
+    <string name="feedBatchLeftForWords">%2$s: %3$s salió de %1$s porque su tripulante no había respondido a tus palabras más recientes 30 minutos después de superar las comprobaciones. Los demás cambios siguen sin él, y %3$s vuelve a la fila en cuanto su tripulante responda.</string>
     <string name="feedBatchMergeRunning">%3$s: %2$s aceptó la fusión de %1$s y todavía la indica como en curso, así que no se vuelve a enviar nada y los cambios aprobados mientras tanto esperan. Volver a intentar en Configuración → Proyectos cierra esa solicitud de incorporación de cambios y reúne los cambios en una nueva.</string>
     <string name="feedBatchMergeRunningHost">%2$s: el sitio que aloja el proyecto aceptó la fusión de %1$s y todavía la indica como en curso, así que no se vuelve a enviar nada y los cambios aprobados mientras tanto esperan. Volver a intentar en Configuración → Proyectos cierra esa solicitud de incorporación de cambios y reúne los cambios en una nueva.</string>
     <plurals name="feedBatchMergedMany">
@@ -2042,6 +2045,7 @@
     <string name="feedBatchTrial">%2$s: %1$s ejecuta sus comprobaciones con su corrección declarada antes de que se apruebe la corrección. Cuando la corrección se apruebe en esta versión y estas comprobaciones pasen, el lote se fusiona tal como está.</string>
     <string name="feedBatchTrialFailed">%3$s: %2$s sigue retenido porque fallaron estas comprobaciones con su corrección declarada: %1$s. El tripulante de la corrección la repara en una nueva versión.</string>
     <string name="feedBatchTrialFailedUnnamed">%2$s: %1$s sigue retenido porque fallaron sus comprobaciones con su corrección declarada. El tripulante de la corrección la repara en una nueva versión.</string>
+    <string name="feedBatchWaitsForWords">%2$s: %1$s superó sus comprobaciones y espera a %3$s, cuyo tripulante aún no ha respondido a tus palabras más recientes. Se fusiona en cuanto responda, o sigue sin %3$s pasados 30 minutos.</string>
     <string name="feedBranchPushed">Insertó la rama</string>
     <string name="feedBuildRowKept">«%2$s» anotada como %1$s para después.</string>
     <string name="feedBuildRowNotFiled">«%1$s» no se anotó.</string>
@@ -2107,6 +2111,7 @@
     <string name="feedFirstMateSet">Primer oficial · %1$s</string>
     <string name="feedFirstmateStepFiled">Registrada para tu primer oficial cuando se fusionó %1$s, como indicaba su tarjeta de fusión</string>
     <string name="feedFirstmateStepFiledWhy">Registrada para tu primer oficial cuando se fusionó %1$s, como indicaba su tarjeta de fusión: %2$s</string>
+    <string name="feedGuidanceKeepsPlace">Tu fusión de «%1$s» queda pendiente, y su cambio conserva su lugar. Se fusiona en cuanto su tripulante diga que tus palabras más recientes dejan el trabajo que aprobaste como estaba.</string>
     <string name="feedHandedToFirstmate">Entregada a tu primer oficial, que la hace con sus propias herramientas</string>
     <string name="feedMerged">Fusionada</string>
     <string name="feedMergesOnItsOwn">fusiona por su cuenta</string>

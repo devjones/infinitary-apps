@@ -563,6 +563,7 @@
     <string name="batchesPanelStateCombining">正在最新的主分支上重新合成這些變更</string>
     <string name="batchesPanelStateOpening">正在開啟這個批次的 pull request</string>
     <string name="batchesPanelStateQueue">檢查已通過，正在專案的合併佇列中等待</string>
+    <string name="batchesPanelStateWaitsForWords">檢查已通過；從 %2$s 起等待 %1$s 的船員回答你的新話</string>
     <string name="batchesPanelStop">停止</string>
     <string name="batchesPanelStopAsk">停止批次 #%1$s？</string>
     <string name="batchesPanelStopConfirm">停止批次</string>
@@ -588,6 +589,7 @@
     <string name="batchesPanelWaitsFits">可直接進入下一批次</string>
     <string name="batchesPanelWaitsFitsAfter">緊隨 %1$s 之後進入下一批次</string>
     <string name="batchesPanelWaitsFix">作為修正加入暫緩的批次</string>
+    <string name="batchesPanelWaitsForWords">等待 %2$s %1$s</string>
     <string name="batchesPanelWaitsGap">%1$s 加入下一個批次</string>
     <string name="batchesPanelWaitsNow">加入下一個批次</string>
     <string name="batchesPanelWaitsPaused">你開始或繼續新批次後，加入下一個批次</string>
@@ -1892,6 +1894,7 @@
     <string name="feedBatchHeldUnanswered">%3$s：%2$s 沒有確認合併，pull request 在那裡仍然開著，%1$s 已暫緩。沒有再次傳送任何內容：再試一次會傳送一次新的合併。</string>
     <string name="feedBatchHeldUnansweredHost">%2$s：專案的主機沒有確認合併，pull request 在那裡仍然開著，%1$s 已暫緩。沒有再次傳送任何內容：再試一次會傳送一次新的合併。</string>
     <string name="feedBatchHeldUnnamed">%2$s：檢查失敗，%1$s 已暫緩。期間核准的變更會等它。</string>
+    <string name="feedBatchLeftForWords">%2$s：檢查通過 30 分鐘後，%3$s 的船員仍未回答你的新話，所以 %3$s 已離開 %1$s。其他變更不帶它繼續，等船員回答後 %3$s 會重新排隊。</string>
     <string name="feedBatchMergeRunning">%3$s：%2$s 已接受 %1$s 的合併，仍顯示為進行中，因此不會再次傳送任何內容，期間核准的變更也在等待。在「設定 → 專案」中按再試一次會關閉那個 pull request，並把這些變更組合到新的 pull request 中。</string>
     <string name="feedBatchMergeRunningHost">%2$s：專案的主機已接受 %1$s 的合併，仍顯示為進行中，因此不會再次傳送任何內容，期間核准的變更也在等待。在「設定 → 專案」中按再試一次會關閉那個 pull request，並把這些變更組合到新的 pull request 中。</string>
     <plurals name="feedBatchMergedMany">
@@ -1906,6 +1909,7 @@
     <string name="feedBatchTrial">%2$s：%1$s 在宣告的修正核准前，就帶著這個修正執行檢查。修正在這個版本核准且這些檢查通過後，這批變更會原樣合併。</string>
     <string name="feedBatchTrialFailed">%3$s：帶著宣告的修正，以下檢查失敗，所以 %2$s 仍暫緩：%1$s。修正的船員會用新版本修好它。</string>
     <string name="feedBatchTrialFailedUnnamed">%2$s：帶著宣告的修正，檢查失敗，所以 %1$s 仍暫緩。修正的船員會用新版本修好它。</string>
+    <string name="feedBatchWaitsForWords">%2$s：%1$s 已通過檢查，正在等 %3$s，它的船員還沒回答你的新話。船員回答後就會合併，30 分鐘後則不帶 %3$s 繼續。</string>
     <string name="feedBranchPushed">已推送分支</string>
     <string name="feedBuildRowKept">已將「%2$s」建立為 %1$s，留待以後。</string>
     <string name="feedBuildRowNotFiled">未排入「%1$s」。</string>
@@ -1969,6 +1973,7 @@
     <string name="feedFirstMateSet">大副 · %1$s</string>
     <string name="feedFirstmateStepFiled">%1$s 合併時，依其合併卡片所列，記為大副的任務</string>
     <string name="feedFirstmateStepFiledWhy">%1$s 合併時，依其合併卡片所列，記為大副的任務：%2$s</string>
+    <string name="feedGuidanceKeepsPlace">你對「%1$s」的合併仍然保留，它的變更也留在原位。等船員說你的新話不改變你核准的工作後，它就會合併。</string>
     <string name="feedHandedToFirstmate">已交給大副，由大副用自己的工具完成</string>
     <string name="feedMerged">已合併</string>
     <string name="feedMergesOnItsOwn">自行合併</string>

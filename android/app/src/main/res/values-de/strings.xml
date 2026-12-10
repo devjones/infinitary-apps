@@ -584,6 +584,7 @@
     <string name="batchesPanelStateCombining">Die Änderungen werden auf dem neuesten Hauptbranch neu zusammengestellt</string>
     <string name="batchesPanelStateOpening">Der Pull Request des Bündels wird geöffnet</string>
     <string name="batchesPanelStateQueue">Überprüfungen erfolgreich, wartet in der Merge-Warteschlange deines Projekts</string>
+    <string name="batchesPanelStateWaitsForWords">Überprüfungen bestanden; wartet seit %2$s darauf, dass das Crewmitglied von %1$s deine neueren Worte beantwortet</string>
     <string name="batchesPanelStop">Stoppen</string>
     <string name="batchesPanelStopAsk">Bündel #%1$s stoppen?</string>
     <string name="batchesPanelStopConfirm">Bündel stoppen</string>
@@ -612,6 +613,7 @@
     <string name="batchesPanelWaitsFits">Passt in den nächsten Batch</string>
     <string name="batchesPanelWaitsFitsAfter">Passt in den nächsten Batch direkt hinter %1$s</string>
     <string name="batchesPanelWaitsFix">Kommt als Korrektur ins angehaltene Bündel</string>
+    <string name="batchesPanelWaitsForWords">wartet seit %1$s auf %2$s</string>
     <string name="batchesPanelWaitsGap">Kommt um %1$s ins nächste Bündel</string>
     <string name="batchesPanelWaitsNow">Kommt ins nächste Bündel</string>
     <string name="batchesPanelWaitsPaused">Kommt ins nächste Bündel, sobald du neue Bündel startest oder fortsetzt</string>
@@ -1959,6 +1961,7 @@
     <string name="feedBatchHeldUnanswered">%3$s: %1$s ist angehalten, weil %2$s das Zusammenführen nicht bestätigt hat und der Pull Request dort noch offen ist. Nichts wurde erneut gesendet: Erneut versuchen sendet ein neues Zusammenführen.</string>
     <string name="feedBatchHeldUnansweredHost">%2$s: %1$s ist angehalten, weil der Host des Projekts das Zusammenführen nicht bestätigt hat und der Pull Request dort noch offen ist. Nichts wurde erneut gesendet: Erneut versuchen sendet ein neues Zusammenführen.</string>
     <string name="feedBatchHeldUnnamed">%2$s: %1$s ist angehalten, weil seine Überprüfungen fehlgeschlagen sind. Inzwischen bestätigte Änderungen warten darauf.</string>
+    <string name="feedBatchLeftForWords">%2$s: %3$s hat %1$s verlassen, weil sein Crewmitglied deine neueren Worte 30 Minuten nach den bestandenen Überprüfungen noch nicht beantwortet hatte. Die anderen Änderungen gehen ohne es weiter, und %3$s kommt wieder in die Reihe, sobald sein Crewmitglied antwortet.</string>
     <string name="feedBatchMergeRunning">%3$s: %2$s hat das Zusammenführen von %1$s angenommen und meldet es noch als laufend, deshalb wird nichts erneut gesendet, und inzwischen bestätigte Änderungen warten. Erneut versuchen unter Einstellungen → Projekte schließt diesen Pull Request und fasst die Änderungen in einem neuen zusammen.</string>
     <string name="feedBatchMergeRunningHost">%2$s: Der Host des Projekts hat das Zusammenführen von %1$s angenommen und meldet es noch als laufend, deshalb wird nichts erneut gesendet, und inzwischen bestätigte Änderungen warten. Erneut versuchen unter Einstellungen → Projekte schließt diesen Pull Request und fasst die Änderungen in einem neuen zusammen.</string>
     <plurals name="feedBatchMergedMany">
@@ -1974,6 +1977,7 @@
     <string name="feedBatchTrial">%2$s: %1$s führt seine Überprüfungen mit der angekündigten Korrektur aus, bevor die Korrektur bestätigt ist. Wird die Korrektur in dieser Version bestätigt und bestehen diese Überprüfungen, wird der Stapel so zusammengeführt, wie er ist.</string>
     <string name="feedBatchTrialFailed">%3$s: %2$s bleibt angehalten, weil diese Überprüfungen mit der angekündigten Korrektur fehlgeschlagen sind: %1$s. Das Crewmitglied der Korrektur repariert sie in einer neuen Version.</string>
     <string name="feedBatchTrialFailedUnnamed">%2$s: %1$s bleibt angehalten, weil seine Überprüfungen mit der angekündigten Korrektur fehlgeschlagen sind. Das Crewmitglied der Korrektur repariert sie in einer neuen Version.</string>
+    <string name="feedBatchWaitsForWords">%2$s: %1$s hat seine Überprüfungen bestanden und wartet auf %3$s, dessen Crewmitglied deine neueren Worte noch nicht beantwortet hat. Es wird zusammengeführt, sobald es antwortet, oder geht nach 30 Minuten ohne %3$s weiter.</string>
     <string name="feedBranchPushed">Den Branch gepusht</string>
     <string name="feedBuildRowKept">„%2$s“ als %1$s für später abgelegt.</string>
     <string name="feedBuildRowNotFiled">„%1$s“ nicht abgelegt.</string>
@@ -2038,6 +2042,7 @@
     <string name="feedFirstMateSet">Erster Offizier · %1$s</string>
     <string name="feedFirstmateStepFiled">Für deinen ersten Offizier angelegt, als %1$s zusammengeführt wurde, wie seine Karte zum Zusammenführen es aufführte</string>
     <string name="feedFirstmateStepFiledWhy">Für deinen ersten Offizier angelegt, als %1$s zusammengeführt wurde, wie seine Karte zum Zusammenführen es aufführte: %2$s</string>
+    <string name="feedGuidanceKeepsPlace">Dein Zusammenführen von „%1$s“ bleibt bestehen, und seine Änderung behält ihren Platz. Sie wird zusammengeführt, sobald sein Crewmitglied sagt, dass deine neueren Worte die genehmigte Arbeit unverändert lassen.</string>
     <string name="feedHandedToFirstmate">An deinen ersten Offizier übergeben, der sie mit seinen eigenen Werkzeugen erledigt</string>
     <string name="feedMerged">Zusammengeführt</string>
     <string name="feedMergesOnItsOwn">führt selbst zusammen</string>
