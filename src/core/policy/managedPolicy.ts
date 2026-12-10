@@ -266,3 +266,22 @@ export async function createManagedPolicy(
   owner.start();
   return owner;
 }
+
+/**
+ * Whether this computer's policy, the policy addresses its sources name
+ * included, locks the update channel at Stable, read once and let go: for a
+ * command that lives only as long as one update. It keeps no address copy,
+ * so the long-running reader stays the one writer of the kept copies, and an
+ * address with no answer reads as unreadable, which locks Stable.
+ */
+export async function keepsStableNow(
+  options: Omit<ManagedPolicyOptions, "address"> & { userAgent: string },
+): Promise<boolean> {
+  const { userAgent, ...rest } = options;
+  const owner = await createManagedPolicy({ ...rest, address: { userAgent } });
+  try {
+    return owner.current().effective.updateChannel === "stable";
+  } finally {
+    owner.stop();
+  }
+}

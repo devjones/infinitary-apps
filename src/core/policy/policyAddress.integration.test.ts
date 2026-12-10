@@ -13,7 +13,7 @@ import {
 } from "../../../tests/helpers/policyAddressStandIn";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { useSystemRootsForTests } from "../trustedRoots";
-import { createManagedPolicy, type ManagedPolicyOwner } from "./managedPolicy";
+import { createManagedPolicy, keepsStableNow, type ManagedPolicyOwner } from "./managedPolicy";
 import { policyForHome } from "./reportPolicy";
 
 /**
@@ -24,7 +24,8 @@ import { policyForHome } from "./reportPolicy";
  * redirects refused; it accepts a copy only when a
  * pinned key signed it, its serial is not below the last one accepted and it
  * has not expired, keeps the last good copy in the app's data, and otherwise
- * names the address as unreadable, which turns every switch on.
+ * names the address as unreadable, which turns every switch on and locks
+ * the update channel at Stable.
  *
  * The address is a real local HTTPS server on certificates OpenSSL made for
  * the run, under an authority only this test's trusted list holds, and the
@@ -308,6 +309,38 @@ describe("a policy address", () => {
     expect(older.addresses).toBeUndefined();
     expect(older.effective.disableBrowser).toBe(true);
     expect(policyForHome(["managed-policy-lists"], owner.current()).addresses).toHaveLength(1);
+  });
+});
+
+/**
+ * docs/managed-policy.md, "The update channel": a computer that runs work
+ * checks its own Stable lock again when an update arrives, for a home that
+ * did not, and a policy address counts there as one more source.
+ */
+describe("a computer's own Stable lock, checked as an update arrives", () => {
+  it("counts a lock only a policy address sets, and an address that cannot be read, keeping no copy", async () => {
+    const server = await address();
+    const key = signingKey();
+    const at = world();
+    namePolicyAddress(at.policyDir, server.url, [key.publicKey]);
+    const check = () =>
+      keepsStableNow({ standIns: { policyDir: at.policyDir }, userAgent: VERSION });
+
+    serves(server, key, { serial: 1, updateChannel: "stable" });
+    expect(await check()).toBe(true);
+    serves(server, key, { serial: 2, updateChannel: "alpha" });
+    expect(await check()).toBe(false);
+    serves(server, key, { serial: 3 });
+    expect(await check()).toBe(false);
+    server.answer((_, response) => {
+      response.statusCode = 302;
+      response.setHeader("location", "https://127.0.0.1/elsewhere.json");
+      response.end();
+    });
+    expect(await check()).toBe(true);
+
+    expect(server.seen.map((seen) => seen.headers["user-agent"])).toEqual(Array(4).fill(VERSION));
+    expect(readdirSync(at.kept)).toEqual([]);
   });
 });
 

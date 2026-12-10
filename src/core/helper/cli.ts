@@ -6,7 +6,6 @@ import type { BuildIdentity } from "@shared/buildIdentity";
 import { runLabelOf } from "@shared/codeNames";
 import { settingFrom } from "@shared/envSettings";
 import { PROTOCOL_VERSION } from "@shared/ipc";
-import { policyOf } from "@shared/managedPolicy";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { type WorkOutcome, workOutcomeLine } from "@shared/remoteLogin";
 import {
@@ -25,7 +24,8 @@ import { homeFinder } from "../devices/findHome";
 import { shellWord } from "../devices/shellWord";
 import type { HostCapabilities, HostChildSpawner, HostTaskBrowser } from "../host";
 import { hostPlatform } from "../platform";
-import { policyPlacesFor, readPolicySources, systemPolicyIo } from "../policy/readPolicy";
+import { keepsStableNow } from "../policy/managedPolicy";
+import { policyUserAgent } from "../policy/policyAddress";
 import type { StandbyLockHost } from "../standby/lock";
 import { readStandIns } from "../standIns";
 import { createClientTailscaleDialer, isTailscaleEnabledInDir } from "../tailscale/clientDialer";
@@ -421,17 +421,12 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
         backgroundEnv: context.backgroundEnv,
         version: context.version,
         // Read once here: this command lives only as long as the update.
-        keepsStable: async () =>
-          policyOf(
-            await readPolicySources(
-              policyPlacesFor(
-                hostPlatform(),
-                context.env,
-                readStandIns(place.packaged, context.env).policyDir,
-              ),
-              systemPolicyIo(),
-            ),
-          ).effective.updateChannel === "stable",
+        keepsStable: () =>
+          keepsStableNow({
+            standIns: { policyDir: readStandIns(place.packaged, context.env).policyDir },
+            env: context.env,
+            userAgent: policyUserAgent(context.version),
+          }),
       };
       if (command === "restart") {
         if (flags.fetched || flags.onHomeMac !== undefined) break;
