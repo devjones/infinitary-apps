@@ -6,10 +6,12 @@
  * and otherwise reaches the listener as one failed turn marked as the context
  * limit. A length stop on a request Pi did not trim keeps its words.
  *
- * A bounded check: every sequence of up to five Pi events after a prompt
- * starts, then the prompt's settling, through the real rewrite
- * (`roomCutTurn`), hold (`holdingRecoverableAttempt`) and translation
- * (`seatEventsFromPiEvent`) a Pi session delivers its events through.
+ * A bounded check: every sequence of up to four Pi events after a prompt
+ * starts (4,681 sequences), then the prompt's settling, through the real
+ * rewrite (`roomCutTurn`), hold (`holdingRecoverableAttempt`) and translation
+ * (`seatEventsFromPiEvent`) a Pi session delivers its events through. The
+ * hold reads one event stream in order and keeps one held reply, so its hard
+ * cases are the orders of that one stream, every one of which this runs.
  */
 import { expect, it } from "vitest";
 import { type ObservedRequest, seatEventsFromPiEvent } from "./piEvents";

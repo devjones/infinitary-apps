@@ -1154,7 +1154,9 @@ function eventType(event: unknown): string | undefined {
  *
  * Overflow: Pi compacts and retries once. A custom connection raises that
  * overflow when the server says the request does not fit, or when Pi trimmed
- * the reply and the cut answer cannot stand. The failed turn_end waits until
+ * the reply and the cut answer cannot stand; on every other Pi connection,
+ * `roomCutTurn` raises it for a reply Pi trimmed for room that stopped for
+ * length. The failed turn_end waits until
  * compaction ends. It is dropped when that compaction will retry, and
  * delivered when Pi moves on without one (nothing to compact, a failed or
  * cancelled compaction, or a second overflow after the one retry).
