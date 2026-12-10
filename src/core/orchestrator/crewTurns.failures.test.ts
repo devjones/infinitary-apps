@@ -31,7 +31,7 @@ import {
 } from "../../../tests/helpers/crewHarness";
 import { PI_CONTROL_PROFILE } from "../pi/controlProfile";
 import { piSessionEvents } from "../pi/piEvents";
-import { holdingRecoverableAttempt } from "../pi/session";
+import { holdingRecoverableAttempt } from "../pi/failedTurns";
 import type { SessionEvent } from "../session/session";
 import { ActivityStore } from "../storage/activityStore";
 import type { TaskEvent } from "../storage/taskEventStore";

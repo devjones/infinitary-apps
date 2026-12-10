@@ -16,7 +16,7 @@ import type { CustomApiTransport } from "./customApiTransport";
 import { setCustomCacheRetention } from "./customCompaction";
 import { type PiSessionShared, piSessionEvents, REQUEST_END_ENTRY } from "./piEvents";
 import { observeRequests, retentionLifetimeMs } from "./requestObserver";
-import { holdingRecoverableAttempt, rewriteTimedOutTurn } from "./session";
+import { holdingRecoverableAttempt, rewriteTimedOutTurn } from "./failedTurns";
 import type { ModelRuntime } from "./types";
 import { rememberReportedCounts, type UsageCount } from "./usagePresence";
 

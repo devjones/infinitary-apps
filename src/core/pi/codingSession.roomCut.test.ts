@@ -9,9 +9,14 @@
  * for room is the context limit, held while Pi summarizes and retries once,
  * dropped if that works, and otherwise a failed turn marked as the context
  * limit that carries none of the cut words; a crewmate's summary trimmed for
- * room that stopped for length is the context limit too. A length stop with
- * full room keeps its answer. Real Pi sessions, as the first mate's seat and
- * a crewmate open them, on a loopback stand-in for the Codex service.
+ * room that stopped for length is the context limit too. The rest of the
+ * #984 plan: a reply that stops for length with its whole allowance fails
+ * naming it instead of keeping its cut words (B); a summary that runs out of
+ * time or is refused as too large ends the conversation as the context limit,
+ * with nothing more sent to the service (D); and a summary is written with
+ * the model's own output allowance (E). Real Pi sessions, as the first
+ * mate's seat and a crewmate open them, on a loopback stand-in for the Codex
+ * service.
  */
 import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
@@ -31,7 +36,9 @@ import { summaryCompaction } from "../session/compaction";
 import type { ModelSession, SessionEvent } from "../session/session";
 import { customCatalog } from "./customApiModels";
 import { catalogRefreshesSettled } from "./modelRuntime";
-import { createPiSessionFactory, PAST_WINDOW_TEXT, ROOM_CUT_TEXT } from "./session";
+import { createPiSessionFactory, PAST_WINDOW_TEXT } from "./session";
+import { SUMMARY_LIMIT_TEXT } from "./summaryLimit";
+import { ROOM_CUT_TEXT } from "./failedTurns";
 
 const PROVIDER = "fm-codex-standin";
 /** The reporter's model family: a 500,000-token window. */
@@ -65,14 +72,18 @@ function honest(request: CodexRequest): CodexAnswer {
 async function open(
   answer: (request: CodexRequest) => CodexAnswer,
   who: "seat" | "crewmate",
+  options: { summaryPoint?: number; summaryTimeoutMs?: number } = {},
 ): Promise<{ session: ModelSession; events: SessionEvent[] }> {
   service = await startCodexStandIn(answer);
   const root = scratchDir("infinitary-pi-room-cut-");
   const runtime = await codexStandInRuntime(service.url, join(root, "store"), PROVIDER, MODEL);
   const model = { provider: PROVIDER, id: MODEL };
   // The reporter's Settings choice: summarize at 500,000.
-  const compaction = () => summaryCompaction(500_000);
-  const session = await createPiSessionFactory({ agentDir: join(root, "pi") }).open(
+  const compaction = () => summaryCompaction(options.summaryPoint ?? 500_000);
+  const session = await createPiSessionFactory({
+    agentDir: join(root, "pi"),
+    ...(options.summaryTimeoutMs ? { summaryTimeoutMs: options.summaryTimeoutMs } : {}),
+  }).open(
     who === "seat"
       ? seatSpec({
           cwd: join(root, "home"),
@@ -211,7 +222,8 @@ it("ends a crewmate's turn as the context limit when its summary is cut for lack
   ]);
 });
 
-it("keeps the answer of a seat's reply that stopped for length with its whole allowance", async () => {
+// B of the #984 plan: a reply cut at its whole allowance fails visibly, as the Claude seat's does.
+it("fails a seat's turn naming the allowance when its reply stops for length with all of it", async () => {
   const seat = await open(
     (request) =>
       request.summary
@@ -221,6 +233,85 @@ it("keeps the answer of a seat's reply that stopped for length with its whole al
   );
   const { events, requests } = await promptOnce(seat, "Write the full deploy report.");
   expect(requests.map((request) => request.maxOutputTokens)).toEqual([FIRSTMATE_MAX_OUTPUT_TOKENS]);
-  expect(failures(events)).toEqual([]);
-  expect(closings(events)).toEqual([CUT_WORDS]);
+  expect(failures(events)).toEqual([
+    {
+      type: "turn_failed",
+      taskId: expect.any(String),
+      error: "Answer kept running past the 8192-token limit",
+    },
+  ]);
+  expect(closings(events)).toEqual([]);
 });
+
+/** Operational updates of about 60,000 tokens until Pi has asked for a summary. */
+async function growUntilSummary(session: ModelSession): Promise<void> {
+  for (let turn = 0; turn < 8 && !service?.requests.some((request) => request.summary); turn++)
+    await session.prompt(`[fm-op] context (not the user)\n${rows(60_000)}\nturn ${turn}`);
+  expect(service?.requests.some((request) => request.summary)).toBe(true);
+}
+
+// E of the #984 plan: a summary is written with the model's own allowance, not the seat's per-reply cap.
+it("sends a seat's summary with the model's own output allowance", async () => {
+  const seat = await open(honest, "seat", { summaryPoint: 150_000 });
+  await growUntilSummary(seat.session);
+  const summaries = service?.requests.filter((request) => request.summary) ?? [];
+  expect(summaries.map((request) => request.maxOutputTokens)).toEqual([CATALOG?.maxTokens]);
+  expect(CATALOG?.maxTokens).toBeGreaterThan(FIRSTMATE_MAX_OUTPUT_TOKENS);
+});
+
+// D of the #984 plan, the timeout case from @SpeakableAuto's comment on the issue.
+it.each([
+  ["runs out of time", { silent: true } as const],
+  [
+    "is refused as too large",
+    {
+      refused: {
+        status: 400,
+        message: "Your input exceeds the context window of this model. Please adjust your input.",
+      },
+    },
+  ],
+])(
+  "ends a seat's conversation as the context limit once its summary %s",
+  async (_, summary) => {
+    const seat = await open(
+      (request) => (request.summary ? summary : { text: "Aye.", stop: "complete" }),
+      "seat",
+      { summaryPoint: 150_000, summaryTimeoutMs: 300 },
+    );
+    await growUntilSummary(seat.session);
+    // Pi's retries of a summary that ran out of time are never sent.
+    expect(service?.requests.filter((request) => request.summary)).toHaveLength(1);
+    const { events, requests } = await promptOnce(seat, UPDATE);
+    // Nothing more reaches the service: no summary tried again, and no reply sent past the point.
+    expect(requests).toEqual([]);
+    expect(failures(events)).toEqual([
+      expect.objectContaining({
+        type: "turn_failed",
+        contextOverflow: true,
+        error: SUMMARY_LIMIT_TEXT,
+      }),
+    ]);
+    expect(closings(events)).toEqual([]);
+  },
+  30_000,
+);
+
+it("ends a crewmate's turn as the context limit when its size-check summary runs out of time", async () => {
+  const crewmate = await open(
+    (request) => (request.summary ? { silent: true } : { text: "Aye.", stop: "complete" }),
+    "crewmate",
+    { summaryTimeoutMs: 300 },
+  );
+  await grow(crewmate.session, 479_700);
+  const { events, requests } = await promptOnce(crewmate, UPDATE);
+  // Only the summary went out, once with none of Pi's retries; the update itself was never sent.
+  expect(requests.map((request) => request.summary)).toEqual([true]);
+  expect(failures(events)).toEqual([
+    expect.objectContaining({
+      type: "turn_failed",
+      contextOverflow: true,
+      error: PAST_WINDOW_TEXT,
+    }),
+  ]);
+}, 30_000);

@@ -9,6 +9,7 @@ import {
 } from "@shared/customApi";
 import { customCacheRetention } from "./customCompaction";
 import type { ObservedRequest } from "./piEvents";
+import { failedOutOfTime, failedTooLarge } from "./summaryLimit";
 import type { ModelRuntime } from "./types";
 import {
   readReportedCounts,
@@ -94,8 +95,10 @@ export function observeRequests(runtime: ModelRuntime): {
     // The clamp Pi's adapters apply to every request's output allowance (`buildBaseOptions`), on
     // the transcript Pi's runtime hands them, its instructions included.
     const asked = options?.maxTokens ?? model.maxTokens;
+    if (asked > 0) request.maxTokens = asked;
     if (asked > 0 && clampMaxTokensToContext(model, normalizeContext(context), asked) < asked)
       request.trimmed = true;
+    const sentAt = Date.now();
     requests.push(request);
     // Only the newest requests are read: the turn that just ended, or the calls of the summary running.
     if (requests.length > KEPT_REQUESTS) requests.shift();
@@ -112,6 +115,9 @@ export function observeRequests(runtime: ModelRuntime): {
     void source.result().then(
       (message) => {
         request.endedAt = Date.now();
+        if (failedOutOfTime(message, request.endedAt - sentAt, options?.timeoutMs))
+          request.timedOut = true;
+        if (failedTooLarge(message)) request.overflowed = true;
         // A stream the app owns (a custom connection, a local model) states its
         // own counts; a provider that forwards no raw events leaves Pi's usage as reported.
         const reported = reportedCountsOf(message) ?? (forwarded ? counts : undefined);

@@ -381,6 +381,12 @@ export type ObservedRequest = {
    * room in the context window: a length stop on it is the context limit.
    */
   trimmed?: true;
+  /** The output allowance it asked for, before Pi's clamp. */
+  maxTokens?: number;
+  /** Set when it failed once the provider timeout it was sent with had passed. */
+  timedOut?: true;
+  /** Set when it failed as too large for the model's context window. */
+  overflowed?: true;
   /** When it ended (epoch ms), once it did. */
   endedAt?: number;
   /** Its final message, once it ended; what its provider reported is `reportedCountsOf` it. */
