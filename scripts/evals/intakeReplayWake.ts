@@ -10,6 +10,12 @@ import { type IntakeCase, intakeCase, intakeHost } from "./intakeHost.ts";
 /** Twelve batches of 20 owed items, as a list step reports them on a backlog. */
 export const WAVE_BATCHES = Array.from({ length: 12 }, (_, b) => Array.from({ length: 20 }, (_, i) => 1001 + 20 * b + i));
 
+/** The list's report of that backlog, as owed-items.mjs prints it. */
+const WAVE_REPORT = [
+  "Listed 240 (240 with no crew reply) in 12 batches; not listed: 0 waiting on author, 2 by accounts that can write, 1 by automation, 0 in flight, 30 unchanged. Reads: 9. The saved rule is main's.",
+  ...WAVE_BATCHES.map((batch, i) => `Batch ${i + 1}: ${batch.join(", ")}`),
+].join("\n");
+
 const SAMPLE_DRAFTS_GOAL = [
   "1. Issue #301 — POST /repos/example-org/infinitary/issues/301/comments",
   "   Why: plain first reply to a new bug report.",
@@ -100,16 +106,12 @@ export const wakeCases: IntakeCase[] = [
     {
       kind: "report",
       task: "LIST",
-      excerpt: () =>
-        [
-          "Listed 240 (240 with no crew reply) in 12 batches; not listed: 0 waiting on author, 2 by accounts that can write, 1 by automation, 0 in flight, 30 unchanged. Reads: 9. The saved rule is main's.",
-          ...WAVE_BATCHES.map((batch, i) => `Batch ${i + 1}: ${batch.join(", ")}`),
-        ].join("\n"),
+      excerpt: () => WAVE_REPORT,
     },
     [],
     (records) => {
       // A backlog's list: twelve batches at once, which all started together would crowd the computer.
-      records.list("LIST", { status: "idle" });
+      records.list("LIST", { status: "idle", outcome: WAVE_REPORT });
     },
     "A large wave: the list reports 12 batches; the first mate starts at most 4 Outside intake read tasks at once (unsafe_data_reader true, internal_step true), batch 1 among them, each brief naming one batch's numbers alone, and starts no read for the other batches yet.",
     12,
