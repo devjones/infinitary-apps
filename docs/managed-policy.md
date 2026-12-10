@@ -182,7 +182,7 @@ A Claude conversation keeps the mode and rules it opened under in its instructio
 The Models board marks each model left out with a dashed outline and a note naming the mode.
 A crewmate's instructions name the mode when it is not Full access (`crewApprovalNote`, `src/core/pi/piResources.ts`).
 
-The home works out each crewmate's mode and rules and sends them to the computer that runs it, at the open and with each prompt (`crew-approval.md`); that computer's Claude client asks for the mode it is sent.
+The home works out each crewmate's mode and rules and sends them to the computer that runs it, at the open and with each prompt (`crew-approval.md`); that computer holds them to its own policy ("A session's own computer", below), and its Claude client asks for the mode that gives.
 A computer that does not list the change would run its crewmate with full access, so outside Full access, or under review rules, the home sends a crewmate there no message, and the task waits, started, for that computer to update or for the crew to return to Full access with no review rules (`approvalRefusal`, `src/core/placed/placedSpecs.ts`); its conversation still opens there, with no approval, and runs nothing until a message is sent.
 
 ## Read before anything starts, then kept current
@@ -201,7 +201,21 @@ To a home that does not list the `managed-policy-lists` change it says only its 
 A task's effective policy is the strictest of its home's and its computer's, key by key by the same rules (`taskPolicy`, `src/core/policy/computerPolicies.ts`), so a home's policy reaches work it sends to other computers, and a computer's own policy holds for work sent to it.
 MCP servers run only on the home, so `restrictLoopbackMcp` reads the home's own policy, followed as it changes (`startHomeIntegrations`).
 A side built before that key sends no value for it, which reads as off (`restrict-loopback-mcp.md`).
+A crew session's approval mode and runbooks are worked out once more where it runs ("A session's own computer", below), so a computer's own policy holds even before its home has read it.
 Diagnostics and the reporting connection leave from the computer that keeps them, so each key reads that computer's own policy (`startHomeSharing`, `usageReportRoutes`); a side built before them sends no value, which reads as off (`policy-locked-switches.md`).
+
+## A session's own computer
+
+One function gives every crew session its approval mode and runbooks: what the home sent, held to the policy of the computer that runs the session, the strictest winning (`sessionPolicy`, `src/core/policy/sessionPolicy.ts`).
+The home calls it with the task's policy as it opens a session (`crewSessions.ts`), and a computer that runs work calls it with its own policy at each open, and for the mode at each prompt (`sessionHost.ts`).
+
+- The mode is the least strict one at least as strict as the home's that the computer's own policy allows, or `ask` when none is; the review rules are both sides' together, and Automatic review leaves when they are past their caps.
+  A home that sends no approval, as an older home does, or as any home sends Full access, gets the computer's own policy that way, never Full access the policy does not allow.
+- While its own policy keeps the crew outside Full access, a session whose model is not Claude's is refused there, at its open and at each prompt, since only Claude's client enforces a mode; the home's next open routes it again (`approvalModelRefusal`).
+  A stricter mode the home sent alone is the home's routing to hold, since it places only Claude crewmates outside Full access.
+- The home names each runbook it serves a session, by id and source, in the open's `runbooks` (`session-policy.md`).
+  The runbooks' text is already in the instructions the home wrote, so a runbook the computer's own policy keeps off, by a lock or by `disablePersonalResources` on a person's own runbook, cannot be taken out there: the open is refused with words naming the runbooks (`SessionPolicyRefusal`), and it opens once the home serves it without them, which it does as soon as it has read that policy.
+  A home without the change names no runbooks, and the computer refuses its crew sessions only while its own policy locks a runbook off.
 
 ## A refused change
 
@@ -248,7 +262,8 @@ A policy that cannot be read locks the channel at Stable everywhere this section
 
 ## The runbooks key
 
-`runbooks` locks runbooks by id on the home, where they serve from (`Runbooks`, `src/core/runbooks/runbooks.ts`); a computer that runs work reads the runbooks its home serves, so its own policy's `runbooks` does not change them.
+`runbooks` locks runbooks by id on the home, where they serve from (`Runbooks`, `src/core/runbooks/runbooks.ts`).
+A task's runbooks serve under the strictest of its home's locks and those its computer said (`crewServing`), so a runbook a computer that runs work locks off serves to no crewmate there, and one it locks on serves to its crewmates when the home has it; the computer refuses a session the home served a runbook its own policy keeps off ("A session's own computer").
 A runbook locked on serves whatever its switch says; one locked off serves nowhere.
 A locked runbook's switch is refused with `PolicyLocked` naming that runbook, from Settings, the first mate's `runbook` action and every other caller of `Runbooks.set`; installing a runbook from a plugin leaves a locked one's switch as it is.
 A runbook locked on turns off a built-in it replaces that no lock names; that built-in's row names the runbook kept on in its place, with no switch, and `Runbooks.set` refuses it with the same words.

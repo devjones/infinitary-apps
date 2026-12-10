@@ -16,7 +16,7 @@ import {
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
-import { PolicyLocked, type PolicyLocks } from "@shared/managedPolicy";
+import { type EffectivePolicy, PolicyLocked, type PolicyLocks } from "@shared/managedPolicy";
 import { runbookName } from "@shared/runbookWords";
 import {
   crewSectionsOf,
@@ -31,6 +31,7 @@ import {
   runbookMatches,
   runbookPanelId,
   runbookPanelSlice,
+  type ServedRunbook,
 } from "../../shared/runbooks";
 import { renderAppToolMentions } from "../axi/appToolWords";
 import { skillFolders } from "../session/projectResources";
@@ -50,6 +51,14 @@ export const RUNBOOK_GUIDES_LEAD =
 /** How the guide index opens a runbook's line: the name its read takes, then its name for people. */
 export function runbookIndexEntry(manifest: Pick<RunbookManifest, "id" | "name">): string {
   return `- ${manifest.id} (${manifest.name}): `;
+}
+
+/** How a crew session's runbooks serve beyond the home's own switches and policy. */
+export type CrewServing = { personal?: boolean; locks?: PolicyLocks };
+
+/** How a task's runbooks serve under its policy, the strictest of its home's and its computer's. */
+export function crewServing(policy: EffectivePolicy): CrewServing {
+  return { personal: !policy.disablePersonalResources, locks: policy.runbooks };
 }
 
 type Entry = {
@@ -548,8 +557,11 @@ export class Runbooks {
    * serve, since otherwise the built-in serves in its place. `list`, `set`
    * and serving all read this one map, so a row never contradicts what serves.
    */
-  private replacedByLock(entries: Entry[], personal = this.personalAllowed()): Map<string, Entry> {
-    const locks = this.locks();
+  private replacedByLock(
+    entries: Entry[],
+    personal = this.personalAllowed(),
+    locks = this.locks(),
+  ): Map<string, Entry> {
     const kept = new Map<string, Entry>();
     for (const entry of entries) {
       const replaced = entry.manifest.replaces;
@@ -569,11 +581,11 @@ export class Runbooks {
    * turned-on copy replaced serves in its place, so the crew keeps that
    * guidance, unless a runbook the policy locks on replaces it too.
    */
-  private servedStates(entries: Entry[], personal = true): Record<string, boolean> {
-    const locks = this.locks();
-    const allowed = personal && this.personalAllowed();
+  private servedStates(entries: Entry[], serving: CrewServing = {}): Record<string, boolean> {
+    const locks = this.servingLocks(serving);
+    const allowed = serving.personal !== false && this.personalAllowed();
     const states = { ...this.settings.getRunbookStates(), ...locks };
-    const kept = this.replacedByLock(entries, allowed);
+    const kept = this.replacedByLock(entries, allowed, locks);
     for (const replaced of kept.keys()) states[replaced] = false;
     if (allowed) return states;
     const served = { ...states };
@@ -591,14 +603,25 @@ export class Runbooks {
       if (source === "personal") served[manifest.id] = false;
     return served;
   }
+  /**
+   * The home's own locks with the task's computer's, the strictest of each:
+   * a runbook either keeps off stays off (`strictestPolicy`'s rule for locks).
+   */
+  private servingLocks({ locks }: CrewServing): PolicyLocks {
+    const own = this.locks();
+    if (!locks) return own;
+    const merged: PolicyLocks = { ...own };
+    for (const [id, on] of Object.entries(locks)) merged[id] = (merged[id] ?? true) && on;
+    return merged;
+  }
   /** The runbooks that are on, from one scan and one read of the switches. */
-  private enabled(kept = false, personal = true): Entry[] {
+  private enabled(kept = false, serving: CrewServing = {}): Entry[] {
     const entries = kept ? this.keptEntries : this.entries;
-    const states = this.servedStates(entries, personal);
+    const states = this.servedStates(entries, serving);
     return entries.filter(({ manifest }) => states[manifest.id] ?? !manifest.startsOff);
   }
-  private active(project?: string, kept = false, personal = true): Entry[] {
-    return this.enabled(kept, personal).filter(
+  private active(project?: string, kept = false, serving: CrewServing = {}): Entry[] {
+    return this.enabled(kept, serving).filter(
       ({ manifest }) =>
         !manifest.projects || (project !== undefined && manifest.projects.includes(project)),
     );
@@ -651,17 +674,34 @@ export class Runbooks {
     return this.active().filter((entry) => entry.manifest.firstmate);
   }
   /** The crew sections the facts select, in runbook then manifest order. */
-  crewSections(facts: RunbookFacts, personal = true): string[] {
-    return this.active(facts.project, false, personal).flatMap((entry) =>
-      crewSectionsOf(entry.manifest)
-        .filter((section) => runbookMatches(section.when, facts))
-        .map((section) => renderAppToolMentions(this.read(entry, section.file))),
+  crewSections(facts: RunbookFacts, serving: CrewServing = {}): string[] {
+    return this.sectionTexts(this.crewEntries(facts, serving));
+  }
+  private sectionTexts(chosen: ReturnType<Runbooks["crewEntries"]>): string[] {
+    return chosen.flatMap(({ entry, sections }) =>
+      sections.map((section) => renderAppToolMentions(this.read(entry, section.file))),
     );
+  }
+  /** Each on runbook for the facts with the crew sections they select, in runbook then manifest order. */
+  private crewEntries(
+    facts: RunbookFacts,
+    serving: CrewServing,
+  ): { entry: Entry; sections: ReturnType<typeof crewSectionsOf> }[] {
+    return this.active(facts.project, false, serving).map((entry) => ({
+      entry,
+      sections: crewSectionsOf(entry.manifest).filter((section) =>
+        runbookMatches(section.when, facts),
+      ),
+    }));
   }
   crew(
     facts: RunbookFacts,
-    /** `personal` false: the task's computer's policy turns the person's own runbooks off there. */
-    { personal = true }: { personal?: boolean } = {},
+    /**
+     * `personal` false: the task's computer's policy turns the person's own
+     * runbooks off there. `locks`: the task's policy's runbook locks, which
+     * hold beside the home's own.
+     */
+    serving: CrewServing = {},
   ): {
     text: string;
     skills: RunbookSkillFiles[];
@@ -670,32 +710,34 @@ export class Runbooks {
     wakes: string[];
     /** The card sections the selected crew sections ask for, each as the ids any one of which answers it. */
     sectionAsks: string[][];
+    /** Each runbook whose text or skills serve, for the computer that runs the session (`sessionPolicy`). */
+    served: ServedRunbook[];
   } {
-    const active = this.active(facts.project, false, personal);
-    const asks = active.flatMap((entry) =>
-      crewSectionsOf(entry.manifest).flatMap((section) =>
-        runbookMatches(section.when, facts)
-          ? (section.asks ?? []).map((ask) => (typeof ask === "string" ? [ask] : ask))
-          : [],
+    const chosen = this.crewEntries(facts, serving);
+    const asks = chosen.flatMap(({ sections }) =>
+      sections.flatMap((section) =>
+        (section.asks ?? []).map((ask) => (typeof ask === "string" ? [ask] : ask)),
       ),
     );
     const sectionAsks = [...new Map(asks.map((ask) => [ask.join("\n"), ask])).values()];
-    const wakes = active.flatMap((entry) =>
-      crewSectionsOf(entry.manifest).some((section) => runbookMatches(section.when, facts))
-        ? (entry.manifest.wakes ?? [])
-        : [],
+    const wakes = chosen.flatMap(({ entry, sections }) =>
+      sections.length > 0 ? (entry.manifest.wakes ?? []) : [],
     );
-    const text = this.crewSections(facts, personal).join("\n\n");
-    const roots = active.flatMap((entry) =>
+    const text = this.sectionTexts(chosen).join("\n\n");
+    const roots = chosen.flatMap(({ entry }) =>
       entry.manifest.skills ? [this.path(entry, entry.manifest.skills)] : [],
     );
     const skills = skillFolders(roots).map(({ name, dir }) => ({ name, files: textFiles(dir) }));
+    const served = chosen
+      .filter(({ entry, sections }) => sections.length > 0 || entry.manifest.skills)
+      .map(({ entry }) => ({ id: entry.manifest.id, source: entry.source }));
     return {
       text,
       skills,
       sha: createHash("sha256").update(JSON.stringify({ text, skills })).digest("hex"),
       wakes: [...new Set(wakes)],
       sectionAsks,
+      served,
     };
   }
   /**

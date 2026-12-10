@@ -26,7 +26,7 @@ import {
   projectSettingChangeSchema,
 } from "./projectFiles";
 import { reasoningSchema } from "./reasoning";
-import { runbookSkillFilesSchema } from "./runbooks";
+import { runbookSkillFilesSchema, servedRunbookSchema } from "./runbooks";
 import { sourceIdentitySchema } from "./selfSource";
 import { inputReadEventSchema, SESSION_IMAGES_MAX } from "./sessionOrders";
 import { placedCompactionSchema } from "./summaryPoint";
@@ -270,6 +270,12 @@ export const placedSpecSchema = z.object({
   noClaudePluginSkills: z.literal(true).optional(),
   noRepositorySkills: z.literal(true).optional(),
   runbookSkills: z.array(runbookSkillFilesSchema).optional(),
+  /**
+   * The runbooks the home served, by id and source, so the computer holds
+   * them to its own policy (`session-policy.md`); an older computer drops
+   * the field, and an older home sends none.
+   */
+  runbooks: z.array(servedRunbookSchema).max(256).optional(),
   tools: z.array(z.string().min(1).max(64)).max(64),
   /**
    * The task's key, which that computer's own audit events and errors carry
