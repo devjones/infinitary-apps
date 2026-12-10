@@ -145,6 +145,16 @@ test("connects two Antigravity accounts, runs the active one out, clicks the swi
       if (!first) throw new Error("First Antigravity account missing.");
       personalId = first.id;
 
+      // The OpenRouter key is already an account, so a new one asks where it is used first.
+      const useOn = list.locator("[data-use-on]");
+      const saveUseOn = useOn.getByRole("button", {
+        name: m.settingsSubscriptionsUseOnSave(),
+        exact: true,
+      });
+      await focusOn(saveUseOn);
+      await pressKey(saveUseOn, "Enter");
+      await expect(useOn).toHaveCount(0);
+
       const row = list.locator(`[data-account-row="${personalId}"]`);
       const name = row.getByRole("textbox");
       await expect(name).toBeFocused({ timeout: 15_000 });
