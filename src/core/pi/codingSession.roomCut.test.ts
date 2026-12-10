@@ -1,0 +1,211 @@
+/**
+ * Issue #984: a first mate conversation on a ChatGPT model filled to about
+ * 1,700 tokens short of its 500,000-token window, and from then on every
+ * reply and every summary came back cut off, with no recovery and no error.
+ * Pi's output clamp left each request about 16 tokens of room, the service
+ * stopped there for length, and the app kept the cut words as the answer.
+ * The approved fix (docs/firstmate-runaway-hardening.md, "Conversation
+ * length"): a reply that stops for length on a request Pi's clamp trimmed
+ * for room is the context limit, held while Pi summarizes and retries once,
+ * dropped if that works, and otherwise a failed turn marked as the context
+ * limit that carries none of the cut words; a crewmate's summary trimmed for
+ * room that stopped for length is the context limit too. A length stop with
+ * full room keeps its answer. Real Pi sessions, as the first mate's seat and
+ * a crewmate open them, on a loopback stand-in for the Codex service.
+ */
+import { join } from "node:path";
+import { afterEach, expect, it } from "vitest";
+import {
+  type CodexAnswer,
+  type CodexRequest,
+  type CodexStandIn,
+  codexStandInRuntime,
+  startCodexStandIn,
+} from "../../../tests/helpers/codexDialect";
+import { codingSpec } from "../../../tests/helpers/codingSession";
+import { firstmateTools } from "../../../tests/helpers/firstmateTools";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { seatSpec } from "../../../tests/helpers/seatSession";
+import { FIRSTMATE_MAX_OUTPUT_TOKENS } from "../orchestrator/seat";
+import { summaryCompaction } from "../session/compaction";
+import type { ModelSession, SessionEvent } from "../session/session";
+import { customCatalog } from "./customApiModels";
+import { catalogRefreshesSettled } from "./modelRuntime";
+import { createPiSessionFactory, PAST_WINDOW_TEXT, ROOM_CUT_TEXT } from "./session";
+
+const PROVIDER = "fm-codex-standin";
+/** The reporter's model family: a 500,000-token window. */
+const MODEL = "gpt-6.1-sol";
+const CATALOG = customCatalog().find(
+  (model) => model.provider === "openai-codex" && model.id === MODEL,
+);
+/** The words the service wrote before it stopped for length. */
+const CUT_WORDS = "The crew reports three tasks waiting and one";
+const SUMMARY =
+  "## Goal\nKeep the crew moving.\n## Progress\n- [x] The crew read the status updates.";
+
+let service: CodexStandIn | undefined;
+let opened: ModelSession | undefined;
+afterEach(async () => {
+  opened?.dispose();
+  await opened?.closed();
+  await catalogRefreshesSettled();
+  await service?.close();
+  opened = undefined;
+  service = undefined;
+});
+
+/** The service answering what it was sent: a reply allowed 16 tokens or fewer stops there for length. */
+function honest(request: CodexRequest): CodexAnswer {
+  if (request.maxOutputTokens !== undefined && request.maxOutputTokens <= 16)
+    return { text: CUT_WORDS, stop: "length", output: 16 };
+  return { text: request.summary ? SUMMARY : "Aye.", stop: "complete" };
+}
+
+async function open(
+  answer: (request: CodexRequest) => CodexAnswer,
+  who: "seat" | "crewmate",
+): Promise<{ session: ModelSession; events: SessionEvent[] }> {
+  service = await startCodexStandIn(answer);
+  const root = scratchDir("infinitary-pi-room-cut-");
+  const runtime = await codexStandInRuntime(service.url, join(root, "store"), PROVIDER, MODEL);
+  const model = { provider: PROVIDER, id: MODEL };
+  // The reporter's Settings choice: summarize at 500,000.
+  const compaction = () => summaryCompaction(500_000);
+  const session = await createPiSessionFactory({ agentDir: join(root, "pi") }).open(
+    who === "seat"
+      ? seatSpec({
+          cwd: join(root, "home"),
+          sessionsDir: join(root, "sessions"),
+          binding: { backend: "pi", runtime },
+          model,
+          tools: await firstmateTools(),
+          compaction,
+          requestTimeoutMs: 0,
+          turnTimeoutMs: 0,
+        })
+      : {
+          ...codingSpec({
+            binding: { backend: "pi", runtime },
+            cwd: root,
+            model,
+            recordDir: join(root, "sessions"),
+          }),
+          compaction,
+        },
+  );
+  opened = session;
+  const events: SessionEvent[] = [];
+  session.subscribe((event) => events.push(event));
+  return { session, events };
+}
+
+const ROW =
+  "The crew verified the saved draft, re-ran the checks on the batch, and kept the task records current.\n";
+/** About `tokens` of status rows, in the stand-in's count. */
+const rows = (tokens: number) => ROW.repeat(Math.ceil((tokens * 4) / ROW.length));
+
+/** Grow the conversation in operational updates until its last request was about `target` tokens. */
+async function grow(session: ModelSession, target: number): Promise<void> {
+  for (let turn = 0; (service?.requests.at(-1)?.inputTokens ?? 0) < target - 88_000; turn++)
+    await session.prompt(`[fm-op] context (not the user)\n${rows(88_000)}\nturn ${turn}`);
+  const fill = target - (service?.requests.at(-1)?.inputTokens ?? 0) - 30;
+  if (fill > 1_000) await session.prompt(`[fm-op] context (not the user)\n${rows(fill)}\nfill`);
+}
+
+/** The reporter's operational update: 65,103 characters of crew status. */
+const STATUS =
+  "[fm-op] crew status: task waiting on review, branch pushed, checks green, card up.\n";
+const UPDATE = STATUS.repeat(Math.ceil(65_103 / STATUS.length)).slice(0, 65_103);
+
+/** What one prompt delivered and sent. */
+async function promptOnce(
+  opened: { session: ModelSession; events: SessionEvent[] },
+  text: string,
+): Promise<{ events: SessionEvent[]; requests: CodexRequest[] }> {
+  const fromEvent = opened.events.length;
+  const fromRequest = service?.requests.length ?? 0;
+  await opened.session.prompt(text);
+  return {
+    events: opened.events.slice(fromEvent),
+    requests: (service?.requests ?? []).slice(fromRequest),
+  };
+}
+
+const failures = (events: readonly SessionEvent[]) =>
+  events.filter((event) => event.type === "turn_failed");
+const closings = (events: readonly SessionEvent[]) =>
+  events.flatMap((event) => (event.type === "turn_closed" && event.text ? [event.text] : []));
+
+it("ends a nearly full seat's turn as the context limit when its reply is cut for lack of room", async () => {
+  const seat = await open(honest, "seat");
+  // Just under Pi's summary trigger, as the reporter's conversation stood.
+  await grow(seat.session, 479_700);
+  const { events, requests } = await promptOnce(seat, UPDATE);
+  // Pi's clamp left the reply 16 tokens, and its own summary too, which the service cut.
+  expect(requests.map((request) => [request.summary, request.maxOutputTokens])).toEqual([
+    [false, 16],
+    [true, 16],
+  ]);
+  expect(failures(events)).toEqual([
+    expect.objectContaining({ type: "turn_failed", contextOverflow: true, error: ROOM_CUT_TEXT }),
+  ]);
+  expect(closings(events)).toEqual([]);
+});
+
+it("drops a crewmate's reply cut for lack of room when Pi's summary makes room and its retry answers", async () => {
+  const REPORT = "Write the full deploy report.";
+  const FULL = "The full deploy report: every check passed.";
+  // A long answer: it fills any allowance smaller than the model's whole output.
+  const crewmate = await open((request) => {
+    if (request.summary) return { text: SUMMARY, stop: "complete" };
+    const asked = request.maxOutputTokens ?? 0;
+    if (request.raw.includes(REPORT) && asked < (CATALOG?.maxTokens ?? 0))
+      return { text: CUT_WORDS, stop: "length", output: asked };
+    return { text: request.raw.includes(REPORT) ? FULL : "Aye.", stop: "complete" };
+  }, "crewmate");
+  // Large enough that Pi's clamp trims the reply, small enough that a summary still has room.
+  await grow(crewmate.session, 340_000);
+  const { events, requests } = await promptOnce(crewmate, REPORT);
+  const trimmed = requests[0]?.maxOutputTokens ?? 0;
+  expect(trimmed).toBeLessThan(CATALOG?.maxTokens ?? 0);
+  expect(requests.map((request) => [request.summary, request.maxOutputTokens])).toEqual([
+    [false, trimmed],
+    [true, expect.any(Number)],
+    [false, CATALOG?.maxTokens],
+  ]);
+  expect(failures(events)).toEqual([]);
+  expect(events).toContainEqual({ type: "context_compacted", turn: "goes-on" });
+  expect(closings(events)).toEqual([FULL]);
+});
+
+it("ends a crewmate's turn as the context limit when its summary is cut for lack of room", async () => {
+  const crewmate = await open(honest, "crewmate");
+  await grow(crewmate.session, 479_700);
+  const { events, requests } = await promptOnce(crewmate, UPDATE);
+  // The summary before sending was cut; the update itself was never sent.
+  expect(requests.map((request) => [request.summary, request.maxOutputTokens])).toEqual([
+    [true, 16],
+  ]);
+  expect(failures(events)).toEqual([
+    expect.objectContaining({
+      type: "turn_failed",
+      contextOverflow: true,
+      error: PAST_WINDOW_TEXT,
+    }),
+  ]);
+});
+
+it("keeps the answer of a seat's reply that stopped for length with its whole allowance", async () => {
+  const seat = await open(
+    (request) =>
+      request.summary
+        ? { text: SUMMARY, stop: "complete" }
+        : { text: CUT_WORDS, stop: "length", output: request.maxOutputTokens ?? 0 },
+    "seat",
+  );
+  const { events, requests } = await promptOnce(seat, "Write the full deploy report.");
+  expect(requests.map((request) => request.maxOutputTokens)).toEqual([FIRSTMATE_MAX_OUTPUT_TOKENS]);
+  expect(failures(events)).toEqual([]);
+  expect(closings(events)).toEqual([CUT_WORDS]);
+});

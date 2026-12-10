@@ -1,5 +1,7 @@
 import type { CacheRetention, Model } from "@earendil-works/pi-ai";
+import { clampMaxTokensToContext } from "@earendil-works/pi-ai/api/simple-options";
 import { getProviderEnvValue } from "@earendil-works/pi-ai/utils/provider-env";
+import { normalizeContext } from "@earendil-works/pi-ai/utils/transcript";
 import {
   customDefaultCacheRetention,
   customProtocolSchema,
@@ -89,6 +91,11 @@ export function observeRequests(runtime: ModelRuntime): {
       // of a turn's options) never names it.
       ...(options?.cacheRetention === "none" ? { summary: true } : {}),
     };
+    // The clamp Pi's adapters apply to every request's output allowance (`buildBaseOptions`), on
+    // the transcript Pi's runtime hands them, its instructions included.
+    const asked = options?.maxTokens ?? model.maxTokens;
+    if (asked > 0 && clampMaxTokensToContext(model, normalizeContext(context), asked) < asked)
+      request.trimmed = true;
     requests.push(request);
     // Only the newest requests are read: the turn that just ended, or the calls of the summary running.
     if (requests.length > KEPT_REQUESTS) requests.shift();

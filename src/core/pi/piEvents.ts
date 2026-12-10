@@ -376,6 +376,11 @@ export type ObservedRequest = {
   lifetimeMs: number | "off" | undefined;
   /** Set on a call a summary made, as opposed to a turn or a cache warm. */
   summary?: true;
+  /**
+   * Set when Pi's output clamp sent it less output than it asked, for lack of
+   * room in the context window: a length stop on it is the context limit.
+   */
+  trimmed?: true;
   /** When it ended (epoch ms), once it did. */
   endedAt?: number;
   /** Its final message, once it ended; what its provider reported is `reportedCountsOf` it. */
