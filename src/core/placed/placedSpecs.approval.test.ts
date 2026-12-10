@@ -1,6 +1,6 @@
 import type { CrewApproval } from "@shared/approvalMode";
 import { describe, expect, it } from "vitest";
-import { ACTION_GATE, approvalRefusal } from "./placedSpecs";
+import { ACTION_GATE, approvalRefusal, CREW_APPROVAL } from "./placedSpecs";
 
 /**
  * Review INF-11094's R3 on the approval-modes-policy part of INF-10461's
@@ -27,6 +27,19 @@ describe("a computer that cannot take the crew's approval", () => {
     expect(refusal?.stillRequired?.()).toBe(true);
     now = { mode: "full" };
     expect(refusal?.stillRequired?.()).toBe(false);
+  });
+
+  // Its task's wait ends once the computer lists the change the refusal
+  // names, so a named change it already lists would retry the turn at once.
+  it("names a change the computer lacks", () => {
+    const refusedListing = (listed: string) =>
+      approvalRefusal(
+        { approval: () => ({ mode: "ask" }) },
+        "work-mac",
+        (change) => change === listed,
+      )?.change;
+    expect(refusedListing(ACTION_GATE)).toBe(CREW_APPROVAL);
+    expect(refusedListing(CREW_APPROVAL)).toBe(ACTION_GATE);
   });
 
   it("is not refused at Full access with no rules, or once it lists the change", () => {

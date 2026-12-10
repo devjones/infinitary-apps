@@ -29,7 +29,6 @@ import type { PlacedCopies } from "./placedCopies";
 import { PlacedSession } from "./placedSession";
 import type { PlacedSessionsOptions } from "./placedSessions";
 import {
-  ACTION_GATE,
   approvalNow,
   approvalRefusal,
   askedSpec,
@@ -201,12 +200,8 @@ export class PlacedOpens {
                   JOINED_CREW_PROMPT,
                 );
             }
-            const behind = approvalRefusal(
-              spec,
-              deviceId,
-              () =>
-                this.reach.listsChange(deviceId, CREW_APPROVAL) &&
-                this.reach.listsChange(deviceId, ACTION_GATE),
+            const behind = approvalRefusal(spec, deviceId, (change) =>
+              this.reach.listsChange(deviceId, change),
             );
             if (behind) throw behind;
             turnOrigin = await this.reach.copies.followProject(deviceId, task, turnOrigin);
