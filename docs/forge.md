@@ -255,7 +255,8 @@ The app's OAuth App lives on github.com alone and does not exist there, so such 
   The row reads "github.example.com" over "GitHub Enterprise · as mona · 2 actions".
 - **How GitLab fits**: a self-hosted GitLab is one more `ForgeServer` (kind `gitlab`, git user `oauth2`, its own `whoAmI`), one more binding for `gitlab`, and its kind in `forgeAuthRequired`'s list; the known hosts, the stamping, the key form, the store's `kind`/`gitUser`, the helper and the host-keyed waits are already its.
 - **On a computer that runs work**: the same key form signs that computer in to a GitHub Enterprise server with a key of its own ("A computer's own sign-in" below).
-- **Not yet**: a host whose certificate comes from a company's own authority is not trusted by the app's requests; a workflow artifact a server keeps on storage other than its own host or GitHub's is refused as an unsafe download; and only the captain's own words sign the first mate out of github.com, not another host.
+- **Certificates**: the app's sign-in and API requests reach a host whose certificate comes from a company's own authority when this computer trusts that authority (`docs/architecture.md`, "Desktop platform facts").
+- **Not yet**: a workflow artifact a server keeps on storage other than its own host or GitHub's is refused as an unsafe download; and only the captain's own words sign the first mate out of github.com, not another host.
 
 ### An SSH host alias
 
@@ -353,7 +354,7 @@ A crewmate's job logs, artifacts archives and API calls on a GitLab project are 
 
 A computer that runs work signs in to GitLab with either method, its own sign-in kept there ("A computer's own sign-in" below).
 
-**Not yet:** a server with a private certificate authority is not trusted by the app's API requests.
+The app's sign-in and API requests reach a server on a private certificate authority when this computer trusts that authority (`docs/architecture.md`, "Desktop platform facts").
 No shared application is registered on gitlab.com; guided per-host registration works without a secret, and a personal access key remains available.
 
 ## Bitbucket sign-in and projects

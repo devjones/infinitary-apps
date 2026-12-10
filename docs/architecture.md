@@ -1127,6 +1127,9 @@ A unit that needs one takes it from its composer rather than reading the host it
   The data folder remembers the setting in `start-at-login.json` for an app that later moves the folder in (`docs/saved-data-compatibility.md`, "The one-time move").
 - Background work for another computer: a LaunchAgent on a Mac, a systemd user service on Linux, behind one seam (`src/core/helper/background.ts`, chosen in `src/main/workContext.ts`; `docs/helper.md`, "In the background"); on Linux the work mode draws on a display of its own (`src/main/ownDisplay.ts`, "No screen needed").
   The command `<app> run` starts through a Task Scheduler task on Windows instead (`docs/run.md`, "On Windows").
+- Certificates: every TLS connection of the app's own process that names no certificate list of its own trusts this computer's list as Node read it at start, Node's bundled list included (`trustComputerRootsInBackground`, `src/core/trustedRoots.ts`), on every desktop.
+  The app, its windowless run and the work mode read the system list on a thread of their own, since a Mac checks each keychain certificate in turn, and each awaits it before its first request; the commands that answer and end read nothing.
+  The platform fetch behind the ChatGPT sign-in, the allowance readers and every project host's requests reaches a company proxy or server this computer trusts; a custom API keeps its own list (`docs/custom-api.md`), and a root the computer trusts only after the app started counts once it starts again.
 - Settings: Show in dock only with a Dock, and Window wash only over a translucent window.
 - Dictation: right ⌥ by default on a Mac, right Ctrl elsewhere, where right Alt types accented letters.
 

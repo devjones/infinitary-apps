@@ -25,6 +25,7 @@ import {
 } from "@core/storage/savedDataCompatibility";
 import { keepRecordBeforeSourceRun } from "@core/storage/sourceRunCopy";
 import { viewTailscale } from "@core/tailscale/privateNetwork";
+import { computerTrustSettled, trustComputerRootsInBackground } from "@core/trustedRoots";
 import { DEV_STARTER_SETTING, markStarted } from "@core/update/devStarter";
 import { createInstalledUpdateChecker } from "@core/update/updateChecker";
 import { crewWorkHeldThere } from "@core/update/updateHold";
@@ -586,6 +587,13 @@ export async function startApp(
       ...(windowless ? { endRun: () => life.endForGood(RUN_WORDS.reset()) } : {}),
     });
     if (resets.couldNotStart(hideWindow, confirmationWindow)) return;
+    // This computer's certificate list is read on a thread of its own from here, while the
+    // window and saved data load, and the core awaits it (`computerTrustSettled`, below). Never
+    // before this point: a launch that ends early, such as a second one handing over to the open
+    // app, would exit while the thread is still starting, which crashes Electron on Linux. For
+    // the same reason a quit from here on waits for the read to settle.
+    void trustComputerRootsInBackground();
+    deferCoreDisposal(app, () => computerTrustSettled().then(() => {}));
     // What a launch on an accepted folder recovers once it is known to open its own first mate there
     // (`recover`, below).
     const recoveries: (() => void)[] = [];
@@ -1055,6 +1063,8 @@ export async function startApp(
           // journey stops it while its first mate starts (tests/e2e/run-command.spec.ts); it marks
           // the hold reached beside that file, its stops already listened for.
           await devHold("RUN_START_HOLD");
+          // The core's first request trusts this computer's certificates (above).
+          await computerTrustSettled();
           const core = await startCore(voiceHost, {
             startedByCommand: windowless,
             // A run reads the stops asked of it once its saved data is accepted, before its first
