@@ -79,11 +79,16 @@ const lookUpThere = crewmateTool({
   },
 });
 
-/** The home's callbacks for a case's spec: the contract tool runs here when the computer asks. */
+/**
+ * The home's callbacks for a case's spec: the contract tool runs here when
+ * the computer asks, and so does the case's action gate, which the home's
+ * crew carries among a crewmate's callbacks (`crewToolHooks.ts`).
+ */
 function callbacksOf(spec: SessionSpec): CrewmateToolDelegate {
   const tool = spec.tools.find((each) => each.name === CONTRACT_TOOL);
   return {
     ...spec.callbacks,
+    ...(spec.actionGate ? { actionGate: spec.actionGate } : {}),
     ...(tool
       ? {
           onProgress: async () => {

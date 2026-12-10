@@ -30,6 +30,7 @@ describeSessionContract({
   name: "Pi, real, held on a computer that runs work",
   backend: "pi",
   roles: ["crewmate"],
+  shell: "bash",
   stopsSafely: false,
   world: async () =>
     placedContractWorld(
