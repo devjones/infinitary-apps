@@ -1495,9 +1495,9 @@ Do not repeat this call; read ${name} to check what happened first.`
 
   /**
    * Names how to tell whether the first mate's conversation is kept where
-   * deleting words from outside cannot reach it (Antigravity keeps its own
-   * history): while so, the first mate reads no kind kept for a while,
-   * called, asked or by a rule.
+   * deleting words from outside cannot reach it, as a program that keeps its
+   * own history would: while so, the first mate reads no kind kept for a
+   * while, called, asked or by a rule.
    */
   withholdFromFirstmateWhile(undeletable: () => boolean): void {
     this.firstmateUndeletable = undeletable;

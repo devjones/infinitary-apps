@@ -40,6 +40,7 @@ import { DELIVERY_COMPLETE } from "./contextDelivery";
 import { formatFlagshipError } from "./firstmateSeat";
 import { Flagship } from "./flagship";
 import { idleStallWays } from "./holds";
+import { FIRSTMATE_NO_PROVIDER_SIGN_IN_WORDS } from "./hostCards";
 import { Scheduler } from "./scheduler";
 import { digestEntry } from "./seatDigest";
 import { renderWake, type TypedWake } from "./wakes";
@@ -1313,5 +1314,22 @@ describe("a first mate saved on Antigravity", () => {
     expect(before.ledger.map((row) => row.reasons[0])).toContain("seat moved");
     expect(after.ledger.map((row) => row.reasons[0])).not.toContain("seat moved");
     expect((after.sessions[0] as FakeSession).prompts[0]).not.toContain("before, you answered on");
+  });
+
+  // The review's finding on this change: with Antigravity the only
+  // subscription, the sign-in card named Antigravity, where signing in again
+  // cannot seat the first mate; it asks for a subscription that can.
+  it("with no other subscription, asks for one that can serve the first mate, naming no sign-in to Antigravity", async () => {
+    const t = setupWithFlagship({
+      accounts: [
+        { id: "acct_agy", providerId: "google-antigravity", label: "Personal", enabled: true },
+      ],
+      availableModels: [SAVED],
+    });
+    t.settings.setFirstmateModel(SAVED);
+    await t.agent.converse("are you there?");
+    await tick();
+    const signIn = t.cards().find((card) => card.title === "A provider needs sign in");
+    expect(signIn?.body).toBe(FIRSTMATE_NO_PROVIDER_SIGN_IN_WORDS);
   });
 });

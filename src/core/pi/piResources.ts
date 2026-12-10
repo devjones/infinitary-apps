@@ -355,14 +355,6 @@ export function crewApprovalNote(mode: Exclude<ApprovalMode, "full">): string {
 }
 
 /**
- * Two passages of the core are ceilings (docs/principles.md, "Build the
- * agent's reach, never its verdicts"), kept until no model the crew is
- * served needs them: "Never combine your commits into one yourself", after
- * a crewmate's `git reset --soft` undid newer work on main (PR #913,
- * docs/delivery-rigor.md), and the picture-inspection paragraph, after
- * crewmates put pictures they had not looked at on cards (FI3-1101).
- */
-/**
  * The prompt's first line. On Antigravity the app's words reach the model
  * as the first user message beside the program's own system prompt, which
  * Google's terms keep as Google ships it, so they read as a task handed over
@@ -376,6 +368,14 @@ function crewmateOpening(backend: CrewmateBackend | undefined): string {
     : "You are a crewmate: a background worker aboard Infinitary, working for the first mate, the captain's calm desktop first officer.";
 }
 
+/**
+ * Two passages of the core are ceilings (docs/principles.md, "Build the
+ * agent's reach, never its verdicts"), kept until no model the crew is
+ * served needs them: "Never combine your commits into one yourself", after
+ * a crewmate's `git reset --soft` undid newer work on main (PR #913,
+ * docs/delivery-rigor.md), and the picture-inspection paragraph, after
+ * crewmates put pictures they had not looked at on cards (FI3-1101).
+ */
 export function buildCrewmateSystemPrompt(
   backend?: CrewmateBackend,
   evidenceDir?: string,

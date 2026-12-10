@@ -1372,8 +1372,12 @@ export class FirstmateSeat {
           this.options.settings.getFirstmateModel()?.provider,
           account ? flagship?.providerOf(account) : undefined,
         ];
+    // A provider whose catalog roles leave out the first mate, as
+    // Antigravity's do, is never named: signing in again there cannot help.
     const provider = candidates.find(
-      (id) => id !== undefined && (isCustomApiProvider(id) || catalogEntry(id) !== undefined),
+      (id) =>
+        id !== undefined &&
+        (isCustomApiProvider(id) || catalogEntry(id)?.roles.includes("firstmate") === true),
     );
     if (provider && isCustomApiProvider(provider)) {
       const label =

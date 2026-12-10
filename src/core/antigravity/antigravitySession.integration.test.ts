@@ -735,9 +735,9 @@ describe("an Antigravity crewmate", () => {
   });
 
   it("keeps a steer for the next turn, never sending it into the running one", async () => {
-    // A steer into a running turn was checked on the first mate's seat alone.
+    // The program was never shown to take a steer into a running turn.
     const run = setUp({
-      turns: [[{ say: "Working, " }, { wait: "steer" }, { say: "done." }, { usage: {} }]],
+      turns: [[{ say: "Working, " }, { wait: "cancel" }]],
     });
     const session = await run.start();
     expect(session.controlProfile.steer).toBe("followup-queue");
