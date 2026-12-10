@@ -3435,7 +3435,6 @@
     <string name="phoneChecksPassed">пройдено</string>
     <string name="phoneChecksRunning">выполняется</string>
     <string name="phoneChecksSkipped">пропущено</string>
-    <string name="phoneChecksWaitingForBatch">ждёт своего пакета</string>
     <string name="phoneChecksWaitingToStart">ждёт запуска</string>
     <string name="phoneCommonCancel">Отменить</string>
     <string name="phoneCommonClose">Закрыть</string>
@@ -7642,6 +7641,7 @@
     <string name="taskBrowserStoppedIdle">остановлен после 30 минут простоя</string>
     <string name="taskBrowserStoppedQuit">остановлен при выходе из Infinitary</string>
     <string name="taskBrowserStoppedTaskClosed">остановлен при закрытии задачи</string>
+    <string name="taskChecksWaitingForBatch">ждёт своего пакета</string>
     <string name="taskFilesListen">Слушать</string>
     <string name="taskFilesNone">Ни в одной карточке этой задачи пока нет файла, изображения, записи или звукового фрагмента.</string>
     <string name="taskFilesOpenPicture">Открыть изображение: %1$s</string>

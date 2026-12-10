@@ -2898,7 +2898,6 @@ public enum PhoneMessages {
     public static func `phoneChecksPassed`() -> String { PhoneWords.format("phoneChecksPassed", []) }
     public static func `phoneChecksRunning`() -> String { PhoneWords.format("phoneChecksRunning", []) }
     public static func `phoneChecksSkipped`() -> String { PhoneWords.format("phoneChecksSkipped", []) }
-    public static func `phoneChecksWaitingForBatch`() -> String { PhoneWords.format("phoneChecksWaitingForBatch", []) }
     public static func `phoneChecksWaitingToStart`() -> String { PhoneWords.format("phoneChecksWaitingToStart", []) }
     public static func `phoneCommonCancel`() -> String { PhoneWords.format("phoneCommonCancel", []) }
     public static func `phoneCommonClose`() -> String { PhoneWords.format("phoneCommonClose", []) }
@@ -6525,6 +6524,7 @@ public enum PhoneMessages {
     public static func `taskBrowserStoppedIdle`() -> String { PhoneWords.format("taskBrowserStoppedIdle", []) }
     public static func `taskBrowserStoppedQuit`() -> String { PhoneWords.format("taskBrowserStoppedQuit", []) }
     public static func `taskBrowserStoppedTaskClosed`() -> String { PhoneWords.format("taskBrowserStoppedTaskClosed", []) }
+    public static func `taskChecksWaitingForBatch`() -> String { PhoneWords.format("taskChecksWaitingForBatch", []) }
     public static func `taskFilesListen`() -> String { PhoneWords.format("taskFilesListen", []) }
     public static func `taskFilesNone`() -> String { PhoneWords.format("taskFilesNone", []) }
     public static func `taskFilesOpenPicture`(`alt`: String) -> String { PhoneWords.format("taskFilesOpenPicture", [`alt`]) }
@@ -9823,7 +9823,6 @@ extension PhoneWords {
         "phoneChecksPassed": [],
         "phoneChecksRunning": [],
         "phoneChecksSkipped": [],
-        "phoneChecksWaitingForBatch": [],
         "phoneChecksWaitingToStart": [],
         "phoneCommonCancel": [],
         "phoneCommonClose": [],
@@ -13450,6 +13449,7 @@ extension PhoneWords {
         "taskBrowserStoppedIdle": [],
         "taskBrowserStoppedQuit": [],
         "taskBrowserStoppedTaskClosed": [],
+        "taskChecksWaitingForBatch": [],
         "taskFilesListen": [],
         "taskFilesNone": [],
         "taskFilesOpenPicture": ["alt"],

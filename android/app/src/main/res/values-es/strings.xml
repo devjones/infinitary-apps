@@ -3327,7 +3327,6 @@
     <string name="phoneChecksPassed">superadas</string>
     <string name="phoneChecksRunning">en curso</string>
     <string name="phoneChecksSkipped">omitidas</string>
-    <string name="phoneChecksWaitingForBatch">esperando su lote</string>
     <string name="phoneChecksWaitingToStart">esperando inicio</string>
     <string name="phoneCommonCancel">Cancelar</string>
     <string name="phoneCommonClose">Cerrar</string>
@@ -7418,6 +7417,7 @@
     <string name="taskBrowserStoppedIdle">se detuvo tras 30 minutos sin uso</string>
     <string name="taskBrowserStoppedQuit">se detuvo al cerrarse Infinitary</string>
     <string name="taskBrowserStoppedTaskClosed">se detuvo al cerrarse la tarea</string>
+    <string name="taskChecksWaitingForBatch">esperando su lote</string>
     <string name="taskFilesListen">Escuchar</string>
     <string name="taskFilesNone">Ninguna tarjeta de esta tarea tiene todavía un archivo, una imagen, una grabación o un clip de sonido.</string>
     <string name="taskFilesOpenPicture">Abrir imagen: %1$s</string>

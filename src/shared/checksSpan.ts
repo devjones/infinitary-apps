@@ -33,7 +33,9 @@ export function checksSpanOf(
   const { ciStartedAt: startedAt, ciFinishedAt: finishedAt } = delivery;
   // The span times the change's own checks: a change waiting for its batch
   // keeps no running time for the batch check (INF-11418).
-  const ci = delivery.checks ? checkSnapshotSummary(ownChecks(delivery.checks)).overall : delivery.ci;
+  const ci = delivery.checks
+    ? checkSnapshotSummary(ownChecks(delivery.checks)).overall
+    : delivery.ci;
   if (startedAt === undefined) return null;
   if (ci === "pending") return { startedAt, finishedAt: null, joint: "for" };
   if (finishedAt === undefined) return null;

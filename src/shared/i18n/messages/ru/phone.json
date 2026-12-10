@@ -142,7 +142,6 @@
   "phoneChecksPassed": "пройдено",
   "phoneChecksRunning": "выполняется",
   "phoneChecksSkipped": "пропущено",
-  "phoneChecksWaitingForBatch": "ждёт своего пакета",
   "phoneChecksWaitingToStart": "ждёт запуска",
   "phoneCommonCancel": "Отменить",
   "phoneCommonClose": "Закрыть",

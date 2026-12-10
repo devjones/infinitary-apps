@@ -2785,7 +2785,6 @@
 "phoneChecksPassed" = "passed";
 "phoneChecksRunning" = "running";
 "phoneChecksSkipped" = "skipped";
-"phoneChecksWaitingForBatch" = "waiting for its batch";
 "phoneChecksWaitingToStart" = "waiting to be started";
 "phoneCommonCancel" = "Cancel";
 "phoneCommonClose" = "Close";
@@ -6296,6 +6295,7 @@
 "taskBrowserStoppedIdle" = "stopped after 30 minutes unused";
 "taskBrowserStoppedQuit" = "stopped when Infinitary quit";
 "taskBrowserStoppedTaskClosed" = "stopped when the task closed";
+"taskChecksWaitingForBatch" = "waiting for its batch";
 "taskFilesListen" = "Listen";
 "taskFilesNone" = "No card of this task holds a file, picture, recording or sound clip yet.";
 "taskFilesOpenPicture" = "Open picture: %1$@";

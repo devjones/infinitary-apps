@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { BATCH_CHECK } from "./batches";
 import type { FactDotState } from "./factDot";
+import * as m from "./i18n/messages.generated.ts";
 
 /** Reported check states, shared by the forge reader and every displayed fact. */
 export const checkStateSchema = z.enum([
@@ -129,7 +130,9 @@ export const CHECK_FAILURE_ALLOWED_WORDS = "allowed to fail";
  * What a reading says of the batch check while the change waits for its
  * batch: the app's own marker, never one of the change's checks running.
  */
-export const CHECKS_WAITING_FOR_BATCH_WORDS = "waiting for its batch";
+export function checksWaitingForBatchWords(): string {
+  return m.taskChecksWaitingForBatch();
+}
 
 /**
  * Whether the batch check is the reading's only check still queued or
@@ -211,7 +214,7 @@ export function checkSnapshotSummary(reading: CheckSnapshot): {
   }
   const words =
     [
-      ...(waiting ? [CHECKS_WAITING_FOR_BATCH_WORDS] : []),
+      ...(waiting ? [checksWaitingForBatchWords()] : []),
       ...[...counts].map(([word, count]) =>
         reading.items.length === 1 ? word : `${count} ${word}`,
       ),
@@ -223,7 +226,11 @@ export function checkSnapshotSummary(reading: CheckSnapshot): {
       ...problem,
       overall: "pending",
       words,
-      dot: reading.problem ? "warn" : !incomplete && waitsOnlyForBatch(reading.items) ? "idle" : "running",
+      dot: reading.problem
+        ? "warn"
+        : !incomplete && waitsOnlyForBatch(reading.items)
+          ? "idle"
+          : "running",
     };
   // A check a person must start holds, with nothing running for a wake;
   // a finished neutral one does not (`checkItemSchema`).
@@ -257,7 +264,7 @@ export function checkSnapshotState(reading: CheckSnapshot): string {
   if (noCheckRan(reading.items) && reading.complete !== false) return STATE_WORDS.skipped;
   if (overall === "green") return STATE_WORDS.success;
   if (reading.complete !== false && waitsOnlyForBatch(reading.items))
-    return CHECKS_WAITING_FOR_BATCH_WORDS;
+    return checksWaitingForBatchWords();
   if (reading.items.some((check) => check.state === "pending")) return STATE_WORDS.pending;
   if (reading.complete === false) return CHECKS_INCOMPLETE_WORDS;
   return CHECK_WAITING_TO_START_WORDS;

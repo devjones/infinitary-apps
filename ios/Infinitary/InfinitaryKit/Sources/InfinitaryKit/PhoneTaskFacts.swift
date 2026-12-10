@@ -318,7 +318,7 @@ public struct PhoneTaskFacts: Sendable {
             if counts[word] == nil { order.append(word) }
             counts[word, default: 0] += 1
         }
-        let words = ((waiting ? [PhoneMessages.phoneChecksWaitingForBatch()] : []) + order.map { word in
+        let words = ((waiting ? [PhoneMessages.taskChecksWaitingForBatch()] : []) + order.map { word in
             reading.items.count == 1 ? word : PhoneMessages.phoneChecksCounted(count: counts[word]!, word: word)
         }).joined(separator: " · ") + (incomplete ? " · \(unknownWords)" : "")
         if reading.items.contains(where: { redStates.contains($0.state) }) {
@@ -347,7 +347,7 @@ public struct PhoneTaskFacts: Sendable {
         // Only skipped checks never read passed, even once declared (INF-3915).
         if noCheckRan(reading) && reading.complete != false { return PhoneMessages.phoneChecksSkipped() }
         if summary.overall == "green" { return PhoneMessages.phoneChecksPassed() }
-        if reading.complete != false && waitsOnlyForBatch(reading) { return PhoneMessages.phoneChecksWaitingForBatch() }
+        if reading.complete != false && waitsOnlyForBatch(reading) { return PhoneMessages.taskChecksWaitingForBatch() }
         if reading.items.contains(where: { $0.state == "pending" }) { return PhoneMessages.phoneChecksRunning() }
         if reading.complete == false { return PhoneMessages.phoneTaskFactsChecksIncomplete() }
         return PhoneMessages.phoneChecksWaitingToStart()

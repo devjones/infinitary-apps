@@ -2785,7 +2785,6 @@
 "phoneChecksPassed" = "erfolgreich";
 "phoneChecksRunning" = "laufend";
 "phoneChecksSkipped" = "übersprungen";
-"phoneChecksWaitingForBatch" = "wartet auf sein Bündel";
 "phoneChecksWaitingToStart" = "wartet auf Start";
 "phoneCommonCancel" = "Abbrechen";
 "phoneCommonClose" = "Schließen";
@@ -6296,6 +6295,7 @@
 "taskBrowserStoppedIdle" = "nach 30 Minuten ohne Nutzung gestoppt";
 "taskBrowserStoppedQuit" = "beim Beenden von Infinitary gestoppt";
 "taskBrowserStoppedTaskClosed" = "beim Schließen der Aufgabe gestoppt";
+"taskChecksWaitingForBatch" = "wartet auf sein Bündel";
 "taskFilesListen" = "Anhören";
 "taskFilesNone" = "Noch keine Karte dieser Aufgabe enthält eine Datei, ein Bild, eine Aufnahme oder einen Tonclip.";
 "taskFilesOpenPicture" = "Bild öffnen: %1$@";

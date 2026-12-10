@@ -3327,7 +3327,6 @@
     <string name="phoneChecksPassed">réussi</string>
     <string name="phoneChecksRunning">en cours</string>
     <string name="phoneChecksSkipped">ignoré</string>
-    <string name="phoneChecksWaitingForBatch">en attente de son lot</string>
     <string name="phoneChecksWaitingToStart">en attente de lancement</string>
     <string name="phoneCommonCancel">Annuler</string>
     <string name="phoneCommonClose">Fermer</string>
@@ -7418,6 +7417,7 @@
     <string name="taskBrowserStoppedIdle">arrêté après 30 min sans usage</string>
     <string name="taskBrowserStoppedQuit">arrêté quand Infinitary a quitté</string>
     <string name="taskBrowserStoppedTaskClosed">arrêté à la clôture de la tâche</string>
+    <string name="taskChecksWaitingForBatch">en attente de son lot</string>
     <string name="taskFilesListen">Écouter</string>
     <string name="taskFilesNone">Aucune carte de cette tâche ne contient encore de fichier, d\'image, d\'enregistrement ou d\'extrait sonore.</string>
     <string name="taskFilesOpenPicture">Ouvrir l\'image : %1$s</string>

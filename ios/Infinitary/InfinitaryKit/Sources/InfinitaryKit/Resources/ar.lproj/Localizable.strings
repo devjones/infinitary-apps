@@ -2785,7 +2785,6 @@
 "phoneChecksPassed" = "نجحت";
 "phoneChecksRunning" = "قيد التشغيل";
 "phoneChecksSkipped" = "متخطّى";
-"phoneChecksWaitingForBatch" = "بانتظار دفعتها";
 "phoneChecksWaitingToStart" = "بانتظار بدء التشغيل";
 "phoneCommonCancel" = "إلغاء";
 "phoneCommonClose" = "إغلاق";
@@ -6296,6 +6295,7 @@
 "taskBrowserStoppedIdle" = "أُوقف بعد 30 دقيقة دون استخدام";
 "taskBrowserStoppedQuit" = "توقف عند إغلاق Infinitary";
 "taskBrowserStoppedTaskClosed" = "أُوقف عند إغلاق المهمة";
+"taskChecksWaitingForBatch" = "بانتظار دفعتها";
 "taskFilesListen" = "استمع";
 "taskFilesNone" = "لا تحمل أي بطاقة لهذه المهمة ملفًا أو صورة أو تسجيلًا أو مقطعًا صوتيًا بعد.";
 "taskFilesOpenPicture" = "فتح الصورة: %1$@";

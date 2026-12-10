@@ -2785,7 +2785,6 @@
 "phoneChecksPassed" = "통과";
 "phoneChecksRunning" = "실행 중";
 "phoneChecksSkipped" = "건너뜀";
-"phoneChecksWaitingForBatch" = "일괄 끌어오기 요청 대기 중";
 "phoneChecksWaitingToStart" = "시작 대기 중";
 "phoneCommonCancel" = "취소";
 "phoneCommonClose" = "닫기";
@@ -6298,6 +6297,7 @@
 "taskBrowserStoppedIdle" = "30분간 쓰지 않아 중지됨";
 "taskBrowserStoppedQuit" = "Infinitary가 종료될 때 중지됨";
 "taskBrowserStoppedTaskClosed" = "작업이 닫히면서 중지됨";
+"taskChecksWaitingForBatch" = "일괄 끌어오기 요청 대기 중";
 "taskFilesListen" = "듣기";
 "taskFilesNone" = "이 작업의 카드에는 아직 파일, 사진, 녹화 또는 소리 클립이 없습니다.";
 "taskFilesOpenPicture" = "사진 열기: %1$@";

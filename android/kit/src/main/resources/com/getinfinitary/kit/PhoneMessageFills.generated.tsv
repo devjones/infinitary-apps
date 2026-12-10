@@ -2892,7 +2892,6 @@ phoneChecksNeutral
 phoneChecksPassed		
 phoneChecksRunning		
 phoneChecksSkipped		
-phoneChecksWaitingForBatch		
 phoneChecksWaitingToStart		
 phoneCommonCancel		
 phoneCommonClose		
@@ -6519,6 +6518,7 @@ taskBrowserStoppedGone
 taskBrowserStoppedIdle		
 taskBrowserStoppedQuit		
 taskBrowserStoppedTaskClosed		
+taskChecksWaitingForBatch		
 taskFilesListen		
 taskFilesNone		
 taskFilesOpenPicture	alt	
