@@ -138,15 +138,30 @@ const closings = (events: readonly SessionEvent[]) =>
   events.flatMap((event) => (event.type === "turn_closed" && event.text ? [event.text] : []));
 
 it("ends a nearly full seat's turn as the context limit when its reply is cut for lack of room", async () => {
-  const seat = await open(honest, "seat");
-  // Just under Pi's summary trigger, as the reporter's conversation stood.
-  await grow(seat.session, 479_700);
-  const { events, requests } = await promptOnce(seat, UPDATE);
-  // Pi's clamp left the reply 16 tokens, and its own summary too, which the service cut.
-  expect(requests.map((request) => [request.summary, request.maxOutputTokens])).toEqual([
-    [false, 16],
-    [true, 16],
-  ]);
+  // The service cuts every summary, as it cut the reporter's, so the summary the seat's size
+  // check makes before a message fails and the conversation stays full; and it writes a long
+  // answer, which fills any allowance Pi's clamp trimmed below the seat's whole one.
+  const seat = await open((request) => {
+    const asked = request.maxOutputTokens ?? 0;
+    if (request.summary) return { text: CUT_WORDS, stop: "length", output: asked };
+    if (asked < FIRSTMATE_MAX_OUTPUT_TOKENS)
+      return { text: CUT_WORDS, stop: "length", output: asked };
+    return { text: "Aye.", stop: "complete" };
+  }, "seat");
+  // Filled in updates of 10,000 tokens, past where the size check summarizes, until a reply is
+  // trimmed while the message still fits the window's measure.
+  const trimmed = (sent: { requests: CodexRequest[] }) =>
+    sent.requests.some(
+      (request) => !request.summary && (request.maxOutputTokens ?? 0) < FIRSTMATE_MAX_OUTPUT_TOKENS,
+    );
+  let sent = await promptOnce(seat, rows(10_000));
+  for (let turn = 0; turn < 60 && !trimmed(sent); turn++)
+    sent = await promptOnce(seat, rows(10_000));
+  const { events, requests } = sent;
+  // The size check's summary failed and the message went anyway; Pi's clamp trimmed the reply,
+  // which the service cut, and Pi's own summary after it was cut too.
+  expect(requests.map((request) => request.summary)).toEqual([true, false, true]);
+  expect(requests[1]?.maxOutputTokens).toBeLessThan(FIRSTMATE_MAX_OUTPUT_TOKENS);
   expect(failures(events)).toEqual([
     expect.objectContaining({ type: "turn_failed", contextOverflow: true, error: ROOM_CUT_TEXT }),
   ]);

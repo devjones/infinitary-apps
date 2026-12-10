@@ -12,18 +12,25 @@ import {
   getCurrentTools,
   isContextOverflow,
 } from "@earendil-works/pi-ai";
+import { clampMaxTokensToContext } from "@earendil-works/pi-ai/api/simple-options";
+import { normalizeContext } from "@earendil-works/pi-ai/utils/transcript";
 import {
   type AgentSession,
+  convertToLlm,
   createAgentSession,
   DEFAULT_COMPACTION_SETTINGS,
   type EditToolInput,
   estimateTokens,
   type FindToolInput,
+  findCutPoint,
   type GrepToolInput,
   type LsToolInput,
   type ReadToolInput,
+  type SessionEntry,
   SessionManager,
   SettingsManager,
+  serializeConversation,
+  sessionEntryToContextMessages,
   type ToolDefinition,
   type WriteToolInput,
 } from "@earendil-works/pi-coding-agent";
@@ -684,7 +691,7 @@ class PiRollingSession implements ModelSession {
     });
     this.promptFinishes.add(promptFinished);
     try {
-      budgetCustomCompaction(
+      const summaryReserve = budgetCustomCompaction(
         this.session,
         compactionNow(this.options.compaction),
         this.options.local ? LOCAL_CONTEXT_RESERVE : DEFAULT_COMPACTION_SETTINGS.reserveTokens,
@@ -710,7 +717,9 @@ class PiRollingSession implements ModelSession {
         }
       }
       const fits =
-        !this.options.measured || this.options.local ? true : await this.fitsWindow(text, parts);
+        !this.options.measured || this.options.local
+          ? true
+          : await this.fitsWindow(text, parts, summaryReserve);
       if (this.disposed) throw new Error(ENDED_SESSION_TEXT);
       if (this.failure !== undefined) throw new Error(this.failure);
       // A safe stop came while the prompt was prepared: Pi never takes it,
@@ -775,13 +784,17 @@ class PiRollingSession implements ModelSession {
    * compactor when they do not. A conversation that alone already passes the
    * window is never compacted: the summary request would carry all of it,
    * as large as the request it replaces. A model with no known window is
-   * not measured. True when it fits; otherwise the turn's failure: the
-   * context limit, or the summary request's own error when the provider
-   * failed it, which says nothing about the window.
+   * not measured. A prompt that fits is still preceded by a summary when
+   * Pi's next summary would no longer have `summaryReserve` tokens to be
+   * written in (`summaryCrowded`); that summary failing fails nothing, since
+   * the prompt fits without it. True when it fits; otherwise the turn's
+   * failure: the context limit, or the summary request's own error when the
+   * provider failed it, which says nothing about the window.
    */
   private async fitsWindow(
     text: string,
     parts: PromptParts,
+    summaryReserve: number,
   ): Promise<true | { error: string; contextOverflow?: true }> {
     const window = this.session.model?.contextWindow ?? 0;
     if (window <= 0) return true;
@@ -794,7 +807,17 @@ class PiRollingSession implements ModelSession {
     };
     const pastWindow = { error: PAST_WINDOW_TEXT, contextOverflow: true } as const;
     const first = await measure();
-    if (first.total <= room) return true;
+    if (first.total <= room) {
+      if (await summaryCrowded(this.session, summaryReserve)) {
+        try {
+          await this.session.compact();
+        } catch {
+          // The prompt fits as it is. A summary that could not be written is met
+          // again at the window, where a cut one is the context limit.
+        }
+      }
+      return true;
+    }
     if (first.conversation > window) return pastWindow;
     const sentBefore = sentRequests.get(this.session)?.at(-1)?.seq ?? -1;
     try {
@@ -1379,11 +1402,11 @@ function budgetCustomCompaction(
   session: AgentSession,
   compaction: SessionCompaction | undefined,
   defaultReserve = DEFAULT_COMPACTION_SETTINGS.reserveTokens,
-): void {
+): number {
   const model = session.model;
-  if (!model) return;
+  if (!model) return defaultReserve;
   const custom = isCustomApiProvider(model.provider);
-  if (!custom && !compaction) return;
+  if (!custom && !compaction) return defaultReserve;
   const historyRoom = custom
     ? Math.max(0, model.contextWindow - model.maxTokens - piPrefixTokens(session))
     : 0;
@@ -1415,6 +1438,65 @@ function budgetCustomCompaction(
         : {}),
       reserveTokens,
     },
+  });
+  return reserve;
+}
+
+/**
+ * Whether Pi's next summary would be left fewer than `reserve` tokens to be
+ * written in (issue #984). Pi's compactor summarizes the turns its last
+ * summary kept and everything since, less the newest turns it keeps
+ * (`findCutPoint`), in one request, or two when the cut splits a turn. Each
+ * request is built here as Pi builds it - the turns as `serializeConversation`
+ * writes them, after the summary it updates - and measured by the clamp Pi's
+ * adapters apply to every request's output. That clamp counts a request at 3.5
+ * characters a token, above what the conversation counts as (Pi's 4, or the
+ * provider's usage), so near a full window the summary stops fitting before
+ * the conversation does, and a summary Pi starts there is cut. Pi's fixed
+ * summary instructions, a few hundred tokens Pi does not export, are left out
+ * of the count.
+ */
+async function summaryCrowded(session: AgentSession, reserve: number): Promise<boolean> {
+  const model = session.model;
+  if (!model || model.contextWindow <= 0) return false;
+  const branch = session.sessionManager.getBranch();
+  const last = branch.findLastIndex((entry) => entry.type === "compaction");
+  // Pi refuses to summarize again right after a summary ("Already compacted").
+  if (last >= 0 && last === branch.length - 1) return false;
+  let entries: SessionEntry[] = branch;
+  let previous = "";
+  if (last >= 0) {
+    const summary = branch[last] as Extract<SessionEntry, { type: "compaction" }>;
+    const kept = branch.findIndex((entry) => entry.id === summary.firstKeptEntryId);
+    entries = [
+      ...branch.slice(kept >= 0 && kept < last ? kept : last + 1, last),
+      ...branch.slice(last + 1),
+    ];
+    previous = `<previous-summary>\n${summary.summary}\n</previous-summary>\n\n`;
+  }
+  const cut = findCutPoint(
+    entries,
+    0,
+    entries.length,
+    session.settingsManager.getCompactionKeepRecentTokens(model),
+  );
+  const historyEnd = cut.isSplitTurn ? cut.turnStartIndex : cut.firstKeptEntryIndex;
+  const requests = [
+    { entries: entries.slice(0, historyEnd), previous },
+    ...(cut.isSplitTurn
+      ? [{ entries: entries.slice(cut.turnStartIndex, cut.firstKeptEntryIndex), previous: "" }]
+      : []),
+  ];
+  return requests.some(({ entries: part, previous: before }) => {
+    const messages = part.flatMap((entry) =>
+      entry.type === "compaction" ? [] : sessionEntryToContextMessages(entry),
+    );
+    if (messages.length === 0) return false;
+    const text = `<conversation>\n${serializeConversation(convertToLlm(messages))}\n</conversation>\n\n${before}`;
+    const context = normalizeContext({
+      messages: [{ role: "user", content: [{ type: "text", text }], timestamp: 0 }],
+    });
+    return clampMaxTokensToContext(model, context, reserve) < reserve;
   });
 }
 
@@ -1530,6 +1612,9 @@ async function openRolling(
     local,
     perTurn: spec.thinking.perTurn === true,
     compaction: spec.compaction,
+    // The first mate's conversation is never sent past its model's window, as a crewmate's is
+    // not: a local model keeps its own measure (`localInputFits`).
+    measured: true,
     stripFailed: spec.bounds?.watched !== undefined,
     stamp: record.stamp,
     instructions,
@@ -1672,7 +1757,7 @@ async function openCoding(
     perTurn: spec.thinking.perTurn === true,
     compaction: spec.compaction,
     // A crewmate's conversation (the coding session's only owner) is never
-    // sent past its model's window; the first mate's seat keeps Pi's own.
+    // sent past its model's window.
     measured: true,
     stripFailed: spec.bounds?.watched !== undefined,
     stamp: record.stamp,

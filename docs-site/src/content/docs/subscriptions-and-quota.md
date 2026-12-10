@@ -364,6 +364,7 @@ Under **Intelligence**, **Summarize long conversations at** sets where that happ
 - **150,000 tokens**, **200,000 tokens**, **300,000 tokens** or **500,000 tokens** summarizes at that number, or at a model's own limit when it is smaller.
 - **Each model's limit** summarizes only near each model's own limit, which can be a million tokens.
 
+Close to a model's own limit, a conversation summarizes a little sooner than its point, while the summary still has room to be written.
 A lower number costs less; a higher one keeps more of the conversation in full.
 When the number you pick lets a model run past a point where its requests cost more, the row names that model and the point.
 A conversation already open follows a change at its next message, on your other computers too; a conversation with Claude follows it when it next starts.
