@@ -1,5 +1,4 @@
 import { join } from "node:path";
-import type { BatchHoldRow } from "../../src/shared/batches";
 import type { Batches } from "../../src/core/batches/batches";
 import { batchesViewOf } from "../../src/core/batches/viewSources";
 import { KeptApproval } from "../../src/core/orchestrator/keptApproval";
@@ -12,6 +11,7 @@ import type { MergeAuthorization } from "../../src/core/storage/taskRecordTypes"
 import { TaskService } from "../../src/core/tasks/taskService";
 import { RepoRegistry } from "../../src/core/workspace/repoRegistry";
 import { seedProject } from "../../src/core/workspace/seedProject";
+import type { BatchHoldRow } from "../../src/shared/batches";
 import { BatchHostForge, standInGit } from "./batchHost";
 import { freshDatabase } from "./database";
 import { insertTask } from "./prCiHarness";
