@@ -1588,6 +1588,8 @@
     <string name="devicesFirstMatesManage">一等航海士を管理</string>
     <string name="devicesFirstMatesMenu">一等航海士の一覧</string>
     <string name="devicesFirstMatesNotAnswering">ここからは応答がありません</string>
+    <string name="devicesFirstMatesRefusedBusy">切り替えませんでした：別の切り替えか参加が進行中です。少ししてからもう一度お試しください。</string>
+    <string name="devicesFirstMatesRefusedNotKept">切り替えませんでした：このコンピュータはこの一等航海士をもう保持していません。</string>
     <string name="devicesFirstMatesShownNow">表示中</string>
     <string name="devicesFirstMatesSwitch">一等航海士を切り替える</string>
     <string name="devicesFirstMatesSwitchNamed">一等航海士を切り替える（表示中：%1$s）</string>

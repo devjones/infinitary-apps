@@ -1397,6 +1397,8 @@
 "devicesFirstMatesManage" = "일등항해사 관리";
 "devicesFirstMatesMenu" = "일등항해사 목록";
 "devicesFirstMatesNotAnswering" = "여기서는 응답하지 않아요";
+"devicesFirstMatesRefusedBusy" = "전환하지 않았어요: 다른 전환이나 참여가 진행 중이에요. 잠시 후 다시 시도하세요.";
+"devicesFirstMatesRefusedNotKept" = "전환하지 않았어요: 이 컴퓨터는 더 이상 이 일등항해사를 두고 있지 않아요.";
 "devicesFirstMatesShownNow" = "지금 표시 중";
 "devicesFirstMatesSwitch" = "일등항해사 전환";
 "devicesFirstMatesSwitchNamed" = "일등항해사 전환, 지금 %1$@ 표시 중";

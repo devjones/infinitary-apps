@@ -69,6 +69,8 @@
   "devicesFirstMatesManage": "Gerenciar imediatos",
   "devicesFirstMatesMenu": "Seus imediatos",
   "devicesFirstMatesNotAnswering": "Não responde daqui",
+  "devicesFirstMatesRefusedBusy": "Não trocado: outra troca ou entrada está em andamento. Tente de novo em instantes.",
+  "devicesFirstMatesRefusedNotKept": "Não trocado: este computador não mantém mais este imediato.",
   "devicesFirstMatesShownNow": "Exibido agora",
   "devicesFirstMatesSwitch": "Trocar de imediato",
   "devicesFirstMatesSwitchNamed": "Trocar de imediato; exibindo {name}",

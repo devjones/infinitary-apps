@@ -1651,6 +1651,8 @@
     <string name="devicesFirstMatesManage">Manage first mates</string>
     <string name="devicesFirstMatesMenu">Your first mates</string>
     <string name="devicesFirstMatesNotAnswering">Not answering from here</string>
+    <string name="devicesFirstMatesRefusedBusy">Not switched: another switch or join is under way. Try again in a moment.</string>
+    <string name="devicesFirstMatesRefusedNotKept">Not switched: this computer no longer keeps this first mate.</string>
     <string name="devicesFirstMatesShownNow">Shown now</string>
     <string name="devicesFirstMatesSwitch">Switch first mate</string>
     <string name="devicesFirstMatesSwitchNamed">Switch first mate, showing %1$s</string>

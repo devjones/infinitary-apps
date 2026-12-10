@@ -1465,6 +1465,8 @@ public enum PhoneMessages {
     public static func `devicesFirstMatesManage`() -> String { PhoneWords.format("devicesFirstMatesManage", []) }
     public static func `devicesFirstMatesMenu`() -> String { PhoneWords.format("devicesFirstMatesMenu", []) }
     public static func `devicesFirstMatesNotAnswering`() -> String { PhoneWords.format("devicesFirstMatesNotAnswering", []) }
+    public static func `devicesFirstMatesRefusedBusy`() -> String { PhoneWords.format("devicesFirstMatesRefusedBusy", []) }
+    public static func `devicesFirstMatesRefusedNotKept`() -> String { PhoneWords.format("devicesFirstMatesRefusedNotKept", []) }
     public static func `devicesFirstMatesShownNow`() -> String { PhoneWords.format("devicesFirstMatesShownNow", []) }
     public static func `devicesFirstMatesSwitch`() -> String { PhoneWords.format("devicesFirstMatesSwitch", []) }
     public static func `devicesFirstMatesSwitchNamed`(`name`: String) -> String { PhoneWords.format("devicesFirstMatesSwitchNamed", [`name`]) }
@@ -8412,6 +8414,8 @@ extension PhoneWords {
         "devicesFirstMatesManage": [],
         "devicesFirstMatesMenu": [],
         "devicesFirstMatesNotAnswering": [],
+        "devicesFirstMatesRefusedBusy": [],
+        "devicesFirstMatesRefusedNotKept": [],
         "devicesFirstMatesShownNow": [],
         "devicesFirstMatesSwitch": [],
         "devicesFirstMatesSwitchNamed": ["name"],

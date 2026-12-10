@@ -42,7 +42,15 @@ export type ViewMode = { kind: "view"; id: string; view: ViewBackend };
  * another program (docs/run.md, "The window opened beside it"): a view of
  * it over its local door, with no core here (`BesideWindow`).
  */
-export type BesideMode = { kind: "beside"; beside: BesideWindow };
+export type BesideMode = {
+  kind: "beside";
+  beside: BesideWindow;
+  /**
+   * Another kept first mate the window shows while the command's first mate
+   * keeps running, as `HomeMode.shown` (docs/view.md, "Several first mates").
+   */
+  shown: { id: string; view: ViewBackend } | null;
+};
 
 export type ShellOptions = {
   joined: JoinedHome;

@@ -69,6 +69,8 @@
   "devicesFirstMatesManage": "Gestionar primeros oficiales",
   "devicesFirstMatesMenu": "Tus primeros oficiales",
   "devicesFirstMatesNotAnswering": "No responde desde aquí",
+  "devicesFirstMatesRefusedBusy": "No se cambió: hay otro cambio o una unión en curso. Inténtalo de nuevo en un momento.",
+  "devicesFirstMatesRefusedNotKept": "No se cambió: este ordenador ya no conserva a este primer oficial.",
   "devicesFirstMatesShownNow": "Se muestra ahora",
   "devicesFirstMatesSwitch": "Cambiar de primer oficial",
   "devicesFirstMatesSwitchNamed": "Cambiar de primer oficial; se muestra {name}",

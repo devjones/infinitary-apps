@@ -9,7 +9,7 @@ source:
   "#control-your-first-mate-from-another-computer":
     "ad2a81c593365b72"
   "#keep-several-first-mates":
-    "decff17a7e449bcd"
+    "c68466f31df2f3f3"
   "#rename-a-computer":
     "b1feef273d5da84f"
   "#choose-what-a-computer-can-do":
@@ -126,7 +126,8 @@ Com mais de um, o canto superior esquerdo da janela mostra o nome do imediato ex
 Clique nele, ou use ⌘I (Ctrl+I no Linux e no Windows), para trocar: o menu lista cada imediato e se ele responde daqui, depois **Adicionar outro imediato** e **Gerenciar imediatos**.
 Cada imediato que você mantém e não está exibido envia seus cartões para cá como notificações, cada uma com o nome dele; clique em uma para exibir esse imediato e o cartão.
 
-**Sair** age sobre o imediato exibido, e a janela então mostra o que você exibia antes.
+A linha de cada imediato em Ajustes → **Dispositivos** oferece **Sair**, esteja ele exibido ou não.
+Ao sair do exibido, a janela mostra o que você exibia antes.
 
 ## Renomear um computador {#rename-a-computer}
 

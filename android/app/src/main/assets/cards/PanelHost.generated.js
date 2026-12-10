@@ -51825,6 +51825,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Not answering from here`;
   }
+  function devicesFirstMatesRefusedBusy() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يتم التبديل: هناك تبديل أو انضمام آخر قيد التنفيذ. حاول مرة أخرى بعد قليل.`;
+      case "de":
+        return `Nicht gewechselt: Ein anderer Wechsel oder Beitritt läuft gerade. Versuche es gleich noch einmal.`;
+      case "es":
+        return `No se cambió: hay otro cambio o una unión en curso. Inténtalo de nuevo en un momento.`;
+      case "fr":
+        return `Pas de changement : un autre changement ou une connexion est en cours. Réessaie dans un instant.`;
+      case "ja":
+        return `切り替えませんでした：別の切り替えか参加が進行中です。少ししてからもう一度お試しください。`;
+      case "ko":
+        return `전환하지 않았어요: 다른 전환이나 참여가 진행 중이에요. 잠시 후 다시 시도하세요.`;
+      case "pt-BR":
+        return `Não trocado: outra troca ou entrada está em andamento. Tente de novo em instantes.`;
+      case "ru":
+        return `Не переключено: уже идёт другое переключение или подключение. Повторите через минуту.`;
+      case "vi":
+        return `Chưa chuyển: một lần chuyển hoặc tham gia khác đang diễn ra. Hãy thử lại sau giây lát.`;
+      case "zh-Hans":
+        return `未切换：另一次切换或加入正在进行中。请稍后再试。`;
+      case "zh-Hant":
+        return `未切換：另一次切換或加入正在進行中。請稍後再試。`;
+      case "en-XA":
+        return `[Ñöţ šŵîţçĥéð: áñöţĥéŕ šŵîţçĥ öŕ ĵöîñ îš ûñðéŕ ŵáý. Ţŕý áĝáîñ îñ á ɱöɱéñţ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Not switched: another switch or join is under way. Try again in a moment.‬`;
+    }
+    return `Not switched: another switch or join is under way. Try again in a moment.`;
+  }
+  function devicesFirstMatesRefusedNotKept() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يتم التبديل: لم يعد هذا الكمبيوتر يحتفظ بنائب القبطان هذا.`;
+      case "de":
+        return `Nicht gewechselt: Dieser Computer behält diesen Ersten Offizier nicht mehr.`;
+      case "es":
+        return `No se cambió: este ordenador ya no conserva a este primer oficial.`;
+      case "fr":
+        return `Pas de changement : cet ordinateur ne garde plus ce second.`;
+      case "ja":
+        return `切り替えませんでした：このコンピュータはこの一等航海士をもう保持していません。`;
+      case "ko":
+        return `전환하지 않았어요: 이 컴퓨터는 더 이상 이 일등항해사를 두고 있지 않아요.`;
+      case "pt-BR":
+        return `Não trocado: este computador não mantém mais este imediato.`;
+      case "ru":
+        return `Не переключено: этот компьютер больше не хранит этого старпома.`;
+      case "vi":
+        return `Chưa chuyển: máy tính này không còn giữ thuyền phó này nữa.`;
+      case "zh-Hans":
+        return `未切换：这台电脑已不再保留这位大副。`;
+      case "zh-Hant":
+        return `未切換：這台電腦已不再保留這位大副。`;
+      case "en-XA":
+        return `[Ñöţ šŵîţçĥéð: ţĥîš çöɱþûţéŕ ñö ļöñĝéŕ ķééþš ţĥîš ƒîŕšţ ɱáţé. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Not switched: this computer no longer keeps this first mate.‬`;
+    }
+    return `Not switched: this computer no longer keeps this first mate.`;
+  }
   function devicesFirstMatesShownNow() {
     switch (currentLanguage()) {
       case "ar":
@@ -198862,6 +198924,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesFirstMatesManage,
     devicesFirstMatesMenu,
     devicesFirstMatesNotAnswering,
+    devicesFirstMatesRefusedBusy,
+    devicesFirstMatesRefusedNotKept,
     devicesFirstMatesShownNow,
     devicesFirstMatesSwitch,
     devicesFirstMatesSwitchNamed,
@@ -204519,6 +204583,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesFirstMatesManage": [],
     "devicesFirstMatesMenu": [],
     "devicesFirstMatesNotAnswering": [],
+    "devicesFirstMatesRefusedBusy": [],
+    "devicesFirstMatesRefusedNotKept": [],
     "devicesFirstMatesShownNow": [],
     "devicesFirstMatesSwitch": [],
     "devicesFirstMatesSwitchNamed": ["name"],

@@ -1714,6 +1714,8 @@
     <string name="devicesFirstMatesManage">Gestionar primeros oficiales</string>
     <string name="devicesFirstMatesMenu">Tus primeros oficiales</string>
     <string name="devicesFirstMatesNotAnswering">No responde desde aquí</string>
+    <string name="devicesFirstMatesRefusedBusy">No se cambió: hay otro cambio o una unión en curso. Inténtalo de nuevo en un momento.</string>
+    <string name="devicesFirstMatesRefusedNotKept">No se cambió: este ordenador ya no conserva a este primer oficial.</string>
     <string name="devicesFirstMatesShownNow">Se muestra ahora</string>
     <string name="devicesFirstMatesSwitch">Cambiar de primer oficial</string>
     <string name="devicesFirstMatesSwitchNamed">Cambiar de primer oficial; se muestra %1$s</string>

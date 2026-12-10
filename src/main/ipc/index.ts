@@ -172,11 +172,11 @@ export function registerIpc(options: IpcOptions): void {
   handleInvoke("inf:devices:join-held", rendererSource, (_event, choice) => shell.joinHeld(choice));
   // The first mates this computer keeps, each with its link's reach (docs/view.md, "Several first mates").
   handleInvoke("inf:devices:first-mates", rendererSource, () => shell.readFirstMates());
-  handleInvoke("inf:devices:show-first-mate", rendererSource, async (_event, id) => ({
-    shown: await shell.show(id),
-  }));
-  handleInvoke("inf:devices:leave", rendererSource, async () => {
-    await shell.leave();
+  handleInvoke("inf:devices:show-first-mate", rendererSource, (_event, id) =>
+    shell.showFirstMate(id),
+  );
+  handleInvoke("inf:devices:leave", rendererSource, async (_event, id) => {
+    await shell.leave(id);
     return { ok: true as const };
   });
   handleInvoke("inf:devices:take-over", rendererSource, (_event, firstMate) =>

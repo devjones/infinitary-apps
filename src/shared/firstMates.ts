@@ -92,3 +92,18 @@ export const firstMatesViewSchema: z.ZodType<FirstMatesView> = z.strictObject({
 export function switches(view: FirstMatesView | null): boolean {
   return (view?.rows.length ?? 0) > 1;
 }
+
+/**
+ * Why the window did not switch to a first mate, which the switcher and
+ * Settings → Devices say instead of nothing: `busy` while the app starts or
+ * a join or another switch is under way, `not-kept` for one this computer
+ * no longer keeps (docs/view.md, "Several first mates").
+ */
+export const showFirstMateRefusalSchema = z.enum(["busy", "not-kept"]);
+export type ShowFirstMateRefusal = z.infer<typeof showFirstMateRefusalSchema>;
+
+export const showFirstMateAnswerSchema = z.strictObject({
+  shown: z.boolean(),
+  refused: showFirstMateRefusalSchema.optional(),
+});
+export type ShowFirstMateAnswer = z.infer<typeof showFirstMateAnswerSchema>;

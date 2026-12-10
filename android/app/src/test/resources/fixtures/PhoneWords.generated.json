@@ -1460,6 +1460,8 @@
   {"said":{"m":"devicesFirstMatesManage"},"words":"Manage first mates"},
   {"said":{"m":"devicesFirstMatesMenu"},"words":"Your first mates"},
   {"said":{"m":"devicesFirstMatesNotAnswering"},"words":"Not answering from here"},
+  {"said":{"m":"devicesFirstMatesRefusedBusy"},"words":"Not switched: another switch or join is under way. Try again in a moment."},
+  {"said":{"m":"devicesFirstMatesRefusedNotKept"},"words":"Not switched: this computer no longer keeps this first mate."},
   {"said":{"m":"devicesFirstMatesShownNow"},"words":"Shown now"},
   {"said":{"m":"devicesFirstMatesSwitch"},"words":"Switch first mate"},
   {"said":{"m":"devicesFirstMatesSwitchNamed","a":{"name":"‹name›"}},"words":"Switch first mate, showing ‹name›"},

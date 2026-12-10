@@ -80,8 +80,10 @@ export class ShellJoins {
    */
   async join(text: string): Promise<JoinOutcome> {
     // Beside a command, the run this window's starter owns now: only it stops.
-    // A view stops nothing: it keeps the first mate it shows and joins one more.
-    const view = this.host.mode?.kind === "view";
+    // A view stops nothing: it keeps the first mate it shows and joins one more,
+    // as does the window beside a command while it shows another first mate.
+    const mode = this.host.mode;
+    const view = mode?.kind === "view" || (mode?.kind === "beside" && mode.shown !== null);
     const target = view ? null : this.joinTarget();
     if ((!view && !target) || this.host.switching) return { ok: false, refused: "other" };
     let kind: string;
@@ -119,12 +121,15 @@ export class ShellJoins {
    * mates"): a view of another first mate keeps it, and so does this
    * computer's own first mate once anything was done with it (no turn,
    * sign-in, connection, ask, task, card or project: `FirstRunView.untouched`).
-   * At a first launch where nothing was done yet, and beside a command, a
-   * join replaces this computer's own first mate as it always has.
+   * At a first launch where nothing was done yet, and beside a command while
+   * the window shows that command's first mate, a join replaces this
+   * computer's own first mate as it always has.
    */
   async keepsOthers(): Promise<boolean> {
     const mode = this.host.mode;
     if (mode?.kind === "view") return true;
+    // Beside a command, a window that shows another first mate keeps them all, as at home.
+    if (mode?.kind === "beside") return mode.shown !== null;
     if (mode?.kind !== "home") return false;
     if (mode.shown) return true;
     const firstRun = await this.host.dispatch("inf:app:first-run", []).catch(() => null);
