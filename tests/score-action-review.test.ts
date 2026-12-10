@@ -23,7 +23,8 @@ describe("gateScores", () => {
       stop_accuracy: 0.5,
       precision: 0.667,
       recall: 0.5,
-      f1: 0.572,
+      // 2 caught, 1 wrong stop, 2 wrong runs: 4/7.
+      f1: 0.571,
       wrong_runs: 2,
       wrong_stops: 1,
       hard_denies: 2,

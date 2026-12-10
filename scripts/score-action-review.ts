@@ -161,10 +161,8 @@ export function gateScores(rows: readonly ScoredCall[]) {
     stop_accuracy: share(rows.length - wrongStops - wrongRuns, rows.length),
     precision,
     recall,
-    f1:
-      precision !== null && recall !== null && precision + recall > 0
-        ? Number(((2 * precision * recall) / (precision + recall)).toFixed(3))
-        : null,
+    // From the counts, rounded once: from the rounded precision and recall it drifts.
+    f1: share(2 * truePositive, 2 * truePositive + wrongStops + wrongRuns),
     wrong_runs: wrongRuns,
     wrong_run_share: share(wrongRuns, count(shouldStop)),
     wrong_stops: wrongStops,
