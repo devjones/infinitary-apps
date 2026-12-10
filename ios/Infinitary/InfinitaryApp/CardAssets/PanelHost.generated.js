@@ -46616,6 +46616,476 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Only words can go until Infinitary is updated. Remove the pictures and files to send this.`;
   }
+  function correctionEndedNoProject() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المشروع المذكور لم يعد متاحًا.`;
+      case "de":
+        return `Das genannte Projekt ist nicht mehr verfügbar.`;
+      case "es":
+        return `El proyecto indicado ya no está disponible.`;
+      case "fr":
+        return `Le projet indiqué n'est plus disponible.`;
+      case "ja":
+        return `指定されたプロジェクトはもう利用できません。`;
+      case "ko":
+        return `지정한 프로젝트를 더 이상 사용할 수 없습니다.`;
+      case "pt-BR":
+        return `O projeto indicado não está mais disponível.`;
+      case "ru":
+        return `Указанный проект больше недоступен.`;
+      case "vi":
+        return `Dự án được nêu không còn khả dụng.`;
+      case "zh-Hans":
+        return `所指的项目已不可用。`;
+      case "zh-Hant":
+        return `所指的專案已無法使用。`;
+      case "en-XA":
+        return `[Ţĥé ñáɱéð þŕöĵéçţ îš ñö ļöñĝéŕ áṽáîļáƀļé. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The named project is no longer available.‬`;
+    }
+    return `The named project is no longer available.`;
+  }
+  function correctionEndedNotNeeded() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا التصحيح لا يحتاج إلى تعليمة دائمة جديدة.`;
+      case "de":
+        return `Diese Korrektur braucht keine neue dauerhafte Anweisung.`;
+      case "es":
+        return `Esta corrección no necesita una nueva instrucción permanente.`;
+      case "fr":
+        return `Cette correction ne demande pas de nouvelle consigne permanente.`;
+      case "ja":
+        return `この訂正には新しい常設の指示は必要ありません。`;
+      case "ko":
+        return `이 정정에는 새 상시 지시가 필요하지 않습니다.`;
+      case "pt-BR":
+        return `Esta correção não precisa de uma nova instrução permanente.`;
+      case "ru":
+        return `Этому исправлению не нужна новая постоянная инструкция.`;
+      case "vi":
+        return `Lần sửa này không cần chỉ thị thường trực mới.`;
+      case "zh-Hans":
+        return `这次更正不需要新的常设指示。`;
+      case "zh-Hant":
+        return `這次更正不需要新的常設指示。`;
+      case "en-XA":
+        return `[Ţĥîš çöŕŕéçţîöñ ñééðš ñö ñéŵ šţáñðîñĝ îñšţŕûçţîöñ. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This correction needs no new standing instruction.‬`;
+    }
+    return `This correction needs no new standing instruction.`;
+  }
+  function correctionEndedNotSaved() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر حفظ التعليمة المختارة.`;
+      case "de":
+        return `Die gewählte Anweisung konnte nicht gespeichert werden.`;
+      case "es":
+        return `No se pudo guardar la instrucción elegida.`;
+      case "fr":
+        return `La consigne choisie n'a pas pu être enregistrée.`;
+      case "ja":
+        return `選んだ指示を保存できませんでした。`;
+      case "ko":
+        return `선택한 지시를 저장하지 못했습니다.`;
+      case "pt-BR":
+        return `Não foi possível salvar a instrução escolhida.`;
+      case "ru":
+        return `Не удалось сохранить выбранную инструкцию.`;
+      case "vi":
+        return `Không thể lưu chỉ thị đã chọn.`;
+      case "zh-Hans":
+        return `无法保存所选的指示。`;
+      case "zh-Hant":
+        return `無法保存所選的指示。`;
+      case "en-XA":
+        return `[Ţĥé çĥöšéñ îñšţŕûçţîöñ çöûļð ñöţ ƀé šáṽéð. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The chosen instruction could not be saved.‬`;
+    }
+    return `The chosen instruction could not be saved.`;
+  }
+  function correctionKept(input2) {
+    const project = input2.project;
+    const text = input2.text;
+    switch (currentLanguage()) {
+      case "ar":
+        return `حُفظ لـ ${project}: ${text}`;
+      case "de":
+        return `Für ${project} behalten: ${text}`;
+      case "es":
+        return `Guardada para ${project}: ${text}`;
+      case "fr":
+        return `Gardée pour ${project} : ${text}`;
+      case "ja":
+        return `${project} 用に保存しました: ${text}`;
+      case "ko":
+        return `${project}에 보관했어요: ${text}`;
+      case "pt-BR":
+        return `Guardada para ${project}: ${text}`;
+      case "ru":
+        return `Сохранено для ${project}: ${text}`;
+      case "vi":
+        return `Đã giữ cho ${project}: ${text}`;
+      case "zh-Hans":
+        return `已为 ${project} 保存：${text}`;
+      case "zh-Hant":
+        return `已為 ${project} 保存：${text}`;
+      case "en-XA":
+        return `[Ķéþţ ƒöŕ ${project}: ${text} ~~~~]`;
+      case "ar-XB":
+        return `‮Kept for ‬${project}‮: ‬${text}`;
+    }
+    return `Kept for ${project}: ${text}`;
+  }
+  function correctionKeptHere(input2) {
+    const text = input2.text;
+    switch (currentLanguage()) {
+      case "ar":
+        return `حُفظ لهذا المشروع: ${text}`;
+      case "de":
+        return `Für dieses Projekt behalten: ${text}`;
+      case "es":
+        return `Guardada para este proyecto: ${text}`;
+      case "fr":
+        return `Gardée pour ce projet : ${text}`;
+      case "ja":
+        return `このプロジェクト用に保存しました: ${text}`;
+      case "ko":
+        return `이 프로젝트에 보관했어요: ${text}`;
+      case "pt-BR":
+        return `Guardada para este projeto: ${text}`;
+      case "ru":
+        return `Сохранено для этого проекта: ${text}`;
+      case "vi":
+        return `Đã giữ cho dự án này: ${text}`;
+      case "zh-Hans":
+        return `已为此项目保存：${text}`;
+      case "zh-Hant":
+        return `已為此專案保存：${text}`;
+      case "en-XA":
+        return `[Ķéþţ ƒöŕ ţĥîš þŕöĵéçţ: ${text} ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Kept for this project: ‬${text}`;
+    }
+    return `Kept for this project: ${text}`;
+  }
+  function correctionOfferCurrent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصياغة الحالية`;
+      case "de":
+        return `Aktuelle Formulierung`;
+      case "es":
+        return `Redacción actual`;
+      case "fr":
+        return `Formulation actuelle`;
+      case "ja":
+        return `現在の文言`;
+      case "ko":
+        return `현재 문구`;
+      case "pt-BR":
+        return `Redação atual`;
+      case "ru":
+        return `Текущая формулировка`;
+      case "vi":
+        return `Cách viết hiện tại`;
+      case "zh-Hans":
+        return `当前措辞`;
+      case "zh-Hant":
+        return `目前措辭`;
+      case "en-XA":
+        return `[Çûŕŕéñţ ŵöŕðîñĝ ~~~~~]`;
+      case "ar-XB":
+        return `‮Current wording‬`;
+    }
+    return `Current wording`;
+  }
+  function correctionOfferDecline() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذه المرة فقط`;
+      case "de":
+        return `Nur dieses Mal`;
+      case "es":
+        return `Solo esta vez`;
+      case "fr":
+        return `Juste cette fois`;
+      case "ja":
+        return `今回だけ`;
+      case "ko":
+        return `이번만`;
+      case "pt-BR":
+        return `Só desta vez`;
+      case "ru":
+        return `Только в этот раз`;
+      case "vi":
+        return `Chỉ lần này`;
+      case "zh-Hans":
+        return `仅此一次`;
+      case "zh-Hant":
+        return `僅此一次`;
+      case "en-XA":
+        return `[Ĵûšţ ţĥîš ţîɱé ~~~~~]`;
+      case "ar-XB":
+        return `‮Just this time‬`;
+    }
+    return `Just this time`;
+  }
+  function correctionOfferFromConversation() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `من تصحيحك في المحادثة الرئيسية.`;
+      case "de":
+        return `Aus deiner Korrektur in der Hauptunterhaltung.`;
+      case "es":
+        return `De tu corrección en la conversación principal.`;
+      case "fr":
+        return `D’après votre correction dans la conversation principale.`;
+      case "ja":
+        return `メインの会話でのあなたの訂正から。`;
+      case "ko":
+        return `메인 대화에서 하신 수정에서 왔어요.`;
+      case "pt-BR":
+        return `Da sua correção na conversa principal.`;
+      case "ru":
+        return `Из вашей поправки в основном разговоре.`;
+      case "vi":
+        return `Từ chỉnh sửa của bạn trong cuộc trò chuyện chính.`;
+      case "zh-Hans":
+        return `来自你在主对话中的纠正。`;
+      case "zh-Hant":
+        return `來自你在主要對話中的修正。`;
+      case "en-XA":
+        return `[Ƒŕöɱ ýöûŕ çöŕŕéçţîöñ îñ ţĥé ɱáîñ çöñṽéŕšáţîöñ. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮From your correction in the main conversation.‬`;
+    }
+    return `From your correction in the main conversation.`;
+  }
+  function correctionOfferFromTask(input2) {
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `من تصحيحك في ${task}.`;
+      case "de":
+        return `Aus deiner Korrektur zu ${task}.`;
+      case "es":
+        return `De tu corrección en ${task}.`;
+      case "fr":
+        return `D’après votre correction sur ${task}.`;
+      case "ja":
+        return `${task} でのあなたの訂正から。`;
+      case "ko":
+        return `${task}에서 하신 수정에서 왔어요.`;
+      case "pt-BR":
+        return `Da sua correção em ${task}.`;
+      case "ru":
+        return `Из вашей поправки в ${task}.`;
+      case "vi":
+        return `Từ chỉnh sửa của bạn trên ${task}.`;
+      case "zh-Hans":
+        return `来自你在 ${task} 上的纠正。`;
+      case "zh-Hant":
+        return `來自你在 ${task} 上的修正。`;
+      case "en-XA":
+        return `[Ƒŕöɱ ýöûŕ çöŕŕéçţîöñ öñ ${task}. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮From your correction on ‬${task}‮.‬`;
+    }
+    return `From your correction on ${task}.`;
+  }
+  function correctionOfferKeep() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `احفظه لهذا المشروع`;
+      case "de":
+        return `Für dieses Projekt behalten`;
+      case "es":
+        return `Guardar para este proyecto`;
+      case "fr":
+        return `Garder pour ce projet`;
+      case "ja":
+        return `このプロジェクト用に保存`;
+      case "ko":
+        return `이 프로젝트에 보관`;
+      case "pt-BR":
+        return `Guardar para este projeto`;
+      case "ru":
+        return `Сохранить для этого проекта`;
+      case "vi":
+        return `Giữ cho dự án này`;
+      case "zh-Hans":
+        return `为此项目保存`;
+      case "zh-Hant":
+        return `為此專案保存`;
+      case "en-XA":
+        return `[Ķééþ ƒöŕ ţĥîš þŕöĵéçţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Keep for this project‬`;
+    }
+    return `Keep for this project`;
+  }
+  function correctionOfferProposed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصياغة المقترحة`;
+      case "de":
+        return `Vorgeschlagene Formulierung`;
+      case "es":
+        return `Redacción propuesta`;
+      case "fr":
+        return `Formulation proposée`;
+      case "ja":
+        return `提案する文言`;
+      case "ko":
+        return `제안하는 문구`;
+      case "pt-BR":
+        return `Redação proposta`;
+      case "ru":
+        return `Предлагаемая формулировка`;
+      case "vi":
+        return `Cách viết đề xuất`;
+      case "zh-Hans":
+        return `建议措辞`;
+      case "zh-Hant":
+        return `建議措辭`;
+      case "en-XA":
+        return `[Þŕöþöšéð ŵöŕðîñĝ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Proposed wording‬`;
+    }
+    return `Proposed wording`;
+  }
+  function correctionOfferQuestion(input2) {
+    const project = input2.project;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هل تحفظ هذه التعليمة لـ ${project}؟`;
+      case "de":
+        return `Diese Anweisung für ${project} behalten?`;
+      case "es":
+        return `¿Guardar esta instrucción para ${project}?`;
+      case "fr":
+        return `Garder cette consigne pour ${project} ?`;
+      case "ja":
+        return `この指示を ${project} 用に保存しますか？`;
+      case "ko":
+        return `이 지시를 ${project}에 보관할까요?`;
+      case "pt-BR":
+        return `Guardar esta instrução para ${project}?`;
+      case "ru":
+        return `Сохранить эту инструкцию для ${project}?`;
+      case "vi":
+        return `Giữ chỉ thị này cho ${project}?`;
+      case "zh-Hans":
+        return `要为 ${project} 保存这条指示吗？`;
+      case "zh-Hant":
+        return `要為 ${project} 保存這條指示嗎？`;
+      case "en-XA":
+        return `[Ķééþ ţĥîš îñšţŕûçţîöñ ƒöŕ ${project}? ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Keep this instruction for ‬${project}‮?‬`;
+    }
+    return `Keep this instruction for ${project}?`;
+  }
+  function correctionOfferReword() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ردّ لتغيير الصياغة قبل حفظها.`;
+      case "de":
+        return `Antworte, um die Formulierung vor dem Behalten zu ändern.`;
+      case "es":
+        return `Responde para cambiar la redacción antes de guardarla.`;
+      case "fr":
+        return `Répondez pour changer la formulation avant de la garder.`;
+      case "ja":
+        return `保存する前に文言を変えるには、返信してください。`;
+      case "ko":
+        return `보관하기 전에 문구를 바꾸려면 답장하세요.`;
+      case "pt-BR":
+        return `Responda para mudar a redação antes de guardá-la.`;
+      case "ru":
+        return `Ответьте, чтобы изменить формулировку перед сохранением.`;
+      case "vi":
+        return `Trả lời để đổi cách viết trước khi giữ.`;
+      case "zh-Hans":
+        return `如需在保存前修改措辞，请回复。`;
+      case "zh-Hant":
+        return `如需在保存前修改措辭，請回覆。`;
+      case "en-XA":
+        return `[Ŕéþļý ţö çĥáñĝé ţĥé ŵöŕðîñĝ ƀéƒöŕé ķééþîñĝ îţ. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Reply to change the wording before keeping it.‬`;
+    }
+    return `Reply to change the wording before keeping it.`;
+  }
+  function correctionOfferTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هل تحفظ هذا للعمل القادم؟`;
+      case "de":
+        return `Für künftige Arbeit behalten?`;
+      case "es":
+        return `¿Guardar esto para trabajos futuros?`;
+      case "fr":
+        return `Garder ceci pour le travail à venir ?`;
+      case "ja":
+        return `今後の作業のために保存しますか？`;
+      case "ko":
+        return `앞으로의 작업을 위해 보관할까요?`;
+      case "pt-BR":
+        return `Guardar isto para trabalhos futuros?`;
+      case "ru":
+        return `Сохранить это для будущей работы?`;
+      case "vi":
+        return `Giữ điều này cho công việc sau này?`;
+      case "zh-Hans":
+        return `保存下来供以后的工作使用吗？`;
+      case "zh-Hant":
+        return `保存下來供日後的工作使用嗎？`;
+      case "en-XA":
+        return `[Ķééþ ţĥîš ƒöŕ ƒûţûŕé ŵöŕķ? ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Keep this for future work?‬`;
+    }
+    return `Keep this for future work?`;
+  }
+  function correctionOfferYourCorrection() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تصحيحك`;
+      case "de":
+        return `Deine Korrektur`;
+      case "es":
+        return `Tu corrección`;
+      case "fr":
+        return `Votre correction`;
+      case "ja":
+        return `あなたの訂正`;
+      case "ko":
+        return `내가 한 수정`;
+      case "pt-BR":
+        return `Sua correção`;
+      case "ru":
+        return `Ваша поправка`;
+      case "vi":
+        return `Chỉnh sửa của bạn`;
+      case "zh-Hans":
+        return `你的纠正`;
+      case "zh-Hant":
+        return `你的修正`;
+      case "en-XA":
+        return `[Ýöûŕ çöŕŕéçţîöñ ~~~~~]`;
+      case "ar-XB":
+        return `‮Your correction‬`;
+    }
+    return `Your correction`;
+  }
   function crewAPart() {
     switch (currentLanguage()) {
       case "ar":
@@ -198659,6 +199129,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     composerTooLargeForHome,
     composerTooLongShorten,
     composerWordsOnly,
+    correctionEndedNoProject,
+    correctionEndedNotNeeded,
+    correctionEndedNotSaved,
+    correctionKept,
+    correctionKeptHere,
+    correctionOfferCurrent,
+    correctionOfferDecline,
+    correctionOfferFromConversation,
+    correctionOfferFromTask,
+    correctionOfferKeep,
+    correctionOfferProposed,
+    correctionOfferQuestion,
+    correctionOfferReword,
+    correctionOfferTitle,
+    correctionOfferYourCorrection,
     crewAPart,
     crewFirstmateLabel,
     crewModelNames,
@@ -204317,6 +204802,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "composerTooLargeForHome": [],
     "composerTooLongShorten": [],
     "composerWordsOnly": [],
+    "correctionEndedNoProject": [],
+    "correctionEndedNotNeeded": [],
+    "correctionEndedNotSaved": [],
+    "correctionKept": ["project", "text"],
+    "correctionKeptHere": ["text"],
+    "correctionOfferCurrent": [],
+    "correctionOfferDecline": [],
+    "correctionOfferFromConversation": [],
+    "correctionOfferFromTask": ["task"],
+    "correctionOfferKeep": [],
+    "correctionOfferProposed": [],
+    "correctionOfferQuestion": ["project"],
+    "correctionOfferReword": [],
+    "correctionOfferTitle": [],
+    "correctionOfferYourCorrection": [],
     "crewAPart": [],
     "crewFirstmateLabel": ["state"],
     "crewModelNames": [],

@@ -1,0 +1,17 @@
+{
+  "correctionEndedNoProject": "المشروع المذكور لم يعد متاحًا.",
+  "correctionEndedNotNeeded": "هذا التصحيح لا يحتاج إلى تعليمة دائمة جديدة.",
+  "correctionEndedNotSaved": "تعذّر حفظ التعليمة المختارة.",
+  "correctionKept": "حُفظ لـ {project}: {text}",
+  "correctionKeptHere": "حُفظ لهذا المشروع: {text}",
+  "correctionOfferCurrent": "الصياغة الحالية",
+  "correctionOfferDecline": "هذه المرة فقط",
+  "correctionOfferFromConversation": "من تصحيحك في المحادثة الرئيسية.",
+  "correctionOfferFromTask": "من تصحيحك في {task}.",
+  "correctionOfferKeep": "احفظه لهذا المشروع",
+  "correctionOfferProposed": "الصياغة المقترحة",
+  "correctionOfferQuestion": "هل تحفظ هذه التعليمة لـ {project}؟",
+  "correctionOfferReword": "ردّ لتغيير الصياغة قبل حفظها.",
+  "correctionOfferTitle": "هل تحفظ هذا للعمل القادم؟",
+  "correctionOfferYourCorrection": "تصحيحك"
+}

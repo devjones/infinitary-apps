@@ -3,7 +3,7 @@ source:
   start:
     "660e0826e0708ebf"
   "#give-a-standing-direction":
-    "2a582127e9b73a95"
+    "3db7f768d5a9189d"
   "#who-follows-a-direction":
     "452ad73bf8c2e39a"
   "#see-change-or-retire-a-direction":
@@ -38,6 +38,9 @@ Dile a tu primer oficial, con tus propias palabras, cómo quieres que se haga al
 Por ejemplo, «de ahora en adelante, pregúntame antes de fusionar cualquier cosa en website», o «usa Claude para cada tarea del proyecto docs».
 Tu primer oficial decide cuándo tus palabras deben perdurar, y las guarda como una directriz.
 También puede guardar una a partir de una elección que haces en una tarjeta, cuando esa elección debe valer para el trabajo posterior.
+Cuando corriges a tu tripulación en una respuesta, tu primer oficial puede ofrecerte, en una tarjeta titulada **¿Guardar esto para trabajos futuros?**, guardar tu corrección para el proyecto.
+Elige **Guardar para este proyecto** o **Solo esta vez**, o responde en la tarjeta para cambiar antes la redacción.
+Cuando tu corrección cambia una directriz que ya tienes, la tarjeta muestra la redacción actual junto a la propuesta: las palabras que quita aparecen tachadas y las que añade, resaltadas.
 
 Una directriz es para una de estas opciones, que dice quién la lee:
 

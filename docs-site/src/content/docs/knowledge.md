@@ -19,6 +19,9 @@ Tell your first mate, in your own words, how you want something done from now on
 For example, "from now on, ask me before merging anything in website", or "use Claude for every task in the docs project".
 Your first mate decides when your words are meant to last, and keeps them as a direction.
 It can also keep one from a choice you make on a card, when that choice should hold for later work.
+When you correct your crew in a reply, your first mate may offer, on a card titled **Keep this for future work?**, to keep your correction for the project.
+Choose **Keep for this project** or **Just this time**, or reply on the card to change the wording first.
+When your correction changes a direction you already have, the card shows the current wording beside the proposed wording: the words it removes are struck through and the words it adds are highlighted.
 
 A direction is for one of these, which says who reads it:
 
