@@ -141,7 +141,7 @@ describe("the rows Set by your organization for list keys", () => {
 // an organization's managed Claude Code settings send usage and errors to.
 describe("Settings > General's rows set by your organization", () => {
   const HOST = "otel.corp.example:4318";
-  const rows = (...args: Parameters<typeof OrganizationRows>) =>
+  const markupOf = (...args: Parameters<typeof OrganizationRows>) =>
     renderToStaticMarkup(<OrganizationRows {...args[0]} />);
   const browserOff: ManagedPolicy = {
     sources: [
@@ -158,7 +158,7 @@ describe("Settings > General's rows set by your organization", () => {
   };
 
   it("names the managed collector's host on a computer with no other policy", () => {
-    const markup = rows({
+    const markup = markupOf({
       policy: { sources: [], effective: NO_POLICY },
       reporting: { host: HOST, managed: true },
     });
@@ -168,21 +168,55 @@ describe("Settings > General's rows set by your organization", () => {
   });
 
   it("names it beside the policy's own rows", () => {
-    const markup = rows({ policy: browserOff, reporting: { host: HOST, managed: true } });
+    const markup = markupOf({ policy: browserOff, reporting: { host: HOST, managed: true } });
     expect(markup).toContain(m.settingsPolicyReportingTo({ host: HOST }));
     expect(markup).toContain(m.settingsPolicyBrowserOff());
   });
 
   it("names no host the person's own Claude Code settings chose", () => {
-    const markup = rows({ policy: browserOff, reporting: { host: HOST } });
+    const markup = markupOf({ policy: browserOff, reporting: { host: HOST } });
     expect(markup).not.toContain(m.settingsPolicyReporting());
     expect(markup).toContain(m.settingsPolicyBrowserOff());
   });
 
+  // disableBrowser wins over disableBuiltInBrowserEngine (docs/managed-policy.md),
+  // so with both on the engine row must not say an installed Chrome or Edge
+  // still opens while Task browsers reads Off beside it.
+  const engineRow = (sources: ManagedPolicy["sources"]) =>
+    rows(markupOf({ policy: policyOf(sources), reporting: null })).find(
+      ([id]) => id === "policy-disableBuiltInBrowserEngine",
+    )?.[1];
+  const read = (values: ManagedPolicy["sources"][number]["values"]) => ({
+    kind: "file" as const,
+    location: "/Library/Application Support/Infinitary/managed-policy.json",
+    state: "read" as const,
+    values,
+    unknownKeys: [],
+    unknownValues: [],
+  });
+
+  it("says the crew opens no browser at all when task browsers are off too", () => {
+    const row = engineRow([read({ disableBrowser: true, disableBuiltInBrowserEngine: true })]);
+    expect(row).toContain(m.settingsPolicyBrowserEngineOffBrowserOff());
+    expect(row).not.toContain(m.settingsPolicyBrowserEngineOff());
+  });
+
+  it("says the same when an unreadable source turns both off", () => {
+    const row = engineRow([{ ...read({}), state: "unreadable" }]);
+    expect(row).toContain(m.settingsPolicyBrowserEngineOffBrowserOff());
+    expect(row).not.toContain(m.settingsPolicyBrowserEngineOff());
+  });
+
+  it("says an installed Chrome or Edge still opens when only the engine is off", () => {
+    const row = engineRow([read({ disableBuiltInBrowserEngine: true })]);
+    expect(row).toContain(m.settingsPolicyBrowserEngineOff());
+    expect(row).not.toContain(m.settingsPolicyBrowserEngineOffBrowserOff());
+  });
+
   it("is not drawn on a computer nobody manages", () => {
-    expect(rows({ policy: { sources: [], effective: NO_POLICY }, reporting: { host: HOST } })).toBe(
-      "",
-    );
-    expect(rows({ policy: null, reporting: null })).toBe("");
+    expect(
+      markupOf({ policy: { sources: [], effective: NO_POLICY }, reporting: { host: HOST } }),
+    ).toBe("");
+    expect(markupOf({ policy: null, reporting: null })).toBe("");
   });
 });

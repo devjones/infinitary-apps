@@ -223,6 +223,7 @@ A computer that says its policy from an earlier version names none of these keys
 ## In Settings
 
 Settings > General shows a Set by your organization section only on a computer some source manages, with one read-only row per key a source names: what a switch turns off or limits, what a list allows only or blocks, or how many review rules each named list holds, and the sources behind it.
+While `disableBrowser` is on too, the Built-in browser engine row says the crew opens no browser at all, since that key wins, so it never offers an installed Chrome or Edge beside a Task browsers row that reads Off.
 An unreadable source, a source with unknown keys and a source with unknown list items each get a row naming the source.
 Where the organization's managed Claude Code settings name a collector the app can send to, the section shows on that computer too, with a row naming its host as where usage and error reports go (`usage.reporting`'s `managed`; `docs/usage-report.md`, "Errors, the heartbeat and kept batches").
 Each policy address gets a row naming the address, the serial of the last copy accepted and when it last answered, marked Applied or Unreadable, and while it is unreadable, why.

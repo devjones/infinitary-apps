@@ -6213,6 +6213,7 @@
     <string name="settingsPolicyBrowser">Браузеры задач</string>
     <string name="settingsPolicyBrowserEngine">Встроенный движок браузера</string>
     <string name="settingsPolicyBrowserEngineOff">Отключён. Браузер экипажа открывается только в установленном Chrome или Edge, для каждого браузера в новом профиле.</string>
+    <string name="settingsPolicyBrowserEngineOffBrowserOff">Отключён. Браузеры задач тоже отключены, поэтому экипаж не открывает ни один браузер, даже установленный Chrome или Edge.</string>
     <string name="settingsPolicyBrowserOff">Отключены. Экипаж не открывает веб-страницы в собственном браузере.</string>
     <string name="settingsPolicyDiagnostics">Диагностика</string>
     <string name="settingsPolicyDiagnosticsOff">Отключена. Infinitary не отправляет диагностику с этого компьютера и связанных с ним телефонов.</string>

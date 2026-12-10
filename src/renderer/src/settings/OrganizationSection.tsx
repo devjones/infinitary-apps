@@ -49,14 +49,15 @@ function Detail({ children, mono = false }: { children: ReactNode; mono?: boolea
 }
 
 /**
- * A key's words in its rows: a switch also says what it turns off, and
+ * A key's words in its rows: a switch also says what it turns off, given the
+ * whole effective policy so it can name a key that overrides it, and
  * `limits` marks a switch that narrows its part rather than turning it off,
  * so its row says Limited. A list may say what it comes to itself
  * (`describe`, given the whole effective policy), and a key of named lists
  * always does.
  */
 export type PolicyKeyWords<R extends PolicyKeyRule> = R extends { kind: "switch" }
-  ? { title: () => string; off: () => string; limits?: boolean }
+  ? { title: () => string; off: (effective: Record<string, unknown>) => string; limits?: boolean }
   : R extends { kind: "lists" }
     ? { title: () => string; describe: (effective: Record<string, unknown>) => string }
     : { title: () => string; describe?: (effective: Record<string, unknown>) => string };
@@ -87,7 +88,11 @@ const KEY_WORDS: {
   },
   disableBuiltInBrowserEngine: {
     title: m.settingsPolicyBrowserEngine,
-    off: m.settingsPolicyBrowserEngineOff,
+    // disableBrowser wins when both are on, so no installed Chrome or Edge opens either.
+    off: (effective) =>
+      effective.disableBrowser === true
+        ? m.settingsPolicyBrowserEngineOffBrowserOff()
+        : m.settingsPolicyBrowserEngineOff(),
   },
   allowedApprovalModes: {
     title: m.settingsCrewActions,
@@ -150,7 +155,7 @@ export function PolicyKeyRows<T extends PolicyRules>({
       return null;
     const keyWords = words[key as keyof T] as {
       title: () => string;
-      off?: () => string;
+      off?: (effective: Record<string, unknown>) => string;
       limits?: boolean;
       describe?: (effective: Record<string, unknown>) => string;
     };
@@ -169,7 +174,7 @@ export function PolicyKeyRows<T extends PolicyRules>({
         description={
           rule.kind === "switch"
             ? on
-              ? keyWords.off?.()
+              ? keyWords.off?.(effective)
               : m.settingsPolicyAllowed()
             : keyWords.describe
               ? keyWords.describe(effective)

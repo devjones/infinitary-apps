@@ -1274,6 +1274,7 @@
   "settingsPolicyBrowser": "Navigateurs des tâches",
   "settingsPolicyBrowserEngine": "Moteur de navigateur intégré",
   "settingsPolicyBrowserEngineOff": "Désactivé. Le navigateur de l’équipage ne s’ouvre que dans un Chrome ou un Edge installé, avec un nouveau profil pour chaque navigateur.",
+  "settingsPolicyBrowserEngineOffBrowserOff": "Désactivé. Les navigateurs des tâches sont aussi désactivés, donc l’équipage n’ouvre aucun navigateur, pas même un Chrome ou un Edge installé.",
   "settingsPolicyBrowserOff": "Désactivés. L’équipage n’ouvre aucune page web dans un navigateur à lui.",
   "settingsPolicyDiagnostics": "Diagnostics",
   "settingsPolicyDiagnosticsOff": "Désactivés. Infinitary n’envoie aucun diagnostic depuis cet ordinateur ni depuis les téléphones associés.",

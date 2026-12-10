@@ -140924,6 +140924,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Off. The crew's browser opens only in an installed Chrome or Edge, in a fresh profile for each browser.`;
   }
+  function settingsPolicyBrowserEngineOffBrowserOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `متوقف. متصفحات المهام متوقفة أيضًا، لذا لا يفتح الطاقم أي متصفح، ولا حتى Chrome أو Edge مثبّتًا.`;
+      case "de":
+        return `Aus. Auch die Aufgabenbrowser sind aus, also öffnet die Crew keinen Browser, auch kein installiertes Chrome oder Edge.`;
+      case "es":
+        return `Desactivado. Los navegadores de tareas también están desactivados, así que la tripulación no abre ningún navegador, ni siquiera un Chrome o Edge instalado.`;
+      case "fr":
+        return `Désactivé. Les navigateurs des tâches sont aussi désactivés, donc l’équipage n’ouvre aucun navigateur, pas même un Chrome ou un Edge installé.`;
+      case "ja":
+        return `オフ。タスクのブラウザーもオフのため、クルーはブラウザーを開きません。インストール済みの Chrome や Edge も開きません。`;
+      case "ko":
+        return `꺼짐. 작업 브라우저도 꺼져 있어서 크루는 브라우저를 열지 않아요. 설치된 Chrome이나 Edge도 열지 않아요.`;
+      case "pt-BR":
+        return `Desativado. Os navegadores das tarefas também estão desativados, então a tripulação não abre nenhum navegador, nem mesmo um Chrome ou Edge instalado.`;
+      case "ru":
+        return `Отключён. Браузеры задач тоже отключены, поэтому экипаж не открывает ни один браузер, даже установленный Chrome или Edge.`;
+      case "vi":
+        return `Tắt. Trình duyệt tác vụ cũng tắt, nên thủy thủ đoàn không mở trình duyệt nào, kể cả Chrome hoặc Edge đã cài đặt.`;
+      case "zh-Hans":
+        return `已关闭。任务浏览器也已关闭，所以船员不会打开任何浏览器，包括已安装的 Chrome 或 Edge。`;
+      case "zh-Hant":
+        return `已關閉。任務瀏覽器也已關閉，所以船員不會開啟任何瀏覽器，包括已安裝的 Chrome 或 Edge。`;
+      case "en-XA":
+        return `[Öƒƒ. Ţášķ ƀŕöŵšéŕš áŕé öƒƒ ţöö, šö ţĥé çŕéŵ öþéñš ñö ƀŕöŵšéŕ, ñöţ éṽéñ áñ îñšţáļļéð Çĥŕöɱé öŕ Éðĝé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Off. Task browsers are off too, so the crew opens no browser, not even an installed Chrome or Edge.‬`;
+    }
+    return `Off. Task browsers are off too, so the crew opens no browser, not even an installed Chrome or Edge.`;
+  }
   function settingsPolicyBrowserOff() {
     switch (currentLanguage()) {
       case "ar":
@@ -199947,6 +199978,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPolicyBrowser,
     settingsPolicyBrowserEngine,
     settingsPolicyBrowserEngineOff,
+    settingsPolicyBrowserEngineOffBrowserOff,
     settingsPolicyBrowserOff,
     settingsPolicyDiagnostics,
     settingsPolicyDiagnosticsOff,
@@ -205567,6 +205599,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPolicyBrowser": [],
     "settingsPolicyBrowserEngine": [],
     "settingsPolicyBrowserEngineOff": [],
+    "settingsPolicyBrowserEngineOffBrowserOff": [],
     "settingsPolicyBrowserOff": [],
     "settingsPolicyDiagnostics": [],
     "settingsPolicyDiagnosticsOff": [],

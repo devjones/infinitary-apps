@@ -5631,6 +5631,7 @@
     <string name="settingsPolicyBrowser">任務瀏覽器</string>
     <string name="settingsPolicyBrowserEngine">內建瀏覽器引擎</string>
     <string name="settingsPolicyBrowserEngineOff">已關閉。船員的瀏覽器只在已安裝的 Chrome 或 Edge 中開啟，每個瀏覽器使用一個新的設定檔。</string>
+    <string name="settingsPolicyBrowserEngineOffBrowserOff">已關閉。任務瀏覽器也已關閉，所以船員不會開啟任何瀏覽器，包括已安裝的 Chrome 或 Edge。</string>
     <string name="settingsPolicyBrowserOff">已關閉。船員不會在自己的瀏覽器中開啟任何網頁。</string>
     <string name="settingsPolicyDiagnostics">診斷</string>
     <string name="settingsPolicyDiagnosticsOff">已關閉。Infinitary 不會從這台電腦或與它配對的手機傳送診斷。</string>

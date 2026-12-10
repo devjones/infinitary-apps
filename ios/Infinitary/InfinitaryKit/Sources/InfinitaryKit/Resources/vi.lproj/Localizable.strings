@@ -5047,6 +5047,7 @@
 "settingsPolicyBrowser" = "Trình duyệt tác vụ";
 "settingsPolicyBrowserEngine" = "Bộ máy trình duyệt tích hợp";
 "settingsPolicyBrowserEngineOff" = "Tắt. Trình duyệt của thủy thủ đoàn chỉ mở trong Chrome hoặc Edge đã cài đặt, mỗi trình duyệt với một hồ sơ mới.";
+"settingsPolicyBrowserEngineOffBrowserOff" = "Tắt. Trình duyệt tác vụ cũng tắt, nên thủy thủ đoàn không mở trình duyệt nào, kể cả Chrome hoặc Edge đã cài đặt.";
 "settingsPolicyBrowserOff" = "Tắt. Thủy thủ đoàn không mở trang web nào trong trình duyệt riêng.";
 "settingsPolicyDiagnostics" = "Chẩn đoán";
 "settingsPolicyDiagnosticsOff" = "Tắt. Infinitary không gửi chẩn đoán từ máy tính này hay các điện thoại đã ghép nối với nó.";

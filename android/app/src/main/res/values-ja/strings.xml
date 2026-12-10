@@ -5631,6 +5631,7 @@
     <string name="settingsPolicyBrowser">タスクのブラウザー</string>
     <string name="settingsPolicyBrowserEngine">内蔵のブラウザー エンジン</string>
     <string name="settingsPolicyBrowserEngineOff">オフ。クルーのブラウザーはインストール済みの Chrome か Edge でのみ、ブラウザーごとに新しいプロファイルで開きます。</string>
+    <string name="settingsPolicyBrowserEngineOffBrowserOff">オフ。タスクのブラウザーもオフのため、クルーはブラウザーを開きません。インストール済みの Chrome や Edge も開きません。</string>
     <string name="settingsPolicyBrowserOff">オフ。クルーは自分のブラウザーで Web ページを開きません。</string>
     <string name="settingsPolicyDiagnostics">診断</string>
     <string name="settingsPolicyDiagnosticsOff">オフ。Infinitary はこのコンピューターからも、ペアリングした電話からも診断を送りません。</string>

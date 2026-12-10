@@ -5631,6 +5631,7 @@
     <string name="settingsPolicyBrowser">작업 브라우저</string>
     <string name="settingsPolicyBrowserEngine">내장 브라우저 엔진</string>
     <string name="settingsPolicyBrowserEngineOff">꺼짐. 크루의 브라우저는 설치된 Chrome이나 Edge에서만, 브라우저마다 새 프로필로 열려요.</string>
+    <string name="settingsPolicyBrowserEngineOffBrowserOff">꺼짐. 작업 브라우저도 꺼져 있어서 크루는 브라우저를 열지 않아요. 설치된 Chrome이나 Edge도 열지 않아요.</string>
     <string name="settingsPolicyBrowserOff">꺼짐. 크루는 자체 브라우저로 웹 페이지를 열지 않아요.</string>
     <string name="settingsPolicyDiagnostics">진단</string>
     <string name="settingsPolicyDiagnosticsOff">꺼짐. Infinitary는 이 컴퓨터와 연결된 휴대폰에서 진단을 보내지 않아요.</string>
