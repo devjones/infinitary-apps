@@ -92,7 +92,7 @@ import { createCrewmateResourceLoader } from "./piResourceLoader";
 import { observeRequests, retentionLifetimeMs, sentRetention } from "./requestObserver";
 import {
   guardSummaries,
-  SUMMARY_LIMIT_TEXT,
+  SUMMARY_FAILED_TEXT,
   type SummaryGuard,
   summaryAtLimit,
 } from "./summaryLimit";
@@ -883,7 +883,7 @@ class PiRollingSession implements ModelSession {
       // A bound that cuts a summary is that summary out of time (`summaryAtLimit`).
       const summaries = this.summaryFrom === undefined ? undefined : this.options.summaries;
       summaries?.stop();
-      this.failure = summaries ? SUMMARY_LIMIT_TEXT : failure;
+      this.failure = summaries ? SUMMARY_FAILED_TEXT : failure;
     }
     if (this.options.local) this.session.abortCompaction();
     return this.session.abort();

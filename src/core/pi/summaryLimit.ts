@@ -36,7 +36,7 @@ export const SUMMARY_TIMEOUT_MS = 10 * 60_000;
  * the turn ends as one and its owner's recovery opens a fresh conversation.
  */
 // i18n-exempt: a turn's failure text; a person reads the catalog's conversation-full line or the first mate's recovery note for it
-export const SUMMARY_LIMIT_TEXT =
+export const SUMMARY_FAILED_TEXT =
   "This conversation could not be summarized, and the next request exceeds the context window.";
 
 /**
@@ -145,7 +145,7 @@ function refused(model: Parameters<ModelRuntime["streamSimple"]>[0]) {
     model: model.id,
     usage: { ...zero, totalTokens: 0, cost: { ...zero, total: 0 } },
     stopReason: "error",
-    errorMessage: SUMMARY_LIMIT_TEXT,
+    errorMessage: SUMMARY_FAILED_TEXT,
     timestamp: Date.now(),
   };
   stream.push({ type: "error", reason: "error", error: message });
