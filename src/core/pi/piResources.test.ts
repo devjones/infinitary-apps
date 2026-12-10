@@ -866,5 +866,6 @@ it("keeps the full authoring and handoff sources word for word", () => {
   // draws the careful review tick only on change parts, and files a partless plan's read-only piece with its answer kind.
   // INF-10718 finding 1 (the captain's "Start a task now to build it") lets a plan's step carry when, as a part does.
   // INF-10718 finding 2 (the captain's "Start a task now to build it") drops an account from a plan's examples of a step only the captain can give.
-  expect(hash(HANDOFF)).toBe("0898c3b0976c2148215a3542e54d52dc5451370b63a67374578330686e6d85e5");
+  // INF-11057 finding 2 (the captain's start) lets a plan's step name its outside event in waits_for, as a part does.
+  expect(hash(HANDOFF)).toBe("863addbbbf0547ebb3924620ad97c507fc23d3899a71ea8802252127f139d32a");
 });
