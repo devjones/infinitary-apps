@@ -6,6 +6,7 @@ import { computerSelectors } from "../../../tests/helpers/accountSelectors";
 import { fakeCrewmate, setup } from "../../../tests/helpers/crewHarness";
 import { freshDatabase } from "../../../tests/helpers/database";
 import { AT, CODEX, FINISHED, GROK, row, snapshot } from "../../../tests/helpers/placedWorkRecord";
+import { AccountSelectors, SelectionMarks } from "../computers/accountChoice";
 import { AutomaticPlacement } from "../placed/automaticPlacement";
 import { ComputerResourceFeed } from "../placed/computerResourceFeed";
 import { ComputerResources } from "../placed/computerResources";
@@ -464,6 +465,81 @@ describe("INF-443 learned placed-work ranking", () => {
     expect(charged("studio", "studio-grok")).toBeCloseTo(mini ?? 0);
     expect(charged("mini", "mini-grok")).toBeCloseTo(mini ?? 0);
     w.db.close();
+  });
+
+  // INF-11370 (INF-11366's plan, part 1, gap 7): a computer that runs work
+  // counts the work already running on each of its accounts when it picks
+  // one, as this Mac does for its own.
+  it("starts a task on the account with no work running, on a computer that runs work as on this Mac", async () => {
+    // Two Claude logins: each is its own allowance (Grok and Codex name no login).
+    const fable = { provider: "anthropic-claude", id: "claude-fable-5-1", name: "Fable" };
+    const reading = (id: string, remaining: number) => ({
+      ...row("claude", id, remaining),
+      account: `${id}@example.com`,
+    });
+    const pickWithOneBusy = async (where: "mini" | null, busy: string) => {
+      const w = world(FINISHED, fable);
+      const source = where ?? "home";
+      const ids = [`${source}-a`, `${source}-b`];
+      w.scores.observe(
+        source,
+        snapshot(
+          AT - 3600000,
+          ids.map((id) => reading(id, 38)),
+        ),
+      );
+      for (const id of ids)
+        w.usage.record({
+          taskId: "firstmate",
+          accountId: id,
+          model: fable,
+          usage: { cost: 289.61, costSource: "listed-prices" },
+          at: AT - 1000,
+        });
+      const readings = ids.map((id) => reading(id, 19));
+      w.scores.observe(source, snapshot(AT, readings));
+      w.seed("running", where ?? undefined);
+      w.route("running", fable);
+      w.tasks.starts.dispatch("running", {
+        workspace: { repoDir: "", worktreeDir: "", branch: "" },
+        accountId: `${source}-${busy}`,
+        assignee: "crewmate",
+      });
+      const facts = {
+        accounts: ids.map((id) => ({
+          id,
+          providerId: "anthropic-claude",
+          kind: "subscription_oauth" as const,
+          label: `${id}@example.com`,
+          enabled: true,
+          connected: true,
+          pinned: false,
+          createdAt: 1,
+          claudeLogin: "own-folder" as const,
+        })),
+        quota: snapshot(AT, readings),
+        served: ids.map((accountId) => ({ accountId, models: [fable] })),
+      };
+      const selectors = new AccountSelectors({
+        home: () => (where === null ? facts : null),
+        said: () => (where === null ? null : { providers: [], ...facts }),
+        projectOf: () => null,
+        decisions: w.decisions,
+        marks: new SelectionMarks(() => AT),
+        placedWork: w.scores,
+        now: () => AT,
+      });
+      w.seed("next", where ?? undefined);
+      const picked = await selectors.at(where).pickForSpawn("next", "anthropic-claude", {
+        model: fable.id,
+      });
+      w.db.close();
+      return picked.accountId;
+    };
+    expect(await pickWithOneBusy("mini", "a")).toBe("mini-b");
+    expect(await pickWithOneBusy("mini", "b")).toBe("mini-a");
+    expect(await pickWithOneBusy(null, "a")).toBe("home-b");
+    expect(await pickWithOneBusy(null, "b")).toBe("home-a");
   });
 
   it("keeps Claude logins separate and learns each window independently", () => {

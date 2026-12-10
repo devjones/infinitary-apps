@@ -846,8 +846,17 @@ export class Router {
     if (held.length === 0) return undefined;
     const available = [...input.available, ...held.map(({ provider, id }) => ({ provider, id }))];
     const routable = this.options.slots?.routable(available);
+    // A withheld account reads no allowance, so its models may have no
+    // catalog row - a computer's pool lists only what serves there - and an
+    // unlisted model is walked after every listed one, at any level: each
+    // takes a row without a reading, so it is walked at its own level.
+    const described = new Set(input.catalog.map((model) => servedModelKey(model)));
+    const unread = held
+      .filter((model) => !described.has(servedModelKey(model)))
+      .map(({ provider, id }) => ({ provider, id, label: id }));
     const unheld = route({
       ...input,
+      catalog: [...input.catalog, ...unread],
       available,
       ...(routable ? { slotted: routable.models, slotNote: routable.note } : {}),
     });
