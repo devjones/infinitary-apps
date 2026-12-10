@@ -454,7 +454,7 @@ export function renderDirections(rows: readonly KnowledgeDirectionRow[]): string
     ...(rows.some((row) => row.until)
       ? [
           // i18n-exempt: served to the first mate and crew, which stays English
-          "One with until applies now and stands until that task is done, when the app retires it: a change task by merging, a side-effect task or one assigned to you by closing done after its own waits, such as a tag holding a build or an outside event. If it closes any other way, the direction stands.",
+          "One with until applies now and stands until that task is done, when the app retires it: a change task when its change ships, a side-effect task or one assigned to the first mate by closing done after its own waits, such as a tag holding a build or an outside event. If it closes any other way, the direction stands.",
         ]
       : []),
     ...rows.map((row) =>

@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { CARD_REPLY_MAX_CHARS } from "@shared/cards";
 import { CORRECTION_OFFER_WORDS, keptProjectDirection } from "@shared/correctionWords";
-import { type KnowledgeDirectionHeard, servedUntil } from "@shared/knowledge";
+import type { KnowledgeDirectionHeard } from "@shared/knowledge";
 import { z } from "zod";
 import { FIRSTMATE_CARD_PREFIX } from "../orchestrator/cardEmit";
 import { escapeCardText } from "../orchestrator/cardText";
@@ -300,7 +300,7 @@ export class CorrectionCases {
         text: offer.text,
         scope: offer.projectId,
         expectedRevision: offer.expectedRevision,
-        ...servedUntil(offer.until),
+        ...(offer.until ? { until: { task: offer.until.key } } : {}),
       },
     };
   }
@@ -449,17 +449,19 @@ export class CorrectionCases {
       return { status: "not-kept", reason: "The project was removed." };
     const actual = this.options.direction(offer.directionId);
     const expectedNext = offer.expectedRevision === undefined ? 1 : offer.expectedRevision + 1;
+    // A save of the offer's own wording that dropped its task: like an
+    // unheard one, it is repaired by one more revise, never a stuck Keep.
+    const lacksUntil = offer.until !== undefined && actual?.until === undefined;
     if (
       !offer.savedRevision &&
       actual &&
       actual.retired !== true &&
       actual.text === offer.text &&
       actual.scope === offer.projectId &&
-      sameUntil(actual, offer) &&
-      !actual.heard &&
+      (lacksUntil || (sameUntil(actual, offer) && !actual.heard)) &&
       (actual.revision === expectedNext || actual.revision === offer.expectedRevision)
     ) {
-      // Advance expectedRevision once so the re-cited revise lands as the next
+      // Advance expectedRevision once so the repairing revise lands as the next
       // revision and sweep's unwritten() knows the heard save is still pending.
       if (offer.expectedRevision !== actual.revision)
         this.save(id, { ...input, offer: { ...offer, expectedRevision: actual.revision } });
@@ -468,8 +470,12 @@ export class CorrectionCases {
         directionId: offer.directionId,
         expectedRevision: actual.revision,
         cardId: offer.cardId,
+        ...(offer.until ? { until: { task: offer.until.key } } : {}),
         // i18n-exempt: tool answer served to the first mate, never shown to a person
-        message: `Revision ${actual.revision} was saved without citing the offer card, so it is not heard from the captain and passes no hold. Revise it with app_change direction using expectedRevision ${actual.revision} and from "${offer.cardId}".`,
+        message:
+          offer.until && lacksUntil
+            ? `Revision ${actual.revision} was saved without the offer's until, so the direction would never retire. Revise it with app_change direction using expectedRevision ${actual.revision}, until {task: "${offer.until.key}"} and from "${offer.cardId}".`
+            : `Revision ${actual.revision} was saved without citing the offer card, so it is not heard from the captain and passes no hold. Revise it with app_change direction using expectedRevision ${actual.revision} and from "${offer.cardId}".`,
       };
     }
     if (

@@ -2,29 +2,37 @@ import { said, saidLine } from "@shared/i18n/said";
 import type { KnowledgeDirectionChange } from "@shared/knowledge";
 import { assignedToFirstmate } from "@shared/routingPolicy";
 import type { StandingDirections } from "../knowledge/directions";
+import { mergingClose } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecordTypes";
 import { closedIn } from "../tasks/taskCloses";
+import type { TaskGraph } from "../tasks/taskGraph";
 import type { TaskService } from "../tasks/taskService";
 import type { TypedWake } from "./wakes";
-
-/** The closes that ship a change: a build's only way to meet a direction's until. */
-const MERGING_CLOSES = new Set(["merged", "landed"]);
 
 /** The done closes that finish nothing: work stopped, refused or carried on elsewhere. */
 const UNFINISHED_CLOSES = new Set(["cancelled", "discarded", "failed", "superseded"]);
 
 /**
- * Whether a closed task met a direction's until. A task that ships a change
- * meets it only by merging. A task that ships nothing by design - side-effect
- * work or work assigned to the first mate, such as one waiting for a tag that
- * holds a build's merge or for an outside event - meets it by closing done,
- * unless that close stopped or replaced it.
+ * Whether a closed task's change shipped: a merging close (`mergingClose`,
+ * released included), or the graph's `workShipped`, which also counts a
+ * merge spent before a later close and a parent closed done when its parts
+ * merged.
  */
-export function untilMet(task: TaskRecord): boolean {
-  const reason = task.closedReason ?? "";
-  if (MERGING_CLOSES.has(reason)) return true;
+function shipped(graph: Pick<TaskGraph, "workShipped">, task: TaskRecord): boolean {
+  return mergingClose(task.closedReason) || graph.workShipped(task);
+}
+
+/**
+ * Whether a closed task met a direction's until. A task that ships a change
+ * meets it only when that change shipped. A task that ships nothing by
+ * design - side-effect work or work assigned to the first mate, such as one
+ * waiting for a tag that holds a build's merge or for an outside event -
+ * meets it by closing done, unless that close stopped or replaced it.
+ */
+export function untilMet(graph: Pick<TaskGraph, "workShipped">, task: TaskRecord): boolean {
+  if (shipped(graph, task)) return true;
   if (!shipsNothing(task)) return false;
-  return task.status === "done" && !UNFINISHED_CLOSES.has(reason);
+  return task.status === "done" && !UNFINISHED_CLOSES.has(task.closedReason ?? "");
 }
 
 /** Work that ships no change of its own: its done close is what a direction waits for. */
@@ -70,7 +78,7 @@ export class DirectionsUntilTask {
   constructor(
     private readonly options: {
       directions: Pick<StandingDirections, "untilTask" | "change">;
-      tasks: Pick<TaskService, "get" | "note">;
+      tasks: Pick<TaskService, "get" | "note" | "graph">;
       notify: (wake: TypedWake) => void;
     },
   ) {}
@@ -84,7 +92,7 @@ export class DirectionsUntilTask {
     for (const direction of this.options.directions.untilTask()) {
       const task = this.options.tasks.get(direction.until.taskId);
       if (!task || task.status === "open" || task.status === "active") continue;
-      if (untilMet(task)) this.retire(direction, task);
+      if (untilMet(this.options.tasks.graph, task)) this.retire(direction, task);
       else
         this.options.notify({
           facts: {
@@ -121,7 +129,7 @@ export class DirectionsUntilTask {
         id: direction.id,
         expectedRevision: direction.revision,
         // i18n-exempt: the reason the direction's history keeps, read by the first mate
-        reason: `${task.key} ${MERGING_CLOSES.has(task.closedReason ?? "") ? "merged" : "is done"}, which this direction was kept until.`,
+        reason: `${task.key} ${shipped(this.options.tasks.graph, task) ? "shipped" : "is done"}, which this direction was kept until.`,
       });
     } catch (caught) {
       // A newer revision or unreadable Knowledge: the next settle reads it again.

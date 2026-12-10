@@ -42,6 +42,7 @@ Nó cũng có thể giữ một chỉ dẫn từ một lựa chọn bạn đưa 
 Khi bạn muốn một quy tắc được theo ngay trong lúc một tác vụ đưa nó vào ứng dụng, thuyền phó có thể giữ nó cho đến khi công việc đó đến tay bạn: khi tác vụ được gộp, hoặc nếu thay đổi đến với bạn qua một bản phát hành, khi một bản phát hành chứa nó.
 Khi đó ứng dụng gỡ chỉ dẫn và ghi lại trên tác vụ.
 Nếu công việc đóng mà chưa đến tay bạn, chỉ dẫn vẫn giữ nguyên, và thuyền phó hỏi bạn có muốn giữ nó không.
+
 Một chỉ dẫn dành cho một trong các loại sau, và loại đó cho biết ai đọc nó:
 
 - **Mọi nơi**: thuyền phó đọc nó, và mọi thủy thủ trong mọi dự án cũng đọc, kể cả các dự án bạn thêm sau này.

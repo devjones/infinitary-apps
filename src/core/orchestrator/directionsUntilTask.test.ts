@@ -104,8 +104,9 @@ describe("a direction kept until a task is done", () => {
 
   // Bounded check: every close reason the task record knows, each with a
   // done and a dropped status, for a build and for a waiting task assigned to
-  // the first mate, against the rule: a build meets it only by merging, and a
-  // waiting task by any done close that did not stop or replace it.
+  // the first mate, against the rule: a build meets it only when its change
+  // ships - merged, landed or released - and a waiting task by that or by any
+  // done close that did not stop or replace it.
   const reasons = Object.keys(CLOSE_EVENT_KIND) as TaskClosedReason[];
   const unfinished = ["cancelled", "discarded", "failed", "superseded"];
   const kinds: { name: string; shape?: WorkShape }[] = [
@@ -120,6 +121,7 @@ describe("a direction kept until a task is done", () => {
         const met =
           reason === "merged" ||
           reason === "landed" ||
+          reason === "released" ||
           (kind.shape !== undefined && status === "done" && !unfinished.includes(reason));
         it(`a ${kind.name}'s ${status} close as ${reason} ${met ? "retires it" : "leaves it standing and asks the first mate once"}`, async () => {
           const { tasks, watcher, build, keep, current, wakes } = fixture(kind.shape);
@@ -176,6 +178,26 @@ describe("a direction kept until a task is done", () => {
     tasks.close(release.id, { status: "done", reason: "finished", actor: "firstmate" });
     await Promise.resolve();
     expect(current()).toEqual([]);
+  });
+
+  it("retires it when a plan parent closes done because its parts merged, though the parent itself merged nothing", async () => {
+    const { tasks, watcher, build, keep, current, wakes } = fixture();
+    watcher.watch(tasks);
+    keep();
+    const part = seedTask(tasks, {
+      id: "review-rule-part",
+      title: "Skip careful review after approval: the rule's check",
+      repoId: HARBOR.id,
+      parentId: build.id,
+      status: "running",
+    });
+    tasks.close(part.id, { status: "done", reason: "merged", actor: "host" });
+    await Promise.resolve();
+    expect(current()).toHaveLength(1);
+    tasks.close(build.id, { status: "done", reason: "finished", actor: "host" });
+    await Promise.resolve();
+    expect(current()).toEqual([]);
+    expect(wakes).toEqual([]);
   });
 
   it("leaves a direction naming another task, or none, alone when a task merges", async () => {

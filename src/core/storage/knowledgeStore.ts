@@ -200,7 +200,7 @@ const MIGRATIONS: readonly string[] = [
     PRIMARY KEY (id, revision)
   );
   `,
-  // The task whose merge retires a direction, kept per revision as heard
+  // The task whose finish retires a direction, kept per revision as heard
   // marks are: a revision with no row names none.
   // i18n-exempt: SQL, never shown to a person
   `
@@ -516,7 +516,7 @@ export class KnowledgeStore {
 
   /**
    * The current directions, each with its current revision's heard mark and
-   * the task whose merge retires it, when it names one.
+   * the task whose finish retires it, when it names one.
    */
   directions(): (DirectionRow & { heard: DirectionMark; until?: KnowledgeDirectionUntil })[] {
     return this.db

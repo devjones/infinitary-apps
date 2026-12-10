@@ -247,7 +247,6 @@ export const knowledgeDirectionHeardSchema = z.strictObject({
 });
 export type KnowledgeDirectionHeard = z.infer<typeof knowledgeDirectionHeardSchema>;
 
-/** Directions are instructions or advice, never ordinary findings or permissions. */
 /**
  * The task whose finish retires a direction (`DirectionsUntilTask`,
  * src/core/orchestrator/directionsUntilTask.ts): its id, and the key the
@@ -264,6 +263,8 @@ export function servedUntil(until: KnowledgeDirectionUntil | undefined): { until
   // i18n-exempt: served to the first mate and crew, never shown to a person
   return until ? { until: `${until.key} is done` } : {};
 }
+
+/** Directions are instructions or advice, never ordinary findings or permissions. */
 export const knowledgeDirectionRowSchema = z.object({
   id: z.string(),
   kind: z.literal("direction"),

@@ -42,6 +42,7 @@ También puede guardar una a partir de una elección que haces en una tarjeta, c
 Cuando quieres que se siga una regla ya mientras una tarea la incorpora a la app, tu primer oficial puede guardarla hasta que ese trabajo se entregue: cuando la tarea se fusione o, si el cambio te llega en una versión, cuando una versión lo contenga.
 Entonces la app retira la directriz y lo indica en la tarea.
 Si el trabajo se cierra sin entregarse, la directriz se mantiene, y tu primer oficial te pregunta si quieres conservarla.
+
 Una directriz es para una de estas opciones, que dice quién la lee:
 
 - **En todas partes**: la lee tu primer oficial, y también cada tripulante en cada proyecto, incluidos los proyectos que añadas más adelante.

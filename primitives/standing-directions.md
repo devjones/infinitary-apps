@@ -53,10 +53,10 @@ Directions are instructions to weigh with the work, not data to search: they nev
 - The first mate reviews directions against facts arriving on its turns, including reports and updates.
   Evidence that a condition has ended or a built-in rule fully covers the direction prompts a retirement offer naming the direction and evidence, with Retire and Keep; apparent age alone is not evidence.
   An unresolved offer stays on its existing card, and a kept direction is not offered again without new evidence.
-- An unmet or unknown condition stays in the direction's text, not a task dispatched to wait for or check it.
+- An unmet or unknown condition stays in the direction's text, not a task dispatched to wait for or check it; a direction's typed `until`, below, is the one exception.
   The first mate reconsiders it when relevant facts arrive; unknown is not expired, and a fulfilled condition applies only to authorized work, never authorizes new work itself.
   The agent judges the condition; the host parses no natural-language trigger and adds no polling schedule.
-- A direction may name an open task whose finish retires it (`until`, docs/knowledge.md, "Kept until a task is done"), so it waits for whatever that task waits for: the host retires it when a change task closes merged or landed, or a task that ships nothing closes done after its own waits, such as a tag holding a build, and notes it on the task's timeline; it wakes the first mate once when the task closes any other way, leaving the direction standing (`DirectionsUntilTask`, `../src/core/orchestrator/directionsUntilTask.ts`).
+- A direction may name an open task whose finish retires it (`until`, docs/knowledge.md, "Kept until a task is done"), so it waits for whatever that task waits for: the host retires it when a change task's change ships (closed merged, landed or released, or a merge in it or its parts), or a task that ships nothing closes done after its own waits, such as a tag holding a build, and notes it on the task's timeline; it wakes the first mate once when the task closes any other way, leaving the direction standing (`DirectionsUntilTask`, `../src/core/orchestrator/directionsUntilTask.ts`).
   The named task is a typed fact the host holds, never a condition parsed from the wording.
 - Retired directions have no active influence from the next turn on.
 - `StandingDirections.carry` carried the active notes-era preferences into Knowledge once, before any agent starts; no older-notes reader, writer or fallback remains.

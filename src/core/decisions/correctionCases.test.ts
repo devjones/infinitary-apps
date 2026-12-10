@@ -219,7 +219,7 @@ describe("independent correction offers", () => {
 
   it("offers a rule until its build merges, naming the build on the card", async () => {
     const { h, build, offered, offer } = await offeredUntilBuild();
-    expect(offered).toMatchObject({ direction: { until: `${build.key} is done` } });
+    expect(offered).toMatchObject({ direction: { until: { task: build.key } } });
     expect(offer.until).toEqual({ taskId: build.id, key: build.key });
     expect(h.cardStore.get(offer.cardId)?.body).toContain(
       `is kept until <a href="#" data-inf-task="${build.key}">${build.key}</a> merges, when the app retires it.`,
@@ -246,12 +246,27 @@ describe("independent correction offers", () => {
     });
   });
 
-  it("does not confirm a save that drops the offer's build, and says to name it", async () => {
-    const { h, build, save } = await offeredUntilBuild();
+  it("does not confirm a save that drops the offer's build, then confirms the revise that names it", async () => {
+    const { h, build, offer, save } = await offeredUntilBuild();
     save();
-    expect(await h.cases.handle({ op: "recover", inputId: h.inputId })).toMatchObject({
+    const answer = await h.cases.handle({ op: "recover", inputId: h.inputId });
+    expect(answer).toMatchObject({
       status: "not-kept",
+      expectedRevision: 1,
       until: { task: build.key },
+    });
+    h.knowledge.directions.change({
+      op: "revise",
+      id: offer.directionId,
+      text: offer.text,
+      until: { task: build.id, key: build.key },
+      expectedRevision: 1,
+      reason: "The captain chose the exact project offer, until its build.",
+      heard: { from: "card", card: offer.cardId },
+    });
+    expect(await h.cases.handle({ op: "recover", inputId: h.inputId })).toMatchObject({
+      status: "kept",
+      direction: { revision: 2, until: { taskId: build.id, key: build.key } },
     });
   });
 

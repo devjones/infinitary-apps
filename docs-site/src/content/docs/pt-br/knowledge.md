@@ -42,6 +42,7 @@ Ele também pode guardar uma a partir de uma escolha que você faz em um cartão
 Quando você quer que uma regra valha já enquanto uma tarefa a incorpora ao app, seu imediato pode guardá-la até esse trabalho ser entregue: quando a tarefa for mesclada ou, se a mudança chega a você numa versão, quando uma versão a contiver.
 Então o app retira a diretriz e registra isso na tarefa.
 Se o trabalho for fechado sem ser entregue, a diretriz continua, e seu imediato pergunta se você quer mantê-la.
+
 Uma diretriz é para uma destas opções, que diz quem a lê:
 
 - **Em todo lugar**: seu imediato a lê, e também cada tripulante em cada projeto, inclusive os projetos que você adicionar depois.
