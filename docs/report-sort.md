@@ -264,6 +264,26 @@ The first mate reuses an existing takeover or starts this one immediately with `
 No blocking edge runs from the old task to the takeover.
 A fresh task retains the evidence and consent requirements; it is not permission to retry an unknown effect or bypass failed checks.
 
+## The quiet look
+
+#414's ask, as the approved plan for a waiting crewmate's cache shaped it: a Claude crewmate whose wake comes more than an hour after its last request read its whole conversation again at that wake, since the provider keeps its prompt cache for one hour from the request that last read or wrote it.
+While a Claude crewmate waits for a wake the app times, the host sends it one quiet look inside that hour, as the first mate's quiet beat does for its own conversation (`docs/automation.md`, "The heartbeat"); both read the window and the cold share from `cacheHour.ts`.
+
+- The waits that count are typed facts on the record (`quietLookWait`, `src/core/orchestrator/quietLook.ts`): its change's watched checks at the current version, a workflow run the app watches, or an at-time gate - its crewmate's check-back or the first mate's hold - due past the hour.
+  A wait on an event the app does not time gets no look.
+- A look is due on the 60-second tick (`CrewWatch.sendQuietLooks`) from 50 to under 58 minutes after the conversation's last request began, when Claude served that request and the conversation's newest cache write was the one-hour lifetime (`quietLookDue`).
+  The usage ledger keeps both per row, `cache_lifetime` from the provider's own split of its cache writes and `request_started_at` from when the home heard the request begin (`docs/claude-client.md`, "The prompt cache's lifetime"), so a task on a computer that runs work is decided at the home from the rows its events record there.
+- No look goes after a five-minute write, on any other seat, or while a turn or continuation runs, a steer is parked, a row waits on its lane, or the task is not work, sits in the backlog, bypasses supervision, or its lane is held (`CrewFacts.laneHeld`: a cost limit, an account, a move, an update or a computer out of reach).
+- Looks rest after four in a row with no other turn among them (`LOOKS_IN_A_ROW`), or after a look whose first request read under half its input from the cache or wrote the five-minute lifetime, until a turn of another kind; each ledger row of a look names its lane row (`quiet_look`), so a restart counts the same run.
+- The look goes once per request it keeps (`quietLookOnce`) as the supervisor's steer, so its timeline holds the steer as any host message's.
+  Its words name what the crewmate still waits for and when the app wakes it, and ask it to end the turn with no tool call.
+
+A look leaves the task as it was (`CrewTurns.beginTurn`, `endTurn`): the turn that delivers only the look's row keeps the idle episode, its clock and rungs, the check-back with the gate that times it, and whatever the last report declared.
+Its closing words are no report: nothing reaches the record, the sort, the first mate or the feed, and no check-back is asked.
+A look its provider failed, or that an update or a stop cut, is dropped rather than sent again past the hour, and wakes nobody.
+A report in a look, or another row its turn read, makes it an ordinary turn, which moves the task as any turn does.
+`quietLook.test.ts` holds the due rule over every combination of its facts; `quietLook.crew.test.ts` holds the turn under a real supervisor; `claudeTimedWait.live.test.ts` holds, on this machine's own login, that the wake after a look reads its conversation from the cache.
+
 ## The idle ladder
 
 Captain-approved 2026-09-26 (the idle crew recovery specification, board answers Q1-Q9; it continues FI3-83, which stranded when a provider outage parked the captain's reply under a decision card and nothing ever read it again).

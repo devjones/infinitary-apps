@@ -114940,6 +114940,13 @@
                         }
                       ]
                     },
+                    "cacheLifetime": {
+                      "type": "string",
+                      "enum": [
+                        "1h",
+                        "5m"
+                      ]
+                    },
                     "models": {
                       "type": "array",
                       "items": {
@@ -135216,6 +135223,13 @@
                       }
                     ]
                   },
+                  "cacheLifetime": {
+                    "type": "string",
+                    "enum": [
+                      "1h",
+                      "5m"
+                    ]
+                  },
                   "models": {
                     "type": "array",
                     "items": {
@@ -138264,6 +138278,13 @@
                                         }
                                       ]
                                     },
+                                    "cacheLifetime": {
+                                      "type": "string",
+                                      "enum": [
+                                        "1h",
+                                        "5m"
+                                      ]
+                                    },
                                     "models": {
                                       "type": "array",
                                       "items": {
@@ -138512,6 +138533,13 @@
                                             "kind"
                                           ]
                                         }
+                                      ]
+                                    },
+                                    "cacheLifetime": {
+                                      "type": "string",
+                                      "enum": [
+                                        "1h",
+                                        "5m"
                                       ]
                                     },
                                     "models": {
@@ -138783,6 +138811,13 @@
                                         }
                                       ]
                                     },
+                                    "cacheLifetime": {
+                                      "type": "string",
+                                      "enum": [
+                                        "1h",
+                                        "5m"
+                                      ]
+                                    },
                                     "models": {
                                       "type": "array",
                                       "items": {
@@ -139031,6 +139066,13 @@
                                             "kind"
                                           ]
                                         }
+                                      ]
+                                    },
+                                    "cacheLifetime": {
+                                      "type": "string",
+                                      "enum": [
+                                        "1h",
+                                        "5m"
                                       ]
                                     },
                                     "models": {
@@ -144913,6 +144955,13 @@
                       }
                     ]
                   },
+                  "cacheLifetime": {
+                    "type": "string",
+                    "enum": [
+                      "1h",
+                      "5m"
+                    ]
+                  },
                   "models": {
                     "type": "array",
                     "items": {
@@ -145161,6 +145210,13 @@
                           "kind"
                         ]
                       }
+                    ]
+                  },
+                  "cacheLifetime": {
+                    "type": "string",
+                    "enum": [
+                      "1h",
+                      "5m"
                     ]
                   },
                   "models": {
@@ -145432,6 +145488,13 @@
                       }
                     ]
                   },
+                  "cacheLifetime": {
+                    "type": "string",
+                    "enum": [
+                      "1h",
+                      "5m"
+                    ]
+                  },
                   "models": {
                     "type": "array",
                     "items": {
@@ -145680,6 +145743,13 @@
                           "kind"
                         ]
                       }
+                    ]
+                  },
+                  "cacheLifetime": {
+                    "type": "string",
+                    "enum": [
+                      "1h",
+                      "5m"
                     ]
                   },
                   "models": {

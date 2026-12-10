@@ -336,6 +336,21 @@ export type TaskRuntime = {
    */
   requestSince?: number;
   /**
+   * When this runtime last heard a model request of the task begin, by this
+   * computer's clock, kept across turns: the usage ledger stamps each
+   * request it records with it (`request_started_at`), since the prompt
+   * cache's hour counts from a request's start (docs/report-sort.md, "The
+   * quiet look"). A conversation on another computer begins its requests
+   * there, and this home hears each one as its event arrives.
+   */
+  lastRequestStartedAt?: number;
+  /**
+   * The running turn is a quiet look (`quietLook.ts`): the lane row that
+   * started it, which the ledger marks its requests with. Cleared when the
+   * turn ends, or when a report or another row makes it an ordinary turn.
+   */
+  quietLook?: number;
+  /**
    * The turns in a row an interrupt ended after their quiet check, until
    * the crewmate is at work again: the next quiet wake names them.
    */

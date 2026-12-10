@@ -369,6 +369,7 @@ export function startHomeCrew({
     },
     recordUsage,
     latestUsage: (taskId) => usageStore.latestForTask(taskId),
+    cacheReadings: (taskId, limit) => usageStore.cacheReadings(taskId, limit),
     paths,
     now: ticker.now,
     onWatchdogTick: (now) => {

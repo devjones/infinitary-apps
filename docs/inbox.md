@@ -148,6 +148,11 @@ What comes back is not always the newest: a conversation on another computer ref
 - **Known tail race.**
   A steer pushed after the Claude client said `idle` but before the session read that `idle` can be delivered twice - the inbox's at-least-once, never a silent loss.
 
+## A quiet look's row
+
+A waiting Claude crewmate's quiet look (`docs/report-sort.md`, "The quiet look") rides its lane as the supervisor's steer, once per request it keeps.
+Its row is worth sending only inside the cache's hour, so it is never retried: a look its provider failed, or that an update or a stop of its computer cut, acknowledges its row and wakes nobody, and the next timed wake meets any failure that still stands.
+
 ## Preparing a crewmate's first turn
 
 `CrewTurn` carries the first brief's rows while dependencies install, before any model prompt exists.

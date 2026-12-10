@@ -40,6 +40,7 @@ import { DecisionStore } from "@core/storage/decisionStore";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "@core/storage/inboxStore";
 import { JobStore } from "@core/storage/jobStore";
 import { SettingsStore } from "@core/storage/settingsStore";
+import { UsageStore } from "@core/storage/usageStore";
 import { SETTLE_FOLD } from "@core/tasks/taskFeed";
 import { TaskService } from "@core/tasks/taskService";
 import { RepoRegistry } from "@core/workspace/repoRegistry";
@@ -292,6 +293,12 @@ export type SetupExtras = {
     avoidProvider?: string;
   }) => void;
   recordUsage?: (input: RecordUsageInput) => void;
+  /**
+   * The real usage ledger on the harness's own database: each turn's usage
+   * is recorded there as the home records it, and the quiet look reads it
+   * (`CrewSupervisorOptions.cacheReadings`). `at` stamps each row.
+   */
+  usageLedger?: { at: () => number };
   /** The cost limits, read off the harness's own database (docs/usage.md, "The cost limit"). */
   costLimits?: (
     db: ReturnType<typeof openInMemoryDatabase>,
@@ -370,6 +377,8 @@ export type SetupExtras = {
   /** The bundled runbooks, when a test reads the guidance the task's facts select. */
   runbooks?: CrewSupervisorOptions["runbooks"];
   readCheckWatch?: CrewSupervisorOptions["readCheckWatch"];
+  /** The run watch's quiet read of a watched workflow run. */
+  readRunWatch?: CrewSupervisorOptions["readRunWatch"];
   readMainChecks?: CrewSupervisorOptions["readMainChecks"];
   knowledge?: (repos: RepoRegistry) => KnowledgeService;
   /** The kind classifier (S3); absent keeps S2's every-shape-unclear behaviour. */
@@ -694,6 +703,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.answerJson ? { answerJson: extras.answerJson } : {}),
     ...(extras.readerCheck ? { readerCheck: extras.readerCheck } : {}),
     ...(extras.recordUsage ? { recordUsage: extras.recordUsage } : {}),
+    ...(extras.usageLedger ? usageLedgerOptions(db, extras.usageLedger.at) : {}),
     ...(extras.costLimits ? { costLimits: extras.costLimits(db) } : {}),
     ...(extras.noteCutOff ? { noteCutOff: extras.noteCutOff } : {}),
     ...(extras.modelName ? { modelName: extras.modelName } : {}),
@@ -738,6 +748,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.readWorkflow ? { readWorkflow: extras.readWorkflow } : {}),
     ...(extras.downloadArtifact ? { downloadArtifact: extras.downloadArtifact } : {}),
     ...(extras.readCheckWatch ? { readCheckWatch: extras.readCheckWatch } : {}),
+    ...(extras.readRunWatch ? { readRunWatch: extras.readRunWatch } : {}),
     ...(extras.readMainChecks ? { readMainChecks: extras.readMainChecks } : {}),
     ...(extras.classifier ? { classifier: extras.classifier } : {}),
     ...(extras.browsers ? { browsers: extras.browsers } : {}),
@@ -1038,4 +1049,16 @@ export function workComputer(
     signInsOf: async () => null,
     ...fields,
   } as unknown as CrewMachines;
+}
+
+/** The home's ledger wiring (`homeUsage.ts`, `homeCrew.ts`) on the harness's database. */
+function usageLedgerOptions(
+  db: ReturnType<typeof openInMemoryDatabase>,
+  at: () => number,
+): Pick<CrewSupervisorOptions, "recordUsage" | "cacheReadings"> {
+  const store = new UsageStore(db);
+  return {
+    recordUsage: (input) => void store.record({ ...input, at: at() }),
+    cacheReadings: (taskId, limit) => store.cacheReadings(taskId, limit),
+  };
 }
