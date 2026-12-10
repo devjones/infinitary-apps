@@ -66,10 +66,7 @@ describe("parseOption", () => {
     expect(parseOption("", ["left", "right"])).toBeUndefined();
   });
 
-  // A hermetic run of the event screen found a hyphenated option read back as
-  // its last word, so "no-match" came back as "match", and a scored run of the
-  // action reviewer found every hyphenated verdict, such as "block-data",
-  // unparsed: every option of each question must read back as itself.
+  // A hyphenated option must stay whole, or "block-data" reads as no option.
   it("reads back every option of the event screen, the reader check and the action review as itself", () => {
     for (const question of [
       EVENT_SCREEN_QUESTION,
