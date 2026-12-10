@@ -119,7 +119,7 @@ The tables carry each thread as `card_messages`, and every captain line is deliv
 - On the first mate's own card it is the captain turn about that card.
   The recording holds that turn as plain words, so the reply is paired with the recorded captain turn of the same words within 10 minutes and plays it once, with the card as its about line, rather than as a second converse.
 
-The author's answer and the host's `revised:` line are what the replay produces, so only the captain's lines are inputs.
+The author's answer and the host's revision line are what the replay produces, so only the captain's lines are inputs.
 A reply under a card the replay never showed, or one the host refuses, is never forced through and counts under `fidelity.skipped_thread_replies`.
 Its recorded answer then does not play, and is listed under `details.unplayed_crewmate_turns` as `reply-not-delivered`.
 

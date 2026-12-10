@@ -56,7 +56,8 @@ Nothing older is invented.
 ### What the captain saw
 
 `seen` supplies the snapshot's legacy lifecycle-wide `seen` fact without changing its meaning.
-An availability observation's identifier supplies `currentUpdateId`; `currentUpdateSeen` is true only after a `seen` observation names that exact identifier.
+An availability observation's identifier supplies `currentUpdateId`; `currentUpdateSeen` is true once a `seen` observation names that exact identifier, or one the update quietly follows: a decision's revision that asks what the update before it asked, with nobody but the app writing in the thread between them (`CardStore.updateRead`; `docs/card-threads.md`, "A quiet revision").
+A quiet update records no sighting of its own; the window reports one only for an update that does not read as seen.
 A released revision or final author answer gets a new identifier, including an unchanged-body, unchanged-offer answer; status pushes, repeated close-outs and redraws do not.
 `inf:cards:seen-update(cardId, lifecycleId, updateId)` rejects stale lifecycle/update reports, deduplicates accepted sightings and broadcasts the new snapshot.
 The existing `inf:cards:seen(cardId, offerId)` still records historical offers for revision highlights, but cannot acknowledge a released answer without its identifier.

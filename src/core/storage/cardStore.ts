@@ -43,6 +43,7 @@ import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
 import { heldMerges } from "@shared/mergeHeld";
 import { pastCardEndingWords } from "@shared/pastCard";
 import { type KeptPutOff, keptPutOffSchema } from "@shared/putOff";
+import { type AskedVersion, asksTheSame } from "@shared/quietRevision";
 import type { TaskCardRow } from "@shared/tasks";
 import { THROUGH_THE_COMMAND, type Through } from "@shared/through";
 import { z } from "zod";
@@ -327,8 +328,13 @@ export type CaptainCardInput = {
   contextMissing: boolean;
 };
 
+/** How many quiet updates a sighting reads through (`readThrough`). */
+const QUIET_CHAIN_MAX = 256;
+
 export class CardStore {
   private readonly captainListeners = new Set<(observation: string) => void>();
+  /** `quietlyFollows`, by update: the update it follows, or null for none. */
+  private readonly quietLinks = new Map<string, string | null>();
   constructor(private readonly db: AppDatabase) {}
 
   /** Factual new-input notification inside the enclosing write, not a history scan. */
@@ -1615,6 +1621,108 @@ export class CardStore {
   }
 
   /**
+   * Whether the captain read this released update (INF-11335): they saw it
+   * (`updateSeen`), or it quietly follows one they read, link by link
+   * (`quietlyFollows`).
+   */
+  updateRead(cardId: string, lifecycleId: string, updateId: string): boolean {
+    return this.readThrough(cardId, lifecycleId, updateId).some((id) =>
+      this.updateSeen(cardId, lifecycleId, id),
+    );
+  }
+
+  /**
+   * The updates a sighting may read this one through: itself, then each
+   * update it quietly follows, newest first, at most `QUIET_CHAIN_MAX`.
+   */
+  readThrough(cardId: string, lifecycleId: string, updateId: string): string[] {
+    const chain = [updateId];
+    let link = this.quietlyFollows(cardId, lifecycleId, updateId);
+    while (link && chain.length < QUIET_CHAIN_MAX) {
+      chain.push(link);
+      link = this.quietlyFollows(cardId, lifecycleId, link);
+    }
+    return chain;
+  }
+
+  /**
+   * Whether releasing `version` now would quietly follow the lifecycle's last
+   * released update (`quietlyFollows`): what keeps a card the captain put
+   * aside where they put it.
+   */
+  quietNext(cardId: string, lifecycleId: string, version: AskedVersion): boolean {
+    const last = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown
+      `SELECT seq, offer_id FROM card_observations
+        WHERE card_id = ? AND lifecycle_id = ? AND kind = 'availability'
+          AND json_extract(payload_json, '$.state') = 'available'
+        ORDER BY seq DESC LIMIT 1`,
+    ).get(cardId, lifecycleId) as { seq: number; offer_id: string | null } | undefined;
+    if (!last?.offer_id) return false;
+    const before = this.offer(cardId, last.offer_id)?.payload;
+    return (
+      before !== undefined && asksTheSame(before, version) && !this.linesAfter(cardId, last.seq)
+    );
+  }
+
+  /**
+   * The update this released update quietly follows: the one released just
+   * before it on its lifecycle, when the decision's title, question and
+   * choices read the same in both (`asksTheSame`) and nothing but the app's
+   * own lines was written in the thread between them. Observations are only
+   * ever added, so a link, once read, is kept.
+   */
+  private quietlyFollows(
+    cardId: string,
+    lifecycleId: string,
+    updateId: string,
+  ): string | undefined {
+    const known = this.quietLinks.get(updateId);
+    if (known !== undefined) return known ?? undefined;
+    const update = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown
+      `SELECT seq, offer_id FROM card_observations
+        WHERE id = ? AND card_id = ? AND lifecycle_id = ? AND kind = 'availability'`,
+    ).get(updateId, cardId, lifecycleId) as { seq: number; offer_id: string | null } | undefined;
+    const before = update?.offer_id
+      ? (prepared(
+          this.db,
+          // i18n-exempt: SQL, never shown
+          `SELECT id, seq, offer_id FROM card_observations
+            WHERE card_id = ? AND lifecycle_id = ? AND kind = 'availability'
+              AND json_extract(payload_json, '$.state') = 'available' AND seq < ?
+            ORDER BY seq DESC LIMIT 1`,
+        ).get(cardId, lifecycleId, update.seq) as
+          | { id: string; seq: number; offer_id: string | null }
+          | undefined)
+      : undefined;
+    let link: string | undefined;
+    if (update?.offer_id && before?.offer_id && !this.linesAfter(cardId, before.seq, update.seq)) {
+      const was = this.offer(cardId, before.offer_id)?.payload;
+      const now = this.offer(cardId, update.offer_id)?.payload;
+      if (was && now && asksTheSame(was, now)) link = before.id;
+    }
+    this.quietLinks.set(updateId, link ?? null);
+    return link;
+  }
+
+  /** Whether anyone but the app wrote in the card's thread after `from`, and before `to` when given. */
+  private linesAfter(cardId: string, from: number, to?: number): boolean {
+    return (
+      prepared(
+        this.db,
+        // i18n-exempt: SQL, never shown
+        `SELECT 1 FROM card_observations
+          WHERE card_id = ? AND kind = 'message_ref' AND seq > ? AND seq < ?
+            AND json_extract(payload_json, '$.who') <> 'host'
+          LIMIT 1`,
+      ).get(cardId, from, to ?? Number.MAX_SAFE_INTEGER) !== undefined
+    );
+  }
+
+  /**
    * Whether the card's author posted an interim line since the captain's
    * newest message (`ReplyInput.interim`): the reply still waits, and the
    * author said it is at work on it.
@@ -1680,8 +1788,9 @@ export class CardStore {
    * The cards of a task whose current version the captain saw, each with
    * when they last saw it (INF-2845): what "an answer you saw" reads once a
    * message's work has ended. Only a sighting of the card's current offer
-   * counts, and of its current update once one was released, since an older
-   * sighting cannot prove the latest answer was read (docs/card-evidence.md);
+   * counts, and of its current update once one was released, or of an update
+   * it quietly follows (`readThrough`), since an older sighting cannot prove
+   * the latest answer was read (docs/card-evidence.md);
    * a lifecycle its own author withdrew never counts.
    */
   seenCards(taskId: string): { cardId: string; at: number }[] {
@@ -1708,7 +1817,10 @@ export class CardStore {
         withdrawn.add(`${row.card_id}\u0000${row.lifecycle_id}`);
       }
     }
-    const current = new Map<string, { lifecycleId?: string; offerId?: string; update?: string }>();
+    const current = new Map<
+      string,
+      { lifecycleId?: string; offerId?: string; through?: Set<string> }
+    >();
     const seen = new Map<string, number>();
     for (const row of rows) {
       if (row.kind !== "seen" || withdrawn.has(`${row.card_id}\u0000${row.lifecycle_id}`)) continue;
@@ -1721,12 +1833,18 @@ export class CardStore {
         };
         if (version.lifecycleId && version.offerId) {
           const update = this.currentUpdate(row.card_id, version.lifecycleId, version.offerId);
-          if (update) version.update = update;
+          if (update)
+            version.through = new Set(this.readThrough(row.card_id, version.lifecycleId, update));
         }
         current.set(row.card_id, version);
       }
-      if (row.lifecycle_id !== version.lifecycleId || row.offer_id !== version.offerId) continue;
-      if (version.update && row.update_id !== version.update) continue;
+      if (row.lifecycle_id !== version.lifecycleId) continue;
+      if (
+        version.through
+          ? !version.through.has(row.update_id ?? "")
+          : row.offer_id !== version.offerId
+      )
+        continue;
       seen.set(row.card_id, Math.max(seen.get(row.card_id) ?? 0, row.recorded_at));
     }
     return [...seen].map(([cardId, at]) => ({ cardId, at }));
