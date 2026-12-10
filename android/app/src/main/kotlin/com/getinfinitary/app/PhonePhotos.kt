@@ -102,7 +102,7 @@ class PhonePhoto private constructor(val data: ByteArray, val chip: Bitmap) {
 
 /** The words for a photo past a box's budget: the Mac's words for a whole set, or the box's own. */
 fun picturesBudgetWords(sets: Boolean, failed: String): String =
-    if (sets) PhoneMessages.`composerPicturesBudget`(`max` = (PhoneLimits.messagePictures / (1024 * 1024)).toString()) else failed
+    if (sets) PhoneMessages.`composerPicturesBudget`(`max` = (PhonePictureBudget.SET_BYTES / 1_000_000).toString()) else failed
 
 /**
  * Adds picked photos to a box in order, each read only once the one before it was weighed (`PhonePictureBudget`), so a

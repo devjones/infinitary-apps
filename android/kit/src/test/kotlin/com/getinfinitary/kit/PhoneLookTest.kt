@@ -101,10 +101,16 @@ class PhonePictureBudgetTest {
         assertEquals(4, PhonePictureBudget.kept(nine, sets = false) { it }.size)
     }
 
-    /** Five of 5 MB weigh 25,000,000 bytes, within 25 MiB (26,214,400); a sixth passes it, and 1 MB still fits after. */
-    @Test fun aSetPastTwentyFiveMegabytesKeepsTheOnesThatStillFit() {
-        val given = listOf(largest, largest, largest, largest, largest, largest, 1_000_000)
-        assertEquals(listOf(largest, largest, largest, largest, largest, 1_000_000), PhonePictureBudget.kept(given, sets = true) { it })
+    /** On Android a set is the captain's cap of 12 MB (12,000,000 bytes): two of 5 MB fit, a third passes it, and 1 MB still fits after. */
+    @Test fun aSetPastTwelveMegabytesKeepsTheOnesThatStillFit() {
+        val given = listOf(largest, largest, largest, 1_000_000)
+        assertEquals(listOf(largest, largest, 1_000_000), PhonePictureBudget.kept(given, sets = true) { it })
+    }
+
+    /** A full set as base64, with the longest words at three bytes a character, fits one message OkHttp sends. */
+    @Test fun aFullSetAndTheLongestWordsFitOneMessage() {
+        val base64 = (PhonePictureBudget.SET_BYTES + 2) / 3 * 4
+        assertTrue(base64 + 3 * PhoneLimits.text + 64 * 1024 <= PhoneSocket.MOST_BYTES)
     }
 
     @Test fun thePickerHandsOverAnyNumberOnlyToAHomeThatTakesSets() {
@@ -117,6 +123,6 @@ class PhonePictureBudgetTest {
         val four = List(4) { photo }
         assertTrue(PhonePictureBudget.hasRoom(four, sets = true))
         assertFalse(PhonePictureBudget.hasRoom(four, sets = false))
-        assertFalse(PhonePictureBudget.hasRoom(listOf(largest, largest, largest, largest, largest, 1_214_400), sets = true))
+        assertFalse(PhonePictureBudget.hasRoom(listOf(largest, largest, 2_000_000), sets = true))
     }
 }

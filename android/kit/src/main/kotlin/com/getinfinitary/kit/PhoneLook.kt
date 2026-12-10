@@ -127,18 +127,24 @@ object PhoneOwnThemes {
 /**
  * What one box on the phone takes in pictures - the message box and a task's steer box - as the Mac's
  * `takeWithinBudget` decides it (src/shared/pictureSets.ts). A home that lists `message-picture-sets` takes pictures up
- * to `PhoneLimits.messagePictures` bytes together, with no count of their own; any other takes `PhoneLimits.images`.
+ * to [SET_BYTES] together, with no count of their own; any other takes `PhoneLimits.images`.
  * Sizes are the pictures' bytes before base64, as the home weighs them.
  */
 object PhonePictureBudget {
+    /**
+     * A set's bytes on Android: less than the home's `PhoneLimits.messagePictures`, because the set goes as base64, a
+     * third larger, in one message no longer than `PhoneSocket.MOST_BYTES`, with room left for the words.
+     */
+    const val SET_BYTES = 12_000_000
+
     /** How many the Photo Picker may hand over at once: no count where the home takes whole sets, else the room left. */
     fun selectionLimit(held: List<Int>, sets: Boolean): Int? = if (sets) null else maxOf(1, PhoneLimits.images - held.size)
 
     fun hasRoom(held: List<Int>, sets: Boolean): Boolean =
-        if (sets) held.sum() < PhoneLimits.messagePictures else held.size < PhoneLimits.images
+        if (sets) held.sum() < SET_BYTES else held.size < PhoneLimits.images
 
     fun takes(bytes: Int, held: List<Int>, sets: Boolean): Boolean =
-        if (sets) held.sum() + bytes <= PhoneLimits.messagePictures else held.size < PhoneLimits.images
+        if (sets) held.sum() + bytes <= SET_BYTES else held.size < PhoneLimits.images
 
     /** The pictures a box keeps from `items`, in order, each that still fits after those before it. */
     fun <Item> kept(items: List<Item>, sets: Boolean, bytes: (Item) -> Int): List<Item> {
