@@ -563,13 +563,16 @@ export type CrewmateToolDelegate = {
    * which has no shell for `infinitary-integrations-axi`
    * (docs/agents-reach.md, "An unsafe data reader"): list or show, and call.
    */
-  onIntegrations?: (input: { name?: string }) => Promise<string>;
-  onUseIntegration?: (input: {
-    name: string;
-    action: string;
-    input?: Record<string, unknown>;
-    reason?: string;
-  }) => Promise<string>;
+  onIntegrations?: (input: { name?: string }, signal?: AbortSignal) => Promise<string>;
+  onUseIntegration?: (
+    input: {
+      name: string;
+      action: string;
+      input?: Record<string, unknown>;
+      reason?: string;
+    },
+    signal?: AbortSignal,
+  ) => Promise<string>;
 
   /**
    * An unsafe data reader's signed-out read of one public web page, its text

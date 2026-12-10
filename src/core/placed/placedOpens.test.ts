@@ -65,10 +65,10 @@ describe("a computer's factory", () => {
     expect(there.asked).toEqual([]);
   });
 
-  // docs/agents-reach.md, "An unsafe data reader": another computer's host
-  // rebuilds a session with the whole coding set, so a placed session
-  // refuses a fenced spec.
-  it("refuses a fenced crewmate, asking that computer nothing", async () => {
+  // docs/agents-reach.md, "An unsafe data reader": a computer whose host
+  // does not list `fenced-reader` rebuilds a session with the whole coding
+  // set, so a placed session refuses a fenced spec there (INF-11366's plan, part 3).
+  it("refuses a fenced crewmate on a computer without fenced-reader, asking it nothing", async () => {
     const there = factoryThere();
     const fenced = crewmateSessionSpec(
       there.paths,
@@ -76,7 +76,7 @@ describe("a computer's factory", () => {
       fakeBinding(),
     );
     await expect(there.open(fenced)).rejects.toThrow(
-      "A Pi session held on another computer cannot hold a fenced session.",
+      "Work computer must be updated before it can hold an unsafe data reader's fenced conversation.",
     );
     expect(there.asked).toEqual([]);
   });

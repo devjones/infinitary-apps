@@ -396,8 +396,12 @@ export class ComputerBrowsers {
    * and `serveAnswerFiles`) to the task's channel here, keeping any existing
    * grants on that task (INF-9584 part 1).
    */
-  grantAppTools(task: string, appTools: readonly BoundTool[]): TaskShell {
-    return this.channel.grantAppTools(task, appTools);
+  grantAppTools(
+    task: string,
+    appTools: readonly BoundTool[],
+    appHome?: (command: string) => Promise<Record<string, unknown>>,
+  ): TaskShell {
+    return this.channel.grantAppTools(task, appTools, appHome);
   }
 
   /** The task's conversation closed for good here: its browser goes, and its command answers nothing more. */

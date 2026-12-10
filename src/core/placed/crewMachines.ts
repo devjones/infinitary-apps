@@ -128,6 +128,11 @@ export type PlacedHost = {
    */
   appToolWordsOf?(taskId: string): import("../axi/appToolWords").AppToolWordsMode;
   /**
+   * What a bare task command shows of its task (`task-command-facts.md`),
+   * read from the record as for a crewmate of this Mac (`CrewToolHooks.appCommandHome`).
+   */
+  taskCommandFacts?(taskId: string, command: string): Record<string, unknown>;
+  /**
    * The model a conversation that opens on `machine` again - after that
    * computer restarted, or a turn ended that an open found running there -
    * asks for, when the one it had left every level (docs/routing.md, "A

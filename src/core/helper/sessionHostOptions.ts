@@ -128,7 +128,12 @@ export type SessionHostOptions = {
         stops?: boolean;
       },
     ) => { browser?: CrewmateBrowser; shell: TaskShell };
-    grantAppTools?: (task: string, appTools: readonly BoundTool[]) => TaskShell;
+    /** `appHome` reads what a bare command shows of its task (`AppToolGrant.appHome`). */
+    grantAppTools?: (
+      task: string,
+      appTools: readonly BoundTool[],
+      appHome?: (command: string) => Promise<Record<string, unknown>>,
+    ) => TaskShell;
     close: (task: string) => void;
   };
   /**

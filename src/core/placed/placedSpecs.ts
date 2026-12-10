@@ -28,6 +28,8 @@ const REASONING_ABOVE_XHIGH = contractChange("reasoning-max");
 const WEB_SEARCH_LIST = contractChange("web-search-list");
 
 const BROWSER_POLICY = contractChange("task-browser-policy");
+/** A computer that builds an unsafe data reader's fence (`fenced-reader.md`). */
+export const FENCED_READER = contractChange("fenced-reader");
 /** A computer that opens a crewmate under the crew's approval mode (`crew-approval.md`). */
 export const CREW_APPROVAL = contractChange("crew-approval");
 
@@ -163,6 +165,8 @@ export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenTh
       : {}),
     ...(spec.noRepositorySkills ? { noRepositorySkills: true } : {}),
     ...(taskKey ? { taskKey } : {}),
+    // Only to a computer that builds the fence: `PlacedOpens` refuses any other.
+    ...(spec.fenced && takes.listsChange(deviceId, FENCED_READER) ? { fenced: true } : {}),
     // Served commands, it binds the bridged tools there too, for its shell alone.
     tools: [...spec.tools, ...(spec.appCommands ?? [])].map((tool) => tool.name),
     ...(spec.appCommands ? { appCommands: true } : {}),

@@ -26,6 +26,7 @@ export function servePlacedToCrew({
     reopened: (taskId) => supervisor.placedReopened(taskId),
     toolsNow: (taskId) => supervisor.toolsNow(taskId),
     appToolWordsOf: (taskId) => supervisor.appToolWordsOf(taskId),
+    taskCommandFacts: (taskId, command) => supervisor.toolHooks.appCommandHome(taskId, command),
     reopenModel: (taskId, machine, attach) => supervisor.reopenModel(taskId, machine, attach),
     modelKept: (taskId, machine) => supervisor.moves.keepsModel(taskId, machine),
     letGo: (taskId, now) =>
