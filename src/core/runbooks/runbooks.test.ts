@@ -625,6 +625,50 @@ describe("runbooks over existing prompt and skill doors", () => {
     expect(() => books.set("sequences", true)).toThrow(PolicyLocked);
   });
 
+  // INF-11366's approved plan, part 5 (docs/managed-policy.md, "The runbooks
+  // key"): a task's crew is served under the strictest of the home's locks
+  // and those its computer said, and names each runbook it serves, so the
+  // computer can hold them to its own policy.
+  it("serves a task's crew under its computer's runbook locks beside the home's, and names what it serves", () => {
+    const { settings } = fixture();
+    let home: PolicyLocks = {};
+    const books = new Runbooks(
+      root,
+      settings,
+      () => [],
+      undefined,
+      () => [],
+      () => true,
+      () => home,
+    );
+    books.set("formal-verification", true);
+    books.set("lessons", false);
+    const ids = (served: { served: { id: string }[] }) => served.served.map(({ id }) => id);
+    const skills = (served: { skills: { name: string }[] }) =>
+      served.skills.map(({ name }) => name);
+
+    const alone = books.crew(code);
+    expect(ids(alone)).toContain("formal-verification");
+    expect(ids(alone)).not.toContain("lessons");
+    expect(alone.served.find(({ id }) => id === "formal-verification")?.source).toBe("builtin");
+
+    const there = books.crew(code, { locks: { "formal-verification": false, lessons: true } });
+    expect(ids(there)).not.toContain("formal-verification");
+    expect(skills(there)).not.toContain("formal-verification");
+    expect(ids(there)).toContain("lessons");
+    expect(skills(there)).toContain("lessons");
+    // Formal verification's crew text leaves with it; it serves while on alone.
+    const FORMAL = "is checked by machine across cases";
+    expect(alone.text).toContain(FORMAL);
+    expect(there.text).not.toContain(FORMAL);
+
+    // A computer's lock on never loosens the home's lock off.
+    home = { "formal-verification": false };
+    expect(ids(books.crew(code, { locks: { "formal-verification": true } }))).not.toContain(
+      "formal-verification",
+    );
+  });
+
   // The same rule for one task whose computer's own policy turns them off:
   // its crew is served the built-ins alone while the home's policy allows them.
   it("serves a task's crew no personal runbook when its computer's policy turns them off", () => {

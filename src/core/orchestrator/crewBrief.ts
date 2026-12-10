@@ -23,6 +23,7 @@ import { renderBriefKnowledge, renderReferenceImport, savedKnowledge } from "../
 import type { KnowledgeService } from "../knowledge/knowledgeService";
 import type { MessageFile } from "../overflow";
 import { crewmateSourceCardsDir } from "../paths";
+import { type CrewServing, crewServing } from "../runbooks/runbooks";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import { currentReceipt } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -961,12 +962,13 @@ export class CrewBrief {
   }
 
   /**
-   * Whether the person's own runbooks serve this task, as its crewmate's
-   * open read them (`disablePersonalResources`, docs/managed-policy.md), so
-   * a policy notice adds nothing its dispatch kept out.
+   * How runbooks serve this task, as its crewmate's open read them from the
+   * task's policy (`disablePersonalResources` and `runbooks`,
+   * docs/managed-policy.md), so a policy notice adds nothing its dispatch
+   * kept out.
    */
-  private personalRunbooks(taskId: string): boolean {
-    return !(this.options.policyOf?.(taskId) ?? NO_POLICY).disablePersonalResources;
+  private runbookServing(taskId: string): CrewServing {
+    return crewServing(this.options.policyOf?.(taskId) ?? NO_POLICY);
   }
 
   /**
@@ -983,16 +985,16 @@ export class CrewBrief {
   ): string[] {
     if (!this.options.runbooks) return [];
     const backend = this.host.backendOf(taskId) ?? "";
-    const personal = this.personalRunbooks(taskId);
+    const serving = this.runbookServing(taskId);
     const now = this.options.runbooks.crewSections(
       this.runbookFacts(taskId, crewmateProcedureFor(policies), backend),
-      personal,
+      serving,
     );
     const earlier = new Set(
       before
         ? this.options.runbooks.crewSections(
             this.runbookFacts(taskId, crewmateProcedureFor(before), backend),
-            personal,
+            serving,
           )
         : now,
     );
@@ -1013,11 +1015,11 @@ export class CrewBrief {
   ): void {
     if (!this.options.runbooks || !before) return;
     const backend = this.host.backendOf(taskId) ?? "";
-    const personal = this.personalRunbooks(taskId);
+    const serving = this.runbookServing(taskId);
     const wakesFor = (chosen: EffectiveTaskPolicies) =>
       this.options.runbooks?.crew(
         this.runbookFacts(taskId, crewmateProcedureFor(chosen), backend),
-        { personal },
+        serving,
       ).wakes ?? [];
     const earlier = new Set(wakesFor(before));
     const added = wakesFor(policies).filter((wake) => !earlier.has(wake));

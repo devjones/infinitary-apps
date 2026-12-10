@@ -158,6 +158,7 @@ export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenTh
     instructions: spec.instructions.base,
     ...(spec.homeSource ? { homeSource: spec.homeSource } : {}),
     ...(spec.runbookSkills ? { runbookSkills: spec.runbookSkills } : {}),
+    ...(spec.runbooks ? { runbooks: spec.runbooks } : {}),
     ...(spec.personalResources !== undefined
       ? {
           // A computer that cannot leave plugin skills out reads no personal

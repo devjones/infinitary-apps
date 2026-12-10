@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { NO_POLICY } from "@shared/managedPolicy";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -10,6 +11,11 @@ import {
   world,
 } from "../../../tests/helpers/placedWorld";
 import { CONTRACT_CHANGES } from "../connection/contractChanges";
+import { Runbooks } from "../runbooks/runbooks";
+import { openInMemoryDatabase } from "../storage/db";
+import { SettingsStore } from "../storage/settingsStore";
+
+const RUNBOOKS = join(__dirname, "../../../resources/runbooks");
 
 /**
  * A task on a computer that runs work under an administrator's policy
@@ -71,5 +77,43 @@ describe("a placed task under an administrator's policy", () => {
     expect(at.openedSpecs.at(-1)).not.toHaveProperty("noRepositorySkills");
     expect(at.openedSpecs.at(-1)).not.toHaveProperty("noClaudePluginSkills");
     expect(JSON.stringify(api.requests.at(-1)?.body)).toContain("and lists its project skills");
+  });
+
+  // INF-11366's approved plan, part 5: the home serves a placed task's
+  // runbooks under the locks that task's computer said, and names each one
+  // it serves in the open, which is how that computer checks its own locks.
+  it("serves a placed task's runbooks under its computer's locks and names them in the open", async () => {
+    const project = await gitProject();
+    let policy = NO_POLICY;
+    const at = await world(() => project.forge(Buffer.alloc(0)), {
+      runbooks: new Runbooks(RUNBOOKS, new SettingsStore(openInMemoryDatabase())),
+      policyOf: () => policy,
+    });
+    const home = at.home();
+    const { repo } = await adoptHere(home.repos, project.home);
+    const served = () => at.openedSpecs.at(-1)?.runbooks?.map(({ id }) => id) ?? [];
+    const skills = () => at.openedSpecs.at(-1)?.runbookSkills?.map(({ name }) => name) ?? [];
+
+    // Without a policy the switches serve: Formal verification starts off.
+    model([{ text: "Made the footer blue." }]);
+    await at.start("t-switches", "Fix the footer.", repo.id);
+    await expect.poll(() => home.tasks.get("t-switches")?.outcome).toBe("Made the footer blue.");
+    expect(served()).toContain("lessons");
+    expect(served()).not.toContain("formal-verification");
+    expect(skills()).toContain("lessons");
+    expect(skills()).not.toContain("formal-verification");
+
+    policy = { ...NO_POLICY, runbooks: { "formal-verification": true, lessons: false } };
+    model([{ text: "Made the header blue." }]);
+    await at.start("t-locks", "Fix the header.", repo.id);
+    await expect.poll(() => home.tasks.get("t-locks")?.outcome).toBe("Made the header blue.");
+    expect(served()).toContain("formal-verification");
+    expect(served()).not.toContain("lessons");
+    expect(at.openedSpecs.at(-1)?.runbooks).toContainEqual({
+      id: "formal-verification",
+      source: "builtin",
+    });
+    expect(skills()).toContain("formal-verification");
+    expect(skills()).not.toContain("lessons");
   });
 });
