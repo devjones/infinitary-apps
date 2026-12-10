@@ -1,5 +1,7 @@
 import { taskFeedKind } from "@shared/feed";
+import { type PanelSignInName, panelNamer, panelSignInNameSchema } from "@shared/panelSignIns";
 import { type SQL_VIEWS, SQL_VIEWS_MAJOR, SQL_VIEWS_MINOR } from "@shared/sql";
+import { z } from "zod";
 import { taskFeedLine } from "../tasks/taskFeed";
 import type { TaskEvent } from "./taskEventStore";
 import type { TaskRecord } from "./taskRecords";
@@ -32,9 +34,11 @@ import type { TaskRecord } from "./taskRecords";
  * an existing database without a hand-written migration.
  *
  * `v_feed_v1`'s lines are authored by the same function the feed read uses
- * (`taskFeedLine`), registered as two SQL functions on every connection that
+ * (`taskFeedLine`), registered as SQL functions on every connection that
  * reads the views (`registerViewFunctions`), so a panel's feed can never say
- * something the app's own feed does not.
+ * something the app's own feed does not, save one thing: a line naming a
+ * Claude account by its sign-in email names it as a panel's quota read
+ * does ("Account 2"), in `v_feed_v1` and `v_task_events_v1` alike.
  */
 
 export type PublishedView = {
@@ -50,6 +54,9 @@ const FIRSTMATE_TASK_ID = "firstmate";
 const SLOT_VALUES = "('premium', 'high', 'medium', 'low')";
 
 const LATEST_SNAPSHOT = "(SELECT MAX(id) FROM quota_snapshots)";
+
+/** What `fm_panel_names` reads: the latest quota reading's `panelSignInNames`. */
+const PANEL_SIGN_IN_NAMES = `(SELECT json_extract(json, '$.panelSignInNames') FROM quota_snapshots WHERE id = ${LATEST_SNAPSHOT})`;
 
 /**
  * `v_tasks_v1.basis`, written in place of this marker when the views are
@@ -190,7 +197,8 @@ LEFT JOIN routing_decisions d ON d.id = (
   {
     // A task's timeline as the record pane shows it: the capture machinery
     // (`decided`, R2) is not the captain's history, and no row's data
-    // payload is published.
+    // payload is published. A Claude sign-in email is written as its
+    // account's name, as in `v_feed_v1`.
     name: "v_task_events_v1",
     columns: ["task_id", "key", "at", "kind", "text", "feed"],
     select: `SELECT
@@ -198,7 +206,7 @@ LEFT JOIN routing_decisions d ON d.id = (
   t.key AS key,
   e.at AS at,
   e.kind AS kind,
-  e.text AS text,
+  fm_panel_names(e.text, ${PANEL_SIGN_IN_NAMES}) AS text,
   e.feed AS feed
 FROM task_events e
 JOIN tasks t ON t.id = e.task_id
@@ -260,20 +268,24 @@ LEFT JOIN labels l ON l.account_id = u.account_id`,
   },
   {
     // What `feed.recent` renders: the feed-worthy timeline rows, authored
-    // by the app's own feed function, and the task-less activity lines.
+    // by the app's own feed function, and the task-less activity lines,
+    // each Claude sign-in email written as the name a panel's quota read
+    // gives its account (`fm_panel_names`).
     name: "v_feed_v1",
     columns: ["at", "kind", "text", "task_key"],
     select: `SELECT
   e.at AS at,
   fm_feed_kind(e.kind, e.data_json) AS kind,
-  fm_feed_text(e.kind, e.text, e.data_json, t.assignee,
-    CASE WHEN t.delivery_json IS NOT NULL THEN json_object('mode', ${DELIVERY_MODE}) END) AS text,
+  fm_panel_names(fm_feed_text(e.kind, e.text, e.data_json, t.assignee,
+    CASE WHEN t.delivery_json IS NOT NULL THEN json_object('mode', ${DELIVERY_MODE}) END),
+    ${PANEL_SIGN_IN_NAMES}) AS text,
   t.key AS task_key
 FROM task_events e
 JOIN tasks t ON t.id = e.task_id
 WHERE e.feed = 1
 UNION ALL
-SELECT a.at AS at, a.kind AS kind, a.text AS text, NULL AS task_key
+SELECT a.at AS at, a.kind AS kind, fm_panel_names(a.text, ${PANEL_SIGN_IN_NAMES}) AS text,
+  NULL AS task_key
 FROM activity_events a`,
   },
   {
@@ -401,13 +413,32 @@ function asText(value: unknown): string {
   return typeof value === "string" ? value : "";
 }
 
+function signInNames(json: unknown): PanelSignInName[] {
+  if (typeof json !== "string") return [];
+  try {
+    const parsed = z.array(panelSignInNameSchema).safeParse(JSON.parse(json));
+    return parsed.success ? parsed.data : [];
+  } catch {
+    return [];
+  }
+}
+
 /**
  * `fm_feed_text` and `fm_feed_kind`: the feed line and its tone for one
  * feed-worthy timeline row, authored by `taskFeedLine` exactly as the feed
- * read authors it. Registered on the core's connection and on the query
+ * read authors it. `fm_panel_names`: a published line with each Claude
+ * sign-in email written as its account's name, from the list it is handed
+ * (`panelNamer`). Registered on the core's connection and on the query
  * process's, because a view is only as readable as its functions.
  */
 export function registerViewFunctions(db: ViewConnection): void {
+  // A query hands every row the same list; it is read once per list.
+  let named: { json: unknown; namer: (text: string) => string } | undefined;
+  db.function("fm_panel_names", { deterministic: true }, (text: unknown, json: unknown) => {
+    if (typeof text !== "string") return null;
+    if (named?.json !== json) named = { json, namer: panelNamer(signInNames(json)) };
+    return named.namer(text);
+  });
   db.function(
     "fm_feed_text",
     { deterministic: true },

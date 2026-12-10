@@ -9,6 +9,7 @@ import { createOwnAccounts } from "../accounts/ownAccounts";
 import { CLAUDE_HAIKU_CATALOG_VERSION, type ClaudeModelRow } from "../claude/claudeModelCatalog";
 import { acquireSessionLease, resetStoreLeasesForTest } from "../claude/claudeStoreLease";
 import { absentKeychain } from "../host";
+import { ActivityStore } from "../storage/activityStore";
 import { openInMemoryDatabase } from "../storage/db";
 import { limitingResetOf } from "./catalog";
 import { CLAUDE_ASK_INTERVAL_MS } from "./fetchQuota";
@@ -193,6 +194,84 @@ describe("a Claude account's plan", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+// INF-11511: a panel reading v_feed_v1 never receives a Claude account's
+// sign-in email in a feed line, while the line still says which account it
+// means - an account removed before the app restarted included.
+describe("the names a Claude sign-in goes by in the published views", () => {
+  it("keeps a removed account's name past a restart, after this computer's accounts and those of a computer that runs work", async () => {
+    const dir = scratchDir("infinitary-home-quota-names-");
+    const emails = new Map<string, string>();
+    const claude: AccountBackend = {
+      id: "claude",
+      authTypes: () => ["oauth"],
+      login: async () => {},
+      logout: async () => undefined,
+      health: async (account) => ({
+        state: "healthy",
+        authType: "oauth",
+        stamp: { login: "login", written: "file:1", client: CLAUDE_HAIKU_CATALOG_VERSION },
+        ...(emails.has(account.accountId)
+          ? { identity: { label: emails.get(account.accountId) } }
+          : {}),
+      }),
+      renew: async () => ({ outcome: "renewed" }),
+      status: async () => statusFromHealth({ state: "healthy", authType: "oauth" }),
+      binding: (account) => ({ via: "own-folder", configDir: join(dir, account.accountId) }),
+    };
+    const store = createOwnAccounts({
+      paths: { accountsDir: join(dir, "accounts") },
+      store: {
+        backends: [claude],
+        packaged: false,
+        claudeConfigDir: () => join(dir, "default"),
+        claudeList: {
+          read: async () => ROWS,
+          clientVersion: async () => CLAUDE_HAIKU_CATALOG_VERSION,
+        },
+        rail: { protectedIds: () => [] },
+      },
+      claude: { access: async () => undefined, keychain: absentKeychain, mayAsk: true },
+    });
+    const home = await store.vault.add(CLAUDE_PROVIDER_ID, "oauth", bridge);
+    const work = await store.vault.add(CLAUDE_PROVIDER_ID, "oauth", bridge);
+    emails.set(home.id, "sam@example.com");
+    emails.set(work.id, "sam@work.example.org");
+    // The client's read names each sign-in, and the vault takes it as the label.
+    for (const id of [home.id, work.id]) await store.vault.health(id, { refresh: true });
+    expect(store.vault.list(CLAUDE_PROVIDER_ID).map((account) => account.label)).toEqual([
+      "sam@example.com",
+      "sam@work.example.org",
+    ]);
+    const db = openInMemoryDatabase();
+    const start = (claudeThere: { label: string; identity?: string }[] = []) =>
+      startHomeQuota({
+        standIns: {},
+        db,
+        own: store,
+        auth: { catalogModels: () => [] } as never,
+        broadcast: () => {},
+        claudeThere: () => claudeThere,
+      });
+    await start().quota.refresh("startup");
+    new ActivityStore(db).record({
+      kind: "info",
+      text: "Your first mate is answering again on sam@example.com.",
+    });
+
+    await store.vault.remove(home.id);
+    const restarted = start([{ label: "alex@example.net", identity: "alex@example.net" }]);
+    await restarted.quota.refresh("startup");
+    expect(restarted.quota.latest()?.panelSignInNames).toEqual([
+      { signIn: "sam@work.example.org", name: "Account 1" },
+      { signIn: "alex@example.net", name: "Account 2" },
+      { signIn: "sam@example.com", name: "Account 3" },
+    ]);
+    expect(db.prepare("SELECT text FROM v_feed_v1").all()).toEqual([
+      { text: "Your first mate is answering again on Account 3." },
+    ]);
   });
 });
 

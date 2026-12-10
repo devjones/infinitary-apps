@@ -5,7 +5,7 @@ import { saidLine } from "@shared/i18n/said";
 import { speakChoice } from "@shared/i18n/start";
 import { parseOfferingKey } from "@shared/modelSlots";
 import { desktopConventions } from "@shared/platform";
-import { runComingSoonProviders } from "@shared/providers";
+import { CLAUDE_PROVIDER_ID, runComingSoonProviders } from "@shared/providers";
 import { BATCHED_PULL_REQUESTS_OFFER, FSEVENTSD_WATCH_OFFER } from "@shared/runbooks";
 import type { ComputerSignIns } from "@shared/signIns";
 import { branchWorkGoesInto } from "@shared/workingBranch";
@@ -95,6 +95,7 @@ import { ShellPreferencesService } from "./preferences/shellPreferences";
 import { type BudgetCopy, budgetCopiesOf, withBudgetRows } from "./quota/budgetRows";
 import { startHomeCredits } from "./quota/homeCredits";
 import { claudeLoginFoldersOf, startHomeQuota } from "./quota/homeQuota";
+import type { ClaudeSignIn } from "./quota/panelAccountLabels";
 import { RecordReader } from "./recordReads/recordReader";
 import { startHomeRouting } from "./routing/homeRouting";
 import { reconcileModelNews } from "./routing/modelNews";
@@ -496,6 +497,7 @@ export async function createServices(
   // A home connection's copies on computers that run work count against its
   // one budget and are routed there by it (docs/quota.md, "A spending budget").
   let budgetCopies: () => BudgetCopy[] = () => [];
+  let claudeThere: () => ClaudeSignIn[] = () => [];
   // The quota sensor, its catalog and the readings sessions push (docs/quota.md).
   const homeQuota = startHomeQuota({
     standIns,
@@ -512,6 +514,7 @@ export async function createServices(
     allowanceReaderOffers: () => settings.allowanceReaderOffers(),
     step,
     copies: () => budgetCopies(),
+    claudeThere: () => claudeThere(),
   });
   const quota = homeQuota.quota;
   const laidBudgets = (signIns: ComputerSignIns | null) =>
@@ -613,6 +616,11 @@ export async function createServices(
     signIns: deviceSignIns,
   } = homeDevices;
   budgetCopies = () => deviceSignIns.view().flatMap((computer) => budgetCopiesOf(computer.signIns));
+  claudeThere = () =>
+    deviceSignIns
+      .view()
+      .flatMap((computer) => computer.signIns?.accounts ?? [])
+      .filter((account) => account.providerId === CLAUDE_PROVIDER_ID);
   const deviceById = (id: string) => devices.list().find((device) => device.id === id);
   // A phone that left the list drops its Diagnostics install ID
   // (docs/sharing.md, "A phone's events"); an unreadable list drops none.

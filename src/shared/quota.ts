@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { quotaBudgetSchema } from "./budget";
+import { panelSignInNameSchema } from "./panelSignIns";
 import type {
   PanelQuotaProvider,
   PanelQuotaSnapshot,
@@ -375,6 +376,14 @@ export const quotaSnapshotViewSchema = z.object({
    * snapshot leaves it out. Absent from an older home.
    */
   spend: z.array(accountSpendSchema).optional(),
+  /**
+   * The name each Claude sign-in email the home knows goes by in the
+   * published views' lines, laid on by the home with `panelAccountLabel`
+   * (`panelSignInNames`, src/core/quota/panelAccountLabels.ts). It holds
+   * those emails, so it never reaches a panel. Absent from an older home and
+   * from a computer's own snapshot.
+   */
+  panelSignInNames: z.array(panelSignInNameSchema).optional(),
 });
 export type QuotaSnapshotView = z.infer<typeof quotaSnapshotViewSchema>;
 

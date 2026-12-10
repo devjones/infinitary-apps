@@ -6,6 +6,7 @@ import { takesBudget } from "@shared/budgetProviders";
 import { CLAUDE_ACCESS_REASON } from "@shared/claudeAccess";
 import { isCustomApiProvider } from "@shared/customApi";
 import * as m from "@shared/i18n/messages.generated";
+import type { PanelSignInName } from "@shared/panelSignIns";
 import {
   BEDROCK_PROFILE_UNAVAILABLE,
   BEDROCK_PROVIDER_ID,
@@ -42,7 +43,7 @@ import {
 import { stampSnapshot, stampSwitch } from "./creditsSwitch";
 import { createFixtureRefresh } from "./fixture";
 import { createQuotaHttp } from "./http";
-import { stampPanelAccountLabels } from "./panelAccountLabels";
+import { type ClaudeSignIn, panelSignInNames, stampPanelAccountLabels } from "./panelAccountLabels";
 import {
   PushedQuotaStore,
   pushedCredits,
@@ -166,6 +167,8 @@ export function startHomeQuota(options: {
    * the home connection's one budget.
    */
   copies?: () => readonly BudgetCopy[];
+  /** The Claude accounts of the computers that run work, as each last said its sign-ins. */
+  claudeThere?: () => readonly ClaudeSignIn[];
 }): HomeQuota {
   const { db, own, auth } = options;
   // When each account on Claude Code access or a custom connection was last
@@ -175,6 +178,7 @@ export function startHomeQuota(options: {
   const { vault, served, allowance } = own;
   const pushedQuota = new PushedQuotaStore(db);
   const usage = new UsageStore(db);
+  let signInNames: PanelSignInName[] = [];
   // The row carries the switch only while the provider has not refused the
   // account, so a refusal moves work to another account.
   const keepsGoing = (accountId: string) => vault.servesOnCredits(accountId);
@@ -436,13 +440,26 @@ export function startHomeQuota(options: {
         }),
     // Every turn's usage is booked here, a computer's placed turns included,
     // so each pay-per-use row reads its month from this ledger alone.
-    stamp: (snapshot) => ({
-      ...stampPanelAccountLabels(
-        stampSnapshot(snapshot, keepsGoing),
-        vault.list(CLAUDE_PROVIDER_ID).map((account) => account.id),
-      ),
-      spend: usage.monthlySpend(Date.now()),
-    }),
+    stamp: (snapshot) => {
+      const claude = vault.list(CLAUDE_PROVIDER_ID);
+      // A fresh reading carries no names, so the last stamp's are the earlier ones.
+      signInNames = panelSignInNames(
+        claude.map((account) => ({
+          label: account.label,
+          identity: vault.identitySync(account.id),
+        })),
+        options.claudeThere?.() ?? [],
+        snapshot.panelSignInNames ?? signInNames,
+      );
+      return {
+        ...stampPanelAccountLabels(
+          stampSnapshot(snapshot, keepsGoing),
+          claude.map((account) => account.id),
+        ),
+        spend: usage.monthlySpend(Date.now()),
+        panelSignInNames: signInNames,
+      };
+    },
     broadcast: options.broadcast,
     ...(options.step ? { step: options.step } : {}),
   });

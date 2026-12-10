@@ -1,4 +1,5 @@
 import * as m from "@shared/i18n/messages.generated";
+import type { PanelSignInName } from "@shared/panelSignIns";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { type QuotaProviderView, type QuotaSnapshotView, servedProviderOf } from "@shared/quota";
 
@@ -30,5 +31,52 @@ function stampRow(row: QuotaProviderView, claudeAccountIds: readonly string[]): 
   }
   const place = row.accountId === undefined ? -1 : claudeAccountIds.indexOf(row.accountId);
   if (place < 0) return rest;
-  return { ...rest, panelAccountLabel: m.accountsPanelPlace({ number: String(place + 1) }) };
+  return { ...rest, panelAccountLabel: placeName(place) };
+}
+
+function placeName(place: number): string {
+  return m.accountsPanelPlace({ number: String(place + 1) });
+}
+
+/** A Claude account as a vault lists it: its label, and the email its client last reported. */
+export type ClaudeSignIn = { label: string; identity?: string | undefined };
+
+/**
+ * The name each Claude sign-in email goes by in the published views' lines
+ * (`QuotaSnapshotView.panelSignInNames`): the vault's label and the email its
+ * client reports both name an account, and a line says either. This computer's
+ * accounts take the names their quota rows take, by place; the accounts of
+ * computers that run work, then the sign-ins `earlier` named that neither
+ * lists now (a removed account, a computer that has not said its sign-ins
+ * since the home started), take the places after them, so an old line about
+ * an account no longer listed still names it, and no name stands for two
+ * accounts. A sign-in is a string holding "@": the vault's own words for a
+ * Claude account it has no email for ("Personal", "Account #2") are no one's.
+ */
+export function panelSignInNames(
+  here: readonly ClaudeSignIn[],
+  there: readonly ClaudeSignIn[],
+  earlier: readonly PanelSignInName[] = [],
+): PanelSignInName[] {
+  const named = new Map<string, PanelSignInName>();
+  const nameOf = (signIn: string) => named.get(signIn.toLowerCase())?.name;
+  const name = (signIns: readonly string[], as: string) => {
+    for (const signIn of signIns)
+      if (nameOf(signIn) === undefined) named.set(signIn.toLowerCase(), { signIn, name: as });
+  };
+  here.forEach((account, place) => name(signInsOf(account), placeName(place)));
+  const earlierAccounts = new Map<string, string[]>();
+  for (const entry of earlier)
+    earlierAccounts.set(entry.name, [...(earlierAccounts.get(entry.name) ?? []), entry.signIn]);
+  let next = here.length;
+  for (const signIns of [...there.map(signInsOf), ...earlierAccounts.values()]) {
+    if (signIns.every((signIn) => nameOf(signIn) !== undefined)) continue;
+    const known = signIns.map(nameOf).find((found) => found !== undefined);
+    name(signIns, known ?? placeName(next++));
+  }
+  return [...named.values()];
+}
+
+function signInsOf(account: ClaudeSignIn): string[] {
+  return [account.label, account.identity ?? ""].filter((text) => text.includes("@"));
 }

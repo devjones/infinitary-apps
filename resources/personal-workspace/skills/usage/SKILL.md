@@ -98,7 +98,8 @@ own conversation is its own row, keyed `FIRSTMATE` and titled `First mate`.
 - **Never an account's id.** The views carry `account_label` - the name the
   captain gave the account, or for a Claude account its place among the
   Claude accounts ("Account 2"), never a sign-in email - and never its
-  internal id. `account_label` is
+  internal id. A line in `v_feed_v1` or `v_task_events_v1` names a Claude
+  account by such a name too, never its sign-in email. `account_label` is
   `null` when the latest reading of the plan's allowance does not name that
   account: render the provider's name alone.
 - **Quota is the allowance, with its own rules.** For a plan's allowance keep
