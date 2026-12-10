@@ -93,6 +93,10 @@ on:
         description: Run each edited named journey once on the Mac too, every test, beside the rounds of its tests that need a Mac
         type: boolean
         default: false
+      change_base:
+        description: The commit the branch check's code checks measured the change from, which the chooser reads the change's list from; empty reads it from origin/main
+        type: string
+        default: ''
       browser_engine:
         type: string
         default: built-in
@@ -422,16 +426,20 @@ jobs:
       # status "Journeys the change requests" success (scripts/journey-status.ts;
       # docs/testing.md, "What a task branch requests"). A request on a task
       # branch only: main and a contributor's call mark nothing; the branch check's
-      # own call (ci.yml's `journeys` job) runs on the push event.
+      # own call (ci.yml's `journeys` job) runs on the push event. That call
+      # passes the base its code checks read the list from, a batch's or
+      # practice version for a branch built on one; a request by hand reads the
+      # list from where the branch left main.
       - id: covers
         name: Read whether the request holds the change's journeys
         if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && github.ref != 'refs/heads/main'
         # A chooser that cannot read the list marks nothing, and the journeys still run.
         continue-on-error: true
-        run: node scripts/journey-status.ts covers --files "$NAMED" --platforms "$PLATFORMS"
+        run: node scripts/journey-status.ts covers --files "$NAMED" --platforms "$PLATFORMS" --base "$BASE"
         env:
           NAMED: ${{ inputs.files }}
           PLATFORMS: ${{ inputs.platforms || 'linux' }}
+          BASE: ${{ inputs.change_base || 'origin/main' }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: journey-placement
