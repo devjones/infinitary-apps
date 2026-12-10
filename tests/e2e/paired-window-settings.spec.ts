@@ -25,6 +25,7 @@ import { seedPersonalWorkspace } from "./personalFixtures";
 import { windowShot } from "./pictures";
 import { seedHostedOrigins, seedProject } from "./projectSeed";
 import { readSavedData } from "./savedData";
+import { clickInBody } from "./stack";
 
 /**
  * The captain's pick on the Settings parity review (add-window-target): the
@@ -247,7 +248,7 @@ const homePaused = async (page: Page) =>
 // Resume in the Batches panel of a Mac that controls the first mate's change the first mate's
 // batch record and Activity names the panel; and, as the captain answered for a window's own
 // setting ("That computer's own look changes"), the look fixture's Light press changes that Mac's
-// own theme and leaves the first mate's computer's alone.
+// own theme, leaves the first mate's computer's alone, and Activity names the panel and Studio.
 test("a Mac that controls the first mate's changes the settings its panels were granted", async () => {
   test.setTimeout(240_000);
   const opened: LaunchedApp[] = [];
@@ -282,8 +283,9 @@ test("a Mac that controls the first mate's changes the settings its panels were 
       await windowShot(studio.page, test.info().outputPath("evidence", "studio-batches.png"));
       expect(await homePaused(home.page)).toBeNull();
       const pressedAt = Date.now();
-      // e2e-frame-actions: native -- This journey proves a real pointer on another computer's window grants the change.
-      await at("pause").click();
+      // Chromium can drop native pointer input in a window behind another (docs/testing.md,
+      // "The lint"), and here two windows are open; the captain's focus is in the frame either way.
+      await clickInBody(at("pause"));
       await expect.poll(() => homePaused(home.page)).not.toBeNull();
       await expect(body.locator("[data-batches-paused]")).toBeVisible();
       await windowShot(
@@ -300,23 +302,31 @@ test("a Mac that controls the first mate's changes the settings its panels were 
             .some((line) => line.text.startsWith(named)),
         )
         .toBe(true);
-      // e2e-frame-actions: native -- This journey proves a real pointer on another computer's window grants the change.
-      await at("resume").click();
+      await clickInBody(at("resume"));
       await expect.poll(() => homePaused(home.page)).toBeNull();
       await expect(body.locator("[data-batches-paused]")).toHaveCount(0);
     });
 
-    await test.step("Light in Studio's look panel changes Studio's own theme and leaves the first mate's", async () => {
+    await test.step("Light in Studio's look panel changes Studio's own theme, leaves the first mate's, and Activity names Studio", async () => {
       const appearance = (page: Page) =>
         page.evaluate(() => window.infinitary.settings.getAppearance());
       const homeTheme = (await appearance(home.page)).theme;
       expect((await appearance(studio.page)).theme).not.toBe("light");
       const look = panelBody(studio.page, LOOK).locator("[data-fixture-look]");
-      // e2e-frame-actions: native -- This journey proves a real pointer on another computer's window grants the change.
-      await look.locator("[data-look-light]").click();
+      const pressedAt = Date.now();
+      await clickInBody(look.locator("[data-look-light]"));
       await expect(look.locator('[data-look-said="light"]')).toHaveText("changed");
       await expect.poll(async () => (await appearance(studio.page)).theme).toBe("light");
       expect((await appearance(home.page)).theme).toBe(homeTheme);
+      // As the first mate's change of a window's own setting does, the line names that computer.
+      const named = englishOf(said("feedCaptainSetInPanel", { text: "", panel: "Look" }));
+      await expect
+        .poll(async () =>
+          (await home.page.evaluate(() => window.infinitary.feed.recent()))
+            .filter((line) => line.at >= pressedAt)
+            .some((line) => line.text.startsWith(named) && line.text.includes("Studio")),
+        )
+        .toBe(true);
       await windowShot(studio.page, test.info().outputPath("evidence", "studio-look-light.png"));
     });
   } finally {
