@@ -211,8 +211,23 @@ test("an Antigravity chip shows Google's terms first, and Sign in with Google ad
         picker
           .getByRole("option")
           .evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value));
-      // A model beside Auto (whose value is empty) marks the list as loaded.
-      await expect.poll(async () => (await offered()).some((value) => value !== "")).toBe(true);
+      const available = () =>
+        page.evaluate(async () =>
+          (await window.infinitary.models.available()).map(
+            (model) => `${model.provider}/${model.id}`,
+          ),
+        );
+      // The picker filters this list, so it must hold the account's models first.
+      await expect
+        .poll(async () =>
+          (await available()).some((key) => key.startsWith(`${ANTIGRAVITY_PROVIDER_ID}/`)),
+        )
+        .toBe(true);
+      // The picker has drawn that same list once it offers every other model in it.
+      const others = (await available()).filter(
+        (key) => !key.startsWith(`${ANTIGRAVITY_PROVIDER_ID}/`),
+      );
+      await expect.poll(offered).toEqual(expect.arrayContaining(others));
       expect(
         (await offered()).filter((value) => value.startsWith(`${ANTIGRAVITY_PROVIDER_ID}/`)),
       ).toEqual([]);
