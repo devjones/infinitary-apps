@@ -193,7 +193,7 @@ A rule that the core, a tool description and a parameter each stated is said onc
 - **emit_card describes only its top-level parameters.**
   A Claude seat was served no nested description until INF-744, so each nested rule rides its top-level parameter's description, such as `actions` or `asks_again`, or `CARD_MECHANICS`; `claudeToolSurface.test.ts` holds that no app tool describes a nested parameter.
 
-The first mate's budget is derived: the 65,536-token floor, minus the 12,288 reserve, minus a promised 33,476-token conversation, is 19,772, which its fixed part fits since its situational guides moved behind a read.
+The first mate's budget is derived: the 65,536-token floor, minus the 12,288 reserve, minus a promised 31,428-token conversation, is 21,820: the 19,772 its situational guides' move behind a read reached, raised by 2,048 until the AXI change brings the prompt back down.
 A crewmate's budget, for each runtime and kind of work, is derived from the same floor and reserve: the conversation is promised at least as much room as the fixed part takes, so the budget is half of what the floor leaves after the reserve, 26,624, and the captain raised that by 4,096 to 30,720 when the trim after the per-task notes were counted stopped at moves of conditional text the captain did not pick, which leaves the conversation 22,528.
 `tests/helpers/promptBudget.ts` is the one measurement both read.
 Each budget has two lines (`docs/testing.md`, "The prompt budget's two lines").

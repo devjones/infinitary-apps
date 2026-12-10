@@ -38,9 +38,10 @@ export const CREWMATE_BUDGET = CREWMATE_DERIVED_BUDGET + 4_096;
 /**
  * The first mate's budget: the window less ten status blocks of the size
  * FI3-539 recorded (2,938 tokens) and the 4,096 recent tokens shortening
- * always keeps, which is 19,772.
+ * always keeps, which is 19,772, raised by 2,048 tokens (21,820) until the
+ * AXI change (INF-11011) brings the prompt back down.
  */
-export const FIRSTMATE_BUDGET = WINDOW_AFTER_RESERVE - (10 * 2_938 + 4_096);
+export const FIRSTMATE_BUDGET = WINDOW_AFTER_RESERVE - (10 * 2_938 + 4_096) + 2_048;
 
 /** The conversation the smallest local window still promises the first mate. */
 export const FIRSTMATE_PROMISED_CONVERSATION = WINDOW_AFTER_RESERVE - FIRSTMATE_BUDGET;

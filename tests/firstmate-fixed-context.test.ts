@@ -87,10 +87,10 @@ const FIXED_CONTEXT_BOUNDARY = FIRSTMATE_BUDGET;
 
 describe("the Firstmate's fixed context (contract v4.59)", () => {
   it("stays under its hard line by the app's own count", async () => {
-    // 65,536 - 12,288 - 33,476, leaving 33,476 of the 64K window's
+    // 65,536 - 12,288 - 31,428, leaving 31,428 of the 64K window's
     // conversation. The pin is the derivation, not a ceiling kept beside it.
-    expect(PROMISED_CONVERSATION).toBe(33_476);
-    expect(FIXED_CONTEXT_BOUNDARY).toBe(19_772);
+    expect(PROMISED_CONVERSATION).toBe(31_428);
+    expect(FIXED_CONTEXT_BOUNDARY).toBe(21_820);
     // INF-2930: it fails only past the hard line; the prompt-budget check on
     // main holds the budget and files the trim.
     const tokens = fixedTokens(await fixedContext(false));
@@ -126,7 +126,7 @@ describe("the Firstmate's fixed context (contract v4.59)", () => {
     // while an overrun waits for its trim.
     expect(fits(roomAtHardLine(FIXED_CONTEXT_BOUNDARY, RAISED_HARD_LINE_FACTOR))).toBe(true);
     // The boundary leaves exactly that conversation, no separately kept slack.
-    expect(OLLAMA_MIN_CONTEXT - LOCAL_CONTEXT_RESERVE - FIXED_CONTEXT_BOUNDARY).toBe(33_476);
+    expect(OLLAMA_MIN_CONTEXT - LOCAL_CONTEXT_RESERVE - FIXED_CONTEXT_BOUNDARY).toBe(31_428);
     // The check is the real one: it refuses what cannot fit.
     const room = OLLAMA_MIN_CONTEXT - LOCAL_CONTEXT_RESERVE - fixedTokens({ systemPrompt, tools });
     expect(fits(room)).toBe(true);
