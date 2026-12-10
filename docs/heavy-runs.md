@@ -127,7 +127,7 @@ This memory starts again at a restart: a restored run's credit counts from its f
 This is admission accounting, not a prediction or a promise of physical isolation.
 Waiting runs start by their task's priority, then the run whose task holds the least memory now, then in arrival order (INF-10591, INF-11418): 0 urgent, 1 high, 2 normal, 3 low, as the task record keeps it ([Task graph](task-graph.md)).
 A task holds the memory admission counts for its running runs: for each, the larger of its declaration and its measured resident memory, and nothing for a run whose program exited.
-So among runs of one priority, a task with nothing running goes ahead of a task already running runs, and a task alone in the line still takes all the free room; the captain picked this order after a replay of a day's journal, where one task's runs filled the line while other tasks waited (INF-11418).
+So among runs of one priority, a task with nothing running goes ahead of a task already running runs, and a task alone in the line still takes all the free room (INF-11418).
 The line reads each task's priority on every pass, from the home's task record on the home and from the home's `inf:computer:load` order on a computer that runs work, and a task it knows nothing about is normal (2).
 So a run of a more urgent task that joins later waits ahead of runs that joined before it, and a task whose priority changes moves its waiting runs at the next pass; the home reconsiders its own line and sends each computer's order again at once when a priority in a line changes.
 Priority orders only waiting runs: a running run is never stopped, paused or put back in line, whatever the priorities of the runs behind it.
@@ -136,11 +136,12 @@ The first in line is the most urgent waiting run whose task holds the least, and
 Runs pass it with one bounded exception (INF-9271, the captain's 5 minutes).
 While the run first in line does not fit, a later run of the same priority that fits the measured room beside the running runs may start ahead of it, during the first `PASSING_WINDOW_MS` (5 minutes) after that run became first in line.
 A less urgent run never passes it (INF-10591, the captain's "only runs of its own priority pass it, for 5 minutes as now"), and neither does a run whose task holds more than the first in line's task, counting the runs that pass starts (INF-11418).
-After the window nothing passes until the first in line starts, so it waits at most the window plus the passing runs' lengths.
+After the window nothing passes until the first in line starts; a run that ranks before it, more urgent or of a task holding less, can still join ahead of it and become first.
 A passing run never starts through the no-admitted-run exception, which belongs to the first in line.
-A first in line that a more urgent run puts back, by joining or by its task's priority rising, keeps the window time it used, and its window goes on from there once it is first again.
-The window lives in memory: after a restart every run that could have been first in line, the first waiting run of each priority as the line orders them, counts as past its window, so a restart never lengthens its wait.
-A computer that runs work reads priorities only from its home's order, so until the first order after it starts every run there ranks as normal; that first order applies the same restart rule again with the priorities it names, picking the first saved run of each priority even if it has started or left since, so a run that only became first after the restart keeps its window.
+A first in line that a run ranking before it puts back, by joining, by its task's priority rising or by holdings changing, keeps the window time it used, and its window goes on from there once it is first again.
+The window lives in memory: after a restart every run that could have been first in line counts as past its window, so a restart never lengthens its wait.
+A restored line knows declarations but not the measured memory or exited programs the line ranked by before, so within each priority that is each task's first saved waiting run, in arrival order, up to and including the first of a task with nothing running, which held nothing and so ranked ahead of every later run.
+A computer that runs work reads priorities only from its home's order, so until the first order after it starts every run there ranks as normal; that first order applies the same restart rule again with the priorities it names, picking among the saved runs even if they have started or left since, so a run that only became first after the restart keeps its window.
 A macOS warning or critical pressure reading suspends new admissions, passing ones included; normal pressure and fresh capacity allow the same line to advance.
 The resource-pressure Activity and first-mate wake carry the [file change service footprint](fseventsd.md) separately from resident memory when the Mac reports it.
 Each memory warning is one thing with an ID: memory, the computer, and when the warning began on the home's clock (`memory-warning:<computer or home>:<began, ms>`).
@@ -377,7 +378,7 @@ It stores no command, arguments, environment, process identity or credentials.
 
 The task record keeps measured Use unchanged and adds a separate Run row for its declared runs.
 Waiting says which computer, why it is waiting, and the declared processor and memory amounts.
-A run behind others says how many runs wait ahead of it, more urgent runs that joined later included; running runs are not counted.
+A run behind others says how many runs wait ahead of it, including later runs that are more urgent or whose task holds less; running runs are not counted.
 A waiting run whose task is not normal says so first: urgent, high priority or low priority (`priority` on the run, present only when it is not 2); the waiting wrapper prints the same `priority` number to the crewmate, and the first mate's `line-wait` wake carries it in its facts.
 A waiting run says how long it has waited in whole minutes, or under a minute.
 Every run carries its age (`ageMs`), the milliseconds since it joined, which the computer that owns the line computes from its own saved join time, so no two computers' clocks are compared.

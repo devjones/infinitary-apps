@@ -16,7 +16,7 @@ import {
 } from "./loadLine";
 import { type ProcessReading, processesFromPs } from "./processResources";
 
-// Which waiting run the line starts next: priority, join time and the 5-minute passing
+// Which waiting run the line starts next: priority, task holding, join time and the 5-minute passing
 // window (docs/heavy-runs.md, "Capacity and pressure"). The reading is the plan's worked
 // 14-core Mac case that loadLine.test.ts also reads.
 const reading: Extract<ResourceObservation, { status: "sampled" }> = {
@@ -327,8 +327,7 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
     ]);
   });
 
-  // INF-11418, the captain's "Least-held first": one lab task's runs filled the line while
-  // other tasks' runs waited behind them.
+  // INF-11418, the captain's "Least-held first".
   it("starts the run whose task holds the least memory first, and lets only such a run pass the first in line", async () => {
     let rows = [
       ...leader(4302),
@@ -389,6 +388,54 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
     expect(
       f.journal().find((entry) => entry.event === "admit" && entry.hold === second.id)?.passed,
     ).toBeUndefined();
+  });
+
+  // docs/heavy-runs.md, "Capacity and pressure": after a restart every run that could have
+  // been first in line counts as past its window. A restored line knows only declarations,
+  // while the line before it ranked tasks by measured memory.
+  it("gives no new window after a restart to a run that was first in line by measured memory", async () => {
+    // The X task's first run declares 2 GiB but its program holds 6 GiB.
+    const heavy = table(`  4301  4210  4210 0:00.02  2800 Tue Nov  3 21:25:10 2026
+ 4302  4301  4302 0:00.03  6291456 Tue Nov  3 21:25:10 2026
+`);
+    const rows = [...heavy, ...leader(4403), ...leader(4503), ...leader(4603), ...leader(4703)];
+    const folder = scratchDir("restart-holdings-line-");
+    const before = line(
+      () => rows,
+      undefined,
+      () => 0,
+      folder,
+    );
+    before.line.observe(busy, rows);
+    // 7.6 processors to give: X1 and Y1 take 2 each, so the 6 X2 and Y2 ask for do not fit.
+    await before.line.forTask("X").claim({ pid: 4302, demand: { cpu: 2, memoryBytes: 2 * gib } });
+    await before.line.forTask("Y").claim({ pid: 4403, demand: { cpu: 2, memoryBytes: 4 * gib } });
+    before.line.observe(busy, rows);
+    await before.line.forTask("X").claim({ pid: 4503, demand: { cpu: 6, memoryBytes: gib } });
+    await before.line.forTask("Y").claim({ pid: 4603, demand: { cpu: 6, memoryBytes: gib } });
+    // X holds 6 GiB measured and Y 4 GiB, so Y2 is first in line though X2 joined first.
+    expect(
+      before.line
+        .snapshot()
+        .runs.filter((run) => run.state === "waiting")
+        .map((run) => [run.taskId, run.ahead]),
+    ).toEqual([
+      ["X", 1],
+      ["Y", 0],
+    ]);
+    before.line.dispose();
+
+    const after = line(
+      () => rows,
+      undefined,
+      () => 0,
+      folder,
+    );
+    after.line.observe(busy, rows);
+    // Y3 holds as little as Y2's task and fits, but Y2's window ended with the restart.
+    expect(
+      await after.line.forTask("Y").claim({ pid: 4703, demand: { cpu: 1, memoryBytes: gib } }),
+    ).toMatchObject({ state: "waiting", reason: "line" });
   });
 
   it("keeps a first run's used window when a more urgent run puts it back, and never moves a running run", async () => {
@@ -823,8 +870,6 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
     ).toContain("asks for 10 of the 11.2 processors and 12288 of the 22118 MiB of memory this");
   });
 
-  // INF-8949 fix 5, chosen by the captain: "keep a dropped wait's place for 2 minutes".
-  // A crewmate's shell time limit stops a waiting wrapper; the run asked again rejoins.
   // INF-11418, the captain's "Least-held first": within one priority, a run starts ahead of
   // a run that ranks before it - its task holding less memory, or as little and joined
   // earlier - only as a pass of the first in line, by a run whose task holds no more than
@@ -972,6 +1017,8 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  ${kb} Tue Nov  3 21:25:10 2026
     expect(passesChecked).toBeGreaterThan(0);
   });
 
+  // INF-8949 fix 5, chosen by the captain: "keep a dropped wait's place for 2 minutes".
+  // A crewmate's shell time limit stops a waiting wrapper; the run asked again rejoins.
   describe("a dropped wait's place", () => {
     const joinedAt = Date.parse("2026-12-04T11:00:00Z");
     function kept() {

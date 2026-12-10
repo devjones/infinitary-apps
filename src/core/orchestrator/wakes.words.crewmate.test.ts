@@ -825,7 +825,7 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         'Your turn ended while your background job is still running after 7m: "pnpm vitest run". Nothing tells you if it stalls until it ends or runs for 2h. Report again with check_back: how many minutes until you look at it again, and what you wait for. The app wakes you then with the job\'s facts. If you are not waiting on it, say so in that report.',
     },
   ],
-  // INF-11418: a lab run's numbers from that evening's line journal, quiet while others waited.
+  // INF-11418: a lab run's demand and run time from a line journal, with a quiet stretch added.
   "heavy-run-quiet": [
     {
       name: "a run that has a saved admission time, with many waiting",

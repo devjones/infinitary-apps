@@ -74,11 +74,11 @@ const MIB = 1024 ** 2;
 /**
  * How long a run that fits may start ahead of a bigger run first in line,
  * counted from when that run became first (INF-9271, the captain's 5 minutes).
- * After it nothing passes, so the bigger run waits at most this plus the
- * passing runs' lengths. Only a run of the first run's own priority passes it
- * (INF-10591, the captain's "only runs of its own priority pass it"); a first
- * run a more urgent arrival put back keeps the window time it used. In memory
- * only: a restart never restarts a window.
+ * After it nothing passes. Only a run of the first run's own priority whose
+ * task holds no more passes it (INF-10591, the captain's "only runs of its own
+ * priority pass it"; INF-11418); a first run that a run ranking before it put
+ * back, more urgent or of a task holding less, keeps the window time it used.
+ * In memory only: a restart never restarts a window.
  */
 export const PASSING_WINDOW_MS = 5 * 60_000;
 /**
@@ -359,11 +359,8 @@ export class LoadLine {
    * Infinity is a window already over, as a restart leaves one.
    */
   private readonly used = new Map<string, number>();
-  /**
-   * The waiting runs this line restored from its saved holds, least held first,
-   * until its priorities are known: the runs that could have been first in line.
-   */
-  private restored: readonly { id: string; taskId: string }[] | undefined;
+  /** The restored waiting runs until priorities are known; idle: its task ran nothing then. */
+  private restored: readonly { id: string; taskId: string; idle: boolean }[] | undefined;
   /** What the line had to give when it last compared the run first in line and it did not fit. */
   private room: { id: string; free: LoadDemand } | undefined;
   private failure: unknown;
@@ -390,7 +387,8 @@ export class LoadLine {
       overridden?: (taskId: string) => boolean;
       /**
        * The task's priority, 0 urgent to 3 low, read on every pass: waiting runs
-       * start by it, then by join time. Unknown, or anything but 0 to 3, is normal (2).
+       * start by it, then by the memory their task holds, then by join time.
+       * Unknown, or anything but 0 to 3, is normal (2).
        */
       priority?: (taskId: string) => number | undefined;
       /**
@@ -437,8 +435,11 @@ export class LoadLine {
         this.held = dated;
       }
     }
-    // With every priority alike, so each priority keeps the line's own order: least held first.
-    this.restored = this.ordered(new Map()).map((held) => ({ id: held.id, taskId: held.taskId }));
+    const running = (taskId: string) =>
+      this.held.some((run) => run.taskId === taskId && run.state === "running");
+    this.restored = this.held
+      .filter((held) => held.state === "waiting")
+      .map((held) => ({ id: held.id, taskId: held.taskId, idle: !running(held.taskId) }));
     this.spendRestoredWindows();
     this.watch();
   }
@@ -455,18 +456,21 @@ export class LoadLine {
   }
 
   /**
-   * Any run that could have been first in line before the restart, the first
-   * restored waiting run of each priority, may already have used its window;
-   * none gets a new one. Each is picked among every restored run, including
-   * those that started or left since, so a run that only became first after
-   * the restart keeps the window it has.
+   * Any run that could have been first in line before the restart keeps no
+   * window. Measured memory and exited programs are not saved, so within a
+   * priority that is each task's first waiting run, up to the first of a task
+   * that ran nothing, which held nothing and ranked ahead of every later run.
+   * Picked among every restored run, even one that started or left since, so a
+   * run that only became first after the restart keeps its window.
    */
   private spendRestoredWindows(): void {
-    const levels = new Set<number>();
-    for (const { id, taskId } of this.restored ?? []) {
+    const settled = new Set<number>();
+    const tasks = new Set<string>();
+    for (const { id, taskId, idle } of this.restored ?? []) {
       const level = this.priorityOf(taskId);
-      if (levels.has(level)) continue;
-      levels.add(level);
+      if (settled.has(level) || tasks.has(taskId)) continue;
+      tasks.add(taskId);
+      if (idle) settled.add(level);
       const held = this.held.find((other) => other.id === id);
       if (held?.state !== "waiting") continue;
       // markFront keeps the front's window as now less its start, so the front's start moves instead.

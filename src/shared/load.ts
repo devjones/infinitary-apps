@@ -11,7 +11,8 @@ export type LoadDemand = z.infer<typeof loadDemandSchema>;
 
 /**
  * A task's priority as its record keeps it: 0 urgent, 1 high, 2 normal, 3 low.
- * The heavy-run line starts waiting runs by it, then by join time.
+ * The heavy-run line starts waiting runs by it, then by the memory their task
+ * holds, then by join time.
  */
 export const loadPrioritySchema = z.number().int().min(0).max(3);
 /** The priority of a task the line knows nothing about, and of every task an older home names none for. */
