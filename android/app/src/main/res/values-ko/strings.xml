@@ -3111,6 +3111,7 @@
     <string name="phoneChecksPassed">통과</string>
     <string name="phoneChecksRunning">실행 중</string>
     <string name="phoneChecksSkipped">건너뜀</string>
+    <string name="phoneChecksWaitingForBatch">일괄 끌어오기 요청 대기 중</string>
     <string name="phoneChecksWaitingToStart">시작 대기 중</string>
     <string name="phoneCommonCancel">취소</string>
     <string name="phoneCommonClose">닫기</string>

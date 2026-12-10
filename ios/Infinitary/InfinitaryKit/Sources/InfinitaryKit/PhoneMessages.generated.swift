@@ -2898,6 +2898,7 @@ public enum PhoneMessages {
     public static func `phoneChecksPassed`() -> String { PhoneWords.format("phoneChecksPassed", []) }
     public static func `phoneChecksRunning`() -> String { PhoneWords.format("phoneChecksRunning", []) }
     public static func `phoneChecksSkipped`() -> String { PhoneWords.format("phoneChecksSkipped", []) }
+    public static func `phoneChecksWaitingForBatch`() -> String { PhoneWords.format("phoneChecksWaitingForBatch", []) }
     public static func `phoneChecksWaitingToStart`() -> String { PhoneWords.format("phoneChecksWaitingToStart", []) }
     public static func `phoneCommonCancel`() -> String { PhoneWords.format("phoneCommonCancel", []) }
     public static func `phoneCommonClose`() -> String { PhoneWords.format("phoneCommonClose", []) }
@@ -9822,6 +9823,7 @@ extension PhoneWords {
         "phoneChecksPassed": [],
         "phoneChecksRunning": [],
         "phoneChecksSkipped": [],
+        "phoneChecksWaitingForBatch": [],
         "phoneChecksWaitingToStart": [],
         "phoneCommonCancel": [],
         "phoneCommonClose": [],

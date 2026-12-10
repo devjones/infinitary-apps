@@ -3219,6 +3219,7 @@
     <string name="phoneChecksPassed">erfolgreich</string>
     <string name="phoneChecksRunning">laufend</string>
     <string name="phoneChecksSkipped">übersprungen</string>
+    <string name="phoneChecksWaitingForBatch">wartet auf sein Bündel</string>
     <string name="phoneChecksWaitingToStart">wartet auf Start</string>
     <string name="phoneCommonCancel">Abbrechen</string>
     <string name="phoneCommonClose">Schließen</string>

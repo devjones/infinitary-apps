@@ -138,6 +138,7 @@
   "phoneChecksPassed": "réussi",
   "phoneChecksRunning": "en cours",
   "phoneChecksSkipped": "ignoré",
+  "phoneChecksWaitingForBatch": "en attente de son lot",
   "phoneChecksWaitingToStart": "en attente de lancement",
   "phoneCommonCancel": "Annuler",
   "phoneCommonClose": "Fermer",

@@ -2892,6 +2892,7 @@ phoneChecksNeutral
 phoneChecksPassed		
 phoneChecksRunning		
 phoneChecksSkipped		
+phoneChecksWaitingForBatch		
 phoneChecksWaitingToStart		
 phoneCommonCancel		
 phoneCommonClose		

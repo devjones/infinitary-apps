@@ -2785,6 +2785,7 @@
 "phoneChecksPassed" = "已通过";
 "phoneChecksRunning" = "运行中";
 "phoneChecksSkipped" = "已跳过";
+"phoneChecksWaitingForBatch" = "等待这批改动";
 "phoneChecksWaitingToStart" = "等待启动";
 "phoneCommonCancel" = "取消";
 "phoneCommonClose" = "关闭";

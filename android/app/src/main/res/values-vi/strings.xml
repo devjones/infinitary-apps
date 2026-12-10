@@ -3111,6 +3111,7 @@
     <string name="phoneChecksPassed">đã đạt</string>
     <string name="phoneChecksRunning">đang chạy</string>
     <string name="phoneChecksSkipped">đã bỏ qua</string>
+    <string name="phoneChecksWaitingForBatch">đang chờ lô gộp</string>
     <string name="phoneChecksWaitingToStart">đang chờ khởi chạy</string>
     <string name="phoneCommonCancel">Hủy</string>
     <string name="phoneCommonClose">Đóng</string>

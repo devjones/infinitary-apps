@@ -3111,6 +3111,7 @@
     <string name="phoneChecksPassed">合格</string>
     <string name="phoneChecksRunning">実行中</string>
     <string name="phoneChecksSkipped">スキップ</string>
+    <string name="phoneChecksWaitingForBatch">一括プルリクエスト待ち</string>
     <string name="phoneChecksWaitingToStart">開始待ち</string>
     <string name="phoneCommonCancel">キャンセル</string>
     <string name="phoneCommonClose">閉じる</string>

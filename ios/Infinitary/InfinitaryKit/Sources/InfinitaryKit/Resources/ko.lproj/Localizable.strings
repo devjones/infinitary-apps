@@ -2785,6 +2785,7 @@
 "phoneChecksPassed" = "통과";
 "phoneChecksRunning" = "실행 중";
 "phoneChecksSkipped" = "건너뜀";
+"phoneChecksWaitingForBatch" = "일괄 끌어오기 요청 대기 중";
 "phoneChecksWaitingToStart" = "시작 대기 중";
 "phoneCommonCancel" = "취소";
 "phoneCommonClose" = "닫기";

@@ -3219,6 +3219,7 @@
     <string name="phoneChecksPassed">passed</string>
     <string name="phoneChecksRunning">running</string>
     <string name="phoneChecksSkipped">skipped</string>
+    <string name="phoneChecksWaitingForBatch">waiting for its batch</string>
     <string name="phoneChecksWaitingToStart">waiting to be started</string>
     <string name="phoneCommonCancel">Cancel</string>
     <string name="phoneCommonClose">Close</string>

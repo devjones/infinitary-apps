@@ -130,6 +130,7 @@
   "phoneChecksPassed": "合格",
   "phoneChecksRunning": "実行中",
   "phoneChecksSkipped": "スキップ",
+  "phoneChecksWaitingForBatch": "一括プルリクエスト待ち",
   "phoneChecksWaitingToStart": "開始待ち",
   "phoneCommonCancel": "キャンセル",
   "phoneCommonClose": "閉じる",

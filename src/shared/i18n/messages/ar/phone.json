@@ -150,6 +150,7 @@
   "phoneChecksPassed": "نجحت",
   "phoneChecksRunning": "قيد التشغيل",
   "phoneChecksSkipped": "متخطّى",
+  "phoneChecksWaitingForBatch": "بانتظار دفعتها",
   "phoneChecksWaitingToStart": "بانتظار بدء التشغيل",
   "phoneCommonCancel": "إلغاء",
   "phoneCommonClose": "إغلاق",

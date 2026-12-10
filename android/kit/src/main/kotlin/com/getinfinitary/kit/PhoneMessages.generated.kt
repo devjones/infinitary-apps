@@ -2898,6 +2898,7 @@ object PhoneMessages {
     fun `phoneChecksPassed`(): String = PhoneWords.format("phoneChecksPassed", listOf())
     fun `phoneChecksRunning`(): String = PhoneWords.format("phoneChecksRunning", listOf())
     fun `phoneChecksSkipped`(): String = PhoneWords.format("phoneChecksSkipped", listOf())
+    fun `phoneChecksWaitingForBatch`(): String = PhoneWords.format("phoneChecksWaitingForBatch", listOf())
     fun `phoneChecksWaitingToStart`(): String = PhoneWords.format("phoneChecksWaitingToStart", listOf())
     fun `phoneCommonCancel`(): String = PhoneWords.format("phoneCommonCancel", listOf())
     fun `phoneCommonClose`(): String = PhoneWords.format("phoneCommonClose", listOf())

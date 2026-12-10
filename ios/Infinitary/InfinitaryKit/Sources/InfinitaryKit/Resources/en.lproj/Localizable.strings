@@ -2785,6 +2785,7 @@
 "phoneChecksPassed" = "passed";
 "phoneChecksRunning" = "running";
 "phoneChecksSkipped" = "skipped";
+"phoneChecksWaitingForBatch" = "waiting for its batch";
 "phoneChecksWaitingToStart" = "waiting to be started";
 "phoneCommonCancel" = "Cancel";
 "phoneCommonClose" = "Close";

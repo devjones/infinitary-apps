@@ -3435,6 +3435,7 @@
     <string name="phoneChecksPassed">пройдено</string>
     <string name="phoneChecksRunning">выполняется</string>
     <string name="phoneChecksSkipped">пропущено</string>
+    <string name="phoneChecksWaitingForBatch">ждёт своего пакета</string>
     <string name="phoneChecksWaitingToStart">ждёт запуска</string>
     <string name="phoneCommonCancel">Отменить</string>
     <string name="phoneCommonClose">Закрыть</string>

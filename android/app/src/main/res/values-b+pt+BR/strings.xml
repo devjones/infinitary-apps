@@ -3327,6 +3327,7 @@
     <string name="phoneChecksPassed">aprovado</string>
     <string name="phoneChecksRunning">em execução</string>
     <string name="phoneChecksSkipped">pulado</string>
+    <string name="phoneChecksWaitingForBatch">aguardando seu lote</string>
     <string name="phoneChecksWaitingToStart">aguardando início</string>
     <string name="phoneCommonCancel">Cancelar</string>
     <string name="phoneCommonClose">Fechar</string>
