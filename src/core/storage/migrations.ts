@@ -33,6 +33,7 @@ import { addNotesCarried } from "./notesCarriedMigration";
 import { stampPlanChainTicks } from "./planChainTicks";
 import { addProjectFileRuleColumns } from "./projectFileMigration";
 import { addProjectFileSettingsColumn } from "./projectFileSettingsMigration";
+import { addQuietLookFacts } from "./quietLookMigration";
 import { guardReaderOffers } from "./readerOffersMigration";
 import { moveReleaseWaitsToTags } from "./releaseWaitMigration";
 import { retireKeepOpen } from "./retireKeepOpen";
@@ -1688,6 +1689,8 @@ export const MIGRATIONS: readonly Migration[] = [
   addCrashCounts,
   // A task's conversations once its approved builder rested; docs/saved-data-compatibility.md says what and how to undo it.
   (db) => addColumn(db, "task_execution", "conversations_json", "TEXT"),
+  // What the quiet look reads; its own comment says what and how to undo it.
+  addQuietLookFacts,
 ];
 
 export function addPluginKind(db: AppDatabase): void {

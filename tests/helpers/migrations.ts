@@ -169,8 +169,14 @@ export const REVERSE_MIGRATION_70 = `${REVERSE_MIGRATION_77}ALTER TABLE cards DR
 export const REVERSE_MIGRATION_69 = "ALTER TABLE cards DROP COLUMN risk_json;\n";
 /** Migration 67's card place, undone: the `cards` column. */
 export const REVERSE_MIGRATION_67 = "ALTER TABLE cards DROP COLUMN place;\n";
-/** What each Pi request was (docs/usage.md, "What a request was"), the newest usage ledger columns, undone first. */
-export const REVERSE_USAGE_REQUEST_FACTS = `
+/** What the quiet look reads (docs/saved-data-compatibility.md, "A request's cache lifetime and start"), undone first. */
+export const REVERSE_QUIET_LOOK_FACTS = `
+  ALTER TABLE usage_events DROP COLUMN quiet_look;
+  ALTER TABLE usage_events DROP COLUMN request_started_at;
+  ALTER TABLE usage_events DROP COLUMN cache_lifetime;
+`;
+/** What each Pi request was (docs/usage.md, "What a request was"), undone after the quiet look's columns. */
+export const REVERSE_USAGE_REQUEST_FACTS = `${REVERSE_QUIET_LOOK_FACTS}
   ALTER TABLE usage_events DROP COLUMN request_kind;
   ALTER TABLE usage_events DROP COLUMN pause_ms;
   ALTER TABLE usage_events DROP COLUMN reread;

@@ -7,8 +7,10 @@ import { ROUTED_SEARCH, WEB_SEARCH_SOURCE_NAMES } from "@shared/webSearch";
 import { runsTaskCommand } from "../axi/names";
 import { CLAUDE_WEB_SEARCH_TOOL, WEB_SEARCH_OFF_REFUSAL } from "../claude/claudeClientTools";
 import { redactObserveText } from "../observe/redact";
+import { QUIET_LOOK_OPENING } from "../orchestrator/quietLook";
 import {
   bareToolName,
+  type SessionAssistantLine,
   type SessionDialect,
   type SessionToolCall,
   sessionAssistantLines,
@@ -56,6 +58,8 @@ type Followed = {
   clientSearches: { index: number; id: string; query: string }[];
   /** The newest sentence the crewmate wrote in it, when it wrote one. */
   said: TaskActionLine | null;
+  /** Whether the newest prompt read was a quiet look, whose answer is no Now line. */
+  looking: boolean;
 };
 
 /**
@@ -143,6 +147,7 @@ export class CrewActions {
         searches: [],
         clientSearches: [],
         said: null,
+        looking: false,
       };
     }
     this.followed.delete(path);
@@ -155,11 +160,11 @@ export class CrewActions {
       const { text, bytes } = appendedLines(path, held.offset, size);
       if (bytes > 0) {
         held.offset += bytes;
-        for (const line of sessionAssistantLines(text, held.dialect)) {
+        for (const line of sessionLines(text, held)) {
           const at = line.at ?? held.lastAt;
           held.lastAt = Math.max(held.lastAt, at);
           const sentence = lastSentence(line.texts);
-          if (sentence) held.said = { at, text: sentence };
+          if (sentence && !held.looking) held.said = { at, text: sentence };
           for (const call of line.calls) {
             if (this.options.appTools.has(call.name) || isAppCommand(call)) continue;
             if (bareToolName(call.name) === ROUTED_SEARCH.tool)
@@ -181,6 +186,29 @@ export class CrewActions {
       }
     }
     return held.actions;
+  }
+}
+
+/** A line only a prompt or a tool's answer can be, in each dialect. */
+const USER_LINE: Record<SessionDialect, RegExp> = {
+  pi: /"role"\s*:\s*"user"/,
+  claude: /"type"\s*:\s*"user"/,
+};
+
+/**
+ * The assistant lines of `text`, in file order, noting on `held` as it goes
+ * whether the newest prompt was a quiet look (docs/report-sort.md, "The
+ * quiet look"): the look leaves the task as it was, so its answer is never
+ * the crewmate's Now line. The look is told by the host's own opening words,
+ * which no person writes; any later prompt or tool answer ends it.
+ */
+function* sessionLines(text: string, held: Followed): Generator<SessionAssistantLine> {
+  for (const raw of text.split("\n")) {
+    if (USER_LINE[held.dialect].test(raw)) {
+      held.looking = raw.includes(QUIET_LOOK_OPENING) && !raw.includes('"tool_result"');
+      continue;
+    }
+    yield* sessionAssistantLines(raw, held.dialect);
   }
 }
 
