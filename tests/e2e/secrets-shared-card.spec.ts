@@ -132,17 +132,20 @@ test("crew uses that wait together share one Secrets card, answered by keys and 
       await expect(shownCard(page, two)).toHaveCount(0);
       await expect.poll(runs).toEqual(["--run-0"]);
       expect(await confirmations()).toBe(1);
-      const states = await app.evaluate(async (_electron, requests) => {
-        const view = await (
-          globalThis as SecretsJourneyGlobal
-        ).secretsJourney.core.services.secrets.view();
-        return requests.map(
-          (request) =>
-            view.uses.find((use) => use.request === request)?.state ??
-            view.history.find((item) => item.request === request)?.state,
-        );
-      }, asked);
-      expect(states).toEqual(["completed", "cancelled", "denied"]);
+      const states = () =>
+        app.evaluate(async (_electron, requests) => {
+          const view = await (
+            globalThis as SecretsJourneyGlobal
+          ).secretsJourney.core.services.secrets.view();
+          return requests.map(
+            (request) =>
+              view.uses.find((use) => use.request === request)?.state ??
+              view.history.find((item) => item.request === request)?.state,
+          );
+        }, asked);
+      // The script notes its run before its process ends, and the first use
+      // reads executing until the run's end is recorded.
+      await expect.poll(states).toEqual(["completed", "cancelled", "denied"]);
     });
   } finally {
     await launched.close();
