@@ -1674,13 +1674,15 @@ describe("the captain's words to a crewmate whose change is in its batch, wired 
     await at.pass();
     const since = at.record().open?.waits?.[0]?.since as number;
     const version = at.record().open?.head as string;
-    // The captain's pick on the plan: wait up to 30 minutes, then leave that change out.
-    at.advance(30 * 60_000 - 10);
+    // The captain's pick on the plan: wait up to 30 minutes, then leave that change out. Each
+    // clock read moves the test clock by 1 ms, so a minute on each side of the mark keeps every
+    // pass's reads inside it.
+    at.advance(29 * 60_000);
     await at.pass();
     expect(at.members()).toEqual([PARSER.id, EXPORT.id]);
     expect(at.record().open?.waits?.[0]?.since).toBe(since);
     expect(merges(at)).toEqual([]);
-    at.advance(10);
+    at.advance(2 * 60_000);
     await at.pass();
     // PARSER left; EXPORT combined again alone, and the stand-in host reads that version green.
     const [merge, ...more] = merges(at);
