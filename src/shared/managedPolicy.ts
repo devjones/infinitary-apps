@@ -342,7 +342,7 @@ export function noPolicyFor<T extends PolicyRules>(rules: T): EffectiveOf<T> {
             ? Object.fromEntries(rule.lists.map((name) => [name, []]))
             : rule.kind === "locks"
               ? {}
-            : [];
+              : [];
   return effective as EffectiveOf<T>;
 }
 
@@ -380,7 +380,9 @@ function strictestValue(
         name,
         settled(
           values.flatMap((value) =>
-            isLocks(value) ? ((value as Record<string, string[] | undefined>)[name] ?? []) : [],
+            typeof value === "object" && value !== null && !Array.isArray(value)
+              ? ((value as Record<string, string[] | undefined>)[name] ?? [])
+              : [],
           ),
         ),
       ]),
