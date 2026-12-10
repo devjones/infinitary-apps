@@ -1316,9 +1316,8 @@ describe("a first mate saved on Antigravity", () => {
     expect((after.sessions[0] as FakeSession).prompts[0]).not.toContain("before, you answered on");
   });
 
-  // The review's finding on this change: with Antigravity the only
-  // subscription, the sign-in card named Antigravity, where signing in again
-  // cannot seat the first mate; it asks for a subscription that can.
+  // Signing in again to a provider whose catalog roles leave out the first
+  // mate cannot seat it, so the card asks for a subscription that can.
   it("with no other subscription, asks for one that can serve the first mate, naming no sign-in to Antigravity", async () => {
     const t = setupWithFlagship({
       accounts: [

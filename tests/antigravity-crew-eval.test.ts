@@ -230,8 +230,8 @@ describe("the Antigravity crewmate evaluation", { timeout: 15_000 }, () => {
       program,
       `process.stdin.on("data", (d) => process.stdout.write(d)); process.stdin.on("end", () => { process.stdout.write(${JSON.stringify(`${lines.join("\n")}\n`)}); });`,
     );
-    // The runner's own launch, so a tap path it cannot open (a folder name with a space, written
-    // as a URL's %20) fails here as it failed the first live run's every case.
+    // The runner's own launch: its tap file must be a path Node can open, which a URL's
+    // escaped form is not once the checkout's path holds a space or other escaped character.
     const agy = join(dir, "agy");
     writeFileSync(
       agy,

@@ -234,9 +234,7 @@ function configOptions(): unknown[] {
 
 const servers = new Map<string, Http[]>();
 let cancelled: (() => void) | undefined;
-let promptCount =
-  logged().filter((entry) => entry.method === "session/prompt").length -
-  logged().filter((entry) => entry.cancelledBeforeWork !== undefined).length;
+let promptCount = logged().filter((entry) => entry.method === "session/prompt").length;
 
 function redacted(params: Record<string, unknown> | undefined): unknown {
   if (!params || !Array.isArray(params.mcpServers)) return params;
