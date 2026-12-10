@@ -216,6 +216,20 @@ export function recordCritiqueRun(tasks: Tasks, plannerId: string, run: PlanCrit
   tasks.delivery.recordChangeEvidence(plannerId, { planCritique: { ...current, run } });
 }
 
+/** A critique routed to no model names the one its session opened on, while it still runs. */
+export function nameRunningModel(
+  tasks: Tasks,
+  cards: Pick<CardService, "get" | "put">,
+  plannerId: string,
+  critiqueId: string,
+  model: string | undefined,
+): void {
+  const run = planCritiqueOf(tasks.get(plannerId))?.run;
+  if (!model || run?.state !== "running" || run.reviewId !== critiqueId || run.model) return;
+  recordCritiqueRun(tasks, plannerId, { ...run, model });
+  refreshPlanCard(tasks, cards, plannerId);
+}
+
 /**
  * Draw the plan card's Critique line and button again from the record: the
  * one host refresh after a press, a start, a verdict or a critique's close.

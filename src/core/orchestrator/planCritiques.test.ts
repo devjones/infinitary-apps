@@ -360,7 +360,9 @@ describe("Critique on a ready plan card", () => {
     expect(h.tasks.get(h.taskId)?.delivery?.planCritique?.run).toMatchObject({
       state: "running",
       reviewId: h.critiques()[0]?.id,
+      model: CRITIC_MODEL,
     });
+    expect(h.shown()?.body).toContain(m.cardPlanCritiqueRunning({ model: CRITIC_MODEL }));
   });
 
   it("says no model can take the critique when routing chose none and no runtime serves one", async () => {

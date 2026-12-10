@@ -54,7 +54,12 @@ import {
   type SpawnIntent,
 } from "./intentBrief";
 import { critiqueFacts } from "./planCritiqueFacts";
-import { planCritiqueOf, recordCritiqueRun, refreshPlanCard } from "./planCritiques";
+import {
+  nameRunningModel,
+  planCritiqueOf,
+  recordCritiqueRun,
+  refreshPlanCard,
+} from "./planCritiques";
 import { renderPlanCritiqueBrief } from "./planCritiqueWords";
 import {
   acceptedValidationOf,
@@ -936,11 +941,19 @@ export class TaskIntake {
         ...(input.behind ? { asked: true } : {}),
         messageFiles: files,
       });
+    const opened = () => {
+      const served = this.host.runtime(taskId)?.session?.modelRef();
+      const label = served && (this.options.router?.modelLabel(served) ?? served.id);
+      nameRunningModel(this.options.tasks, this.host.cards, planner.id, taskId, label);
+    };
     if (input.behind) {
-      const started = this.host.startTaskBehind(taskId, title, start, input.named);
+      const started = this.host.startTaskBehind(taskId, title, start, input.named).then(opened);
       return { taskId, crewmate: "starting", started };
     }
-    return start();
+    return start().then((out) => {
+      opened();
+      return out;
+    });
   }
 
   /**
