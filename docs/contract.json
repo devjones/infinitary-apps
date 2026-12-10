@@ -5534,6 +5534,28 @@
                 "regenerated": {
                   "type": "number"
                 },
+                "workflows": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "workflow": {
+                        "type": "number"
+                      },
+                      "event": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "workflow",
+                      "event",
+                      "name"
+                    ]
+                  }
+                },
                 "practiced": {
                   "type": "array",
                   "items": {
@@ -8011,6 +8033,28 @@
                   },
                   "regenerated": {
                     "type": "number"
+                  },
+                  "workflows": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "workflow": {
+                          "type": "number"
+                        },
+                        "event": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "workflow",
+                        "event",
+                        "name"
+                      ]
+                    }
                   },
                   "practiced": {
                     "type": "array",
@@ -10860,6 +10904,28 @@
               "regenerated": {
                 "type": "number"
               },
+              "workflows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "workflow": {
+                      "type": "number"
+                    },
+                    "event": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "workflow",
+                    "event",
+                    "name"
+                  ]
+                }
+              },
               "practiced": {
                 "type": "array",
                 "items": {
@@ -13225,6 +13291,28 @@
               },
               "regenerated": {
                 "type": "number"
+              },
+              "workflows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "workflow": {
+                      "type": "number"
+                    },
+                    "event": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "workflow",
+                    "event",
+                    "name"
+                  ]
+                }
               },
               "practiced": {
                 "type": "array",
@@ -25364,6 +25452,28 @@
               },
               "regenerated": {
                 "type": "number"
+              },
+              "workflows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "workflow": {
+                      "type": "number"
+                    },
+                    "event": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "workflow",
+                    "event",
+                    "name"
+                  ]
+                }
               },
               "practiced": {
                 "type": "array",

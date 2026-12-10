@@ -1411,6 +1411,7 @@ A project's record has one writer at a time: a pass keeps the record it read thr
 Checks all passed or skipped, with the host reading the pull request as mergeable, merge it; a reading where no check ran, none at all or only skipped ones, counts as passed only on a host that runs no checks, or in a project recorded as running none a minute after the batch's push ("A project with no checks"); a member's declaration for its own branch never counts for the batch.
 A held batch's early run reads its run's commit by the same rule, from that run's push.
 On GitHub the batch's checks are the runs its pull request and the push of its own branch started, so a project can check a batch by either, telling it by the branch's `infinitary-batch/` prefix (`GitHubChecks.scopeWorkflows`).
+A version missing a workflow the project's last finished batch ran stays pending for a while after its push ("A batch's own workflows").
 A pull request the host reads as behind or conflicting is combined again onto the default branch as it is now.
 The merge keeps one commit per change (`mergeWayFor`, `src/shared/batches.ts`); a batch holding an outside pull request takes a merge commit ("An outside pull request in a batch").
 Any other batch, a batch of one included, takes a rebase merge where allowed and a merge commit otherwise, so the host keeps the commit the app wrote and its credit; on GitLab that is a merge without squash, which keeps every commit under each of its merge methods.
@@ -1530,6 +1531,15 @@ The review task's check watch follows the batch as it does a change of the perso
 One left out of its batch failed nothing in its author's code, so that wake asks them for no changes and names the step for its reason: bring it up to date on the author's branch, or review a newer version its author pushed (`COVERED_OUTSIDE_LEFT_OUT_STEP`, `BatchStatus.leftOut`).
 
 Evidence: `src/core/batches/combine.outside.test.ts` (real git with a pull request ref), `src/shared/batches.test.ts`, `src/core/orchestrator/mergeReviews.outside.test.ts` and `src/core/forge/providers/github/batches.test.ts` (the approving review).
+
+### A batch's own workflows
+
+A host can register a batch version's workflow runs at different moments: GitHub starts a pull request's `pull_request_target` runs at once, but its `pull_request` runs only once it has computed the pull request's test merge, which took 92 seconds for a batch of 27 changes.
+A reading of the fast runs alone, all passed, would otherwise read green and merge the batch before its own checks ran.
+So the project's batch record keeps the workflows its last finished batch reading ran, each by the host's id for it and the event that started it (`BatchRecord.workflows`, `workflowsRan` in `src/core/batches/workflows.ts`): a reading counts as finished when it is complete, readable and has nothing pending, and only a host whose checks name their workflows, GitHub's, keeps any.
+A later batch version whose reading lacks a run of one of them reads a pending row named `<workflow> (not started)` for it (`awaitingWorkflows`), as does a held batch's early run, until that workflow's run is on the version or `BATCH_WORKFLOWS_WAIT_MS`, ten minutes, has passed since the version's push.
+After that wait the version is read without it, since a workflow whose paths or branches leave a batch out never registers, and an absent run looks the same until then.
+A version the app pushed again over a generated commit waits from that push ("A generated commit").
 
 ### A generated commit
 

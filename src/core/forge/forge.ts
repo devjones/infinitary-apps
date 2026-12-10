@@ -94,6 +94,8 @@ export type ForgeCheck = {
   finishedAt?: number;
   run?: number;
   workflow?: number;
+  /** The name of the workflow `workflow` identifies, as the host keeps it. */
+  workflowName?: string;
   event?: string;
   status?: string;
   conclusion?: string | null;

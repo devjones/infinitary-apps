@@ -186,6 +186,7 @@ export class GitHubChecks {
           summary: true,
           run: run.id,
           workflow: run.workflow_id,
+          ...(run.name ? { workflowName: run.name } : {}),
           event: run.event,
           ...checkTimes(run.run_started_at, null),
         });
@@ -461,7 +462,12 @@ export class GitHubChecks {
           conclusion: run.conclusion,
           ...checkTimes(run.started_at, run.completed_at),
           ...(workflow
-            ? { run: workflow.id, workflow: workflow.workflow_id, event: workflow.event }
+            ? {
+                run: workflow.id,
+                workflow: workflow.workflow_id,
+                ...(workflow.name ? { workflowName: workflow.name } : {}),
+                event: workflow.event,
+              }
             : {}),
         },
       };
