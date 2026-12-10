@@ -1,6 +1,7 @@
 import { COMPLETION_CARD_HEADINGS } from "@shared/cardHeadings";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { withAppToolWords } from "../axi/appToolWords";
 import { type CrewmateSpec, crewmateSessionSpec } from "../orchestrator/crewSession";
 import { renderAnswerShapeSection } from "../orchestrator/intentBrief";
 import { appPathsFor } from "../paths";
@@ -707,6 +708,18 @@ describe("buildCrewmateSystemPrompt (contract v2.0: policy only, one note per ba
     // The host watches running checks and wakes the crewmate: no sleep-and-poll.
     expect(crewmateBackendNote("claude")).toContain("never sleep waiting on pull request checks");
     expect(crewmateBackendNote("claude")).not.toContain("after a pause");
+  });
+
+  // INF-11200: two Claude crewmate copies of one `until ! pgrep -f` loop kept
+  // matching each other while the background build they waited on had already
+  // ended; 142 such loops ran in 78 tasks over 14 days. Pi's note already says
+  // a background job's result arrives as the next message.
+  it("tells a Claude crewmate, in either tool form, that its background command wakes it", () => {
+    const wakeRule =
+      "A command you started in the background wakes you when it ends, so keep working or end your turn; never wait on it with sleep, pgrep or an until-loop, in your bash or a Monitor.";
+    for (const mode of ["tools", "commands"] as const) {
+      expect(withAppToolWords(mode, () => crewmateBackendNote("claude"))).toContain(wakeRule);
+    }
   });
 
   // INF-3060: ten Claude crewmates in a day called report, emit_card,
