@@ -3,6 +3,7 @@ import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { armWatchdog, isFreezeRecorderEnabled } from "../core/freeze/watchdog";
 import { hostPlatform } from "../core/platform";
+import { computerTrustSettled, trustComputerRootsInBackground } from "../core/trustedRoots";
 import { appExecutable } from "./appExecutable";
 import { compileCacheBuild, startCompileCache } from "./compileCache";
 import { keepFaultSignalsFatal } from "./faultSignals";
@@ -75,6 +76,14 @@ const reset =
   work || run || status || link || boot || help
     ? null
     : resetCommand(process.argv, Boolean(process.defaultApp));
+
+// The modes that send requests - the app, its windowless run and the work
+// mode - start reading this computer's certificate list on a thread of its
+// own now, and each awaits it before its first request, so every outbound
+// HTTPS call that names no list of its own, the platform fetch included,
+// trusts what this computer trusts (src/core/trustedRoots.ts). The commands
+// that answer and end read nothing.
+if (!(word || status || link || boot || help || reset)) void trustComputerRootsInBackground();
 
 /**
  * The data folder `run` opens in this account, chosen as it chooses it but
@@ -163,7 +172,10 @@ if (word) {
   const { prepareWorkMode, runWorkMode } = await import("./work");
   // On Linux with no display, the work mode's own starts here, before
   // Chromium opens one (./ownDisplay.ts).
-  if (await prepareWorkMode(work)) runWorkMode(work, dirname(fileURLToPath(import.meta.url)));
+  if (await prepareWorkMode(work)) {
+    await computerTrustSettled();
+    runWorkMode(work, dirname(fileURLToPath(import.meta.url)));
+  }
 } else if (status) {
   // Read before readiness: no screen, lock, core, migration or saved-data write.
   const { runStatusCommand } = await import("./runStatus");
