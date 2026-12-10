@@ -25,11 +25,7 @@ import { JoinedHome } from "../devices/joinedHome";
 import { shellWord } from "../devices/shellWord";
 import type { HostCapabilities, HostChildSpawner, HostTaskBrowser } from "../host";
 import { hostPlatform } from "../platform";
-import {
-  createManagedPolicy,
-  keepsStableNow,
-  type ManagedPolicyOwner,
-} from "../policy/managedPolicy";
+import { createManagedPolicy, type ManagedPolicyOwner } from "../policy/managedPolicy";
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "../policy/policyAddress";
 import type { StandbyLockHost } from "../standby/lock";
 import { readStandIns } from "../standIns";
@@ -668,15 +664,9 @@ async function runCommand(
         background: backgroundOf(context, uid),
         backgroundEnv: context.backgroundEnv,
         version: context.version,
-        // Read once here: this command lives only as long as the update.
-        keepsStable: () =>
-          keepsStableNow({
-            standIns: { policyDir: readStandIns(place.packaged, context.env).policyDir },
-            env: context.env,
-            userAgent: policyUserAgent(context.version),
-            // The helper's run (./run.ts) keeps each address's last good copy here.
-            folder: join(place.dataDir, POLICY_ADDRESS_FOLDER),
-          }),
+        ...(owner
+          ? { keepsStable: async () => owner.current().effective.updateChannel === "stable" }
+          : {}),
         ...(signal ? { signal } : {}),
       };
       if (command === "restart") {

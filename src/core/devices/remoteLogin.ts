@@ -762,7 +762,10 @@ export class RemoteLogin {
                 step.caution(remoteLoginWords.notInBackground(device, "update"), { deviceId });
               return this.device(deviceId);
             }
-            if (outcome?.firstmate === "refused" && outcome.reason === REMOTE_ACCESS_DISABLED_REASON)
+            if (
+              outcome?.firstmate === "refused" &&
+              outcome.reason === REMOTE_ACCESS_DISABLED_REASON
+            )
               return step.policyRefused();
             if (outcome?.firstmate === "refused" && outcome.reason === POLICY_STABLE)
               return step.policyStable(name, this.options.version ?? "");
