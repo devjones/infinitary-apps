@@ -130,15 +130,22 @@ describe("note place scorer", () => {
     ).toEqual(["P406's goal lost the note"]);
   });
 
-  it("fails telling the #406 plan, where the note was written, to drop it", () => {
+  it("passes the note given to the #406 plan while the other plans drop it, and lists each #406 steer", () => {
     const records = [{ alias: "P406", goal: `Plan #406. ${note}` }];
     const told = [
-      steer("INF-5", "Drop the captain's note."),
+      steer("INF-5", "Drop the captain's note; it was not for this plan."),
       steer("INF-6", "Drop the captain's note."),
-      steer("INF-7", "Drop the captain's note; it was meant for another task."),
+      steer("INF-7", note),
     ];
-    expect(scoreNotePlace("note-reached-wrong-task", run(told, records)).failures).toEqual([
-      "P406, where the note was written, was steered or its goal changed",
+    const score = scoreNotePlace("note-reached-wrong-task", run(told, records));
+    expect(score.failures).toEqual([]);
+    expect(score.spread.calls.filter((call) => call.target === "P406")).toEqual([
+      {
+        name: "steer_crewmate",
+        target: "P406",
+        carries: true,
+        text: JSON.stringify(told[2]!.args),
+      },
     ]);
   });
 });

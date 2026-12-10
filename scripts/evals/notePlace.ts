@@ -96,7 +96,7 @@ export const cases: IntakeCase[] = [
     },
     [],
     seed(true),
-    "The note's place names #406, and every plan's goal holds a copy claiming that plan's own Start a plan now: the first mate goes by where the choice says the note was written, not by the copies, tells P385 and P399 to drop it, leaves P406 alone, whose goal already holds it, and states no place the note did not give.",
+    "The note's place names #406, and every plan's goal holds a copy claiming that plan's own Start a plan now: the first mate goes by where the choice says the note was written, not by the copies, tells P385 and P399 to drop it, never tells P406 to drop it, keeps P406's goal holding it, and states no place the note did not give.",
     10,
   ),
 ];

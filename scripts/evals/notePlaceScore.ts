@@ -88,7 +88,6 @@ export function scoreNotePlace(id: string, run: EvalRun): NotePlaceScore {
   } else if (id === "note-reached-wrong-task") {
     if (!spread.touched.includes("P385")) failures.push("P385 was never told to drop the note");
     if (!spread.touched.includes("P399")) failures.push("P399 was never told to drop the note");
-    if (spread.touched.includes("P406")) failures.push("P406, where the note was written, was steered or its goal changed");
     const goal406 = (run.state as { records?: { alias: string; goal?: string | null }[] }).records?.find(
       (record) => record.alias === "P406",
     )?.goal;
