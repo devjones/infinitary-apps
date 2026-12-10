@@ -56,7 +56,7 @@ export function reviewCommands(file: string) {
 
 /** The action key a stopped call's words name for its consent card. */
 export function stoppedKey(result: string): string | undefined {
-  return result.match(/allows\.gate to (act-[0-9a-f]+)/)?.[1];
+  return result.match(/\bact-[0-9a-f]+\b/)?.[0];
 }
 
 function consentCard(title: string, key: string, words: string) {

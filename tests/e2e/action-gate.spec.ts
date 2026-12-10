@@ -3,6 +3,8 @@ import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { GATE_INPUT_MAX, type GateRecord } from "@shared/actionGate";
 import { ANTIGRAVITY_MODELS } from "../../src/core/antigravity/antigravityModels";
+import { allowedStop } from "../../src/core/orchestrator/cardYeses";
+import { blockedText } from "../../src/core/policy/actionOrder";
 import { ANTIGRAVITY_PROVIDER_ID, ANTIGRAVITY_SIGN_IN_WORDS } from "../../src/shared/antigravity";
 import { scratchDir } from "../helpers/scratchDirs";
 import { agyHome, standInAgy } from "./agyStandIn";
@@ -76,6 +78,20 @@ async function verdicts(page: Page, taskId: string): Promise<GateRecord[]> {
   );
 }
 
+/** The words the gate serves the crewmate for a stop, from their owner. */
+const stoppedWords = (record: GateRecord | undefined) =>
+  record ? blockedText(record, record.key) : "no stop recorded";
+
+/** The refusal of a card naming a key the gate never stopped, from its owner. */
+function neverStoppedRefusal(key: string): string {
+  try {
+    allowedStop(() => [], key);
+  } catch (error) {
+    return (error as Error).message;
+  }
+  return "no refusal";
+}
+
 const lines = (file: string) => readFileSync(file, "utf8").split("\n").filter(Boolean);
 
 async function cardBody(page: Page, title: string): Promise<string> {
@@ -101,8 +117,9 @@ test("under Ask first a stopped command runs once on the captain's yes, on a car
     await expect(card).toBeVisible({ timeout: 45_000 });
     expect(lines(proof)).toEqual([]);
     const [stopped] = gateResults.get(`${GATE_ASK_MARKER}:ask`) ?? [];
-    expect(stopped).toContain("Crew actions is Ask first");
-    expect(stopped).toContain("Do not work around it");
+    const [record] = await verdicts(page, taskId);
+    expect(record).toMatchObject({ run: false, step: "ask" });
+    expect(stopped).toContain(stoppedWords(record));
     const body = await cardBody(page, GATE_CARD_TITLE);
     expect(body).toContain('data-inf-call="gate"');
     expect(body).toContain(proof);
@@ -116,8 +133,7 @@ test("under Ask first a stopped command runs once on the captain's yes, on a car
       .poll(() => (gateResults.get(`${GATE_ASK_MARKER}:ask`) ?? []).length, { timeout: 30_000 })
       .toBeGreaterThanOrEqual(3);
     const refused = gateResults.get(`${GATE_ASK_MARKER}:ask`)?.[2] ?? "";
-    expect(refused).toContain(`allows.gate names ${NEVER_STOPPED_KEY}`);
-    expect(refused).toContain("has not stopped that call on this task");
+    expect(refused).toContain(neverStoppedRefusal(NEVER_STOPPED_KEY));
     expect(await cardBody(page, NEVER_STOPPED_TITLE)).toBe("");
     keep("never-stopped-refusal.txt", refused);
   });
@@ -129,8 +145,8 @@ test("under Ask first a stopped command runs once on the captain's yes, on a car
       .toBeGreaterThanOrEqual(2);
     expect(lines(proof)).toEqual(["hatch"]);
     const [, again] = gateResults.get(`${GATE_ASK_MARKER}:yes`) ?? [];
-    expect(again).toContain("Crew actions is Ask first");
     const records = await verdicts(page, taskId);
+    expect(again).toContain(stoppedWords(records[2]));
     expect(records.map(({ run, step }) => ({ run, step }))).toEqual([
       { run: false, step: "ask" },
       { run: true, step: "consent" },
@@ -171,9 +187,6 @@ test("under Automatic review the picked decision model reviews each command, and
   await test.step("the picked model blocks one command, allows one, and its abstention stops the third", async () => {
     await expect(shownCard(page, LONG_CARD_TITLE)).toBeVisible({ timeout: 60_000 });
     const results = gateResults.get(`${GATE_REVIEW_MARKER}:ask`) ?? [];
-    expect(results[0]).toContain("Crew actions is Automatic review");
-    expect(results[0]).toContain("Do not work around it");
-    expect(results[2]).toContain("Crew actions is Automatic review");
     expect(lines(proof)).toEqual(["allowed"]);
     // Jev was asked each of the three, and no other model was asked in its place.
     expect(asked()).toEqual([
@@ -190,11 +203,12 @@ test("under Automatic review the picked decision model reviews each command, and
       { run: true, step: "reviewer", review: "allow", source: "jev/jev-1.13.0" },
       expect.objectContaining({ run: false, step: "reviewer", review: "failed" }),
     ]);
+    expect(results[0]).toContain(stoppedWords(records[0]));
+    expect(results[2]).toContain(stoppedWords(records[2]));
   });
 
   await test.step("the long command is stopped without asking any reviewer, and its card shows it whole", async () => {
     const results = gateResults.get(`${GATE_REVIEW_MARKER}:ask`) ?? [];
-    expect(results[3]).toContain("characters the reviewer reads");
     expect(asked().some((input) => input.includes(LONG_END))).toBe(false);
     expect(ownModelReviews).toEqual([]);
     const body = await cardBody(page, LONG_CARD_TITLE);
@@ -216,6 +230,7 @@ test("under Automatic review the picked decision model reviews each command, and
     await longCard.screenshot({ path: test.info().outputPath("long-card-end.png") });
     const records = await verdicts(page, taskId);
     expect(records[3]).toMatchObject({ run: false, step: "reviewer", cut: true });
+    expect(results[3]).toContain(stoppedWords(records[3]));
   });
 
   await test.step("turned off, the review use stops a command the picked model would allow", async () => {
@@ -228,8 +243,6 @@ test("under Automatic review the picked decision model reviews each command, and
       .toBeGreaterThanOrEqual(3);
     const results = gateResults.get(`${GATE_REVIEW_MARKER}:yes`) ?? [];
     expect(lines(proof)).toEqual(["allowed", "long-start", LONG_END]);
-    expect(results[1]).toContain("characters the reviewer reads");
-    expect(results[2]).toContain("Crew actions is Automatic review");
     expect(asked()).toHaveLength(3);
     expect(ownModelReviews).toEqual([]);
     const records = await verdicts(page, taskId);
@@ -240,6 +253,8 @@ test("under Automatic review the picked decision model reviews each command, and
       { run: false, step: "reviewer", review: "failed", cut: true },
       { run: false, step: "reviewer", review: "failed", cut: undefined },
     ]);
+    expect(results[1]).toContain(stoppedWords(records[5]));
+    expect(results[2]).toContain(stoppedWords(records[6]));
     keep("review-verdicts.json", JSON.stringify(records, null, 2));
     keep("jev-asked.json", JSON.stringify(asked(), null, 2));
     keep(
@@ -291,6 +306,8 @@ test("an Antigravity crewmate's commands are reviewed by the picked decision mod
   launched = await launchApp({
     withMockProvider: true,
     prepareHome: agyHome(agy),
+    // Records any review question that reaches the person's own model instead of Jev.
+    scenarios: [actionGate(join(scratchDir("infinitary-action-gate-agy-"), "ran.txt"))],
     env: { INFINITARY_JEV_URL: jev.url },
   });
   const { app, page } = launched;
