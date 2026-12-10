@@ -6537,6 +6537,7 @@ taskBrowserStoppedGone
 taskBrowserStoppedIdle		
 taskBrowserStoppedQuit		
 taskBrowserStoppedTaskClosed		
+taskChecksWaitingForBatch		
 taskFilesListen		
 taskFilesNone		
 taskFilesOpenPicture	alt	

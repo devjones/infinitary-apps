@@ -6314,6 +6314,7 @@
 "taskBrowserStoppedIdle" = "se detuvo tras 30 minutos sin uso";
 "taskBrowserStoppedQuit" = "se detuvo al cerrarse Infinitary";
 "taskBrowserStoppedTaskClosed" = "se detuvo al cerrarse la tarea";
+"taskChecksWaitingForBatch" = "esperando su lote";
 "taskFilesListen" = "Escuchar";
 "taskFilesNone" = "Ninguna tarjeta de esta tarea tiene todavía un archivo, una imagen, una grabación o un clip de sonido.";
 "taskFilesOpenPicture" = "Abrir imagen: %1$@";
