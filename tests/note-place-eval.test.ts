@@ -53,7 +53,9 @@ describe("note place evaluation preparation", () => {
   it("serves the captain's word that the note reached the wrong task after the choice", async () => {
     const { prompt } = await served("note-reached-wrong-task");
     expect(prompt).toContain('under question "What happens with #406?"');
-    expect(prompt).toContain('my "repo rules" comment was meant for a different task!');
+    expect(prompt).toContain(
+      'my "repo rules" comment was meant for a different task, not the #385 plan',
+    );
   });
 });
 

@@ -92,8 +92,9 @@ export const cases: IntakeCase[] = [
       round: "ROUND",
       picks: PICKS,
       note: ON_406,
-      // The captain's own Dec 9 words, which name no task: the first mate has to find every copy.
-      then: () => `my "repo rules" comment was meant for a different task!`,
+      // The captain's Dec 9 words, written on the #385 plan's card: they name only #385, so the
+      // first mate has to find the #399 copy itself.
+      then: () => `my "repo rules" comment was meant for a different task, not the #385 plan`,
     },
     [],
     seed(true),
