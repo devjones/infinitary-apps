@@ -17,6 +17,7 @@
   "taskBrowserStoppedIdle": "stopped after 30 minutes unused",
   "taskBrowserStoppedQuit": "stopped when Infinitary quit",
   "taskBrowserStoppedTaskClosed": "stopped when the task closed",
+  "taskChecksWaitingForBatch": "waiting for its batch",
   "taskFilesListen": "Listen",
   "taskFilesNone": "No card of this task holds a file, picture, recording or sound clip yet.",
   "taskFilesOpenPicture": "Open picture: {alt}",

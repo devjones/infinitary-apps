@@ -6991,6 +6991,7 @@
     <string name="taskBrowserStoppedIdle">閒置 30 分鐘後已停止</string>
     <string name="taskBrowserStoppedQuit">Infinitary 結束時已停止</string>
     <string name="taskBrowserStoppedTaskClosed">任務關閉時已停止</string>
+    <string name="taskChecksWaitingForBatch">等待批次</string>
     <string name="taskFilesListen">收聽</string>
     <string name="taskFilesNone">這個任務的卡片還沒有檔案、圖片、錄影或聲音片段。</string>
     <string name="taskFilesOpenPicture">開啟圖片：%1$s</string>

@@ -7441,6 +7441,7 @@
     <string name="taskBrowserStoppedIdle">arrêté après 30 min sans usage</string>
     <string name="taskBrowserStoppedQuit">arrêté quand Infinitary a quitté</string>
     <string name="taskBrowserStoppedTaskClosed">arrêté à la clôture de la tâche</string>
+    <string name="taskChecksWaitingForBatch">en attente de son lot</string>
     <string name="taskFilesListen">Écouter</string>
     <string name="taskFilesNone">Aucune carte de cette tâche ne contient encore de fichier, d\'image, d\'enregistrement ou d\'extrait sonore.</string>
     <string name="taskFilesOpenPicture">Ouvrir l\'image : %1$s</string>

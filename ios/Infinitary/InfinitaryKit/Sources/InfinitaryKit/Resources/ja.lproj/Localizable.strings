@@ -6314,6 +6314,7 @@
 "taskBrowserStoppedIdle" = "30分間使われず停止しました";
 "taskBrowserStoppedQuit" = "Infinitary の終了時に停止しました";
 "taskBrowserStoppedTaskClosed" = "タスクの終了とともに停止しました";
+"taskChecksWaitingForBatch" = "一括プルリクエスト待ち";
 "taskFilesListen" = "聴く";
 "taskFilesNone" = "このタスクのカードには、まだファイル、画像、録画、サウンドクリップがありません。";
 "taskFilesOpenPicture" = "画像を開く: %1$@";

@@ -17,6 +17,7 @@
   "taskBrowserStoppedIdle": "閒置 30 分鐘後已停止",
   "taskBrowserStoppedQuit": "Infinitary 結束時已停止",
   "taskBrowserStoppedTaskClosed": "任務關閉時已停止",
+  "taskChecksWaitingForBatch": "等待批次",
   "taskFilesListen": "收聽",
   "taskFilesNone": "這個任務的卡片還沒有檔案、圖片、錄影或聲音片段。",
   "taskFilesOpenPicture": "開啟圖片：{alt}",

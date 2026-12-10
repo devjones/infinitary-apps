@@ -510,6 +510,69 @@ describe("the shared task facts", () => {
     expect(refused?.state).not.toContain("GitHub refused");
   });
 
+  // INF-11418 fix 2: two approved changes read "1 running" for hours while
+  // only the app's own batch check (infinitary/queue) waited in line. The
+  // reading is a pushed branch's whose own checks passed, as theirs were.
+  it("says a change waiting for its batch waits, never that a check runs", () => {
+    const started = Date.parse("2026-12-09T22:41:00Z");
+    const facts = taskFactsOf(
+      detail({
+        delivery: {
+          mode: "queue-pr",
+          changeLabel: "inf/keep-the-batch-in-line",
+          ci: "pending",
+          ciAt: Date.parse("2026-12-10T02:00:00Z"),
+          ciStartedAt: started,
+          headSha: "b1c4e2a",
+          checks: {
+            headSha: "b1c4e2a",
+            absenceDeclared: false,
+            items: [
+              { name: "check", state: "success" },
+              { name: "affected-journeys", state: "success" },
+              { name: "infinitary/queue", state: "pending" },
+            ],
+          },
+        },
+      } as never),
+      names,
+    );
+    expect(facts.delivery?.checks).toMatchObject({
+      dot: "idle",
+      words: "waiting for its batch · 2 passed",
+      state: "waiting for its batch",
+      span: null,
+    });
+  });
+
+  it("still says a change's own check runs beside its batch wait", () => {
+    const facts = taskFactsOf(
+      detail({
+        delivery: {
+          mode: "queue-pr",
+          changeLabel: "inf/keep-the-batch-in-line",
+          ci: "pending",
+          headSha: "b1c4e2a",
+          checks: {
+            headSha: "b1c4e2a",
+            absenceDeclared: false,
+            items: [
+              { name: "check", state: "success" },
+              { name: "affected-journeys", state: "pending" },
+              { name: "infinitary/queue", state: "pending" },
+            ],
+          },
+        },
+      } as never),
+      names,
+    );
+    expect(facts.delivery?.checks).toMatchObject({
+      dot: "running",
+      words: "waiting for its batch · 1 passed · 1 running",
+      state: "running",
+    });
+  });
+
   it("keeps a review's verdict beside the checks, and only it once the task has closed", () => {
     const delivery = {
       mode: "direct-pr" as const,
