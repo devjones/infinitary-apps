@@ -107,9 +107,13 @@ async function profileSaid(io: PolicyIo, path: string): Promise<Said> {
   }
 }
 
-/** A registry string value's data, as `registryPolicyObject` gives it from either reader. */
+/**
+ * A registry string value's data, as `registryPolicyObject` gives it from
+ * either reader: a REG_SZ or REG_EXPAND_SZ as its trimmed text. Another
+ * type comes as its type and data, which is not JSON and reads as none.
+ */
 function registryString(value: unknown): string | undefined {
-  return typeof value === "string" ? /^string (.*)$/s.exec(value)?.[1] : undefined;
+  return typeof value === "string" ? value : undefined;
 }
 
 /**
