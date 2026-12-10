@@ -511,6 +511,23 @@ class PhoneScreensTest {
         picture("activity-focused")
     }
 
+    /**
+     * Live proof: Escape closes the sheet on top (docs/android.md, "Keyboard") even right after it opens, while nothing
+     * in it holds focus yet.
+     */
+    @Test fun escapeClosesASheetJustOpened() {
+        inReach(StandInComputer(mapOf(PhoneRequest.`board`.raw to projectFocus["board"]!!)))
+        compose.onNodeWithTag("project-filter").performClick()
+        compose.onNodeWithTag("filter-sheet").assertIsDisplayed()
+        val sheet = org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!.decorView
+        compose.runOnUiThread {
+            for (action in listOf(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.ACTION_UP))
+                sheet.dispatchKeyEvent(android.view.KeyEvent(action, android.view.KeyEvent.KEYCODE_ESCAPE))
+        }
+        compose.waitForIdle()
+        compose.onNodeWithTag("filter-sheet").assertDoesNotExist()
+    }
+
     @Test fun theMessageBoxShowsTheLastTwoRoundsAndSendsTheWords() {
         val computer = StandInComputer(mapOf(PhoneRequest.`lastTurn`.raw to conversation["lastTurn"]!!))
         inReach(computer)
