@@ -43,10 +43,10 @@ import { BoundsWatcher } from "../session/bounds";
 import { summaryCompaction } from "../session/compaction";
 import type { ModelSession, SessionEvent } from "../session/session";
 import { customCatalog } from "./customApiModels";
+import { ROOM_CUT_TEXT } from "./failedTurns";
 import { catalogRefreshesSettled } from "./modelRuntime";
 import { createPiSessionFactory, PAST_WINDOW_TEXT } from "./session";
 import { SUMMARY_FAILED_TEXT } from "./summaryLimit";
-import { ROOM_CUT_TEXT } from "./failedTurns";
 
 const PROVIDER = "fm-codex-standin";
 /** The reporter's model family: a 500,000-token window. */

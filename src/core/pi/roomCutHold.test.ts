@@ -16,8 +16,8 @@
  * cases are the orders of that one stream, every one of which this runs.
  */
 import { expect, it } from "vitest";
-import { type ObservedRequest, seatEventsFromPiEvent } from "./piEvents";
 import { cutShortTurn, holdingRecoverableAttempt, ROOM_CUT_TEXT } from "./failedTurns";
+import { type ObservedRequest, seatEventsFromPiEvent } from "./piEvents";
 
 const CUT_WORDS = "The crew reports three tasks waiting and one";
 const FULL_WORDS = "The full deploy report, cut at the model's whole allowance.";
