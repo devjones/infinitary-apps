@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "antigravity-read-test-leftover-gone",
+      "reason": "Test-only fix: the Antigravity allowance read tests' cleanup treats a program the read's own stop already ended as gone instead of failing on kill ESRCH. No app behavior changes."
+    }
+  ]
+}

@@ -560,6 +560,20 @@ function alive(pid: number): boolean {
   }
 }
 
+/**
+ * Ends a program a test may have left running. The read's own stop ends the
+ * program's whole group, and the system may finish removing it between any
+ * check and this kill, so a program already gone is the cleanup's goal,
+ * never an error.
+ */
+function endLeftover(pid: number, signal: NodeJS.Signals = "SIGTERM"): void {
+  try {
+    process.kill(pid, signal);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ESRCH") throw error;
+  }
+}
+
 /** The tool servers a run of the stand-in started, by pid. */
 function serverPids(log: Record<string, unknown>[]): number[] {
   return log.flatMap((entry) => (typeof entry.server === "string" ? [entry.pid as number] : []));
@@ -757,7 +771,7 @@ if (args[0] === "-p") process.stdout.write(fs.readFileSync(report, "utf8"));`;
         await until(() => pids.every((pid) => !alive(pid)));
         expect(pids.filter(alive)).toEqual([]);
       } finally {
-        for (const pid of pids.filter(alive)) process.kill(pid, "SIGKILL");
+        for (const pid of pids.filter(alive)) endLeftover(pid, "SIGKILL");
       }
     });
 
@@ -784,7 +798,7 @@ if (args[0] === "-p") process.stdout.write(fs.readFileSync(report, "utf8"));`;
         expect(pids.filter(alive)).toEqual([]);
       } finally {
         vi.useRealTimers();
-        for (const pid of pids.filter(alive)) process.kill(pid, "SIGKILL");
+        for (const pid of pids.filter(alive)) endLeftover(pid, "SIGKILL");
       }
     });
 
@@ -891,7 +905,7 @@ if (args[0] === "-p") process.stdout.write(fs.readFileSync(report, "utf8"));`;
       expect(ended).toMatchObject({ status: "unreadable" });
     } finally {
       vi.useRealTimers();
-      if (helper !== undefined && alive(helper)) process.kill(helper);
+      if (helper !== undefined) endLeftover(helper);
     }
   });
 });
