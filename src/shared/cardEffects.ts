@@ -118,8 +118,10 @@ export const forgeSignInOnSchema = z.object({
  * arrival. `fromHome` says the act there is only on the first mate's own
  * computer, as Settings shows it: a computer that controls the first mate
  * keeps the card up and says where to choose it. Each is optional, so a
- * view from before opens the target's section as it did. Only the host's
- * own cards carry them.
+ * view from before opens the target's section as it did. An agent's card
+ * carries only `section` and `item`, and only a place the shared list names
+ * (`src/shared/settingsPlaces.ts`): one row Settings lands on, its control
+ * ringed. The rest are the host's own cards'.
  */
 export const settingsPlaceShape = {
   section: z.string().min(1).max(64).optional(),

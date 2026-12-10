@@ -14,6 +14,7 @@ import { HomeUpdateRow } from "./HomeUpdateRow";
 import { SharingAsk } from "./SharingSection";
 import "./settingsScreen.css";
 import { SETTINGS_TOP_PAD_PX } from "./settingRows";
+import { useSettingsLanding } from "./settingsLanding";
 
 /**
  * Settings as a shell state (not a route). The tabs are the
@@ -117,6 +118,9 @@ export function SettingsScreen() {
   const tabDomId = (id: string) => `${ids}-tab-${id}`;
   const panelDomId = `${ids}-panel`;
   const tabList = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  // A row a card, show-settings or a panel named, landed on once drawn.
+  const missing = useSettingsLanding(tab?.id, panel);
   // The tabs pattern (docs/keyboard.md, "Lists and Settings"): one Tab stop,
   // the arrows move to the next tab in the column and open it, Home and End
   // to the ends.
@@ -187,6 +191,7 @@ export function SettingsScreen() {
           {tab && (
             <div
               key={tab.id}
+              ref={panel}
               id={panelDomId}
               role="tabpanel"
               aria-labelledby={tabDomId(tab.id)}
@@ -197,6 +202,11 @@ export function SettingsScreen() {
               data-in-place-reveal={changed.current ? "fade" : undefined}
               style={{ flex: "1 1 0", minWidth: 0, maxWidth: sectionMaxWidth(tab.width) }}
             >
+              {missing && (
+                <p role="status" data-setting-missing={missing.item}>
+                  {m.settingsPlaceMissing({ setting: missing.title() })}
+                </p>
+              )}
               {tab.frame ? (
                 <FrameSection key={tab.id} section={tab} />
               ) : sectionWaitsForUpdate(thisMac, tab) ? (

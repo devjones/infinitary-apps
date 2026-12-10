@@ -5229,6 +5229,9 @@ settingsPhoneSignInAction
 settingsPhoneStoppedThere	home,reason	
 settingsPhoneTodayPartial		
 settingsPhoneUsageThere	home	
+settingsPlaceMissing	setting	
+settingsPlacePath	section,setting	
+settingsPlaceSection	section	
 settingsPolicyAddress		
 settingsPolicyAddressAnswered	when	
 settingsPolicyAddressApplied		

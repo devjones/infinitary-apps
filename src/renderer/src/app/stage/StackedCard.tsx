@@ -71,6 +71,7 @@ import { useConnectionNoticeCovers } from "../../devices/RemoteControl";
 import { changesOff, changesOffWords, doneThereWords, isView } from "../../devices/viewWords";
 import type { CardKindContribution } from "../../plugins/contributions";
 import { startFirstmateMove } from "../../settings/firstmateMove";
+import { settingsPlaceWords } from "../../settings/placeWords";
 import type { CardMount } from "../cardActions";
 import { mainMessageRefusal } from "../composer";
 import { useCommandKeys } from "../keyHints";
@@ -538,7 +539,8 @@ export function StackedCard({
                   ? undefined
                   : (actionOff ??
                     (filesFirst ? pendingReplyWords : thereWords(action)) ??
-                    undefined)
+                    // Where in Settings it opens, named before the press.
+                    settingsPlaceWords(action))
               }
               // The notice shows the reason in place of the label; a
               // screen reader on the button still hears it.

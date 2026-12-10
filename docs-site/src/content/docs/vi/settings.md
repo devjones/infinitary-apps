@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "7c080db9059e33bf"
+    "25ba177dea5d0157"
   "#the-sections":
     "acc8f324980df860"
   "#general":
@@ -25,6 +25,9 @@ Các mục được liệt kê dọc bên trái.
 Phím mũi tên lên và xuống di chuyển giữa các mục, và Escape hoặc **Quay lại** rời khỏi Cài đặt.
 
 Bạn cũng có thể nhờ thuyền phó thay đổi một cài đặt cho bạn, chẳng hạn “chuyển sang chủ đề sáng” hoặc “bật nhạc nền”.
+
+Khi một thẻ đề nghị bạn đổi một cài đặt, nút của thẻ cho biết cài đặt đó nằm ở đâu, chẳng hạn **Cài đặt › Tích hợp › Lệnh Infinitary**, khi bạn trỏ vào hoặc đến nút bằng phím Tab.
+Nhấn nút sẽ mở mục đó với cài đặt hiện ra và nút điều khiển sẵn sàng, còn có đổi hay không vẫn do bạn chọn.
 
 <img class="picture-dark" src="/pictures/settings-dark.webp" alt="Cài đặt mở ở mục Chung: các mục dọc bên trái, từ Chung đến Thiết bị với Quan sát bên dưới, và các hàng Khởi chạy khi đăng nhập, Hiện trên Dock, thông báo, Nhập giọng nói, Bảng của bạn, Giữ tệp làm việc của tác vụ đã đóng, Xóa sạch dữ liệu tác vụ và Đặt lại Infinitary." width="1100" height="764" />
 <img class="picture-light" src="/pictures/settings-light.webp" alt="Cài đặt mở ở mục Chung: các mục dọc bên trái, từ Chung đến Thiết bị với Quan sát bên dưới, và các hàng Khởi chạy khi đăng nhập, Hiện trên Dock, thông báo, Nhập giọng nói, Bảng của bạn, Giữ tệp làm việc của tác vụ đã đóng, Xóa sạch dữ liệu tác vụ và Đặt lại Infinitary." width="1100" height="764" />
