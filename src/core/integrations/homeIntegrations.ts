@@ -14,8 +14,10 @@ import type { PanelOutsideData } from "../personal/panelOutsideData";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
 import type { SignInReturnTo } from "../signInReturns";
 import type { StandIns } from "../standIns";
+import { FIRSTMATE_USAGE_TASK_ID } from "../storage/usageStore";
 import type { TaskService } from "../tasks/taskService";
 import { atUtilityQos } from "../utilityQos";
+import type { IntegrationCaller } from "./binding";
 import { INFINITARY_COMMAND } from "./commandWords";
 import type { InsideJobModels } from "./insideJob";
 import { OutsideReads } from "./outsideReads";
@@ -29,6 +31,7 @@ import { mcpIntegration } from "./providers/mcp/mcpIntegration";
 import { standInIntegration } from "./providers/standIn";
 import type { IntegrationKeys } from "./secrets";
 import { IntegrationsService } from "./service";
+import type { IntegrationCallAudit } from "./serviceTypes";
 import { IntegrationSettingsStore } from "./store";
 
 /**
@@ -78,6 +81,8 @@ export function startHomeIntegrations(options: {
   policy: Pick<ManagedPolicyOwner, "current" | "subscribe">;
   now: () => number;
   emit: CoreEventSink;
+  /** The home's sender of the organization's audit events (`OrgTelemetry.audit`, docs/audit-stream.md). */
+  audit?: (owner: string, call: IntegrationCallAudit) => void;
 }): HomeIntegrations {
   const { host, paths, standIns, forgeSignIns, gateway: githubGateway, tasks, now } = options;
   // Google signs in as the person's own client; a packaged run names none, so
@@ -178,6 +183,20 @@ export function startHomeIntegrations(options: {
       ...(standIns.integrationDir ? [standInIntegration({ dir: standIns.integrationDir })] : []),
     ],
     store: integrationSettings,
+    // The first mate's calls are its own, a task's its task's, and a panel's by the panel's key.
+    ...(options.audit
+      ? {
+          audit: (caller: IntegrationCaller, call: IntegrationCallAudit) =>
+            options.audit?.(
+              caller.kind === "task"
+                ? caller.taskId
+                : caller.kind === "firstmate"
+                  ? FIRSTMATE_USAGE_TASK_ID
+                  : `panel:${caller.panel.key}`,
+              call,
+            ),
+        }
+      : {}),
     asks: {
       keep: (taskId, ask) => tasks.delivery.keepWriteAsk(taskId, ask),
       present: (taskId, ask) => options.crew().integrationAsks.askIntegration(taskId, ask),

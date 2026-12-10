@@ -25,6 +25,7 @@ import {
   HostEngineRefused,
   type HostLoadOutcome,
 } from "../host";
+import { auditDownload, auditSender } from "./browserAudit";
 import { BrowserControl } from "./browserControl";
 import { browserPolicyRefusal, browserPolicyResult } from "./browserPolicy";
 import {
@@ -1171,7 +1172,19 @@ export class TaskBrowsers {
             (host) => listsPrivateSite(this.sites, host),
             browser.insecure,
           );
+          // A top-level page is the audit stream's, but never one the captain holds.
+          const page = (outcome: "opened" | "refused", refusal?: string) => {
+            const audit = auditSender(this.options);
+            if (audit && request.topLevel && browser.control !== "captain")
+              audit(taskId, {
+                name: "browser.page",
+                url: request.url,
+                outcome,
+                ...(refusal ? { refusal } : {}),
+              });
+          };
           if (!decision.allowed) {
+            page("refused", decision.kind);
             if (browser.control !== "captain") notices.block(decision.host, decision.kind);
             else if (this.browsers.get(taskId) === browser && toldApp(browser, request.url)) {
               this.options.onChange?.(taskId);
@@ -1180,9 +1193,11 @@ export class TaskBrowsers {
           }
           // A page of the kept profile goes only to the sites its task may use there.
           if (kept && request.topLevel && !this.grants.keptMayOpen(taskId, browser, request.url)) {
+            page("refused", "kept-profile");
             return false;
           }
           if ("reach" in decision) browser.reached.add(decision.reach);
+          page("opened");
           return true;
         },
         // A site's every picture may fail its certificate: it is said once.
@@ -1190,13 +1205,21 @@ export class TaskBrowsers {
           const words = refusalWords(refusal);
           if (!notices.refusals.includes(words)) notices.keep("refusals", words);
         },
-        onDownload: (offer) =>
-          saveDownload(this.options.evidenceDir(taskId), offer, notices, {
+        onDownload: (offer) => {
+          const saved = saveDownload(this.options.evidenceDir(taskId), offer, notices, {
             saved: (line) => this.options.note?.(taskId, line),
             ended: () => {
               if (this.browsers.get(taskId) === browser) this.options.onChange?.(taskId);
             },
-          }),
+          });
+          // Who held the browser as it started decides: a download the
+          // captain started is never the audit stream's, even if it ends
+          // after the return.
+          const audit = auditSender(this.options);
+          return audit && browser.control !== "captain"
+            ? auditDownload((body) => audit(taskId, body), offer, saved)
+            : saved;
+        },
         ...this.events.pageEvents(taskId, browser, entry),
       });
       if (cancelled()) {

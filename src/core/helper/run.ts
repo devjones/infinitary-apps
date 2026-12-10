@@ -579,6 +579,9 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   // every task's usage (docs/usage-report.md, "Errors, the heartbeat and
   // kept batches").
   let heldPolicy: ManagedPolicy = UNMANAGED;
+  // Each task's key as its home opened it here, once the conversations
+  // have loaded (below); none before, as a computer given no work has none.
+  let taskKeyOf = (_task: string): string | null => null;
   const orgTelemetry = options.orgTelemetry?.({
     dataDir,
     version: options.appVersion ?? "0.0.0",
@@ -586,9 +589,9 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     policy: () => heldPolicy,
     lastRunEndedUnexpectedly: runNote.endedUnexpectedly,
     roleOf: (owner) => (owner === FIRSTMATE_USAGE_TASK_ID ? "firstmate" : "crewmate"),
-    // The task's record, its key and its kind of work, is the home's.
+    // The task's record and its kind of work are the home's; its key comes with each open.
     workKindOf: () => null,
-    taskKeyOf: () => null,
+    taskKeyOf: (task) => taskKeyOf(task),
     managedSettings,
   }).telemetry;
   if (orgTelemetry) options.processesGone?.((gone) => orgTelemetry.processGone(gone));
@@ -861,7 +864,10 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           tasks: placedTasks,
           ...(placedClaudePolicy ? { placedClaudePolicy } : {}),
           ...(orgTelemetry
-            ? { watchFactories: (factories) => orgTelemetry.factories(factories) }
+            ? {
+                watchFactories: (factories) => orgTelemetry.factories(factories),
+                audit: orgTelemetry,
+              }
             : {}),
           load: loadLine,
           leftBehind,
@@ -896,6 +902,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       )
       .then((held) => {
         conversationsHeld = held;
+        taskKeyOf = (task) => held.host.taskKeyOf(task);
         if (stopped) held.host.stopping();
         else if (link.state().contact === "in-reach") held.host.reached();
         return held;

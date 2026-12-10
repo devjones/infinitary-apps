@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { crewApprovalSchema } from "./approvalMode";
+import { auditComputerSchema, auditEventSchema } from "./auditEvents";
 import {
   CARD_MEDIA_KINDS,
   CARD_MEDIA_PIECE_BYTES,
@@ -264,6 +265,13 @@ export const placedSpecSchema = z.object({
   noRepositorySkills: z.literal(true).optional(),
   runbookSkills: z.array(runbookSkillFilesSchema).optional(),
   tools: z.array(z.string().min(1).max(64)).max(64),
+  /**
+   * The task's key, which that computer's own audit events and errors carry
+   * to its administrator's collector (docs/audit-stream.md); the record of
+   * the task stays the home's. An older home sends none, and an older
+   * computer drops it.
+   */
+  taskKey: z.string().min(1).max(64).optional(),
   /**
    * The session's own provider search is taken away: Claude's WebSearch, or
    * the Codex `web_search` this computer's Pi factory adds, since the home's
@@ -791,8 +799,9 @@ export const workRequests = {
   /**
    * What a task's browser there has the home do, each once under its
    * `callId`: one line on its timeline, its crewmate's wake once the
-   * captain handed it back, or its saved sign-in copied back into the save
-   * the home lent it or made from it as it stops.
+   * captain handed it back, its saved sign-in copied back into the save
+   * the home lent it or made from it as it stops, or an audit event for the
+   * home's own managed collector.
    */
   "inf:work:browser-event": {
     effect: "change",
@@ -832,6 +841,13 @@ export const workRequests = {
           site: z.string().min(1),
           id: z.string().min(1).max(128),
           held: heldSignInSchema,
+        }),
+        // An audit event a task's browser there heard, for the home's own managed setup (`audit-events.md`).
+        z.object({
+          kind: z.literal("audit"),
+          event: auditEventSchema,
+          computer: auditComputerSchema,
+          sentTo: z.string().max(4_096).optional(),
         }),
       ]),
     }),

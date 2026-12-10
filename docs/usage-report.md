@@ -15,6 +15,7 @@ Each destination gets one format, and nothing is ever sent in two formats.
 | The rows it reads | what `UsageStore.record` answers it wrote (`docs/usage.md`, "What the ledger records") |
 | Where it is built and hears turns | `homeUsage` (`src/core/storage/homeUsage.ts`), `EventSeam.attachUsageReport` (`src/core/eventSeam.ts`) |
 | Errors, the heartbeat and kept batches for a managed setup, on every computer | `createOrgTelemetry` (`src/core/usageReport/createOrgTelemetry.ts`), `OrgTelemetry` (`src/core/usageReport/orgTelemetry.ts`), `ManagedSpool` (`src/core/usageReport/managedSpool.ts`), `orgErrorBodies`, `orgHeartbeatBodies` (`src/core/usageReport/orgTelemetryFormats.ts`) |
+| The audit stream to the same managed setup | `docs/audit-stream.md` |
 | Its place on the outbound list | `docs/architecture.md` §1, "Usage report destinations" |
 
 ## Destinations
@@ -122,8 +123,10 @@ Errors are `infinitary.error` log events in Claude Code's event shape (a body na
 - each crash of the app's own processes, a window's or a helper's, from Electron's `render-process-gone` and `child-process-gone` (`process_gone`, `followProcessesGone`): an end the app made itself (`killed`, as each task command's utility process ends once it answers) or a clean exit is not a crash; and at the next start a main process that ended without stopping in order, read from the run note (`ended_without_stop`);
 - batches the spool had to drop (`report_dropped`, with `dropped_count`).
 
-Each carries `infinitary.role`, the task's `infinitary.task.id`, its `infinitary.task.key` and `infinitary.work_kind` where this computer keeps the task's record, the session's harness as `infinitary.harness`, `provider`, `model`, and which computer sent it: `infinitary.computer` (`home` or `work`), the computer's name as `host.name` and the account the app runs under as `user.name`.
+Each carries `infinitary.role`, the task's `infinitary.task.id`, its `infinitary.task.key` (on a computer that runs work, from the home's open) and `infinitary.work_kind` where this computer keeps the task's record, the session's harness as `infinitary.harness`, `provider`, `model`, and which computer sent it: `infinitary.computer` (`home` or `work`), the computer's name as `host.name` and the account the app runs under as `user.name`.
 The error's own words go as `message` only where the setup turns on `OTEL_LOG_TOOL_DETAILS`, as Claude's own client sends a tool's details only then, with keys hidden (`redactObserveText`) and cut at 1,000 characters (`ERROR_MESSAGE_MAX`).
+
+The audit stream's events (`docs/audit-stream.md`) go in the same kept log batches, five seconds after the first, beside the errors.
 
 The heartbeat is a metric where the setup takes metrics, at start and every five minutes (`HEARTBEAT_MS`): the gauge `infinitary.heartbeat`, always 1, with the computer's `infinitary.computer`, `host.name` and `user.name`, so a collector tells which computer went quiet even with no Claude Code sign-in there, the app's version, a digest of this computer's administrator policy (`policyDigest`, `none` with no source; a policy address counts by its serial, state and problem, never when it last answered) and the switches it turns on, and the gauge `infinitary.report.waiting`, the batches kept.
 

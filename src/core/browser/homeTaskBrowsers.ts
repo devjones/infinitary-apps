@@ -8,9 +8,15 @@ import type { HostCapabilities } from "../host";
 import type { JobManager } from "../jobs/jobManager";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import { type AppPaths, crewmateEvidenceDir } from "../paths";
-import { HomeBrowsers, PlacedBrowsers, type PlacedBrowsersOptions } from "../placed/placedBrowsers";
+import {
+  type AuditCrossed,
+  HomeBrowsers,
+  PlacedBrowsers,
+  type PlacedBrowsersOptions,
+} from "../placed/placedBrowsers";
 import type { ShellGroups } from "../placed/shellGroups";
 import type { TaskService } from "../tasks/taskService";
+import type { OrgTelemetry } from "../usageReport/orgTelemetry";
 import { browserLookup } from "./connectionGuard";
 import { keptPagesIn } from "./keptPages";
 import { PageStarts } from "./pageStarts";
@@ -18,6 +24,7 @@ import { PrivateSites } from "./privateSites";
 import { TaskBrowsers } from "./taskBrowsers";
 import { WebSignIns } from "./webSignIns";
 
+export type HomeBrowserAudit = Pick<OrgTelemetry, "audit" | "auditFrom" | "auditAddress">;
 /**
  * Each task's own browser (docs/task-browser.md), on a host that has one.
  * A task's browser goes when the task closes; the app's quit stops them
@@ -42,6 +49,12 @@ type HomeBrowserOptions = {
   browserPolicyReported?: PlacedBrowsersOptions["browserPolicyReported"];
   legacyGrant?: PlacedBrowsersOptions["legacyGrant"];
   browserCapability?: (device: string) => boolean | undefined;
+  /**
+   * The home's sender of the organization's audit events (`OrgTelemetry`,
+   * docs/audit-stream.md): its own browsers' events, and those a computer
+   * that runs work crosses here.
+   */
+  audit?: HomeBrowserAudit;
   stores?: HomeBrowsers;
 };
 
@@ -68,6 +81,12 @@ export function createHomeBrowserStores(options: HomeBrowserOptions): HomeBrowse
     workingCopy: (taskId) => tasks.get(taskId)?.worktreeDir ?? undefined,
     // What happens to a task's browser is news on its record.
     note: (taskId, text) => tasks.note(taskId, text, { news: true }),
+    ...(options.audit
+      ? {
+          audit: (taskId, body) => options.audit?.audit(taskId, body),
+          auditing: () => options.audit?.auditAddress() !== undefined,
+        }
+      : {}),
     // The record's Browser line and the view re-read the task's detail.
     onChange: (taskId) => broadcastEvent({ type: "task_browser", taskId }),
     // The captain's Return control is its crewmate's one wake, through
@@ -125,6 +144,12 @@ export function createHomeBrowserStores(options: HomeBrowserOptions): HomeBrowse
     onUnanswered: (taskId, unanswered) =>
       cardStack()?.cardActions.pageUnanswered(taskId, unanswered),
     onSlotFree: (taskId, free) => cardStack()?.cardActions.browserSlotFree(taskId, free),
+    ...(options.audit
+      ? {
+          onAudit: (crossed: AuditCrossed) =>
+            options.audit?.auditFrom(crossed.event, crossed.computer, crossed.sentTo),
+        }
+      : {}),
   });
   // A change takes effect at once in every open browser, here and on each computer that runs work.
   privateSites.onChange((sites) => {

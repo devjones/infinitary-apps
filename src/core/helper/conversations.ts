@@ -286,6 +286,8 @@ export async function startConversations(options: {
   homeVersion?: () => string | null;
   /** The contract changes its home listed, while known (`handover-files.md`). */
   homeChanges?: () => readonly string[] | null;
+  /** This computer's sender of the organization's audit events (`ComputerBrowsersOptions.audit`). */
+  audit?: ComputerBrowsersOptions["audit"];
   /** The last run of the work here ended without its stop (src/core/runNote.ts). */
   lastRunEndedUnexpectedly?: true;
   /**
@@ -363,6 +365,7 @@ export async function startConversations(options: {
           ask: options.ask,
           log: (line) => log(`browser: ${line}`),
           ...(options.homeChanges ? { homeChanges: options.homeChanges } : {}),
+          ...(options.audit ? { audit: options.audit } : {}),
         }).catch((error: unknown) => {
           log(`no task channel, so no crewmate here has a browser: ${messageOf(error)}`);
           return undefined;

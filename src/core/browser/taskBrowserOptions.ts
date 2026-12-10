@@ -5,6 +5,7 @@
  */
 import type { TaskBrowserHandle } from "@shared/taskBrowser";
 import type { HostBrowserFrame, HostTaskBrowser } from "../host";
+import type { BrowserAudit } from "./browserAudit";
 import type { ConnectionGuardHandle, ConnectionGuardOptions, GuardLookup } from "./connectionGuard";
 import type {
   BrowserActInput,
@@ -57,6 +58,14 @@ export type TaskBrowsersOptions = {
   workingCopy?: (taskId: string) => string | undefined;
   /** One line on the task's own timeline. */
   note?: (taskId: string, text: string) => void;
+  /**
+   * Each top-level page the crewmate's browser opens or is refused, and each
+   * download's start and end, for the organization's audit stream
+   * (docs/audit-stream.md); nothing while the captain holds the browser.
+   */
+  audit?: BrowserAudit;
+  /** Whether anything takes `audit`'s events now: a managed setup with logs, or a home that hears the stream. */
+  auditing?: () => boolean;
   /** A task's browser changed for the captain: it opened, moved, acted or stopped. */
   onChange?: (taskId: string) => void;
   /**

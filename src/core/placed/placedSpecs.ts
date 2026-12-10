@@ -101,6 +101,8 @@ export type OpenThere = {
   readonly roster: { readonly browsers: boolean };
   /** The task's project, which that computer's own accounts' Use on reads; null for none. */
   readonly project: string | null;
+  /** The task's key, which that computer's audit events and errors carry; none where the task has none. */
+  readonly taskKey?: string | undefined;
   readonly takes: OpenTakes;
 };
 
@@ -121,7 +123,7 @@ export function placedProviderSearch(
  * asked for what it cannot serve.
  */
 export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenThere): PlacedSpec {
-  const { deviceId, resume, speed: supportsSpeed, roster, takes, project } = there;
+  const { deviceId, resume, speed: supportsSpeed, roster, takes, project, taskKey } = there;
   const compaction = compactionNow(spec.compaction);
   // An older computer opens with no approval and is refused every message
   // until it may run one (`placedOpens`' order for inf:session:prompt): a
@@ -160,6 +162,7 @@ export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenTh
       ? { noClaudePluginSkills: true }
       : {}),
     ...(spec.noRepositorySkills ? { noRepositorySkills: true } : {}),
+    ...(taskKey ? { taskKey } : {}),
     // Served commands, it binds the bridged tools there too, for its shell alone.
     tools: [...spec.tools, ...(spec.appCommands ?? [])].map((tool) => tool.name),
     ...(spec.appCommands ? { appCommands: true } : {}),

@@ -429,6 +429,27 @@ describe("a conversation held on a computer that runs work", () => {
     expect(api.requests.at(-1)?.body.tools?.map((tool) => tool.name)).toContain("prepare_change");
   });
 
+  // The captain's answer on the audit stream's review: a computer that runs
+  // work keeps each task's key as its home's open names it, which that
+  // computer's audit records and errors carry (docs/audit-stream.md).
+  it("keeps the task's key the home's open names, and the newest one a later open names", async () => {
+    const at = await placed();
+    expect(at.host().taskKeyOf(TASK)).toBeNull();
+    await at.order("inf:session:open", [
+      { orderId: `open:${TASK}:1`, task: TASK, spec: { ...at.spec, taskKey: "ACME-12" } },
+    ]);
+    expect(at.host().taskKeyOf(TASK)).toBe("ACME-12");
+    expect(at.host().taskKeyOf("another-task")).toBeNull();
+    await at.order("inf:session:open", [
+      {
+        orderId: `open:${TASK}:2`,
+        task: TASK,
+        spec: { ...at.spec, taskKey: "ACME-13", model: { provider: PROVIDER, id: OTHER_MODEL } },
+      },
+    ]);
+    expect(at.host().taskKeyOf(TASK)).toBe("ACME-13");
+  });
+
   // Intent: a task routed again re-opens its idle conversation there on the new model (docs/helper.md).
   it("re-opens an idle conversation on the model a later open names", async () => {
     const at = await placed();

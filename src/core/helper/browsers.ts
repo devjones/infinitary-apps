@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
+import type { AuditBody, AuditEvent } from "@shared/auditEvents";
 import type { WorkInvokeChannel } from "@shared/ipc";
 import type { TaskBrowserCommandResult } from "@shared/taskBrowser";
 import { workRequests } from "@shared/work";
@@ -111,7 +112,20 @@ export type ComputerBrowsersOptions = {
   homeDevice?: string;
   /** The contract changes the home listed, read when a browser has news only a newer home hears. */
   homeChanges?: () => readonly string[] | null;
+  /**
+   * This computer's sender of the organization's signals (`OrgTelemetry`):
+   * each audit event goes to its own managed setup, and crosses to the home
+   * for the home's (docs/audit-stream.md).
+   */
+  audit?: ComputerAudit;
   log: (line: string) => void;
+};
+
+/** What a computer that runs work sends its task browsers' audit events with. */
+export type ComputerAudit = {
+  audit(owner: string, body: AuditBody): AuditEvent | undefined;
+  auditAddress(): string | undefined;
+  computerNames(): { name: string; account: string };
 };
 
 type Watching = { sink: BrowserFrameSink; unwatch: () => void };
@@ -123,6 +137,8 @@ const BROWSER_SLOT_FREE = contractChange("browser-slot-free");
 const BROWSER_POLICY = contractChange("task-browser-policy");
 /** A home that answers its disableBuiltInBrowserEngine key (`managed-browser-engine.md`). */
 const MANAGED_BROWSER_ENGINE = contractChange("managed-browser-engine");
+/** A home that takes a browser's audit events (`audit-events.md`). */
+const AUDIT_EVENTS = contractChange("audit-events");
 
 export class ComputerBrowsers {
   /** The tasks whose browser has said anything here: the facts the home asks for. */
@@ -156,6 +172,28 @@ export class ComputerBrowsers {
       ...(options.lookup ? { lookup: options.lookup } : {}),
       // What happens to a task's browser is news on its record at the home.
       note: (task, text) => this.event(task, { kind: "note", text }),
+      // Sent to this computer's own managed setup, and to the home's from
+      // a home that takes it; an older one hears nothing.
+      ...(options.audit
+        ? {
+            audit: (task: string, body: AuditBody) => {
+              const sender = options.audit;
+              const event = sender?.audit(task, body);
+              if (!sender || !event) return;
+              if (!listsChange(options.homeChanges?.() ?? null, AUDIT_EVENTS)) return;
+              const sentTo = sender.auditAddress();
+              this.event(task, {
+                kind: "audit",
+                event,
+                computer: sender.computerNames(),
+                ...(sentTo ? { sentTo } : {}),
+              });
+            },
+            auditing: () =>
+              options.audit?.auditAddress() !== undefined ||
+              listsChange(options.homeChanges?.() ?? null, AUDIT_EVENTS),
+          }
+        : {}),
       onChange: (task) => {
         this.known.add(task);
         this.tellFact(task);
@@ -587,7 +625,13 @@ type BrowserOrderEvent =
       once: string;
       start?: { command: string; exit?: number | null; ranOut?: true; log: string };
     }
-  | { kind: "slot-free"; once: string };
+  | { kind: "slot-free"; once: string }
+  | {
+      kind: "audit";
+      event: AuditEvent;
+      computer: { name: string; account: string };
+      sentTo?: string;
+    };
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
