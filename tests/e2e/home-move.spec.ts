@@ -802,6 +802,7 @@ test("a computer reached only over its built-in Tailscale: the Ready list says i
     preferExistingProxy: true,
   });
   await miniTailscale.startIfEnabled();
+  let miniHome: Promise<LaunchedApp> | undefined;
   const started = startHelper({
     dataDir,
     say: () => {},
@@ -816,13 +817,14 @@ test("a computer reached only over its built-in Tailscale: the Ready list says i
     // No firewall to report, whatever the runner's own reads.
     homeFirewall: async () => null,
     startHome: async () => {
-      void launchApp({
+      miniHome = launchApp({
         userDataDir: dirname(dataDir),
         env: {
           INFINITARY_DEVICE_NAME: "Mac mini",
           INFINITARY_CONNECTION_LOOPBACK_PORT: String(miniPort),
         },
-      }).then((app) => apps.push(app));
+      });
+      void miniHome.then((app) => apps.push(app));
       return true;
     },
   });
@@ -874,6 +876,10 @@ test("a computer reached only over its built-in Tailscale: the Ready list says i
       at: tailscaleAt,
       also: [unreachable, `${miniDnsName}:${CONNECTION_PORT}`],
     });
+    // The test ends only once Mac mini's app is up: a launch still under way
+    // when the apps close fails outside any test and fails the run.
+    if (!miniHome) throw new Error("The work mode never started the first mate.");
+    await miniHome;
   });
 });
 
@@ -921,6 +927,7 @@ test("a destination that drops out part way through the copy: the move waits for
     timeoutMs: 5_000,
   });
   if (!joined.ok) throw new Error(joined.reason);
+  let miniHome: Promise<LaunchedApp> | undefined;
   const startMini = () => {
     const started = startHelper({
       dataDir,
@@ -933,13 +940,14 @@ test("a destination that drops out part way through the copy: the move waits for
       // The destination reads a disk with a terabyte free, so its room never depends on the runner's own disk.
       homeMoveFree: () => 1024 ** 4,
       startHome: async () => {
-        void launchApp({
+        miniHome = launchApp({
           userDataDir: dirname(dataDir),
           env: {
             INFINITARY_DEVICE_NAME: "Mac mini",
             INFINITARY_CONNECTION_LOOPBACK_PORT: String(miniPort),
           },
-        }).then((app) => apps.push(app));
+        });
+        void miniHome.then((app) => apps.push(app));
         return true;
       },
     });
@@ -982,6 +990,10 @@ test("a destination that drops out part way through the copy: the move waits for
           .digest("hex"),
         file,
       ).toBe(sha256);
+    // The test ends only once Mac mini's app is up: a launch still under way
+    // when the apps close fails outside any test and fails the run.
+    if (!miniHome) throw new Error("The work mode never started the first mate.");
+    await miniHome;
   });
 });
 
