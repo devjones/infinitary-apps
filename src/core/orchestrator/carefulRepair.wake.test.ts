@@ -89,7 +89,9 @@ describe("a rebuilt Careful change the captain approved", () => {
       reviewedAt,
       // The batch's clash resolution changed the change's own lines.
       reviewChange: "diff --git a/meter.ts +read the meter once",
-      versionReadings: { [REBUILT]: "diff --git a/meter.ts +read the meter once +and keep the batch's flush" },
+      versionReadings: {
+        [REBUILT]: "diff --git a/meter.ts +read the meter once +and keep the batch's flush",
+      },
       liveValidation: noSurfaceProof(APPROVED),
       completionOffers: [offer],
       mergeAuthorization: kept,

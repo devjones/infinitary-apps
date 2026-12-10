@@ -1255,7 +1255,7 @@ export class Reviews {
       review.createdAt <= approval.at &&
       routineRepairReviewDeferred(builder, facts.headSha)
     )
-      return false;
+      return "none";
     const validation = builder.delivery?.liveValidation;
     const revision = validationRevision(validation);
     const state = validationStateRevision(validation);

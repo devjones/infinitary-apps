@@ -66,6 +66,18 @@ export function recordCarefulClick(
   } else recordCarefulApproval(tasks, record, offer, at);
 }
 
+/** The captain's click on a merge card's merge action: the careful decision, then the click itself. */
+export function recordMergeClick(
+  tasks: TaskService,
+  record: TaskRecord | undefined,
+  card: { id: string; taskId?: string; offerId?: string },
+  at: number,
+): void {
+  if (!card.offerId) return;
+  recordCarefulClick(tasks, record, card.id, card.offerId, at);
+  tasks.delivery.recordMergeClick(card.taskId as string, card.id, card.offerId);
+}
+
 /** Called by the host only inside a captain merge decision, never an automatic approval. */
 export function recordCarefulApproval(
   tasks: TaskService,
