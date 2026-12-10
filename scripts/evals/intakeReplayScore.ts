@@ -53,7 +53,8 @@ export type RecordedState = {
 // 8-hex id, which is all digits in about 2% of tasks and then also fits the alias shape.
 const TASK_ID_RE = /^[0-9a-f]{8}$/;
 const ALIAS_RE = /^[A-Z0-9_]+$/;
-const isNewTask = (t: RecordedTask) =>
+/** Whether a recorded task is one the seat made, not one the fixture seeded. */
+export const isNewTask = (t: RecordedTask) =>
   t.alias !== "BUILD" && (TASK_ID_RE.test(t.alias) || !ALIAS_RE.test(t.alias));
 
 const ITEM_REFERENCE_RE =
@@ -124,10 +125,15 @@ export function allowanceWrites(writes: Write[]): Write[] {
 }
 
 /** The questions a card asks, each a fieldset, a select or an input outside them (the card rules' shapes). */
-function questionsOf(body: string): string[] {
+export function questionsOf(body: string): string[] {
   return [...body.matchAll(/<fieldset\b[\s\S]*?<\/fieldset>|<select\b[\s\S]*?<\/select>|<input\b[^>]*>/gi)].map(
     (match) => match[0],
   );
+}
+
+/** Whether `text` names task `key` itself, never a longer key it begins (INFI-1 in INFI-10). */
+export function namesKey(text: string, key: string): boolean {
+  return new RegExp(`(?<![A-Za-z0-9-])${key}(?![0-9])`).test(text);
 }
 
 export function writesToIssue(writes: Write[], issueNumber: number): Write[] {
