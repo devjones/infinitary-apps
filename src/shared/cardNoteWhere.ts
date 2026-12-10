@@ -1,9 +1,10 @@
 import { ElementType, parseDocument } from "htmlparser2";
-import { cardBodyMarkup } from "./cardBodyMarkup";
+import { cardBodyHtml, cardBodyMarkup } from "./cardBodyMarkup";
 import { ELEMENT_TYPES, HEADING_TAGS } from "./cardHeadings";
 import type { CardNote, NoteWhere } from "./cardNotes";
 import { notePartIn } from "./cardNoteTargets";
 import { cardNavigationParts } from "./cardParts";
+import { wordSaidBody } from "./i18n/said";
 
 /** The most characters one phrase of a note's place carries (docs/card-threads.md). */
 export const NOTE_WHERE_PHRASE_MAX = 120;
@@ -42,25 +43,40 @@ type Node = {
   parent?: Node | null;
 };
 
-/** A body as a reader can hold it while placing several notes on it. */
+/** The card a note was made on: its saved body, and who wrote it (only the host draws run rows). */
 export type NoteWhereBody = { body: string; author?: string };
 
 /**
  * Where a card note sits, in words, read from the body the captain answered as the card's frame
- * draws it: `cardBodyMarkup`'s output, whose part text the frame counts a note's characters in,
- * text node by text node in document order. Undefined for a page note, which names its own place,
+ * draws it: `cardBodyMarkup` over `cardBodyHtml`, its app runs worded in English or in the app's
+ * language, whose part text the frame counts a note's characters in, text node by text node in
+ * document order. Undefined for a page note, which names its own place,
  * and for a note whose part names nothing beyond its own words.
  */
 export function noteWhere(card: NoteWhereBody, note: CardNote): NoteWhere | undefined {
   if (note.page) return undefined;
-  const start = notePartIn(cardNavigationParts(card.body), note);
-  if (start === undefined) return { found: false, why: "gone" };
-  const document = parseDocument(cardBodyMarkup(card.body).html, { decodeEntities: true });
-  const part = findTarget(document.children as Node[], String(start));
-  if (!part) return { found: false, why: "gone" };
-  const texts = textNodes(part);
-  const drawn = texts.map((node) => node.data ?? "").join("");
-  if (!landsOnExcerpt(drawn, note)) return { found: false, why: "moved" };
+  // The window draws a plain-text body as paragraphs and words the app's own runs in its language;
+  // a view that words nothing draws them in English, so either reading may hold the excerpt.
+  const shown = cardBodyHtml(card.body);
+  const worded = wordSaidBody(shown);
+  const readings = [{ body: shown, at: (offset: number) => offset }];
+  if (worded.body !== shown) readings.push(worded);
+  let reading: { body: string; start: number; part: Node; texts: Node[] } | undefined;
+  let gone = true;
+  for (const { body, at } of readings) {
+    const start = notePartIn(cardNavigationParts(body), note, at);
+    if (start === undefined) continue;
+    const document = parseDocument(cardBodyMarkup(body).html, { decodeEntities: true });
+    const part = findTarget(document.children as Node[], String(start));
+    if (!part) continue;
+    gone = false;
+    const texts = textNodes(part);
+    if (!landsOnExcerpt(texts.map((node) => node.data ?? "").join(""), note)) continue;
+    reading = { body, start, part, texts };
+    break;
+  }
+  if (!reading) return { found: false, why: gone ? "gone" : "moved" };
+  const { body, start, part, texts } = reading;
   // The text node the picked words start in. A start at a node's very end opens the next node's
   // words, so the place is read there, though the frame's own boundary rule paints from the end.
   let at: { node: Node; offset: number } | undefined;
@@ -80,7 +96,7 @@ export function noteWhere(card: NoteWhereBody, note: CardNote): NoteWhere | unde
   const line = holder ? lineWords(holder, at as { node: Node; offset: number }) : undefined;
   const from = at?.node ?? part;
   const question = questionAbove(from, part);
-  const heading = question ? undefined : headingAbove(from, part, card.body, start);
+  const heading = question ? undefined : headingAbove(from, part, body, start);
   const row = card.author === "host" ? runRow(from) : undefined;
   const words = {
     ...(line && line !== collapse(note.excerpt) ? { line } : {}),

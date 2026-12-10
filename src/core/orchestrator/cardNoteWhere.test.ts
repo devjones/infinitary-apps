@@ -8,13 +8,17 @@
  * "Start a plan now" of a row whose whole text says "plan" many times.
  */
 
+import { cardBodyHtml, cardBodyMarkup } from "@shared/cardBodyMarkup";
 import { type CardNote, pointedAtLines } from "@shared/cardNotes";
 import { withNoteWhere } from "@shared/cardNoteWhere";
 import { cardNavigationParts } from "@shared/cardParts";
 import type { Card } from "@shared/cards";
+import { inLanguage } from "@shared/i18n/current";
+import * as m from "@shared/i18n/messages.generated";
+import { wordSaidBody } from "@shared/i18n/said";
 import { DomUtils, parseDocument } from "htmlparser2";
 import { describe, expect, it } from "vitest";
-import { cardBodyMarkup } from "../../shared/cardBodyMarkup";
+import { runbookConsentBody } from "../plugins/consentWords";
 import type { TaskRecord } from "../storage/taskRecordTypes";
 import { type RunRow, runCard } from "./runCards";
 
@@ -216,5 +220,55 @@ describe("a note names its place in words (INF-11399 part note-place-words)", ()
       found: true,
       question: "What happens with #385?",
     });
+  });
+  it("reads a plain-text body as the window draws it, in paragraphs", () => {
+    // A legacy plain-text body: the window keys notes and draws parts over `cardBodyHtml`.
+    const body = "Three outside issues are ready for a plan.\n\nPick what happens with each.";
+    const card = { ...PICKS_CARD, body } as Card;
+    const drawn = { ...card, body: cardBodyHtml(body) };
+    const note = noteOn(drawn, 1, "happens", 1);
+    const [placed] = withNoteWhere(card, [note]);
+    expect(placed?.where).toEqual({ found: true, line: "Pick what happens with each." });
+  });
+
+  it("reads the app's own words as the window words them in the app's language", () => {
+    // A runbook's add card: its closing line is the app's own words, drawn in the window's language.
+    const body = runbookConsentBody({
+      description: "Reviews open pull requests each Monday.",
+      source: { author: "Ada", spec: "github:ada/weekly-review", folder: false },
+      projects: false,
+      panels: [],
+    });
+    const card = { ...PICKS_CARD, body } as Card;
+    inLanguage("de", () => {
+      const sentence = m.cardConsentGuidanceOnly();
+      expect(sentence).not.toBe(inLanguage("en", () => m.cardConsentGuidanceOnly()));
+      const shown = { ...card, body: wordSaidBody(body).body };
+      const index = cardNavigationParts(shown.body).findIndex((part) =>
+        part.key.includes("inf-grants-note"),
+      );
+      const word = sentence.split(" ").find((piece) => piece.length > 4) ?? sentence;
+      // The window keeps the note's start in the saved body's places.
+      const note = {
+        ...noteOn(shown, index, word, 1),
+        start: cardNavigationParts(body)[index]?.start ?? -1,
+      };
+      const [placed] = withNoteWhere(card, [note]);
+      expect(placed?.where).toEqual({ found: true, line: sentence });
+    });
+  });
+
+  it("drops a place a view sent when the host reads none", () => {
+    const card = { ...PICKS_CARD } as Card;
+    const note = noteOn(card, 0, "ready for a plan", 1);
+    const whole = {
+      ...note,
+      excerpt: "Three outside issues are ready for a plan. Pick what happens with each.",
+      span: undefined,
+    };
+    const [placed] = withNoteWhere(card, [
+      { ...whole, where: { found: true, question: "What happens with #999?" } },
+    ]);
+    expect(placed?.where).toBeUndefined();
   });
 });

@@ -62,7 +62,7 @@ function prepared() {
   initOverflowDir(scratchDir("choice-overflow-"));
 }
 
-async function crewmateCard() {
+async function crewmateCard(body = LAYOUT_BODY) {
   prepared();
   const crewmate = fakeCrewmate();
   const h = setup(crewmate);
@@ -74,7 +74,7 @@ async function crewmateCard() {
   const emitCard = bindTool(EMIT_CARD_TOOL, h.specs.at(-1) as CrewmateSpec);
   await emitCard.run({
     title: "Which layout should the settings page use",
-    body: LAYOUT_BODY,
+    body,
     actions: [
       { id: "two", label: "Two columns", default: true },
       { id: "keep", label: "Keep it" },
@@ -105,6 +105,29 @@ function keptOnAction(h: { cardStore: { observations: (id: string) => unknown[] 
 }
 
 describe("a card button carries what waits in the card's field", () => {
+  it("keeps a choice's note with its place in words, read from the card the captain answered", async () => {
+    // INF-11399's approved plan part "note-place-words": a note's reader learns its place in words.
+    const h = await crewmateCard(`<h3>Settings page layout</h3>${LAYOUT_BODY}`);
+    const paragraph = cardNavigationParts(h.card.body).find((part) => !part.heading);
+    const words = "Keep the current layout, or move to two columns.";
+    const picked: CardNote = {
+      start: paragraph?.start ?? -1,
+      key: paragraph?.key ?? "",
+      kind: "text",
+      excerpt: "two columns",
+      span: { start: words.indexOf("two columns"), end: words.indexOf("two columns") + 11 },
+      comment: "Use the wider column here",
+      line: 1,
+    };
+    h.supervisor.cardActions.act(h.card.id, "two", "chrome", { ...fieldValue(), notes: [picked] });
+    await tick();
+    expect(keptOnAction(h, h.card.id).notes?.[0]?.where).toEqual({
+      found: true,
+      line: words,
+      heading: "Settings page layout",
+    });
+  });
+
   it("brings a crewmate's choice message its words, note, file and picture in one steer", async () => {
     const h = await crewmateCard();
     const prompts = h.crewmate.promptCalls.length;
