@@ -82,6 +82,7 @@ import type { CardCaller } from "./cardThreads";
 import {
   allowedStop,
   allowsRefusal,
+  gateCardRefusal,
   standingAction,
   standingRefusal,
   standingStrip,
@@ -567,6 +568,7 @@ export class CrewmateCards {
   ): string | Promise<string> {
     if (input.allows) allowsRefusal(input);
     const stopped = allowedStop(() => this.options.tasks.timeline(task.id), input.allows?.gate);
+    gateCardRefusal(input, stopped);
     const asked = mergeOf(input.actions);
     // The version a card shows: its saved story's, once the story is read
     // (the call that names a presentation comes back here with it).

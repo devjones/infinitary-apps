@@ -1,5 +1,7 @@
 import { GATE_CALL_MAX } from "@shared/actionGate";
+import { cardSizeRefusal } from "@shared/cardSize";
 import { requestWriteEffectOf } from "@shared/cards";
+import { servedNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { WriteAsk } from "@shared/writeAsk";
 import { type AppToolWordsMode, appTool } from "../axi/appToolWords";
@@ -57,13 +59,29 @@ export function allowedStop(
   const call = stoppedCall(timeline(), key);
   if (call === "too-long")
     throw new Error(
-      `Card refused: allows.gate names ${key}, a stopped call whose input is longer than the ${String(GATE_CALL_MAX).replace(/\B(?=(\d{3})+$)/g, ",")} characters the app carries to show the captain, so no card can show the exact call their yes would run. Do the same work in shorter calls instead.`,
+      `Card refused: allows.gate names ${key}, a stopped call whose input is longer than the ${servedNumber(GATE_CALL_MAX)} characters a card can show, so no card can show the captain the exact call their yes would run. Do the same work in shorter calls instead.`,
     );
   if (!call)
     throw new Error(
       `Card refused: allows.gate names ${key}, but the action gate has not stopped that call on this task in a way the captain's yes can lift. Name the key from a stopped call's words, after it was stopped again if it ran on an earlier yes; an administrator's refusal and a hard deny take no yes.`,
     );
   return call;
+}
+
+/**
+ * A consent card is refused when its body with the stopped call drawn whole
+ * would not open in the window, measured as every card is (`cardSizeRefusal`).
+ */
+export function gateCardRefusal(
+  input: Pick<DeclaredCardInput, "body" | "actions" | "allows">,
+  stopped: { tool: string; input: string } | undefined,
+): void {
+  if (!stopped || !input.allows) return;
+  const tooLarge = cardSizeRefusal(
+    `${input.body}${yesStrip(input.actions, input.allows, stopped)}`,
+    "The app draws the stopped call whole on the card: make the card's own words shorter, or do the same work in shorter calls.",
+  );
+  if (tooLarge) throw new Error(tooLarge);
 }
 
 /** What the captain's yes keeps: the exact stopped call it lets run once, or what it covers. */

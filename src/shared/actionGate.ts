@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { FRAME_TEMPLATE_MAX_BYTES } from "./plugins/frameDocument";
 
 /**
  * One crewmate tool call as the action gate reads it (docs/action-gate.md):
@@ -30,11 +31,13 @@ export const GATE_INPUT_MAX = 100_000;
 
 /**
  * The longest whole call input the gate carries for the captain's yes, in
- * characters: escaped as JSON at up to six bytes a character it still fits
- * one work-link frame (`CONNECTION_MAX_FRAME_BYTES`, 64 MiB) beside the rest
- * of the request. A longer call is stopped with no input a card can show.
+ * characters: the window's card frame (`FRAME_TEMPLATE_MAX_BYTES`), since a
+ * consent card draws the input whole and a longer one could never open. A
+ * stop keeps it on the task's timeline, so this also keeps a task's record,
+ * read whole in one connection frame, far from that frame's limit. A longer
+ * call is stopped with no input a card can show.
  */
-export const GATE_CALL_MAX = 8_000_000;
+export const GATE_CALL_MAX = FRAME_TEMPLATE_MAX_BYTES;
 
 export const gateActionSchema = z.object({
   runtime: gateRuntimeSchema,

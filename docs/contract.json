@@ -135476,7 +135476,7 @@
                   },
                   "whole": {
                     "type": "string",
-                    "maxLength": 8000000
+                    "maxLength": 524288
                   },
                   "held": {
                     "type": "boolean",

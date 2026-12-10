@@ -8,7 +8,7 @@ What changed for the first mate:
 - The `crew-actions` catalog line no longer says only Claude models work under Automatic review or that crew work stops under Ask first: Automatic review has a reviewer decide each command, web request and outside edit, and Ask first holds each of those for the captain's yes on a consent card.
 - Routing no longer leaves every model but Claude's out outside Full access, and no task waits with words naming Crew actions.
 - A crewmate's turn no longer stops because Crew actions is Ask first: the `permission_mode:ask_first` refusal and its feed words are gone.
-- `emit_card`'s `allows` takes `gate`, the action key a stopped call's refusal gave: the app shows the captain that exact call, and their yes on that card lets it run once; a key the gate has not stopped on the task is refused, and so is a call longer than the 8,000,000 characters the app carries to show it, whose refusal asks for shorter calls. Its home is the `allows` parameter.
+- `emit_card`'s `allows` takes `gate`, the action key a stopped call's refusal gave: the app shows the captain that exact call, and their yes on that card lets it run once; a key the gate has not stopped on the task is refused, and so is a call longer than the 524,288 characters a card can show, or a card that would not open with the call drawn whole, whose refusals ask for shorter calls or shorter words. Its home is the `allows` parameter.
 
 - A crewmate's repeated stopped call reaches the first mate through the existing `possible-repetition` wake, with no new wake or counter: a stopped call's result is a failed completion that names its key.
 

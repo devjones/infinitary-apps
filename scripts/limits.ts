@@ -114,7 +114,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "100,000 characters fits beside the rest of the review question in a 64,000-token window, the smallest among the default decision models; a longer call is marked cut, the reviewer is not asked and it runs only on the captain's yes",
     ),
     GATE_CALL_MAX: physical(
-      "8,000,000 characters escaped as JSON at up to six bytes a character fits one 64 MiB work-link frame beside the rest of the request; a longer call is stopped, and a consent card naming it is refused with words saying why",
+      "the window's card frame (524,288 characters): a consent card draws the input whole, so a longer one could never open, and a stop that keeps it leaves a task's record far within one 64 MiB connection frame; a longer call is stopped, a card naming it is refused with words saying why, and a card that would still not open with the call drawn is refused as every oversized card is",
     ),
   },
   "src/shared/approvalMode.ts": {

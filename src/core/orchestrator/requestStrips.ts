@@ -51,7 +51,7 @@ export function gateStrip(label: string, call: { tool: string; input: string }):
   try {
     input = JSON.stringify(JSON.parse(input), null, 2);
   } catch {
-    // A cut input ends in its mark and is shown as it was kept.
+    // An input that is not JSON, kept as its runtime's own text, is shown as it was kept.
   }
   return [
     '<section class="inf-call" data-inf-call="gate">',
