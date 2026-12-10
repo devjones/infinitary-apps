@@ -132,7 +132,7 @@ Text size follows the system font scale into cards through `text-scale`, and the
 | Ctrl+I | Your computer |
 | Ctrl+Enter | Send the message box or the Steer box |
 | Ctrl+C in the Crewmate tab | Stop |
-| Context-menu key on a row | Open record and Pin |
+| Context-menu key on a row | Open record, Pin and the row's moves |
 | Arrow keys on the theme tiles | Pick a theme |
 | Escape | Close the record or the sheet on top |
 
