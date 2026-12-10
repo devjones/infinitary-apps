@@ -8116,6 +8116,7 @@
     <string name="taskBrowserStoppedIdle">أُوقف بعد 30 دقيقة دون استخدام</string>
     <string name="taskBrowserStoppedQuit">توقف عند إغلاق Infinitary</string>
     <string name="taskBrowserStoppedTaskClosed">أُوقف عند إغلاق المهمة</string>
+    <string name="taskChecksWaitingForBatch">بانتظار دفعتها</string>
     <string name="taskFilesListen">استمع</string>
     <string name="taskFilesNone">لا تحمل أي بطاقة لهذه المهمة ملفًا أو صورة أو تسجيلًا أو مقطعًا صوتيًا بعد.</string>
     <string name="taskFilesOpenPicture">فتح الصورة: %1$s</string>

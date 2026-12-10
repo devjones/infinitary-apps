@@ -183621,6 +183621,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `stopped when the task closed`;
   }
+  function taskChecksWaitingForBatch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار دفعتها`;
+      case "de":
+        return `wartet auf sein Bündel`;
+      case "es":
+        return `esperando su lote`;
+      case "fr":
+        return `en attente de son lot`;
+      case "ja":
+        return `一括プルリクエスト待ち`;
+      case "ko":
+        return `일괄 끌어오기 요청 대기 중`;
+      case "pt-BR":
+        return `aguardando seu lote`;
+      case "ru":
+        return `ждёт своего пакета`;
+      case "vi":
+        return `đang chờ lô gộp`;
+      case "zh-Hans":
+        return `等待这批改动`;
+      case "zh-Hant":
+        return `等待批次`;
+      case "en-XA":
+        return `[ŵáîţîñĝ ƒöŕ îţš ƀáţçĥ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮waiting for its batch‬`;
+    }
+    return `waiting for its batch`;
+  }
   function taskFilesListen() {
     switch (currentLanguage()) {
       case "ar":
@@ -202468,6 +202499,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskBrowserStoppedIdle,
     taskBrowserStoppedQuit,
     taskBrowserStoppedTaskClosed,
+    taskChecksWaitingForBatch,
     taskFilesListen,
     taskFilesNone,
     taskFilesOpenPicture,
@@ -208122,6 +208154,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskBrowserStoppedIdle": [],
     "taskBrowserStoppedQuit": [],
     "taskBrowserStoppedTaskClosed": [],
+    "taskChecksWaitingForBatch": [],
     "taskFilesListen": [],
     "taskFilesNone": [],
     "taskFilesOpenPicture": ["alt"],

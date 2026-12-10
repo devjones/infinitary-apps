@@ -6991,6 +6991,7 @@
     <string name="taskBrowserStoppedIdle">đã dừng sau 30 phút không dùng</string>
     <string name="taskBrowserStoppedQuit">đã dừng khi Infinitary thoát</string>
     <string name="taskBrowserStoppedTaskClosed">đã dừng khi tác vụ đóng</string>
+    <string name="taskChecksWaitingForBatch">đang chờ lô gộp</string>
     <string name="taskFilesListen">Nghe</string>
     <string name="taskFilesNone">Chưa có thẻ nào của tác vụ này chứa tệp, ảnh, bản ghi hay đoạn âm thanh.</string>
     <string name="taskFilesOpenPicture">Mở ảnh: %1$s</string>
