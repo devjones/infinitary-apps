@@ -30,9 +30,16 @@ import {
 } from "../../../tests/helpers/codexDialect";
 import { codingSpec } from "../../../tests/helpers/codingSession";
 import { firstmateTools } from "../../../tests/helpers/firstmateTools";
+import { type ManualClock, manualClock } from "../../../tests/helpers/manualClock";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seatSpec } from "../../../tests/helpers/seatSession";
-import { FIRSTMATE_MAX_OUTPUT_TOKENS } from "../orchestrator/seat";
+import {
+  FIRSTMATE_MAX_OUTPUT_TOKENS,
+  FIRSTMATE_REQUEST_TIMEOUT_MS,
+  FIRSTMATE_TURN_TIMEOUT_MS,
+} from "../orchestrator/seat";
+import { TICK_PERIOD_MS } from "../orchestrator/ticker";
+import { BoundsWatcher } from "../session/bounds";
 import { summaryCompaction } from "../session/compaction";
 import type { ModelSession, SessionEvent } from "../session/session";
 import { customCatalog } from "./customApiModels";
@@ -73,7 +80,12 @@ function honest(request: CodexRequest): CodexAnswer {
 async function open(
   answer: (request: CodexRequest) => CodexAnswer,
   who: "seat" | "crewmate",
-  options: { summaryPoint?: SummaryPoint; summaryTimeoutMs?: number } = {},
+  options: {
+    summaryPoint?: SummaryPoint;
+    summaryTimeoutMs?: number;
+    /** The seat's watched bounds, on this clock; none when absent. */
+    watched?: { clock: ManualClock; requestTimeoutMs: number; turnTimeoutMs: number };
+  } = {},
 ): Promise<{ session: ModelSession; events: SessionEvent[] }> {
   service = await startCodexStandIn(answer);
   const root = scratchDir("infinitary-pi-room-cut-");
@@ -81,10 +93,12 @@ async function open(
   const model = { provider: PROVIDER, id: MODEL };
   // The reporter's Settings choice: summarize at 500,000.
   const compaction = () => summaryCompaction(options.summaryPoint ?? 500_000);
-  const session = await createPiSessionFactory({
+  const pi = createPiSessionFactory({
     agentDir: join(root, "pi"),
     ...(options.summaryTimeoutMs ? { summaryTimeoutMs: options.summaryTimeoutMs } : {}),
-  }).open(
+  });
+  const factory = options.watched ? new BoundsWatcher(options.watched.clock).factory(pi) : pi;
+  const session = await factory.open(
     who === "seat"
       ? seatSpec({
           cwd: join(root, "home"),
@@ -93,8 +107,8 @@ async function open(
           model,
           tools: await firstmateTools(),
           compaction,
-          requestTimeoutMs: 0,
-          turnTimeoutMs: 0,
+          requestTimeoutMs: options.watched?.requestTimeoutMs ?? 0,
+          turnTimeoutMs: options.watched?.turnTimeoutMs ?? 0,
         })
       : {
           ...codingSpec({
@@ -316,3 +330,82 @@ it("ends a crewmate's turn as the context limit when its size-check summary runs
     }),
   ]);
 }, 30_000);
+
+/**
+ * Send operational updates until one makes Pi summarize, then move the
+ * watched clock a tick at a time while that summary stays silent, until the
+ * prompt settles: the summary the watcher cut, as issue #370's was.
+ */
+async function cutSummary(session: ModelSession, clock: ManualClock): Promise<number> {
+  for (let turn = 0; turn < 8; turn++) {
+    const prompt = session.prompt(`[fm-op] context (not the user)\n${rows(60_000)}\nturn ${turn}`);
+    let settled = false;
+    void prompt.finally(() => {
+      settled = true;
+    });
+    while (!settled && !service?.requests.some((request) => request.summary))
+      await new Promise((resolve) => setTimeout(resolve, 5));
+    let ticks = 0;
+    while (!settled && ticks < 30) {
+      clock.advance(TICK_PERIOD_MS);
+      ticks += 1;
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    await prompt;
+    if (ticks > 0) return ticks;
+  }
+  throw new Error("Pi never summarized.");
+}
+
+// Issue #370: the first mate's request bound cutting its summary is that summary out of time (D).
+it("ends a seat's conversation as the context limit once its request bound cuts the summary", async () => {
+  const clock = manualClock();
+  const seat = await open(
+    (request) => (request.summary ? { silent: true } : { text: "Aye.", stop: "complete" }),
+    "seat",
+    {
+      summaryPoint: 150_000,
+      watched: {
+        clock,
+        requestTimeoutMs: FIRSTMATE_REQUEST_TIMEOUT_MS,
+        turnTimeoutMs: FIRSTMATE_TURN_TIMEOUT_MS,
+      },
+    },
+  );
+  // The bound fires at the first tick past 300 seconds.
+  expect(await cutSummary(seat.session, clock)).toBe(5);
+  const { events, requests } = await promptOnce(seat, UPDATE);
+  expect(requests).toEqual([]);
+  expect(failures(events)).toEqual([
+    expect.objectContaining({
+      type: "turn_failed",
+      contextOverflow: true,
+      error: SUMMARY_FAILED_TEXT,
+    }),
+  ]);
+});
+
+it("keeps a seat's conversation when the whole-turn bound cuts its summary", async () => {
+  const clock = manualClock();
+  let summaries = 0;
+  const seat = await open(
+    (request) => {
+      if (!request.summary) return { text: "Aye.", stop: "complete" };
+      summaries += 1;
+      return summaries === 1 ? { silent: true } : { text: SUMMARY, stop: "complete" };
+    },
+    "seat",
+    // The turn bound falls due before the request bound.
+    {
+      summaryPoint: 150_000,
+      watched: { clock, requestTimeoutMs: 300_000, turnTimeoutMs: 120_000 },
+    },
+  );
+  expect(await cutSummary(seat.session, clock)).toBe(2);
+  const { events, requests } = await promptOnce(seat, "REPLY-1: yes, go ahead.");
+  // The reply goes out and Pi summarizes again: the conversation was never ended.
+  expect(requests.filter((request) => !request.summary)).toHaveLength(1);
+  expect(summaries).toBe(2);
+  expect(failures(events)).toEqual([]);
+  expect(closings(events)).toEqual(["Aye."]);
+});

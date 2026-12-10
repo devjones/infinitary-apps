@@ -36,7 +36,7 @@ import { COPILOT_PROVIDER_ID } from "@shared/providers";
 import type { Reasoning } from "@shared/reasoning";
 import type { BashOutcome } from "../jobs/jobManager";
 import type { ServedInstructions, ServedMessage, ServedState } from "../orchestrator/seat";
-import { modelTurnsErrorMessage } from "../session/bounds";
+import { modelTurnsErrorMessage, requestTimeoutErrorMessage } from "../session/bounds";
 import { compactionNow } from "../session/compaction";
 import { personalPluginSource, personalResources } from "../session/personalResources";
 import { projectSkillFolders } from "../session/projectResources";
@@ -478,6 +478,8 @@ class PiRollingSession implements ModelSession {
       shellCalls?: ShellCalls;
       /** The runtime's summary guard; a local session has none (`guardSummaries`). */
       summaries?: SummaryGuard;
+      /** The failure the watched request bound cuts a turn with (`requestTimeoutErrorMessage`). */
+      requestCut?: string;
     },
   ) {
     if (options.stripFailed) stripFailedThinking(session.messages);
@@ -880,8 +882,10 @@ class PiRollingSession implements ModelSession {
   /** With a failure, the cut turn reports it as a failed turn: a bound's, or the owner's own. */
   abort(failure?: string): Promise<void> {
     if (failure !== undefined && this.promptOpen && this.failure === undefined) {
-      // A bound that cuts a summary is that summary out of time (`summaryAtLimit`).
-      const summaries = this.summaryFrom === undefined ? undefined : this.options.summaries;
+      // The request bound cutting a summary is that summary out of time (`summaryAtLimit`);
+      // the whole-turn bound or the owner's own cut says nothing about the summary.
+      const timedOut = this.summaryFrom !== undefined && failure === this.options.requestCut;
+      const summaries = timedOut ? this.options.summaries : undefined;
       summaries?.stop();
       this.failure = summaries ? SUMMARY_FAILED_TEXT : failure;
     }
@@ -1126,6 +1130,11 @@ class PiRollingSession implements ModelSession {
 
 function sha256(text: string): string {
   return createHash("sha256").update(text).digest("hex");
+}
+
+function requestCutOf(spec: Pick<SessionSpec, "bounds">): { requestCut?: string } {
+  const ms = spec.bounds?.watched?.requestTimeoutMs ?? 0;
+  return ms > 0 ? { requestCut: requestTimeoutErrorMessage(ms) } : {};
 }
 
 function userText(content: unknown): string {
@@ -1422,6 +1431,7 @@ async function openRolling(
     stamp: record.stamp,
     instructions,
     ...(summaries ? { summaries } : {}),
+    ...requestCutOf(spec),
   });
 }
 
@@ -1571,6 +1581,7 @@ async function openCoding(
     perTurn: spec.thinking.perTurn === true,
     compaction: spec.compaction,
     summaries,
+    ...requestCutOf(spec),
     stripFailed: spec.bounds?.watched !== undefined,
     stamp: record.stamp,
     instructions: { current: undefined },
