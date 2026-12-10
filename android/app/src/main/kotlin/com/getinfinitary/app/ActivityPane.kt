@@ -1,5 +1,8 @@
 package com.getinfinitary.app
 
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.drop
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -73,7 +76,12 @@ fun ActivityPane(session: PhoneSession, focus: ProjectFocus, frosted: Boolean, o
     val state = rememberLazyListState()
     val atBottom by remember { derivedStateOf { state.layoutInfo.visibleItemsInfo.lastOrNull()?.index == state.layoutInfo.totalItemsCount - 1 } }
     var pinned by remember { mutableStateOf(true) }
-    LaunchedEffect(state.isScrollInProgress) { if (!state.isScrollInProgress) pinned = atBottom || state.layoutInfo.totalItemsCount == 0 }
+    // Only the end of a scroll moves the pin: read at first composition, before the list is laid out at its newest line,
+    // the list would read as scrolled up and never open at the bottom.
+    LaunchedEffect(state) {
+        snapshotFlow { state.isScrollInProgress }.drop(1).filter { !it }
+            .collect { pinned = atBottom || state.layoutInfo.totalItemsCount == 0 }
+    }
     LaunchedEffect(lines.size, lines.lastOrNull()?.at, lines.lastOrNull()?.text) {
         if (pinned && lines.isNotEmpty()) state.scrollToItem(lines.lastIndex)
     }

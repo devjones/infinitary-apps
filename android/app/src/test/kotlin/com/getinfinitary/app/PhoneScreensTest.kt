@@ -404,6 +404,19 @@ class PhoneScreensTest {
         compose.onNodeWithTag("steer-photos").assertIsNotEnabled()
     }
 
+    /**
+     * docs/android.md: Activity opens at its newest line, at the bottom. A short window at twice the text size holds
+     * fewer lines than the kit's recorded feed, so the newest is on screen only if the list opened at it.
+     */
+    @Test @Config(qualifiers = "w411dp-h260dp-xxhdpi", fontScale = 2.0f) fun activityOpensAtItsNewestLine() {
+        val shown = projectFocus["kept"].list.single { it["focus"].text == null }["lines"].list.map { it.text!! }
+        inReach(StandInComputer(mapOf(PhoneRequest.`board`.raw to projectFocus["board"]!!, PhoneContract.feed to projectFocus["lines"]!!)))
+        compose.onNodeWithTag("tab-activity").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText(shown.first()).assertDoesNotExist()
+        compose.onNodeWithText(shown.last()).assertIsDisplayed()
+    }
+
     /** Activity keeps only the focused project's lines, as the kit's recorded `kept` reading names them. */
     @Test fun theProjectFilterNarrowsActivityToItsLines() {
         val focused = projectFocus["kept"].list.single { it["focus"].text == "p-inf" }
