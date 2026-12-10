@@ -9,7 +9,7 @@ source:
   "#control-your-first-mate-from-another-computer":
     "ad2a81c593365b72"
   "#keep-several-first-mates":
-    "decff17a7e449bcd"
+    "c68466f31df2f3f3"
   "#rename-a-computer":
     "b1feef273d5da84f"
   "#choose-what-a-computer-can-do":
@@ -128,7 +128,8 @@ Infinitary가 그곳에서 일등항해사를 제어할지 한 번 물어보면 
 보이지 않는 일등항해사는 저마다 카드를 여기로 알림으로 보내고, 알림마다 그 일등항해사의 이름이 붙어요. 알림을 클릭하면 그 일등항해사와 카드가 보여요.
 알림을 클릭하면 그 일등항해사가 보여요.
 
-**나가기**는 보이는 일등항해사에만 적용되고, 그다음 창에는 그 전에 보던 일등항해사가 보여요.
+설정 → **기기**에서 각 일등항해사의 행에는 보이든 아니든 **나가기**가 있어요.
+보이는 일등항해사에서 나가면 창에는 그 전에 보던 일등항해사가 보여요.
 
 ## 컴퓨터 이름 바꾸기 {#rename-a-computer}
 

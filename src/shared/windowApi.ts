@@ -78,7 +78,7 @@ import type { CrewCounts, FmEvent } from "./events";
 import type { FeedLine } from "./feed";
 import type { FileViewAnswer } from "./fileViewer";
 import type { MoveLeave } from "./firstMateRoles";
-import type { FirstMatesView } from "./firstMates";
+import type { FirstMatesView, ShowFirstMateAnswer } from "./firstMates";
 import type { CrewWord, FirstRunView } from "./firstRun";
 import type {
   CommitIdentity,
@@ -719,16 +719,17 @@ export type FirstmateApi = {
     /** Cancel: the setup under way at that address stops at its next step. */
     cancelHomeAt: (address: string) => Promise<{ ok: true }>;
     /**
-     * Leaves the first mate the window shows and keeps every other
-     * (docs/view.md, "Several first mates"): the window shows the most
-     * recently shown other, else this computer's own, else its first launch.
+     * Leaves one kept first mate - the one the window shows, or `id` - and
+     * keeps every other (docs/view.md, "Several first mates"): leaving the
+     * shown one shows the most recently shown other, else this computer's
+     * own, else its first launch.
      */
-    leave: () => Promise<{ ok: true }>;
+    leave: (id?: string) => Promise<{ ok: true }>;
     /** The first mates this computer keeps, each with whether its live link answers, read fresh as a list opens. */
     firstMates: () => Promise<FirstMatesView>;
     onFirstMates: (listener: (view: FirstMatesView) => void) => () => void;
-    /** Shows another kept first mate, or this computer's own (`own`); false while it cannot switch. */
-    showFirstMate: (id: string) => Promise<{ shown: boolean }>;
+    /** Shows another kept first mate, or this computer's own (`own`); a refusal says why. */
+    showFirstMate: (id: string) => Promise<ShowFirstMateAnswer>;
     /**
      * Takes over as the first mate's computer from the copy this Mac keeps,
      * once confirmed with Touch ID or the password (docs/devices.md, "Taking over"):

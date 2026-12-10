@@ -1651,6 +1651,8 @@
     <string name="devicesFirstMatesManage">Erste Offiziere verwalten</string>
     <string name="devicesFirstMatesMenu">Deine ersten Offiziere</string>
     <string name="devicesFirstMatesNotAnswering">Antwortet von hier aus nicht</string>
+    <string name="devicesFirstMatesRefusedBusy">Nicht gewechselt: Ein anderer Wechsel oder Beitritt läuft gerade. Versuche es gleich noch einmal.</string>
+    <string name="devicesFirstMatesRefusedNotKept">Nicht gewechselt: Dieser Computer behält diesen Ersten Offizier nicht mehr.</string>
     <string name="devicesFirstMatesShownNow">Wird gerade gezeigt</string>
     <string name="devicesFirstMatesSwitch">Ersten Offizier wechseln</string>
     <string name="devicesFirstMatesSwitchNamed">Ersten Offizier wechseln, gezeigt wird %1$s</string>

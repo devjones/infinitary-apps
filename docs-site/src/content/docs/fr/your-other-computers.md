@@ -9,7 +9,7 @@ source:
   "#control-your-first-mate-from-another-computer":
     "ad2a81c593365b72"
   "#keep-several-first-mates":
-    "decff17a7e449bcd"
+    "c68466f31df2f3f3"
   "#rename-a-computer":
     "b1feef273d5da84f"
   "#choose-what-a-computer-can-do":
@@ -126,7 +126,8 @@ Avec plus d'un, le coin supérieur gauche de la fenêtre nomme le second montré
 Cliquez dessus, ou appuyez sur ⌘I (Ctrl+I sous Linux et Windows), pour changer : le menu liste chaque second et s'il répond d'ici, puis **Ajouter un autre second** et **Gérer les seconds**.
 Chaque second que vous gardez et qui n'est pas montré envoie ses cartes ici en notifications, chacune à son nom ; cliquez sur l'une d'elles pour montrer ce second et sa carte.
 
-**Quitter** agit sur le second montré, et la fenêtre montre ensuite celui que vous montriez avant.
+La ligne de chaque second dans Réglages → **Appareils** propose **Quitter**, qu’il soit montré ou non.
+Quitter celui qui est montré affiche celui que vous montriez avant.
 
 ## Renommer un ordinateur {#rename-a-computer}
 

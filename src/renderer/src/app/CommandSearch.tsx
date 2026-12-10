@@ -16,6 +16,7 @@ import { Input, KeyCap } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { useInstalledKeymap } from "../design/core/installedKeys";
 import { usePopoverPresence } from "../design/motion";
+import { showFirstMate } from "../devices/FirstMateSwitcher";
 import {
   type CardSearchRow,
   cardSearchRefusal,
@@ -169,7 +170,7 @@ function SearchPanel({
     if ("firstMateId" in row) {
       if (row.refusal !== null) return;
       closeCommandSearch();
-      void window.infinitary.devices.showFirstMate(row.firstMateId).catch(() => undefined);
+      void showFirstMate(row.firstMateId, { menu: true });
     } else if ("cardId" in row) {
       const now = useShellStore.getState();
       const card = now.cards.find((candidate) => candidate.id === row.cardId);

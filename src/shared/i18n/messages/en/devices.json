@@ -68,6 +68,8 @@
   "devicesFirstMatesManage": "Manage first mates",
   "devicesFirstMatesMenu": "Your first mates",
   "devicesFirstMatesNotAnswering": "Not answering from here",
+  "devicesFirstMatesRefusedBusy": "Not switched: another switch or join is under way. Try again in a moment.",
+  "devicesFirstMatesRefusedNotKept": "Not switched: this computer no longer keeps this first mate.",
   "devicesFirstMatesShownNow": "Shown now",
   "devicesFirstMatesSwitch": "Switch first mate",
   "devicesFirstMatesSwitchNamed": "Switch first mate, showing {name}",
