@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { homedir, hostname, userInfo } from "node:os";
-import { basename, dirname } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { createInterface } from "node:readline";
 import type { BuildIdentity } from "@shared/buildIdentity";
 import { runLabelOf } from "@shared/codeNames";
@@ -25,7 +25,7 @@ import { shellWord } from "../devices/shellWord";
 import type { HostCapabilities, HostChildSpawner, HostTaskBrowser } from "../host";
 import { hostPlatform } from "../platform";
 import { keepsStableNow } from "../policy/managedPolicy";
-import { policyUserAgent } from "../policy/policyAddress";
+import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "../policy/policyAddress";
 import type { StandbyLockHost } from "../standby/lock";
 import { readStandIns } from "../standIns";
 import { createClientTailscaleDialer, isTailscaleEnabledInDir } from "../tailscale/clientDialer";
@@ -426,6 +426,8 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
             standIns: { policyDir: readStandIns(place.packaged, context.env).policyDir },
             env: context.env,
             userAgent: policyUserAgent(context.version),
+            // The helper's run (./run.ts) keeps each address's last good copy here.
+            folder: join(place.dataDir, POLICY_ADDRESS_FOLDER),
           }),
       };
       if (command === "restart") {

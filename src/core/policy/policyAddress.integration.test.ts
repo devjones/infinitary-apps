@@ -318,13 +318,17 @@ describe("a policy address", () => {
  * did not, and a policy address counts there as one more source.
  */
 describe("a computer's own Stable lock, checked as an update arrives", () => {
-  it("counts a lock only a policy address sets, and an address that cannot be read, keeping no copy", async () => {
+  it("counts a lock only a policy address sets, and an address that cannot be read, writing no copy", async () => {
     const server = await address();
     const key = signingKey();
     const at = world();
     namePolicyAddress(at.policyDir, server.url, [key.publicKey]);
     const check = () =>
-      keepsStableNow({ standIns: { policyDir: at.policyDir }, userAgent: VERSION });
+      keepsStableNow({
+        standIns: { policyDir: at.policyDir },
+        userAgent: VERSION,
+        folder: at.kept,
+      });
 
     serves(server, key, { serial: 1, updateChannel: "stable" });
     expect(await check()).toBe(true);
@@ -341,6 +345,30 @@ describe("a computer's own Stable lock, checked as an update arrives", () => {
 
     expect(server.seen.map((seen) => seen.headers["user-agent"])).toEqual(Array(4).fill(VERSION));
     expect(readdirSync(at.kept)).toEqual([]);
+  });
+
+  it("applies the copy the long-running reader keeps while the address gives no answer, and leaves it as it was", async () => {
+    const server = await address();
+    const key = signingKey();
+    serves(server, key, { serial: 5, updateChannel: "alpha" });
+    const at = world();
+    namePolicyAddress(at.policyDir, server.url, [key.publicKey]);
+    (await start(at)).stop();
+    const files = readdirSync(at.kept);
+    expect(files).toHaveLength(1);
+    const path = join(at.kept, files[0] as string);
+    const kept = readFileSync(path, "utf8");
+    await server.close();
+
+    expect(
+      await keepsStableNow({
+        standIns: { policyDir: at.policyDir },
+        userAgent: VERSION,
+        folder: at.kept,
+      }),
+    ).toBe(false);
+    expect(readdirSync(at.kept)).toEqual(files);
+    expect(readFileSync(path, "utf8")).toBe(kept);
   });
 });
 
