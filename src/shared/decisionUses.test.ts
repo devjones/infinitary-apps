@@ -101,12 +101,13 @@ describe("decision model uses", () => {
     ).toMatchObject({ on: true });
   });
 
-  it("lets the action review ask whatever approval the picked answerer has", () => {
-    // Intent: the action reviewer answers on the crewmate's own account
-    // (docs/action-gate.md, "The reviewer"), never on the picked Jev or
-    // provider model, so an older approval of that model must not stop it.
+  it("asks the action review on a picked Jev only after its current approval screen", () => {
+    // Intent: the captain asked that the reviewer's calls go to the decision
+    // model picked in Settings, whatever it is, so that model's approval
+    // covers the review as it covers every other use.
     const use = decisionUse("action-review");
     if (!use) throw new Error("the action review is a listed use");
-    expect(decisionUseAllowed(jevApproved(DECISION_FIRST_APPROVAL_VERSION), {}, use)).toBe(true);
+    expect(decisionUseAllowed(jevApproved(DECISION_FIRST_APPROVAL_VERSION), {}, use)).toBe(false);
+    expect(decisionUseAllowed(jevApproved(DECISION_APPROVAL_VERSION), {}, use)).toBe(true);
   });
 });

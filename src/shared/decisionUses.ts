@@ -182,9 +182,10 @@ export const DECISION_USES: readonly DecisionUse[] = [
     // administrator chose, and that mode means this review: off, every call
     // it would read is blocked (docs/action-gate.md, "The reviewer").
     kind: "default-on",
-    // Its question is pinned to the crewmate's own account and never reaches
-    // the picked answerer, so that answerer's approval screen never covers it.
-    approval: DECISION_FIRST_APPROVAL_VERSION,
+    // It is asked on the picked answerer like every use, so a Jev or
+    // OpenRouter answerer reviews only once its current screen, which names
+    // task details, replies, conversation and code, was approved.
+    approval: DECISION_APPROVAL_VERSION,
   },
 ];
 

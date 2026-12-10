@@ -4243,7 +4243,7 @@
 "settingsCrewActionsFull" = "Acceso total";
 "settingsCrewActionsRunsAs" = "Tu tripulación trabaja en «%1$@», el modo más cercano que permite tu organización.";
 "settingsDecisionUseActionReviewName" = "Revisar las acciones de la tripulación";
-"settingsDecisionUseActionReviewReads" = "Con Revisión automática, cada comando, solicitud web o edición fuera de la copia de trabajo que un tripulante va a hacer se comprueba antes de ejecutarse, y se detiene si es arriesgado. Lee la acción, el objetivo de la tarea, tus palabras, el trabajo reciente del tripulante y las reglas de revisión de tu organización. Responde en la propia cuenta del tripulante, nunca en el modelo elegido arriba, y si esa cuenta no puede responder, la acción se detiene.";
+"settingsDecisionUseActionReviewReads" = "Con Revisión automática, cada comando, solicitud web o edición fuera de la copia de trabajo que un tripulante va a hacer se comprueba antes de ejecutarse, y se detiene si es arriesgado. Lee la acción, el objetivo de la tarea, tus palabras, el trabajo reciente del tripulante y las reglas de revisión de tu organización.";
 "settingsDecisionUseCardReaderChoice" = "El tripulante ve qué lecturas no pasaron y decide si reescribe la tarjeta; nunca se retiene una tarjeta. Desactívalo cuando quieras.";
 "settingsDecisionUseCardReaderCost" = "Dos preguntas breves por tarjeta. Si responden tus propios modelos, cada vez tarda unos segundos y gasta un poco de la asignación de tu plan.";
 "settingsDecisionUseCardReaderName" = "Revisión de lectura en las tarjetas";

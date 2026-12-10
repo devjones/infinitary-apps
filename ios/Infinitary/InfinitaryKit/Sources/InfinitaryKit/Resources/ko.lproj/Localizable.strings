@@ -4243,7 +4243,7 @@
 "settingsCrewActionsFull" = "전체 권한";
 "settingsCrewActionsRunsAs" = "선원들은 조직에서 허용하는 가장 가까운 모드인 ‘%1$@’로 일해요.";
 "settingsDecisionUseActionReviewName" = "선원들의 동작 검토";
-"settingsDecisionUseActionReviewReads" = "자동 검토에서는 선원이 실행하려는 명령, 웹 요청, 작업 사본 밖의 편집을 실행 전에 하나씩 확인하고 위험한 것은 멈춰요. 그 작업, 작업의 목표, 내 말, 선원의 최근 작업, 조직의 검토 규칙을 읽어요. 위에서 고른 모델이 아니라 선원 자신의 계정으로 답하고, 그 계정이 답할 수 없으면 작업을 멈춰요.";
+"settingsDecisionUseActionReviewReads" = "자동 검토에서는 선원이 실행하려는 명령, 웹 요청, 작업 사본 밖의 편집을 실행 전에 하나씩 확인하고 위험한 것은 멈춰요. 그 작업, 작업의 목표, 내 말, 선원의 최근 작업, 조직의 검토 규칙을 읽어요.";
 "settingsDecisionUseCardReaderChoice" = "선원은 어떤 확인이 통과하지 못했는지 보고 카드를 고쳐 쓸지 정해요. 카드가 보류되는 일은 없어요. 언제든 끌 수 있어요.";
 "settingsDecisionUseCardReaderCost" = "카드마다 짧은 질문 두 개를 해요. 내 모델이 답하면 매번 몇 초와 사용 한도를 조금 써요.";
 "settingsDecisionUseCardReaderName" = "카드 읽기 확인";

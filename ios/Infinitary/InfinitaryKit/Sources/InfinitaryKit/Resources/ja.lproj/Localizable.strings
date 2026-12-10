@@ -4243,7 +4243,7 @@
 "settingsCrewActionsFull" = "フルアクセス";
 "settingsCrewActionsRunsAs" = "乗組員は、組織が許可するモードのうち最も近い「%1$@」で動きます。";
 "settingsDecisionUseActionReviewName" = "乗組員の操作をレビュー";
-"settingsDecisionUseActionReviewReads" = "自動レビューでは、乗組員が実行しようとするコマンド、ウェブリクエスト、作業コピー外の編集を実行前に一つずつ確かめ、危険なものを止めます。その操作、タスクの目標、あなたの言葉、乗組員の最近の作業、組織のレビュールールを読み取ります。乗組員自身のアカウントで答え、上で選んだモデルは使いません。そのアカウントが答えられないときは、操作を止めます。";
+"settingsDecisionUseActionReviewReads" = "自動レビューでは、乗組員が実行しようとするコマンド、ウェブリクエスト、作業コピー外の編集を実行前に一つずつ確かめ、危険なものを止めます。その操作、タスクの目標、あなたの言葉、乗組員の最近の作業、組織のレビュールールを読み取ります。";
 "settingsDecisionUseCardReaderChoice" = "乗組員はどの確認が通らなかったかを見て、カードを書き直すかどうかを決めます。カードが止められることはありません。いつでもオフにできます。";
 "settingsDecisionUseCardReaderCost" = "カードごとに短い質問を2つ行います。あなた自身のモデルが答える場合、毎回数秒とプランの利用枠を少し使います。";
 "settingsDecisionUseCardReaderName" = "カードの読みやすさの確認";

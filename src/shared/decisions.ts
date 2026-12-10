@@ -159,18 +159,7 @@ export type DecisionCaller = {
    * question, as every existing use does.
    */
   together?: boolean;
-  /**
-   * Answer only on this crewmate's own account and provider: its routed
-   * model's provider, on the account the crewmate is bound to (null is the
-   * base runtime), on that provider's cheapest model that answers. No
-   * native model, provider pick or other account answers in its place, and
-   * when none of these can answer, the question fails.
-   */
-  on?: DecisionPin;
 };
-
-/** A crewmate's own account and provider, which a pinned question answers on (`DecisionCaller.on`). */
-export type DecisionPin = { provider: string; model: string; accountId: string | null };
 
 /**
  * One approval screen's rows, as the consent dialog shows them: what is

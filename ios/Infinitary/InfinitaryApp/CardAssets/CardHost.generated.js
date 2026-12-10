@@ -113825,33 +113825,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsDecisionUseActionReviewReads() {
     switch (currentLanguage()) {
       case "ar":
-        return `في المراجعة التلقائية، يُفحص كل أمر أو طلب ويب أو تعديل خارج نسخة العمل يوشك فرد الطاقم على تنفيذه قبل أن يعمل، ويُوقَف الخطِر منها. ويقرأ لذلك الإجراء وهدف المهمة وكلماتك وعمل فرد الطاقم الأخير وقواعد المراجعة في مؤسستك. ويُجيب على حساب فرد الطاقم نفسه، لا على النموذج المختار أعلاه، وإذا تعذّر على ذلك الحساب الإجابة يُوقَف الإجراء.`;
+        return `في المراجعة التلقائية، يُفحص كل أمر أو طلب ويب أو تعديل خارج نسخة العمل يوشك فرد الطاقم على تنفيذه قبل أن يعمل، ويُوقَف الخطِر منها. ويقرأ لذلك الإجراء وهدف المهمة وكلماتك وعمل فرد الطاقم الأخير وقواعد المراجعة في مؤسستك.`;
       case "de":
-        return `Beim Automatischen Review wird jeder Befehl, jede Webanfrage und jede Änderung außerhalb der Arbeitskopie eines Crewmitglieds geprüft, bevor sie läuft, und eine riskante wird gestoppt. Gelesen werden die Aktion, das Ziel der Aufgabe, deine Worte, die letzte Arbeit des Crewmitglieds und die Review-Regeln deiner Organisation. Geantwortet wird auf dem eigenen Konto des Crewmitglieds, nie auf dem oben gewählten Modell; kann dieses Konto nicht antworten, wird die Aktion gestoppt.`;
+        return `Beim Automatischen Review wird jeder Befehl, jede Webanfrage und jede Änderung außerhalb der Arbeitskopie eines Crewmitglieds geprüft, bevor sie läuft, und eine riskante wird gestoppt. Gelesen werden die Aktion, das Ziel der Aufgabe, deine Worte, die letzte Arbeit des Crewmitglieds und die Review-Regeln deiner Organisation.`;
       case "es":
-        return `Con Revisión automática, cada comando, solicitud web o edición fuera de la copia de trabajo que un tripulante va a hacer se comprueba antes de ejecutarse, y se detiene si es arriesgado. Lee la acción, el objetivo de la tarea, tus palabras, el trabajo reciente del tripulante y las reglas de revisión de tu organización. Responde en la propia cuenta del tripulante, nunca en el modelo elegido arriba, y si esa cuenta no puede responder, la acción se detiene.`;
+        return `Con Revisión automática, cada comando, solicitud web o edición fuera de la copia de trabajo que un tripulante va a hacer se comprueba antes de ejecutarse, y se detiene si es arriesgado. Lee la acción, el objetivo de la tarea, tus palabras, el trabajo reciente del tripulante y las reglas de revisión de tu organización.`;
       case "fr":
-        return `En Revue automatique, chaque commande, requête web ou modification hors de la copie de travail qu’un équipier s’apprête à faire est vérifiée avant de s’exécuter, et une action risquée est arrêtée. Elle lit l’action, l’objectif de la tâche, vos mots, le travail récent de l’équipier et les règles de revue de votre organisation. Elle répond sur le propre compte de l’équipier, jamais sur le modèle choisi plus haut, et si ce compte ne peut pas répondre, l’action est arrêtée.`;
+        return `En Revue automatique, chaque commande, requête web ou modification hors de la copie de travail qu’un équipier s’apprête à faire est vérifiée avant de s’exécuter, et une action risquée est arrêtée. Elle lit l’action, l’objectif de la tâche, vos mots, le travail récent de l’équipier et les règles de revue de votre organisation.`;
       case "ja":
-        return `自動レビューでは、乗組員が実行しようとするコマンド、ウェブリクエスト、作業コピー外の編集を実行前に一つずつ確かめ、危険なものを止めます。その操作、タスクの目標、あなたの言葉、乗組員の最近の作業、組織のレビュールールを読み取ります。乗組員自身のアカウントで答え、上で選んだモデルは使いません。そのアカウントが答えられないときは、操作を止めます。`;
+        return `自動レビューでは、乗組員が実行しようとするコマンド、ウェブリクエスト、作業コピー外の編集を実行前に一つずつ確かめ、危険なものを止めます。その操作、タスクの目標、あなたの言葉、乗組員の最近の作業、組織のレビュールールを読み取ります。`;
       case "ko":
-        return `자동 검토에서는 선원이 실행하려는 명령, 웹 요청, 작업 사본 밖의 편집을 실행 전에 하나씩 확인하고 위험한 것은 멈춰요. 그 작업, 작업의 목표, 내 말, 선원의 최근 작업, 조직의 검토 규칙을 읽어요. 위에서 고른 모델이 아니라 선원 자신의 계정으로 답하고, 그 계정이 답할 수 없으면 작업을 멈춰요.`;
+        return `자동 검토에서는 선원이 실행하려는 명령, 웹 요청, 작업 사본 밖의 편집을 실행 전에 하나씩 확인하고 위험한 것은 멈춰요. 그 작업, 작업의 목표, 내 말, 선원의 최근 작업, 조직의 검토 규칙을 읽어요.`;
       case "pt-BR":
-        return `Na Revisão automática, cada comando, requisição web ou edição fora da cópia de trabalho que um tripulante vai fazer é verificado antes de rodar, e um arriscado é interrompido. Lê a ação, o objetivo da tarefa, suas palavras, o trabalho recente do tripulante e as regras de revisão da sua organização. Responde na própria conta do tripulante, nunca no modelo escolhido acima, e quando essa conta não consegue responder, a ação é interrompida.`;
+        return `Na Revisão automática, cada comando, requisição web ou edição fora da cópia de trabalho que um tripulante vai fazer é verificado antes de rodar, e um arriscado é interrompido. Lê a ação, o objetivo da tarefa, suas palavras, o trabalho recente do tripulante e as regras de revisão da sua organização.`;
       case "ru":
-        return `При автоматическом ревью каждая команда, веб-запрос или правка вне рабочей копии, которую собирается сделать член экипажа, проверяется до запуска, а рискованная останавливается. Читает действие, цель задачи, ваши слова, недавнюю работу члена экипажа и правила ревью вашей организации. Отвечает на собственном аккаунте члена экипажа, а не на модели, выбранной выше; если этот аккаунт не может ответить, действие останавливается.`;
+        return `При автоматическом ревью каждая команда, веб-запрос или правка вне рабочей копии, которую собирается сделать член экипажа, проверяется до запуска, а рискованная останавливается. Читает действие, цель задачи, ваши слова, недавнюю работу члена экипажа и правила ревью вашей организации.`;
       case "vi":
-        return `Khi bật Rà soát tự động, mỗi lệnh, yêu cầu web hay chỉnh sửa ngoài bản làm việc mà một thủy thủ sắp thực hiện đều được kiểm tra trước khi chạy, và thao tác rủi ro sẽ bị chặn. Nó đọc thao tác, mục tiêu của tác vụ, lời của bạn, công việc gần đây của thủy thủ và quy tắc rà soát của tổ chức bạn. Nó trả lời trên chính tài khoản của thủy thủ, không bao giờ trên mô hình đã chọn ở trên, và khi tài khoản đó không trả lời được thì thao tác sẽ bị chặn.`;
+        return `Khi bật Rà soát tự động, mỗi lệnh, yêu cầu web hay chỉnh sửa ngoài bản làm việc mà một thủy thủ sắp thực hiện đều được kiểm tra trước khi chạy, và thao tác rủi ro sẽ bị chặn. Nó đọc thao tác, mục tiêu của tác vụ, lời của bạn, công việc gần đây của thủy thủ và quy tắc rà soát của tổ chức bạn.`;
       case "zh-Hans":
-        return `在自动审查下，船员即将执行的每条命令、网络请求或工作副本之外的编辑都会在运行前检查，有风险的会被拦下。它读取该操作、任务目标、你的原话、船员最近的工作以及你所在组织的审查规则。它在船员自己的账户上作答，不使用上方选择的模型；该账户无法作答时，操作会被拦下。`;
+        return `在自动审查下，船员即将执行的每条命令、网络请求或工作副本之外的编辑都会在运行前检查，有风险的会被拦下。它读取该操作、任务目标、你的原话、船员最近的工作以及你所在组织的审查规则。`;
       case "zh-Hant":
-        return `在自動審查下，船員即將執行的每個命令、網路請求或工作副本之外的編輯都會在執行前檢查，有風險的會被攔下。它讀取該操作、任務目標、你的原話、船員最近的工作以及你所屬組織的審查規則。它在船員自己的帳戶上作答，不使用上方選擇的模型；該帳戶無法作答時，操作會被攔下。`;
+        return `在自動審查下，船員即將執行的每個命令、網路請求或工作副本之外的編輯都會在執行前檢查，有風險的會被攔下。它讀取該操作、任務目標、你的原話、船員最近的工作以及你所屬組織的審查規則。`;
       case "en-XA":
-        return `[Ûñðéŕ Åûţöɱáţîç ŕéṽîéŵ, éáçĥ çöɱɱáñð, ŵéƀ ŕéǫûéšţ öŕ öûţšîðé éðîţ á çŕéŵɱáţé îš áƀöûţ ţö ɱáķé îš çĥéçķéð ƀéƒöŕé îţ ŕûñš, áñð á ŕîšķý öñé îš šţöþþéð. Îţ ŕéáðš ţĥé áçţîöñ, ţĥé ţášķ'š ĝöáļ, ýöûŕ ŵöŕðš, ţĥé çŕéŵɱáţé'š ŕéçéñţ ŵöŕķ áñð ýöûŕ öŕĝáñîžáţîöñ'š ŕéṽîéŵ ŕûļéš. Îţ áñšŵéŕš öñ ţĥé çŕéŵɱáţé'š öŵñ áççöûñţ, ñéṽéŕ öñ ţĥé ɱöðéļ þîçķéð áƀöṽé, áñð ŵĥéñ ţĥáţ áççöûñţ çáññöţ áñšŵéŕ, ţĥé áçţîöñ îš šţöþþéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ûñðéŕ Åûţöɱáţîç ŕéṽîéŵ, éáçĥ çöɱɱáñð, ŵéƀ ŕéǫûéšţ öŕ öûţšîðé éðîţ á çŕéŵɱáţé îš áƀöûţ ţö ɱáķé îš çĥéçķéð ƀéƒöŕé îţ ŕûñš, áñð á ŕîšķý öñé îš šţöþþéð. Îţ ŕéáðš ţĥé áçţîöñ, ţĥé ţášķ'š ĝöáļ, ýöûŕ ŵöŕðš, ţĥé çŕéŵɱáţé'š ŕéçéñţ ŵöŕķ áñð ýöûŕ öŕĝáñîžáţîöñ'š ŕéṽîéŵ ŕûļéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Under Automatic review, each command, web request or outside edit a crewmate is about to make is checked before it runs, and a risky one is stopped. It reads the action, the task's goal, your words, the crewmate's recent work and your organization's review rules. It answers on the crewmate's own account, never on the model picked above, and when that account cannot answer, the action is stopped.‬`;
+        return `‮Under Automatic review, each command, web request or outside edit a crewmate is about to make is checked before it runs, and a risky one is stopped. It reads the action, the task's goal, your words, the crewmate's recent work and your organization's review rules.‬`;
     }
-    return `Under Automatic review, each command, web request or outside edit a crewmate is about to make is checked before it runs, and a risky one is stopped. It reads the action, the task's goal, your words, the crewmate's recent work and your organization's review rules. It answers on the crewmate's own account, never on the model picked above, and when that account cannot answer, the action is stopped.`;
+    return `Under Automatic review, each command, web request or outside edit a crewmate is about to make is checked before it runs, and a risky one is stopped. It reads the action, the task's goal, your words, the crewmate's recent work and your organization's review rules.`;
   }
   function settingsDecisionUseCardReaderChoice() {
     switch (currentLanguage()) {

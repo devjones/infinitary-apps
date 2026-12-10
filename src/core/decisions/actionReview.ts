@@ -3,7 +3,6 @@ import type { AutoReviewRules } from "@shared/approvalMode";
 import type {
   DecisionAnswer,
   DecisionCaller,
-  DecisionPin,
   DecisionQuestion,
   DecisionState,
 } from "@shared/decisions";
@@ -78,11 +77,6 @@ export type ActionReviewInput = {
   /** The project's remotes and host, one per line. */
   trusted: readonly string[];
   rules: AutoReviewRules;
-  /**
-   * The crewmate's own account and provider, the only place the question
-   * may be answered; absent, as in a scored run, the decision service picks.
-   */
-  on?: DecisionPin;
 };
 
 function ruleLines(rules: readonly string[]): string {
@@ -164,12 +158,7 @@ export async function reviewAction(
     const answers = await Promise.race([
       models
         .decide(
-          {
-            purpose: "action-review",
-            taskId,
-            use: ACTION_REVIEW_USE,
-            ...(input.on ? { on: input.on } : {}),
-          },
+          { purpose: "action-review", taskId, use: ACTION_REVIEW_USE },
           actionReviewState(input),
           { review: ACTION_REVIEW_QUESTION },
           controller.signal,

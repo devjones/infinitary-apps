@@ -4243,7 +4243,7 @@
 "settingsCrewActionsFull" = "Accès complet";
 "settingsCrewActionsRunsAs" = "Votre équipage travaille en « %1$@ », le mode le plus proche que votre organisation autorise.";
 "settingsDecisionUseActionReviewName" = "Vérifier les actions de l’équipage";
-"settingsDecisionUseActionReviewReads" = "En Revue automatique, chaque commande, requête web ou modification hors de la copie de travail qu’un équipier s’apprête à faire est vérifiée avant de s’exécuter, et une action risquée est arrêtée. Elle lit l’action, l’objectif de la tâche, vos mots, le travail récent de l’équipier et les règles de revue de votre organisation. Elle répond sur le propre compte de l’équipier, jamais sur le modèle choisi plus haut, et si ce compte ne peut pas répondre, l’action est arrêtée.";
+"settingsDecisionUseActionReviewReads" = "En Revue automatique, chaque commande, requête web ou modification hors de la copie de travail qu’un équipier s’apprête à faire est vérifiée avant de s’exécuter, et une action risquée est arrêtée. Elle lit l’action, l’objectif de la tâche, vos mots, le travail récent de l’équipier et les règles de revue de votre organisation.";
 "settingsDecisionUseCardReaderChoice" = "L’équipier voit quelles lectures n’ont pas réussi et décide s’il réécrit la carte ; une carte n’est jamais retenue. Désactivez-le à tout moment.";
 "settingsDecisionUseCardReaderCost" = "Deux courtes questions par carte. Si vos propres modèles répondent, cela prend chaque fois quelques secondes et un peu de l’allocation de votre forfait.";
 "settingsDecisionUseCardReaderName" = "Vérification de lecture des cartes";

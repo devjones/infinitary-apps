@@ -4785,7 +4785,7 @@
     <string name="settingsCrewActionsFull">完全访问</string>
     <string name="settingsCrewActionsRunsAs">你的船员以“%1$s”运行，这是你的组织允许的最接近的模式。</string>
     <string name="settingsDecisionUseActionReviewName">审查船员操作</string>
-    <string name="settingsDecisionUseActionReviewReads">在自动审查下，船员即将执行的每条命令、网络请求或工作副本之外的编辑都会在运行前检查，有风险的会被拦下。它读取该操作、任务目标、你的原话、船员最近的工作以及你所在组织的审查规则。它在船员自己的账户上作答，不使用上方选择的模型；该账户无法作答时，操作会被拦下。</string>
+    <string name="settingsDecisionUseActionReviewReads">在自动审查下，船员即将执行的每条命令、网络请求或工作副本之外的编辑都会在运行前检查，有风险的会被拦下。它读取该操作、任务目标、你的原话、船员最近的工作以及你所在组织的审查规则。</string>
     <string name="settingsDecisionUseCardReaderChoice">船员会看到哪些检查没有通过，并决定是否改写卡片；卡片从不会被扣下。你随时可以关闭它。</string>
     <string name="settingsDecisionUseCardReaderCost">每张卡片两个简短问题。由你自己的模型回答时，每次需要几秒钟和少量套餐额度。</string>
     <string name="settingsDecisionUseCardReaderName">卡片读者检查</string>

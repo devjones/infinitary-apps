@@ -345,7 +345,7 @@
   "settingsCrewActionsFull": "Toàn quyền",
   "settingsCrewActionsRunsAs": "Thủy thủ đoàn của bạn chạy ở chế độ “{mode}”, chế độ gần nhất mà tổ chức của bạn cho phép.",
   "settingsDecisionUseActionReviewName": "Rà soát thao tác của thủy thủ đoàn",
-  "settingsDecisionUseActionReviewReads": "Khi bật Rà soát tự động, mỗi lệnh, yêu cầu web hay chỉnh sửa ngoài bản làm việc mà một thủy thủ sắp thực hiện đều được kiểm tra trước khi chạy, và thao tác rủi ro sẽ bị chặn. Nó đọc thao tác, mục tiêu của tác vụ, lời của bạn, công việc gần đây của thủy thủ và quy tắc rà soát của tổ chức bạn. Nó trả lời trên chính tài khoản của thủy thủ, không bao giờ trên mô hình đã chọn ở trên, và khi tài khoản đó không trả lời được thì thao tác sẽ bị chặn.",
+  "settingsDecisionUseActionReviewReads": "Khi bật Rà soát tự động, mỗi lệnh, yêu cầu web hay chỉnh sửa ngoài bản làm việc mà một thủy thủ sắp thực hiện đều được kiểm tra trước khi chạy, và thao tác rủi ro sẽ bị chặn. Nó đọc thao tác, mục tiêu của tác vụ, lời của bạn, công việc gần đây của thủy thủ và quy tắc rà soát của tổ chức bạn.",
   "settingsDecisionUseCardReaderChoice": "Thủy thủ sẽ thấy những mục đọc nào chưa đạt và quyết định có viết lại thẻ hay không; thẻ không bao giờ bị giữ lại. Bạn có thể tắt bất cứ lúc nào.",
   "settingsDecisionUseCardReaderCost": "Hai câu hỏi ngắn cho mỗi thẻ. Khi dùng chính mô hình của bạn để trả lời, mỗi lần tốn vài giây và một ít hạn mức gói của bạn.",
   "settingsDecisionUseCardReaderName": "Kiểm tra độ rõ ràng trên thẻ",
