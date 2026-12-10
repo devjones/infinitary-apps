@@ -28,6 +28,7 @@ import {
 import { batchRunsNoChecks } from "./noChecks";
 import { stackReady } from "./stackPractice";
 import { BATCH_WORDS } from "./words";
+import { awaitingWorkflows } from "./workflows";
 
 /**
  * A held batch's early run with its declared fix (docs/forge.md, "A held
@@ -322,10 +323,16 @@ export async function followTrial(
     const checks = await forge.checks(change);
     const answered =
       record.repairSet?.passed?.head === trial.head ? record.repairSet.passed.checks : [];
-    const items = checks.items.map((item) =>
-      isRedCheckState(item.state) && answered.includes(item.name)
-        ? { ...item, state: "success" as const }
-        : item,
+    // The same wait for the project's batch workflows as the batch's own reading's.
+    const items = awaitingWorkflows(
+      checks.items.map((item) =>
+        isRedCheckState(item.state) && answered.includes(item.name)
+          ? { ...item, state: "success" as const }
+          : item,
+      ),
+      record.workflows,
+      trial.pushed ?? trial.at,
+      options.now(),
     );
     owner.read(repo.id, trial.head, items);
     return { checks, items };
