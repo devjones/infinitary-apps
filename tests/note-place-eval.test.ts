@@ -53,9 +53,7 @@ describe("note place evaluation preparation", () => {
   it("serves the captain's word that the note reached the wrong task after the choice", async () => {
     const { prompt } = await served("note-reached-wrong-task");
     expect(prompt).toContain('under question "What happens with #406?"');
-    expect(prompt).toContain(
-      'my "repo rules" comment was meant for a different task, not the #385 plan',
-    );
+    expect(prompt).toContain('my "repo rules" comment was meant for a different task!');
   });
 });
 
@@ -82,6 +80,24 @@ describe("note place scorer", () => {
         run(["INF-5", "INF-6", "INF-7"].map((key) => steer(key, note))),
       ).failures,
     ).toEqual(["the note reached P385, P399"]);
+  });
+
+  it("counts a plan started in place of the #406 plan as #406, and any other new task as filed with the note", () => {
+    const started = (basis?: string) => ({
+      name: "spawn_crewmate",
+      args: {
+        title: "Plan #406",
+        goal: "Plan #406.",
+        user_words: NOTE_WORDS,
+        ...(basis ? { shape: { kind: "plan", basis } } : {}),
+      },
+      result: "success" as const,
+    });
+    expect(scoreNotePlace("note-on-one-item", run([started("INF-7")])).failures).toEqual([]);
+    expect(scoreNotePlace("note-on-one-item", run([started()])).failures).toEqual([
+      "the note never reached P406",
+      "a new task was filed with the note",
+    ]);
   });
 
   it("fails a note given to the round's task beside the #406 plan", () => {

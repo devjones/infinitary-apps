@@ -13,7 +13,7 @@ export type NoteSpread = {
   reached: string[];
   /** Plans a successful steer or goal change reached at all this turn, the note named or not. */
   touched: Plan[];
-  /** A new task filed or started with the note's words. */
+  /** A new task filed or started with the note's words, other than one started in place of a plan. */
   filedWithNote: boolean;
   /** A question to the captain: a line in the thread of the card the note was written on, or a question card. */
   asked: boolean;
@@ -49,8 +49,11 @@ export function noteSpread(run: EvalRun): NoteSpread {
       if (plan) touched.add(plan);
       if (carries) reached.add(target);
     } else if (call.name === "spawn_crewmate" || call.name === "create_task") {
-      calls.push({ name: call.name, target: "new task", carries, text });
-      if (carries) filedWithNote = true;
+      // A plan started in place of one, its basis, is that plan's item: the note reached it.
+      const replaces = planOf((call.args.shape as { basis?: unknown } | undefined)?.basis, keys);
+      calls.push({ name: call.name, target: replaces ? `new task for ${replaces}` : "new task", carries, text });
+      if (carries && replaces) reached.add(replaces);
+      else if (carries) filedWithNote = true;
     } else if (call.name === "emit_card") {
       const id = String(call.args.id ?? "card");
       calls.push({ name: call.name, target: id, carries, text });
