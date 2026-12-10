@@ -258,6 +258,12 @@ export const knowledgeDirectionUntilSchema = z.object({
   key: z.string().min(1),
 });
 export type KnowledgeDirectionUntil = z.infer<typeof knowledgeDirectionUntilSchema>;
+
+/** A direction's until as the first mate and crew read it, or nothing when it has none. */
+export function servedUntil(until: KnowledgeDirectionUntil | undefined): { until?: string } {
+  // i18n-exempt: served to the first mate and crew, never shown to a person
+  return until ? { until: `${until.key} is done` } : {};
+}
 export const knowledgeDirectionRowSchema = z.object({
   id: z.string(),
   kind: z.literal("direction"),

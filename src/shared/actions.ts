@@ -51,6 +51,7 @@ import {
   type KnowledgeDirectionHeard,
   type KnowledgeDirections,
   knowledgeDirectionChangeSchema,
+  servedUntil,
 } from "./knowledge";
 import { reasoningChoiceSchema, slotSchema } from "./modelSlots";
 import { panelLines } from "./panelActions";
@@ -359,18 +360,9 @@ const directionCitation = {
   from: z.string().trim().min(1).max(200).optional(),
   task: z.string().trim().min(1).max(64).optional(),
 };
-const directionUntil = {
-  until: z
-    .strictObject({ task: z.string().trim().min(1).max(64) })
-    .nullable()
-    .optional(),
-};
 const directionValueSchema = z.discriminatedUnion("op", [
-  addDirection.omit({ reason: true, heard: true }).extend(directionCitation).extend(directionUntil),
-  reviseDirection
-    .omit({ reason: true, heard: true })
-    .extend(directionCitation)
-    .extend(directionUntil),
+  addDirection.omit({ reason: true, heard: true }).extend(directionCitation),
+  reviseDirection.omit({ reason: true, heard: true }).extend(directionCitation),
   retireDirection.omit({ reason: true, heard: true }).extend(directionCitation),
 ]);
 /** Where a direction change cites the captain's words, as its value names them. */
@@ -1123,8 +1115,7 @@ const actionLines = {
               project: row.scopeName,
               revision: row.revision,
               heard: row.heard ?? false,
-              // i18n-exempt: read served to the first mate, never shown to a person
-              ...(row.until ? { until: `${row.until.key} is done` } : {}),
+              ...servedUntil(row.until),
               text: row.text,
             })),
             total: read.total,
@@ -1135,8 +1126,7 @@ const actionLines = {
       const { op, direction, wasHeard } = result as KnowledgeDirectionChanged;
       const id = `d:${direction.id}`;
       if (op === "retire") return { id, revision: direction.revision, retired: true };
-      // i18n-exempt: answer served to the first mate, never shown to a person
-      const until = direction.until ? { until: `${direction.until.key} is done` } : {};
+      const until = servedUntil(direction.until);
       if (direction.heard)
         return { id, revision: direction.revision, heard: direction.heard, ...until };
       const note =

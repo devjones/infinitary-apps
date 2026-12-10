@@ -10,6 +10,7 @@ import type {
   KnowledgeDirectionsArgs,
   KnowledgeDirectionUntil,
 } from "@shared/knowledge";
+import { servedUntil } from "@shared/knowledge";
 import type { AppDatabase } from "../storage/db";
 import type { DirectionMark, DirectionRow } from "../storage/knowledgeStore";
 import {
@@ -465,8 +466,7 @@ export function renderDirections(rows: readonly KnowledgeDirectionRow[]): string
         authority: row.authority,
         revision: row.revision,
         heard: row.heard ? servedHeard(row.heard) : false,
-        // i18n-exempt: served to the first mate and crew, which stays English
-        ...(row.until ? { until: `${row.until.key} is done` } : {}),
+        ...servedUntil(row.until),
         text: row.text,
       }),
     ),
