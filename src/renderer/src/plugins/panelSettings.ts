@@ -5,12 +5,6 @@ import { useShellStore } from "../app/store";
 import { changesOff, changesOffWords, isView } from "../devices/viewWords";
 import { pageSettings, type SettingChanger } from "./panelSettingChange";
 
-export {
-  frameSettingsAction,
-  PANEL_SETTINGS_ACTION,
-  type SettingChanger,
-} from "./panelSettingChange";
-
 /**
  * Changing a setting from a panel, the window's side (docs/ui-plugins.md,
  * "Changing settings"): `PanelProps.settings`, for a panel whose manifest

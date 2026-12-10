@@ -429,10 +429,10 @@ export function phonePanelControls(
           delivery: "queue-pr",
           rigor: "quick",
         });
-        db.prepare("UPDATE repos SET batch_gap_minutes = 180 WHERE id = ?").run(PHONE_BATCHED_REPO);
       } finally {
         db.close();
       }
+      core.services.repos.configure(PHONE_BATCHED_REPO, { batchGap: 180 });
       const now = Date.now();
       seedTask(core.services.tasks, {
         id: "t-parser",
@@ -487,12 +487,7 @@ export function phonePanelControls(
     /** The batched project's changes going in one by one and the Batches runbook off, so its panel leaves. */
     async batchesRemove() {
       // The runbook stays on while a project still batches, so the project stops batching first.
-      const db = openDatabase(core.paths.userData);
-      try {
-        db.prepare("UPDATE repos SET delivery = 'direct-pr' WHERE id = ?").run(PHONE_BATCHED_REPO);
-      } finally {
-        db.close();
-      }
+      core.services.repos.configure(PHONE_BATCHED_REPO, { delivery: "direct-pr" });
       await core.dispatch("inf:settings:runbooks:set", ["batches", false]);
       return { ok: true };
     },
