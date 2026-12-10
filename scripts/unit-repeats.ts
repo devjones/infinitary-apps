@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { changedPaths, PROBE_FILES } from "./affected-probes.ts";
-import { passHold, takeHeavyRunPlace, vitestRunNeeds } from "./heavy-run-place.ts";
+import { ownHoldPayload, passHold, takeHeavyRunPlace, thisRun, vitestRunNeeds } from "./heavy-run-place.ts";
 import { MAC_UNIT_FILES } from "./mac-unit-tests.ts";
 import { prRuns } from "./pr-paths.ts";
 import {
@@ -541,7 +541,8 @@ async function main(): Promise<void> {
   const selection = selectLocalUnits(changed);
   const shard = args.includes("--shard") ? value("--shard", "") : undefined;
   const workers = args.includes("--workers") ? value("--workers", "") : undefined;
-  report(summaryLines(base, selection, shard));
+  // Its own hold's payload is this script started again, after the summary was already said.
+  if (!ownHoldPayload()) report(summaryLines(base, selection, shard));
   if (!args.includes("--run") || selection.repeat.length + selection.once.length === 0) return;
   if (process.platform !== "darwin" && selection.onMac.length > 0)
     throw new Error(
@@ -552,7 +553,7 @@ async function main(): Promise<void> {
     throw new Error(`Invalid worker count: ${workers}`);
   const maxFiles = Math.max(selection.repeat.length, selection.once.length);
   const sized = vitestRunNeeds(maxFiles, requestedWorkers);
-  const place = await takeHeavyRunPlace("unit-repeats", { needs: sized.needs });
+  const place = await takeHeavyRunPlace("unit-repeats", { needs: sized.needs, rerun: thisRun() });
   try {
     const effectiveWorkers = place.needs || place.hold ? String(sized.workers) : workers;
     const childEnv = place.hold
