@@ -358,10 +358,11 @@ export class CheckChangeTool {
               .then((base) => forge.branchHead?.(careful.target.base ?? base))
               .catch(() => undefined)) === conflictRepair.newBase.trim()),
       );
+      // Only a check that asked this change's story for the record holds the
+      // repair on it; a project whose check files merely name the record lets
+      // that check judge the published version.
       const requiresAttestation =
-        atTarget &&
-        (record.delivery?.presentation?.pipelineRecord === true ||
-          (await forge.checksReadRecord?.().catch(() => true)) === true);
+        atTarget && record.delivery?.presentation?.pipelineRecord === true;
       const currentRecord = this.options.tasks.get(record.id);
       // i18n-exempt: tool refusal served only to the crewmate
       if (!currentRecord) return "Repair declaration refused: task not found.";

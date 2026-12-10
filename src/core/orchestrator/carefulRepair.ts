@@ -13,6 +13,7 @@ import type {
   MergeRepairStep,
   TaskRecord,
 } from "../storage/taskRecords";
+import { TaskGraph } from "../tasks/taskGraph";
 import type { TaskService } from "../tasks/taskService";
 import { acceptedValidationOf, reviewCoversHead, sameFilesOf } from "./reviewCarry";
 
@@ -331,10 +332,14 @@ export function routineRepairReviewDeferred(record: TaskRecord, head: string): b
   if (approval.repair?.toHead === head)
     return approval.repair.impact === "unknown" || carefulRepairSkipsReview(approval, head);
   if (!kept) return true;
+  // The kept approval and the careful history must name the same newest
+  // version: once a repair moved one without the other, no declaration can
+  // qualify here again, so the ordinary review path is the only way on.
   return (
     kept.status === "standing" &&
     kept.target.branch === approval.target.branch &&
-    kept.target.prNumber === approval.target.prNumber
+    kept.target.prNumber === approval.target.prNumber &&
+    TaskGraph.newestApproved(kept) === carefulRepairFrom(approval)
   );
 }
 

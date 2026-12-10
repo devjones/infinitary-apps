@@ -560,18 +560,14 @@ export class ChangePresentations {
     // INF-1793, INF-7476: on github.com a Careful version's record ends the app's own region,
     // only where the project's checks read it or a crewmate asked for it.
     const attests = opening?.attests?.(story.head) ?? false;
-    const attestationRequired = this.proof.repairAttestationRequired(taskId, story.head);
-    const readsRecord =
-      destination.host === "github.com" &&
-      (attestationRequired ||
-        ledger.pipelineRecord === true ||
-        ((attests || this.proof.repairGate(taskId, story.head)) &&
-          ((await forge.checksReadRecord?.()) ?? false)));
-    if (readsRecord && !attests && this.proof.repairGate(taskId, story.head))
+    if (this.proof.repairAttestationRequired(taskId, story.head) && !attests)
       throw new Error(
         "The project requires a current-version Careful attestation. Only independent review and accepted proof of this version can supply it.",
       );
-    const recorded = readsRecord && attests;
+    const recorded =
+      destination.host === "github.com" &&
+      attests &&
+      (ledger.pipelineRecord === true || ((await forge.checksReadRecord?.()) ?? false));
     const attested = (rendered: string): string => {
       const region = recorded
         ? `${rendered}\n\n${pipelineAttestationSection(story.head, story.liveValidation)}`

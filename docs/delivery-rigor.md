@@ -1020,7 +1020,7 @@ The repair does not create a reviewer verdict, a proof exception, an attestation
 Only an unchanged repair can retain the kept permission, after lineage and current checks; changed work needs a replacement offer, and unknown impact requires a bounded independent assessment.
 Revocation, new scope and a different change do not inherit the exemption.
 A standing captain approval kept before the host recorded this decision counts only when its clicked offer's version is the one a passed review covered before the click, with proof accepted there; any less certain history keeps the ordinary review path (`adoptCarefulHistory`).
-A requested review, required current-version attestation or exact validation effect clearance still needs its own review.
+A requested review, a current-version attestation a check asked this story for (its `pipelineRecord`), or exact validation effect clearance still needs its own review.
 An independently commissioned fix for a held batch is new work, not a repair of the original approved change.
 
 ### Visible validation effects

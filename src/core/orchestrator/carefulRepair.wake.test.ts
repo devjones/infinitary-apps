@@ -8,8 +8,8 @@
  * (INF-10745, "All repairs to the change you approved").
  * Each case drives a real CrewSupervisor through the crew harness: the
  * captain's approval sits on the record as a build before the careful
- * decision kept it, the app's first watchdog tick after a start reads it,
- * and the builder reports the rebuilt version.
+ * decision kept it, the app's boot pass reads it, and the builder reports
+ * the rebuilt version.
  */
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -33,6 +33,7 @@ const REPORT =
   "Intent: keep the batch's change. What changed: rebuilt onto the batch; the clash in the meter reader kept both sides. Verified: pnpm test. Risk: low. Not done: the repair is not declared yet.";
 const APPROVED = "9c2e4b1a7d3f5e6c8b0a1d2e3f4a5b6c7d8e9f01";
 const REBUILT = "4f7a1c0e9b8d2a6c5e3f1b0d9a8c7e6f5d4c3b2a";
+const MOVED = "7e6d5c4b3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8d";
 
 describe("a rebuilt Careful change the captain approved", () => {
   async function approved(approval: Partial<MergeAuthorization> = {}, reviewedAt = 5) {
@@ -96,8 +97,8 @@ describe("a rebuilt Careful change the captain approved", () => {
       completionOffers: [offer],
       mergeAuthorization: kept,
     });
-    // The kept-merge pass the watchdog runs first after the app starts.
-    h.supervisor.settling.kept.reconcileMergeAuthorizations(Date.now());
+    // The app starts again: its boot pass resumes the kept merge approvals.
+    h.supervisor.settling.kept.resumeMergeAuthorizations();
     vi.mocked(h.workspace.taskWorkStatus).mockResolvedValue({ dirty: false, unlandedCommits: 1 });
     vi.mocked(h.workspace.branchHead).mockResolvedValue(REBUILT);
     const onReport = h.specs.at(-1)?.onReport;
@@ -124,6 +125,25 @@ describe("a rebuilt Careful change the captain approved", () => {
     ["the app approved it on its own", { issuer: "autonomy" as const }, 5],
     ["the approval names another version", { approvedHead: REBUILT }, 5],
     ["the review was read after the approval", {}, 11],
+    [
+      "an earlier repair moved the approval past the reviewed version",
+      {
+        lineage: [
+          {
+            fromHead: APPROVED,
+            toHead: MOVED,
+            newBase: "0b1c2d3e4f5a69788796a5b4c3d2e1f0a9b8c7d6",
+            impact: "none" as const,
+            changedPaths: [],
+            evidence: "Compared the change before and after the rebase.",
+            validation: "Ran the meter tests at the rebased version.",
+            generation: 1,
+            at: 12,
+          },
+        ],
+      },
+      5,
+    ],
   ])("keeps the review path when %s", async (_why, approval, reviewedAt) => {
     const b = await approved(approval, reviewedAt);
     expect(b.wake).toContain(carefulUnreviewedText({ head: REBUILT }));

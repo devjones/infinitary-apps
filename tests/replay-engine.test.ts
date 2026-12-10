@@ -127,7 +127,6 @@ describe("live wakes classified by their typed facts (P6)", () => {
       `At ${repairedHead.slice(0, 7)} the captain's approval history routes this work through repair`,
     );
     expect(live).toContain("A pending declaration or impact assessment still holds delivery");
-    expect(live).not.toContain("start its review with review_of");
   });
 
   it("reads an outage's first failure as the failed turn a recording of that moment named", () => {

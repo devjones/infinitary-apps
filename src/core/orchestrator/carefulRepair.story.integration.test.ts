@@ -10,16 +10,20 @@ import {
   currentCarefulApproval,
   recordCarefulApproval,
   recordCarefulRepair,
+  requireRepairAttestation,
 } from "./carefulRepair";
 
 vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
 
-it.each(["historical proof", "external attestation"] as const)(
+it.each(["historical proof", "checks that name the record", "a check that asked for it"] as const)(
   "refreshes a kept repair only when its saved proof matches the project's rule: %s",
   async (requirement) => {
     // INF-10745: an earlier review can be cited but cannot attest the repaired version.
+    // INF-11397: a project whose check files only name the record (as this
+    // project's own Careful review check does) still refreshes the repair
+    // without a review; only a check that asked this story for it holds.
     const at = await saved();
     const id = "ab12cd34";
     const read = () => at.tasks.get(id)!;
@@ -48,6 +52,7 @@ it.each(["historical proof", "external attestation"] as const)(
       receipts: [],
       published,
       publication: published,
+      ...(requirement === "a check that asked for it" ? { pipelineRecord: true } : {}),
     }));
     at.forge.change = { ...(at.forge.change as ForgeChange), body: region };
     const offer: CompletionOffer = {
@@ -84,8 +89,10 @@ it.each(["historical proof", "external attestation"] as const)(
       at: 30,
     });
     at.forge.change = { ...(at.forge.change as ForgeChange), headSha: repaired };
+    if (requirement === "a check that asked for it")
+      requireRepairAttestation(at.tasks, read(), currentCarefulApproval(read())!, repaired);
     Object.assign(at.forge, {
-      checksReadRecord: async () => requirement === "external attestation",
+      checksReadRecord: async () => requirement !== "historical proof",
     });
     const refresh = () =>
       at.presentations.refreshConflictOnly(
@@ -96,7 +103,7 @@ it.each(["historical proof", "external attestation"] as const)(
         record.branch,
         story.title,
       );
-    if (requirement === "external attestation") {
+    if (requirement === "a check that asked for it") {
       await expect(refresh()).rejects.toThrow("current-version Careful attestation");
       expect(at.update).not.toHaveBeenCalled();
       expect(at.tasks.delivery.changePresentation(id)?.published?.head).toBe(original);
@@ -110,6 +117,7 @@ it.each(["historical proof", "external attestation"] as const)(
       expect(at.forge.change?.body).toContain(
         `earlier validation record is for ${original.slice(0, 7)}`,
       );
+      expect(at.forge.change?.body).not.toContain("no-mistakes-pipeline-attestation");
     }
   },
 );
