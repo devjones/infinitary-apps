@@ -490,6 +490,38 @@ describe("repo checks and local Vitest runs in this computer's load line", () =>
     }
   });
 
+  // INF-11058 fix 4 (captain: "wrapping never delays a command placing itself"): build and
+  // typecheck take their own place, so a wrapper around either adds no wait of its own.
+  it.each([
+    { kind: "typecheck" as const, script: "typecheck.ts", args: ["--pretty"] },
+    { kind: "build" as const, script: "build.ts", args: [] },
+  ])(
+    "$script asks the line for its own size before any work and leaves the line when stopped",
+    async ({ kind, script, args }) => {
+      const { shell, runs } = await computerLine();
+      const run = start(
+        process.execPath,
+        [join(repoRoot, "scripts", script), ...args],
+        shell(`own-${kind}`),
+      );
+      try {
+        await expect.poll(runs).toEqual([
+          {
+            taskId: `own-${kind}`,
+            state: "waiting",
+            demand: declared(kind, HEAVY_RUN_NEEDS[kind]),
+          },
+        ]);
+        expect(run.output()).toContain(heavyRunWords.asking(kind));
+        run.child.kill("SIGKILL");
+        await run.exited;
+        await expect.poll(runs).toEqual([]);
+      } finally {
+        run.child.kill("SIGKILL");
+      }
+    },
+  );
+
   // INF-10790 (INF-10719 fix 1): the place follows the files the check lints, counted by the script.
   it.each([
     { branchFiles: 1, needs: { processors: 2, memoryMib: 2048 } },
