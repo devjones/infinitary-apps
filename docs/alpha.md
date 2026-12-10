@@ -670,6 +670,7 @@ Read the named job's log on a failure wake; a release run outcome is not a pull 
    The captain picks the three highlights a stable shows, from every change since the last stable (captain, FI3-1392); each alpha review's ranks stay with its alpha users.
    Before anything runs, the crewmate preparing the promotion builds the stable's catalog the way the release run does, with the alpha's own tooling, in a scratch working copy at the alpha's tag (`git worktree add --detach <copy> v<alpha>`): `node <copy>/scripts/release-notes.ts generate --version <X.Y.Z> --source HEAD --out <dir>/release-notes.json`.
    The script does not start through a path with a symbolic link in it, such as macOS's `/tmp`, so the copy lives at a real path.
+   The build takes several minutes, past a foreground command's limit: run it as a background command, then end the turn until its completion notice arrives, never polling it with a sleep, an `until` loop or `pgrep -f`.
    From main, `node scripts/release-notes.ts stable-highlights --catalog <dir>/release-notes.json` lists every change since the last stable, with the rank each alpha review gave it and whether it has a hero picture.
    The crewmate puts up one decision card titled for the stable, with three required slots: 01, the lead, then 02 and 03.
    Each slot lists every one of those changes, the lead's only the ones with a picture, and the card shows each change's hero picture beside its title.
