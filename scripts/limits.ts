@@ -867,8 +867,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     NOTE_LINE_POINTS_MAX: physical("a longer line is thinned evenly as it is drawn; its start and end are kept"),
     NOTE_PLACE_LINES_MAX: physical("refused as an invalid note; the window writes one line to a note"),
   },
-  "src/shared/cards.ts": {
-    CARD_CHANGE_MARKS_MAX: physical("past it new parts are counted in the line, not drawn as bars"),
+  "src/shared/cardAnswers.ts": {
     CARD_MAX_ANSWERS: physical("none yet: the reading is dropped; a click sends an older one or none"),
     CARD_MAX_ANSWER_VALUES: physical("none yet: the reading is dropped; a click sends an older one or none"),
     CARD_ANSWER_NAME_MAX: physical("none yet: the reading is dropped; a click sends an older one or none"),
@@ -877,6 +876,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ANYTHING_ELSE_MAX_CHARS: record("the box stops at 4,000 with a count from 80 percent"),
     CARD_QUESTION_LABEL_MAX: physical("clipped; the definition records the gap label-truncated"),
     CARD_QUESTIONS_MAX_BYTES: physical("definitions not sent, gap too-large; the answers still go"),
+  },
+  "src/shared/cards.ts": {
+    CARD_CHANGE_MARKS_MAX: physical("past it new parts are counted in the line, not drawn as bars"),
     REVISION_TARGETS_MAX: physical("past it the revision offers one Whole card target"),
     TURN_IMAGES_MAX: physical(
       "the first 4 ride with the words; a crewmate gets the rest in its hand-over folder, named by path, and the first mate a line saying how many more came",
@@ -1222,12 +1224,14 @@ export const BASELINE: Record<string, Record<string, string>> = {
     CARD_SECTIONS_MAX: "story refused naming the bound; fold the rest into checked facts",
     SECTION_DATA_MAX: "story refused in words naming 20,000; give less data or split it",
   },
+  "src/shared/cardAnswers.ts": {
+    CARD_WRITTEN_MAX: "the field stops typing at 500 (maxlength); a reading is clipped",
+    CARD_REPLY_MAX_CHARS: "refused naming the bound; say it shorter, or paste it as a file",
+  },
   "src/shared/cards.ts": {
     LIVE_ATTACHMENT_LABEL_MAX: "card refused in words naming the bound; emit a shorter label",
     PROJECT_PAGE_PATH_MAX: "card refused with the path rule, which does not name the length",
     RISK_WHY_MAX: "card refused in words naming the bound; emit a shorter line",
-    CARD_WRITTEN_MAX: "the field stops typing at 500 (maxlength); a reading is clipped",
-    CARD_REPLY_MAX_CHARS: "refused naming the bound; say it shorter, or paste it as a file",
     CONVERSE_TEXT_MAX_CHARS: "send refused in words: trim it, or paste the long part as a file",
   },
   "src/shared/composer.ts": {

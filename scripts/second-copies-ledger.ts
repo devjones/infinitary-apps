@@ -218,9 +218,9 @@ export const LEDGER: Ledger = {
       sides: [
         { path: "src/shared/cards.ts", name: "cardSchema" },
         { path: "src/shared/workCards.ts", name: "placedCardSchema" },
-        { path: "src/shared/cards.ts", name: "cardAnswerSchema" },
+        { path: "src/shared/cardAnswers.ts", name: "cardAnswerSchema" },
         { path: "src/shared/workCards.ts", name: "placedCardAnswerSchema" },
-        { path: "src/shared/cards.ts", name: "CardAnswer" },
+        { path: "src/shared/cardAnswers.ts", name: "CardAnswer" },
         { path: "src/shared/workCards.ts", name: "PlacedCardAnswer" },
       ],
     },
