@@ -1380,6 +1380,48 @@ describe("Automatic asks the decision model which computer starts a new task", (
     }
   });
 
+  // The captain's answer on INF-10859's review: keep the model's answers and
+  // re-check room on every pass, so a waiting task follows a computer that
+  // frees up without asking the model again.
+  it("reads a kept answer again against each computer's room on every pass, without asking again", async () => {
+    let asks = 0;
+    let freed = false;
+    const reread: ComputerChoiceComputer[][] = [];
+    const w = pickWorld({
+      allowed: () => true,
+      pick: async () => {
+        asks += 1;
+        return {
+          computerId: macMini.id,
+          mode: "wait",
+          reread: (computers) => {
+            reread.push([...computers]);
+            return freed
+              ? { computerId: null, mode: "start" }
+              : { computerId: macMini.id, mode: "wait" };
+          },
+        };
+      },
+    });
+    try {
+      for (const id of ["one", "two", "three"]) await w.start(w.task(id, `Preparing ${id}`));
+      asks = 0;
+      reread.length = 0;
+      const task = w.task("waits", "Fix the ledger footer");
+      expect(await w.start(task)).toMatchObject({ wait: { kind: "room" } });
+      freed = true;
+      expect(await w.start(task)).toMatchObject({ computerId: null });
+      expect(asks).toBe(1);
+      expect(reread).toHaveLength(2);
+      expect(reread[1]?.map((computer) => [computer.computerId, computer.status])).toEqual([
+        [null, "room"],
+        [macMini.id, "busy"],
+      ]);
+    } finally {
+      w.dispose();
+    }
+  });
+
   // The captain's words: "otherwise still deterministic selection".
   it("drops a kept answer once the switch is off, and today's rules choose", async () => {
     let allowed = true;

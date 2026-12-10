@@ -115,7 +115,8 @@ export class AutomaticPlacement {
    * The decision model's answer for each task waiting to start, with what it
    * was asked about: the computers in reach, the task's priority and the
    * directions that apply (`computerAskKey`). Asked again only when one of
-   * those changes. Undefined is unsure or no answer.
+   * those changes. Undefined is unsure or no answer. A signals answer is
+   * read again against each computer's room on every pass (`reread`).
    */
   private readonly picks = new Map<string, { asked: string; pick: ComputerPick | undefined }>();
   private readonly stop: (() => void)[];
@@ -428,7 +429,10 @@ export class AutomaticPlacement {
         };
       });
       // With the use off, no kept answer counts: today's rules choose alone.
-      const pick = saved?.asked === asked && allowed ? saved.pick : undefined;
+      const kept = saved?.asked === asked && allowed ? saved.pick : undefined;
+      const pick = kept?.reread
+        ? kept.reread(this.choices(record, requirements, computers, candidates))
+        : kept;
       // Ask once per task, and again only when what it was asked about
       // changed, while two or more computers can run it. A committed task is
       // never asked about.

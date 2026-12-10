@@ -365,6 +365,55 @@ describe("the computer signals", () => {
     ]);
   });
 
+  // The captain's answer on INF-10859's review: keep the model's answers and
+  // re-check room on every pass.
+  it("reads the signals' answers again against fresh room, by computer, without asking again", async () => {
+    let asks = 0;
+    const models: ComputerChoiceModels = {
+      allowsUse: () => true,
+      active: () => ({ native: false }),
+      decide: async () => {
+        asks += 1;
+        return answers({ dirmacbook: "avoid", dirmini: "use" });
+      },
+    };
+    const input = {
+      task: {
+        title: "Fix the footer",
+        goal: "Fix it.",
+        delivers: "change" as const,
+        project: "ledger",
+      },
+      directions: [],
+      computers: [macBook, macMini],
+    };
+    const kept = await askComputerChoice(models, "t1", input, new AbortController().signal);
+    expect(kept).toMatchObject({ computerId: macMini.computerId, mode: "wait" });
+    const freed = { ...macMini, status: "room" as const };
+    expect(kept?.reread?.([macBook, freed])).toMatchObject({
+      computerId: macMini.computerId,
+      mode: "start",
+    });
+    // A list in another order, with a computer the model was not asked about
+    // whose name takes the Mac mini's short name: each answer stays with its
+    // own computer.
+    expect(
+      kept?.reread?.([
+        { ...reserved, computerId: "studio", name: "Studio mini" },
+        { ...freed, continued: false },
+        macBook,
+      ]),
+    ).toMatchObject({
+      computerId: macMini.computerId,
+      mode: "start",
+    });
+    expect(kept?.reread?.([macBook, { ...macMini, status: "away" }])).toMatchObject({
+      computerId: macMini.computerId,
+      mode: "wait",
+    });
+    expect(asks).toBe(1);
+  });
+
   it("keys a kept answer by the task's priority and the directions that apply", () => {
     const key = computerAskKey(2, ["Code changes run on the Mac mini."]);
     expect(computerAskKey(2, ["Code changes run on the Mac mini."])).toBe(key);

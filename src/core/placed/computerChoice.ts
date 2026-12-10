@@ -75,6 +75,12 @@ export type ComputerPick = {
   mode: "start" | "wait";
   /** Who answered, for the record. */
   source?: string;
+  /**
+   * The signals' answers read again against the computers' room now. The
+   * signals ask nothing about room, so a kept answer follows a computer that
+   * frees up or drops out of reach without asking the model again.
+   */
+  reread?: (computers: readonly ComputerChoiceComputer[]) => ComputerPick | undefined;
 };
 
 /**
@@ -481,21 +487,41 @@ export async function askComputerChoice(
   if (input.computers.length < 2 || !models.allowsUse("computer")) return undefined;
   const version = models.active?.().native ? QUESTION_FOR.native : QUESTION_FOR.chat;
   const ask = computerChoiceAsk(input, version);
-  return ask.read(
-    await models.decide(
-      {
-        purpose: "computer",
-        use: "computer",
-        taskId,
-        // A chat model answering each signal in its own call contradicted
-        // itself across them; asked in one call it passed the gate.
-        ...(version === SIGNALS_VERSION ? { together: true } : {}),
-      },
-      ask.state,
-      ask.questions,
-      signal,
-    ),
+  const answers = await models.decide(
+    {
+      purpose: "computer",
+      use: "computer",
+      taskId,
+      // A chat model answering each signal in its own call contradicted
+      // itself across them; asked in one call it passed the gate.
+      ...(version === SIGNALS_VERSION ? { together: true } : {}),
+    },
+    ask.state,
+    ask.questions,
+    signal,
   );
+  const pick = ask.read(answers);
+  if (version !== SIGNALS_VERSION || !pick) return pick;
+  // Answers are keyed by each computer's short name, which depends on the
+  // whole list, so they move to a fresh list by computer id.
+  const names = shortNames(input.computers);
+  const asked = new Map(
+    input.computers.map((computer, index) => [computer.computerId, names[index]]),
+  );
+  return {
+    ...pick,
+    reread: (computers) => {
+      const now = shortNames(computers);
+      const moved: Record<string, DecisionAnswer | undefined> = {};
+      computers.forEach((computer, index) => {
+        const was = asked.get(computer.computerId);
+        if (was === undefined) return;
+        moved[`can${now[index] as string}`] = answers[`can${was}`];
+        moved[`dir${now[index] as string}`] = answers[`dir${was}`];
+      });
+      return readSignalPick(computers, moved);
+    },
+  };
 }
 
 /**
