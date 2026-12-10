@@ -20,8 +20,13 @@ export type GateRuntime = z.infer<typeof gateRuntimeSchema>;
 export const gatePassSchema = z.enum(["read", "edit", "app"]);
 export type GatePass = z.infer<typeof gatePassSchema>;
 
-/** The longest call input the gate carries and the reviewer reads, in characters. */
-export const GATE_INPUT_MAX = 8_000;
+/**
+ * The longest call input the gate carries and the reviewer reads, in
+ * characters: at most about 50,000 tokens even for dense text, which fits
+ * beside the rest of the review question in a 64,000-token window, the
+ * smallest among the models that answer decision questions by default.
+ */
+export const GATE_INPUT_MAX = 100_000;
 
 export const gateActionSchema = z.object({
   runtime: gateRuntimeSchema,
@@ -37,6 +42,12 @@ export const gateActionSchema = z.object({
   key: z.string().min(1).max(64).optional(),
   /** Its first-step pass, when its runtime typed one. */
   pass: gatePassSchema.optional(),
+  /**
+   * Its whole input is longer than `GATE_INPUT_MAX`, so `input` is cut:
+   * the reviewer cannot read all of it, and under Automatic review it runs
+   * only on the captain's yes.
+   */
+  cut: z.literal(true).optional(),
   /**
    * The runtime held this call for a person's yes (Claude's auto mode
    * escalating, or an `ask` rule of its own): only the captain's yes on a
@@ -106,6 +117,8 @@ export type GateRecord = {
   step: GateStep;
   mode: "full" | "auto" | "ask";
   review?: ReviewVerdict;
+  /** The call was too long to review, so the reviewer was not asked. */
+  cut?: true;
   /** The reviewer's source and question version, when it answered. */
   source?: string;
   version?: string;

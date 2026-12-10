@@ -111,7 +111,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/shared/actionGate.ts": {
     GATE_INPUT_MAX: physical(
-      "a longer call input is cut and marked with its whole length, so the reviewer knows it read part of it",
+      "100,000 characters fits beside the rest of the review question in a 64,000-token window, the smallest among the default decision models; a longer call is marked cut, the reviewer is not asked and it runs only on the captain's yes",
     ),
   },
   "src/shared/approvalMode.ts": {

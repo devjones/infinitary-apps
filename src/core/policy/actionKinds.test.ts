@@ -1,6 +1,7 @@
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { GATE_INPUT_MAX } from "@shared/actionGate";
 import { afterAll, describe, expect, it } from "vitest";
 import { acpPass, claudePass, gateAction, gateInput, piPass, runsAppCommand } from "./actionKinds";
 import { actionKey } from "./actionOrder";
@@ -107,7 +108,7 @@ describe("the action key", () => {
   });
 
   it("keys two long calls that differ only past the cut as two calls", () => {
-    const head = "x".repeat(10_000);
+    const head = "x".repeat(GATE_INPUT_MAX + 10);
     const one = gateAction("pi", "write", { path: "/tmp/a", content: `${head}A` }, undefined);
     const two = gateAction("pi", "write", { path: "/tmp/a", content: `${head}B` }, undefined);
     expect(one.input).toBe(two.input);
@@ -115,8 +116,17 @@ describe("the action key", () => {
   });
 
   it("cuts a long input with a mark", () => {
-    const text = gateInput({ content: "x".repeat(20_000) });
-    expect(text.length).toBeLessThan(8_100);
+    const text = gateInput({ content: "x".repeat(200_000) });
+    expect(text.length).toBeLessThan(100_100);
     expect(text).toMatch(/\[cut: \d+ characters\]$/);
+  });
+
+  // The captain's choice on the review: "Read up to 100,000; longer commands wait for your yes".
+  it("marks a call cut only when its whole input is longer than the reviewer reads", () => {
+    const fits = gateAction("pi", "bash", { command: "x".repeat(99_000) }, undefined);
+    const over = gateAction("pi", "bash", { command: "x".repeat(100_000) }, undefined);
+    expect(fits.cut).toBeUndefined();
+    expect(fits.input).toBe(JSON.stringify({ command: "x".repeat(99_000) }));
+    expect(over.cut).toBe(true);
   });
 });

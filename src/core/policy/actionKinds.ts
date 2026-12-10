@@ -196,7 +196,10 @@ function wholeInput(input: unknown): string {
 
 /** A call's input as the gate carries it: canonical JSON, cut with a mark past `GATE_INPUT_MAX`. */
 export function gateInput(input: unknown): string {
-  const whole = wholeInput(input);
+  return cutInput(wholeInput(input));
+}
+
+function cutInput(whole: string): string {
   // i18n-exempt: served to the reviewer model, never shown.
   return whole.length > GATE_INPUT_MAX
     ? `${whole.slice(0, GATE_INPUT_MAX)} [cut: ${whole.length} characters]`
@@ -222,12 +225,14 @@ export function gateAction(
   pass: GatePass | undefined,
   extra: Pick<GateAction, "held" | "runtimeReviews"> = {},
 ): GateAction {
+  const whole = wholeInput(input);
   return {
     runtime,
     tool,
-    input: gateInput(input),
+    input: cutInput(whole),
     key: keyOf(tool, wholeInput(keyedInput(runtime, tool, input))),
     ...(pass ? { pass } : {}),
+    ...(whole.length > GATE_INPUT_MAX ? { cut: true } : {}),
     ...(extra.held ? { held: true } : {}),
     ...(extra.runtimeReviews ? { runtimeReviews: true } : {}),
   };

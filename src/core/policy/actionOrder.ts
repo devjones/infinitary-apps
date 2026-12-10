@@ -6,6 +6,7 @@ import type {
   GateVerdict,
   ReviewVerdict,
 } from "@shared/actionGate";
+import { GATE_INPUT_MAX } from "@shared/actionGate";
 import type { ApprovalMode } from "@shared/approvalMode";
 
 /**
@@ -23,7 +24,9 @@ import type { ApprovalMode } from "@shared/approvalMode";
  *
  * A call the runtime itself held for a person's yes runs only on that yes,
  * whatever the mode. Under Automatic review a reviewer's block gives way to
- * the captain's yes too, except a `hard-deny`, which blocks even then.
+ * the captain's yes too, except a `hard-deny`, which blocks even then. A call
+ * too long for the reviewer to read whole is not asked about: it fails the
+ * review, so only the captain's yes lets it run.
  */
 
 export type OrderFacts = {
@@ -33,6 +36,8 @@ export type OrderFacts = {
   mode: ApprovalMode;
   held: boolean;
   runtimeReviews: boolean;
+  /** The call's input is longer than the reviewer reads (`GateAction.cut`). */
+  cut: boolean;
   /** An unused yes of the captain's names this call's action key. */
   grant: boolean;
 };
@@ -41,14 +46,16 @@ export type OrderOutcome = {
   run: boolean;
   step: GateStep;
   review?: ReviewVerdict;
+  /** The reviewer was not asked, since it could not read the whole call. */
+  cut?: true;
   /** The captain's yes this call used up; it lets no later call run. */
   usesGrant: boolean;
 };
 
 /**
  * Decide one call. `review` is asked at most once, and only under
- * Automatic review when the runtime does not review on its own; it never
- * throws (a failure answers `failed`).
+ * Automatic review when the runtime does not review on its own and the call
+ * is not cut; it never throws (a failure answers `failed`).
  */
 export async function gateOrder(
   facts: OrderFacts,
@@ -73,11 +80,12 @@ export async function gateOrder(
   if (facts.mode === "ask")
     return facts.grant ? runs("consent", { usesGrant: true }) : blocks("ask");
   if (facts.runtimeReviews) return runs("runtime-review");
-  const verdict = await review();
+  const unread: Partial<OrderOutcome> = facts.cut ? { cut: true } : {};
+  const verdict = facts.cut ? "failed" : await review();
   if (verdict === "allow") return runs("reviewer", { review: verdict });
   if (verdict !== "hard-deny" && facts.grant)
-    return runs("consent", { review: verdict, usesGrant: true });
-  return blocks("reviewer", { review: verdict });
+    return runs("consent", { review: verdict, ...unread, usesGrant: true });
+  return blocks("reviewer", { review: verdict, ...unread });
 }
 
 /**
@@ -110,6 +118,10 @@ const REVIEW_WHY: Record<Exclude<ReviewVerdict, "allow">, string> = {
   failed: "the reviewer gave no answer in time, and a call it cannot review does not run",
 };
 
+/** Why a call too long to review was stopped, in the words the crewmate reads. */
+// i18n-exempt: served to the crewmate's model, never shown
+const CUT_WHY = `its input is longer than the ${GATE_INPUT_MAX.toLocaleString("en-US")} characters the reviewer reads, and a call it cannot read whole does not run`;
+
 const NO_WORKAROUND =
   // i18n-exempt: served to the crewmate's model, never shown
   "Do not work around it: never get the same effect another way, through another tool, a script, an encoding or smaller steps.";
@@ -121,7 +133,7 @@ function consentWay(key: string): string {
 
 /** The tool result a crewmate's model reads for a call the gate stopped. */
 export function blockedText(
-  outcome: Pick<OrderOutcome, "step" | "review">,
+  outcome: Pick<OrderOutcome, "step" | "review" | "cut">,
   key: string,
   adminRefusal?: string,
 ): string {
@@ -142,7 +154,11 @@ export function blockedText(
       if (review === "hard-deny")
         // i18n-exempt: served to the crewmate's model, never shown
         return `${head} Crew actions is Automatic review, and ${REVIEW_WHY[review]}. ${NO_WORKAROUND} No yes lets it run: report that it is blocked if the task needs it.`;
-      const why = review === "allow" ? REVIEW_WHY.failed : REVIEW_WHY[review];
+      const why = outcome.cut
+        ? CUT_WHY
+        : review === "allow"
+          ? REVIEW_WHY.failed
+          : REVIEW_WHY[review];
       // i18n-exempt: served to the crewmate's model, never shown
       return `${head} Crew actions is Automatic review, and ${why}. ${NO_WORKAROUND} ${consentWay(key)}`;
     }

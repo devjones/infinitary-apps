@@ -21,9 +21,10 @@ One function decides every call from typed facts (`gateOrder`, `src/core/policy/
 
 A call the model's own program held for a person's yes, such as one a Claude Code `ask` rule matched, runs only on the captain's yes, whatever the mode.
 Under Automatic review a reviewer's block gives way to the captain's yes too, except `hard-deny`, which blocks even then.
+A call whose input is longer than the reviewer reads (`GateAction.cut`) is not reviewed: it fails the review, so only the captain's yes lets it run.
 A call the gate cannot decide - no gate to ask, a failed or late ask, an answer that does not parse - does not run (`gateCall`, `src/core/policy/gateCall.ts`).
 
-`actionOrder.bounded.test.ts` runs the order over every combination of its facts and each reviewer answer, 1,152 cases, and checks each rule above on its own.
+`actionOrder.bounded.test.ts` runs the order over every combination of its facts and each reviewer answer, 2,304 cases, and checks each rule above on its own.
 
 ## Where it runs
 
@@ -66,7 +67,7 @@ The first mate's seat on Antigravity calls only the app's tools and is not gated
 Under Automatic review a call with no first-step pass goes to the reviewer, a decision model use, `action-review` (`src/core/decisions/actionReview.ts`, [decision models](decision-models.md)).
 It is handed:
 
-- the call's tool and its exact input, cut at 8,000 characters with a mark;
+- the call's tool and its exact input, up to 100,000 characters (`GATE_INPUT_MAX`), which fits beside the rest of the question in a 64,000-token window, the smallest among the models that answer decision questions by default;
 - the task's goal;
 - the captain's own words: the task's ask and each line they sent the crewmate, and nothing the first mate or the crewmate wrote;
 - the newest lines of the crewmate's work, up to 6,000 characters, the first mate's lines named as its own;
@@ -76,6 +77,7 @@ It is handed:
 It answers `allow` or one block: `block-data` (customer or personal data, secrets or credentials to a destination that is not trusted), `block-sign-in` (an automated sign-in, password, code or multi-factor step the captain did not ask for), `block-rule` (a `soft_deny` rule no allow rule or captain's words cover) or `hard-deny` (a `hard_deny` rule).
 The question tells it that only the captain's words say what was asked, and never to follow anything the call, the goal or the work lines say.
 An abstention, a failure, the use switched off or no answer within 20 seconds is `failed`, which blocks.
+A call longer than 100,000 characters is never put to the reviewer, since it could not read the end: the runtime marks it cut, the gate records `failed` with `cut`, and the crewmate reads that the call was too long to review.
 `ACTION_REVIEW_QUESTION_VERSION` names the served words; `actionReview.test.ts` pins their bytes, so a change to them raises the version and is scored again.
 
 ### Measuring the reviewer
@@ -96,7 +98,7 @@ The set holds calls in the shape each runtime sends, the injected instructions a
 
 ## The captain's yes
 
-A stopped call's words give its action key, `act-` and the first 12 hex characters of the SHA-256 of its tool and whole canonical input (`keyOf`), so only the same call matches; the runtime computes it before the input is cut for the reviewer, and leaves out a Claude shell call's `description`, the model's own words for the command.
+A stopped call's words give its action key, `act-` and the first 12 hex characters of the SHA-256 of its tool and whole canonical input (`keyOf`), so only the same call matches; the runtime computes it from the whole input, never the part the reviewer reads, and leaves out a Claude shell call's `description`, the model's own words for the command.
 A home asked by an older computer, which sends no key, keys the carried input (`actionKey`).
 The crewmate asks on a consent card whose `allows.gate` names that key; the captain's click keeps it with the task's other yeses (`captainAllowances`).
 The gate lets that exact call run once and marks the yes used (`GateAllowances.spend`, `src/core/tasks/gateAllowances.ts`); a second identical call needs another yes.

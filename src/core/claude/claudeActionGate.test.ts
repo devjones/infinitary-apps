@@ -103,7 +103,13 @@ describe("the captain's yes through both entry points", () => {
     const ask = async (action: GateAction): Promise<GateVerdict> => {
       const key = actionKey(action);
       const outcome = await gateOrder(
-        { mode: "ask", held: action.held === true, runtimeReviews: false, grant: grants.has(key) },
+        {
+          mode: "ask",
+          held: action.held === true,
+          runtimeReviews: false,
+          cut: false,
+          grant: grants.has(key),
+        },
         async () => "allow",
       );
       if (outcome.usesGrant) grants.delete(key);

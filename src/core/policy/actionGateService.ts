@@ -81,7 +81,9 @@ export function verdictLine(record: GateRecord): string {
     admin: "an administrator's rule refuses it",
     full: "Full access",
     "runtime-review": "the model's own reviewer decides",
-    reviewer: `the reviewer answered ${record.review ?? "failed"}`,
+    reviewer: record.cut
+      ? "too long for the reviewer to read"
+      : `the reviewer answered ${record.review ?? "failed"}`,
     consent: "the captain's yes for this exact call",
     ask: "Ask first, with no yes for this call",
     held: "its program held it, with no yes for this call",
@@ -113,6 +115,7 @@ export class ActionGate {
         mode: approval.mode,
         held: action.held === true,
         runtimeReviews: action.runtimeReviews === true,
+        cut: action.cut === true,
         grant: card !== undefined,
       },
       async () => {
@@ -125,6 +128,7 @@ export class ActionGate {
         run: false,
         step: action.held ? "held" : outcome.review ? "reviewer" : "ask",
         ...(outcome.review ? { review: outcome.review } : {}),
+        ...(outcome.cut ? { cut: true } : {}),
         usesGrant: false,
       };
     const verdict = verdictOf(outcome, key);
@@ -137,6 +141,7 @@ export class ActionGate {
         step: outcome.step,
         mode: approval.mode,
         ...(outcome.review ? { review: outcome.review } : {}),
+        ...(outcome.cut ? { cut: true } : {}),
         ...(answer?.source ? { source: answer.source } : {}),
         ...(answer?.version ? { version: answer.version } : {}),
       };
