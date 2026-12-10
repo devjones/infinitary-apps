@@ -11,7 +11,7 @@ source:
   "#more-than-one-computer":
     "9d8c6a349f2d62d9"
   "#what-it-shows":
-    "d188846b2dd4392d"
+    "985a108f43d03e48"
   "#swipe-to-decide":
     "e09f1059c2e57852"
   "#open-a-cards-files":
@@ -102,6 +102,8 @@ Con dos proyectos o más, **Filtro** a la derecha de la barra superior centra el
 - **Actividad** muestra lo que pasó, lo más reciente abajo.
 
 Cuando tus paneles están activados, una cuarta pestaña, **Paneles**, los muestra uno debajo de otro.
+Los botones de un panel también funcionan ahí, como **Empezar ahora** y **Pausar** en el panel **Lotes**, o el botón de un panel que inicia o pone en cola una tarea: tócalo y ocurre en tu computadora.
+Desde tu teléfono, un panel no puede cambiar el aspecto propio de tu computadora, como su tema.
 
 ## Deslizar para decidir {#swipe-to-decide}
 

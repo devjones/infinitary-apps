@@ -287,6 +287,12 @@ import Observation
     /// INF-6295 piece A: the computer also serves the app's own panels it shows (`app-panels-on-the-phone`); an older one
     /// answers only the captain's.
     public private(set) var servesAppPanels = false
+    /// A panel's page is handed its granted settings: the computer takes a panel's change from a view
+    /// (`panel-settings-from-a-view`) and its welcome gave this phone changes. Set at each welcome only, so a drop
+    /// keeps the grant, as a Mac window keeps it, and a press meanwhile fails as any change does out of reach.
+    public private(set) var panelChangesOn = false
+    /// Hears `panelChangesOn` change, so each panel's page is mounted again with its grant or without it.
+    @ObservationIgnored public var onPanelGrant: (() -> Void)?
     /// The pushes a panel's page hears (`PhonePanelRequest.pushes`), in order: each live one alone, and a welcome's
     /// replayed ones together once the replay is read (INF-6817 piece 2), and each welcome that reloads what the phone
     /// held, after which every panel read runs again.
@@ -1424,6 +1430,8 @@ import Observation
             homeTakesPhoneTailscale = homeChanges.contains(PhoneContract.phoneTailscale)
             servesPanels = folded || homeChanges.contains(PhonePanelRequest.change)
             servesAppPanels = servesPanels && homeChanges.contains(PhonePanelRequest.appPanelsChange)
+            let grants = servesPanels && homeChanges.contains(PhonePanelRequest.settingsChange) && access == "full"
+            if grants != panelChangesOn { panelChangesOn = grants; onPanelGrant?() }
             if catchUp == "reload" { resyncOnReach = true }
             homeUpdates = PhoneHomeUpdate.supported(homeVersion: frame["protocolVersion"] as? String,
                                                     changes: homeChanges)
