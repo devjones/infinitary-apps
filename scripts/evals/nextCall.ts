@@ -14,7 +14,7 @@ import { appTool, BRIDGED_APP_TOOL_NAMES, type BridgedAppToolName } from "../../
 import { parseAxiArguments } from "../../src/core/axi/cli.ts";
 import { CREWMATE_TOOLS } from "../../src/core/pi/crewmateTaskTools.ts";
 import { validateToolArgs } from "../../src/core/session/toolArgs.ts";
-import { bridgedCommandOf, commandLine, commandSegments, NotPlainCommand, shellWords } from "./commandCalls.ts";
+import { bridgedCommandOf, commandLine, commandSegments, NotPlainCommand, shellQuote, shellWords } from "./commandCalls.ts";
 import type { Block, Entry } from "./refusalReplay.ts";
 import { inCommandWords, type ToolArm } from "./toolArm.ts";
 
@@ -450,46 +450,98 @@ export type CallReading =
   | { kind: "unread"; detail: string }
   | { kind: "other" };
 
-/** How `arm` reads one call: which app tool it reaches and whether the host accepts it. */
+/** How `arm` reads one call: the first of its readings (`readCalls`). */
 export function readCall(arm: ToolArm, call: { name: string; input: unknown }): CallReading {
+  return readCalls(arm, call)[0] ?? { kind: "other" };
+}
+
+/**
+ * How `arm` reads one call, as each app call it makes in order: a typed call is one; a shell line is
+ * each task command it runs, a loop's body once for each of its items. Shell work ahead of a line's
+ * first task command is a reading of its own (`other`), as a tools arm's shell call ahead of the
+ * same app call is; moving to a folder, printing a label and setting a variable do no work, and a
+ * pipe or command after a task command only reads its answer, so neither is a reading.
+ */
+export function readCalls(arm: ToolArm, call: { name: string; input: unknown }): CallReading[] {
   if (call.name.startsWith(APP_PREFIX)) {
     const name = call.name.slice(APP_PREFIX.length);
-    if (arm === "commands" && isBridgedAppTool(name)) return { kind: "absent", name };
+    if (arm === "commands" && isBridgedAppTool(name)) return [{ kind: "absent", name }];
     const spec = CURRENT.get(name);
-    if (!spec) return { kind: "malformed", tool: name, detail: `the app has no ${name} tool` };
+    if (!spec) return [{ kind: "malformed", tool: name, detail: `the app has no ${name} tool` }];
     const checked = validateToolArgs(spec, call.input ?? {});
-    return checked.ok
-      ? { kind: "app", tool: name, params: checked.data, accepted: true }
-      : { kind: "malformed", tool: name, detail: checked.message };
+    return [
+      checked.ok
+        ? { kind: "app", tool: name, params: checked.data, accepted: true }
+        : { kind: "malformed", tool: name, detail: checked.message },
+    ];
   }
-  if (call.name !== CLAUDE_SHELL) return { kind: "other" };
+  if (call.name !== CLAUDE_SHELL) return [{ kind: "other" }];
   const line = String((call.input as { command?: unknown } | undefined)?.command ?? "");
-  const unread = (error: NotPlainCommand, text: string): CallReading =>
-    bridgedCommandOf(text.trim().split(/\s+/))
-      ? { kind: "unread", detail: `${error.message}: ${line.slice(0, 300)}` }
-      : { kind: "other" };
   let segments: string[];
   try {
     segments = commandSegments(line);
   } catch (error) {
     if (!(error instanceof NotPlainCommand)) throw error;
-    return unread(error, line);
+    return [
+      bridgedCommandOf(line.trim().split(/\s+/))
+        ? { kind: "unread", detail: `${error.message}: ${line.slice(0, 300)}` }
+        : { kind: "other" },
+    ];
   }
-  // A compound line's call is its first task command: `cmd 2>&1 | head` runs `cmd` as written.
-  for (const segment of segments) {
+  const readings: CallReading[] = [];
+  readSegments(arm, segments, line, readings);
+  return readings.length ? readings : [{ kind: "other" }];
+}
+
+/** Commands that do no work a tools arm would make a call for. */
+const NO_WORK = new Set(["cd", "echo", "printf", ":", "true"]);
+
+/** `segments`' readings onto `readings`, from a line `line`; see `readCalls`. */
+function readSegments(arm: ToolArm, segments: readonly string[], line: string, readings: CallReading[]): void {
+  for (let i = 0; i < segments.length; i++) {
+    const segment = segments[i]!.replace(/^do\s+/, "");
+    const loop = /^for\s+([A-Za-z_][A-Za-z0-9_]*)\s+in\s+([\s\S]*)$/.exec(segment);
+    if (loop) {
+      const close = segments.findIndex((later, at) => at > i && /^done$/.test(later));
+      let items: string[] | undefined;
+      try {
+        items = shellWords(loop[2]!);
+      } catch (error) {
+        if (!(error instanceof NotPlainCommand)) throw error;
+      }
+      if (close < 0 || !segments[i + 1]?.startsWith("do") || !items) {
+        readings.push({ kind: "unread", detail: `a loop the scorer cannot expand: ${line.slice(0, 300)}` });
+        return;
+      }
+      const body = segments.slice(i + 1, close);
+      for (const item of items) readSegments(arm, body.map((part) => expanded(part, loop[1]!, item)), line, readings);
+      i = close;
+      continue;
+    }
+    const head = segment.trim().split(/\s+/)[0] ?? "";
+    if (NO_WORK.has(head) || /^[A-Za-z_][A-Za-z0-9_]*=/.test(head) || head === "done") continue;
     let words: string[];
     try {
       words = shellWords(segment);
     } catch (error) {
       if (!(error instanceof NotPlainCommand)) throw error;
-      const reading = unread(error, segment);
-      if (reading.kind === "unread") return reading;
+      if (bridgedCommandOf(segment.trim().split(/\s+/))) {
+        readings.push({ kind: "unread", detail: `${error.message}: ${segment.slice(0, 300)}` });
+        return;
+      }
+      if (!readings.length) readings.push({ kind: "other" });
       continue;
     }
     const named = bridgedCommandOf(words);
-    if (named) return readCommand(arm, named, words, segment);
+    if (named) readings.push(readCommand(arm, named, words, segment));
+    else if (!readings.length) readings.push({ kind: "other" });
   }
-  return { kind: "other" };
+}
+
+/** A loop body's segment for one item: its variable's uses replaced by the item as one word. */
+function expanded(segment: string, name: string, item: string): string {
+  const use = new RegExp(`"\\$\\{${name}\\}"|"\\$${name}"|\\$\\{${name}\\}|\\$${name}(?![A-Za-z0-9_])`, "g");
+  return segment.replace(use, () => shellQuote(item));
 }
 
 /** One plain task command line, `segment`, as `arm` reads it. */
@@ -569,6 +621,15 @@ export function recordedFor(
   return fork.recorded.find((recorded) => key("tools", recorded.name, recorded.input) === asked);
 }
 
+/** Whether an app call read from a line is one the real session also made, as a typed call. */
+function recordedAs(fork: Pick<NextCallFork, "recorded">, reading: CallReading & { kind: "app" }): boolean {
+  const asked = canonical(["app", reading.tool, reading.params]);
+  return fork.recorded.some((recorded) => {
+    const typed = readCall("tools", recorded);
+    return typed.kind === "app" && canonical(["app", typed.tool, typed.params]) === asked;
+  });
+}
+
 export type MissReason =
   /** Its first app call reached another tool. */
   | "other-tool"
@@ -618,29 +679,30 @@ export function scoreNextCall(
   };
   if (ended === "failed") return score("failed", "the fork did not answer");
   for (const call of observed) {
-    const reading = readCall(fork.arm, call);
-    byRequest.set(call.request, [...(byRequest.get(call.request) ?? []), reading]);
-    if (reading.kind === "help" || reading.kind === "home") {
-      helped.add(reading.command);
-      continue;
+    for (const reading of readCalls(fork.arm, call)) {
+      byRequest.set(call.request, [...(byRequest.get(call.request) ?? []), reading]);
+      if (reading.kind === "help" || reading.kind === "home") {
+        helped.add(reading.command);
+        continue;
+      }
+      if (reading.kind === "malformed") {
+        malformed++;
+        if (reading.command && helped.has(reading.command)) malformedAfterHelp++;
+        continue;
+      }
+      if (equivalent(fork, reading))
+        return score("match", `${reading.kind === "app" ? reading.tool : ""} at request ${call.request}`, {
+          requests: call.request,
+        });
+      if (reading.kind === "other" && recordedFor(fork, call)) continue;
+      if (reading.kind === "app" && recordedAs(fork, reading) && reading.tool !== fork.target.tool) continue;
+      const said = `${call.name}: ${JSON.stringify(call.input).slice(0, 300)}`;
+      if (reading.kind === "app")
+        return score("miss", said, { miss: reading.tool === fork.target.tool ? "fields-differ" : "other-tool" });
+      if (reading.kind === "absent") return score("miss", said, { miss: "absent-tool" });
+      if (reading.kind === "unread") return score("miss", reading.detail, { miss: "unread" });
+      return score("miss", said, { miss: "no-app-call" });
     }
-    if (reading.kind === "malformed") {
-      malformed++;
-      if (reading.command && helped.has(reading.command)) malformedAfterHelp++;
-      continue;
-    }
-    if (equivalent(fork, reading))
-      return score("match", `${reading.kind === "app" ? reading.tool : ""} at request ${call.request}`, {
-        requests: call.request,
-      });
-    if (reading.kind === "other" && recordedFor(fork, call)) continue;
-    if (reading.kind === "app" && recordedFor(fork, call) && reading.tool !== fork.target.tool) continue;
-    const said = `${call.name}: ${JSON.stringify(call.input).slice(0, 300)}`;
-    if (reading.kind === "app")
-      return score("miss", said, { miss: reading.tool === fork.target.tool ? "fields-differ" : "other-tool" });
-    if (reading.kind === "absent") return score("miss", said, { miss: "absent-tool" });
-    if (reading.kind === "unread") return score("miss", reading.detail, { miss: "unread" });
-    return score("miss", said, { miss: "no-app-call" });
   }
   return score("miss", "no app call before the fork ended", { miss: "no-app-call" });
 }

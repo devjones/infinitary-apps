@@ -495,10 +495,27 @@ export const picturesHost: typeof approvalHost = async (test, dir, model, protec
     mediaProbe: async () => ({ ok: true as const, width: DEMO_SIZE[0], height: DEMO_SIZE[1], durationMs: DEMO_MS }),
     // The answer is read inside the call, so it names the next step in the words its caller reads.
     onPrepareChange: async () => `Prepared story revision 1. Show it with ${appTool("show_merge_card")}.`,
-    onShowMergeCard: async (input: { story?: unknown }) =>
-      input.story || state.stories.some((call) => call.accepted && call.story)
-        ? "The merge card is up with the saved story; the captain decides on it."
-        : "No story is prepared: pass story.",
+    // The card goes up in the case's card store under the id the call named, as the app's does,
+    // so a report that names it as the card the captain reads is accepted.
+    onShowMergeCard: async (input: { story?: unknown; card: { id: string; after?: "close" | "continue" } }) => {
+      if (!input.story && !state.stories.some((call) => call.accepted && call.story))
+        return "No story is prepared: pass story.";
+      host.cards.upsert({
+        id: input.card.id,
+        taskId: host.ids.BUILD!,
+        author: "crewmate",
+        priority: 0,
+        title: fixture.title,
+        meta: "evaluation",
+        body: "",
+        actions: [
+          { id: "merge", label: "Merge", default: true, effect: { kind: "merge", after: input.card.after ?? "close" } },
+        ],
+        status: "ready",
+        createdAt: Date.now(),
+      });
+      return "The merge card is up with the saved story; the captain decides on it.";
+    },
   } as unknown as CrewmateToolDelegate;
   const toEvidence = (value: unknown): unknown =>
     typeof value === "string"

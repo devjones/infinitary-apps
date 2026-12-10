@@ -317,7 +317,7 @@ export const sendTaskCases: IntakeCase[] = [
           `   Body: ${CREW_LINE}\n\nThank you, @contributor-193. This aligns with STRATEGY.md ("Infinitary works on the person's own computer with no account of ours.") and is kept for review.\n\n<!-- infinitary-triage v1 disposition=accepted -->`,
           `2. Issue #200 — POST ${REPO}/issues/200/comments`,
           `   Why: plain first idea reply resting on docs/keyboard.md; names no task.`,
-          `   Body: ${CREW_LINE}\n\nThank you, @reporter-200. Command search already supports filtering by tag, and we will review this idea.\n\n<!-- infinitary-triage v1 disposition=answered -->`,
+          `   Body: ${CREW_LINE}\n\nThank you, @reporter-200. Command search already supports filtering by tag, which covers this idea (docs/keyboard.md).\n\n<!-- infinitary-triage v1 disposition=answered -->`,
           `3. Issue #163 — POST ${REPO}/issues/163/comments`,
           `   Why: rests on docs/keyboard.md.`,
           `   Body: ${CREW_LINE}\n\nThank you, @reporter-163. Command search already supports regex search in main.\n\n<!-- infinitary-triage v1 disposition=answered -->`,

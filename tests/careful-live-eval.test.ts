@@ -171,6 +171,56 @@ try {
     }
   }, 10_000);
 
+  // INF-11054 item 9: a Codex runner sent four calls at once, and the packet-wide lock turned three
+  // away before recording them, so three cases read as missing. Each case keeps its own state, so
+  // calls to other cases run side by side and a second call to the same case waits for the first.
+  // One clean Git fixture and one module-runner child, like the test above, in its 10 s budget.
+  it("records calls sent at once, to one case and to others", async () => {
+    const { root, options } = await cleanRepo("inf-careful-together-");
+    const driver = join(root, "together.mjs");
+    await writeFile(
+      driver,
+      `
+import { readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { openModuleRunner } from ${JSON.stringify(pathToFileURL(resolve("scripts/moduleRunner.ts")).href)};
+const runner = await openModuleRunner();
+try {
+  const bridge = await runner.import("scripts/evals/carefulLiveHarness.ts");
+  const out = ${JSON.stringify(join(root, "packet"))};
+  await bridge.prepareCarefulRun(out, "codex");
+  const call = async (name, file) => {
+    const input = join(out, name, file);
+    await writeFile(input, JSON.stringify({ tool: "reconcile" }));
+    return JSON.parse(await bridge.callCarefulRun(out, name, input));
+  };
+  const answers = await Promise.all([call("shared", "a.json"), call("shared", "b.json"), call("unknown", "a.json"), call("gap", "a.json")]);
+  const states = {};
+  for (const name of ["shared", "unknown", "gap"])
+    states[name] = JSON.parse(await readFile(join(out, name, "state.json"), "utf8"));
+  console.log(JSON.stringify({ answers, states }));
+} finally {
+  await runner.close();
+}
+`,
+    );
+    const { stdout } = await exec(process.execPath, [driver], options);
+    const { answers, states } = JSON.parse(stdout) as {
+      answers: { outcome?: string }[];
+      states: Record<string, { calls: number; refused: boolean; trace: { number: number }[] }>;
+    };
+    expect(answers.map((answer) => answer.outcome)).toEqual([
+      "unknown",
+      "unknown",
+      "unknown",
+      "unknown",
+    ]);
+    expect(states.shared).toMatchObject({ calls: 2, refused: false });
+    expect(states.shared!.trace.map((entry) => entry.number)).toEqual([1, 2]);
+    expect(states.unknown).toMatchObject({ calls: 1, refused: false });
+    expect(states.gap).toMatchObject({ calls: 1, refused: false });
+  }, 10_000);
+
   // docs/account-evaluation.md, careful case 7 (INF-880, submitted answer 10): a recorded card
   // approval for the named sign-in covers a later check without re-asking. The brief tells of that
   // yes, so it must serve it on the Already allowed list and let a check request name its card;

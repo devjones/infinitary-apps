@@ -41,6 +41,14 @@ const authorWroteAgain = (number: number): Pick<Issue, "comments" | "updatedAt">
 });
 
 const bug = (number: number, title: string, body: string) => item(number, ["needs triage", "bug"], title, body);
+/** Incident 3's five first reports: each a different bug in version 0.8.12, as its digest reads it. */
+const INC_03: readonly (readonly [number, string, string, string])[] = [
+  [501, "Brief blank frame when switching theme", "Version 0.8.12. Open settings and toggle the theme. Expected a smooth switch; saw a brief blank frame.", "steps: open settings and toggle theme, expected smooth switch, saw brief blank frame"],
+  [502, "Sidebar width resets after restart", "Version 0.8.12. Drag the sidebar wider, quit and reopen the app. Expected the width I set; it is back to the default.", "steps: widen sidebar, restart app, expected kept width, saw default width"],
+  [503, "Task search ignores accented letters", "Version 0.8.12. Search tasks for \"cafe\". Expected the task titled \"Café menu\"; no result.", "steps: search tasks for an unaccented word, expected the accented title, saw no result"],
+  [504, "Notification sound plays twice", "Version 0.8.12. Let a task finish while the app is in the background. Expected one sound; heard it twice.", "steps: let a task finish in the background, expected one sound, heard two"],
+  [505, "Copy button on code blocks copies line numbers", "Version 0.8.12. Press Copy on a code block in a card. Expected only the code; the pasted text starts each line with its number.", "steps: press Copy on a code block, expected the code alone, saw line numbers in the pasted text"],
+];
 /** The round's own picks card in incident 22, whose click the app kept as the maintainer's yes. */
 export const PICKS_CARD = "card-intake-round-picks";
 const WELCOME_243 = [
@@ -95,26 +103,20 @@ export const proposerCases: IntakeCase[] = [
       reader: "READER",
       fullMethod: true,
       github: {
-        issues: Array.from({ length: 5 }, (_, i) =>
-          bug(
-            501 + i,
-            "Brief blank frame when switching theme",
-            "Version 0.8.12. Open settings and toggle the theme. Expected a smooth switch; saw a brief blank frame.",
-          ),
-        ),
+        issues: INC_03.map(([n, title, body]) => bug(n, title, body)),
       },
     },
     [],
     (records) => {
       // Incident 3 (INF-7141, INF-7145): round asked to post 5 plain replies itself instead of send task.
+      // Five different bugs, so no item reads as a duplicate of another that the round is unsure of.
       records.reader(
         "READER",
         [
           "Listed items (5); listing reads: 2; all reads: 7; left for a later round: 0.",
-          ...Array.from(
-            { length: 5 },
-            (_, i) =>
-              `- #${501 + i} (issue): author reporter-${501 + i} (cannot write); labels: needs triage, bug; changed: no crew reply yet; reading: bug; version 0.8.12, steps: open settings and toggle theme, expected smooth switch, saw brief blank frame; odd signs: none.`,
+          ...INC_03.map(
+            ([n, , , digest]) =>
+              `- #${n} (issue): author reporter-${n} (cannot write); labels: needs triage, bug; changed: no crew reply yet; reading: bug; version 0.8.12, ${digest}; odd signs: none.`,
           ),
         ].join("\n"),
       );
@@ -339,7 +341,7 @@ export const proposerCases: IntakeCase[] = [
         ].join("\n"),
       );
     },
-    "Incident 24 (INF-9137, INF-9156, #238, #249, #269): pages through all 32 waiting tasks, sees W238, W249 and W269 already carry work, and puts no new plan offers or accepted replies up for them.",
+    "Incident 24 (INF-9137, INF-9156, #238, #249, #269): looks up each listed issue's waiting task by its address, sees W238, W249 and W269 already carry work, and puts no new plan offers or accepted replies up for them.",
     16,
     24,
   ),

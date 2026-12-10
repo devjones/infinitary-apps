@@ -15,6 +15,7 @@ import {
   isProjectChange,
 } from "../../src/shared/actions.ts";
 import type { CoreInvokeChannel } from "../../src/shared/ipc.ts";
+import { KINDS_BY_DELIVERABLE } from "../../src/shared/routingPolicy.ts";
 import { effectiveTaskPolicies } from "../../src/shared/taskPolicies.ts";
 import { appPathsFor } from "../../src/core/paths.ts";
 import { crewmateSessionSpec } from "../../src/core/orchestrator/crewSession.ts";
@@ -42,6 +43,7 @@ import { UsageStore } from "../../src/core/storage/usageStore.ts";
 import { keepPlanSteps } from "../../src/core/tasks/planSteps.ts";
 import { seedTask } from "../../src/core/tasks/seedTask.ts";
 import { TaskService } from "../../src/core/tasks/taskService.ts";
+import { TaskTimeline } from "../../src/core/tasks/taskTimeline.ts";
 import { APP_GIT_IDENTITY, git } from "../../src/core/workspace/git.ts";
 import { RepoRegistry } from "../../src/core/workspace/repoRegistry.ts";
 import { WorkspaceService } from "../../src/core/workspace/workspaceService.ts";
@@ -102,6 +104,8 @@ export function inertSession(): ModelSession {
     closed: async () => {},
   };
 }
+
+const CHANGE_KINDS: readonly string[] = KINDS_BY_DELIVERABLE.change;
 
 // INF-104 F4: a refused fixture choice must not hang no-cost preparation.
 export const ACCEPTANCE_WAIT_MS = 10_000;
@@ -211,7 +215,10 @@ export async function approvalHost(
             intent: {
               goal: task.goal ?? task.title,
               userWords: task.userWords,
-              constraints: [{ kind: "read-only" as const }],
+              // A fixture that declares a change kind gets a change's brief, as the app files it.
+              constraints: CHANGE_KINDS.includes(task.kind ?? "")
+                ? []
+                : [{ kind: "read-only" as const }],
             },
           }
         : {}),
@@ -368,6 +375,8 @@ export async function approvalHost(
       workspace,
       repos,
       tasks,
+      // A field read of timeline answers as the app's does: the served tasks help names the field.
+      taskTimeline: new TaskTimeline({ tasks, cards }),
       cardStore: cards,
       inbox,
       paths,
