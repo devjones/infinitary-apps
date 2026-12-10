@@ -1209,6 +1209,8 @@
     <string name="cardUseSavedReset">Use a saved reset</string>
     <string name="cardUseSavedResets">Use saved resets on their own</string>
     <string name="cardWhyOnlyYou">Why only you: %1$s</string>
+    <string name="cardWordingAfter">Proposed wording</string>
+    <string name="cardWordingBefore">Current wording</string>
     <string name="closeYourFirstMate">Your first mate: “%1$s”</string>
     <string name="closedDropped">%1$s dropped</string>
     <string name="closedFinished">%1$s finished</string>
@@ -1488,12 +1490,10 @@
     <string name="correctionEndedNotSaved">The chosen instruction could not be saved.</string>
     <string name="correctionKept">Kept for %1$s: %2$s</string>
     <string name="correctionKeptHere">Kept for this project: %1$s</string>
-    <string name="correctionOfferCurrent">Current wording</string>
     <string name="correctionOfferDecline">Just this time</string>
     <string name="correctionOfferFromConversation">From your correction in the main conversation.</string>
     <string name="correctionOfferFromTask">From your correction on %1$s.</string>
     <string name="correctionOfferKeep">Keep for this project</string>
-    <string name="correctionOfferProposed">Proposed wording</string>
     <string name="correctionOfferQuestion">Keep this instruction for %1$s?</string>
     <string name="correctionOfferReword">Reply to change the wording before keeping it.</string>
     <string name="correctionOfferTitle">Keep this for future work?</string>

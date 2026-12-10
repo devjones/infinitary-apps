@@ -14,6 +14,8 @@ source:
     "bf6b3aee1900440d"
   "#answering-a-decision":
     "bcfa5ef78ceec0be"
+  "#old-and-new-wording":
+    "c05bed1b00287465"
   "#the-reply-field-and-the-thread":
     "f631f5ce0887530a"
   "#pointing-at-part-of-a-card":
@@ -126,6 +128,13 @@ Para enviar suas respostas sem escolher, pressione ⌘Enter (Ctrl+Enter no Linux
   Quando os botões não cabem em uma linha, a contagem e **Recusar** ficam ao lado do campo de resposta.
 - Cada pergunta com opções termina com **Outra coisa**.
   Escolha essa opção e escreva sua própria resposta no campo que se abre.
+
+## Redação antiga e nova {#old-and-new-wording}
+
+Quando um cartão pede que você confirme uma nova redação para algo que já está em vigor, como uma diretriz, o pedido de uma automação, um manual ou o arquivo de instruções de um projeto, ele mostra a redação atual ao lado da redação proposta.
+As palavras que a nova redação remove aparecem riscadas, e as que ela acrescenta aparecem destacadas.
+Em um cartão estreito, a redação proposta fica abaixo da atual.
+Uma redação muito longa, ou que quase não tem nada em comum com a atual, aparece inteira e sem marcas.
 
 ## O campo de resposta e a conversa {#the-reply-field-and-the-thread}
 

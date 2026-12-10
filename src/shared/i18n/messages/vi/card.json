@@ -549,5 +549,7 @@
   "cardTradeoffTable": "Bảng so sánh đánh đổi",
   "cardUseSavedReset": "Dùng lượt đặt lại đã lưu",
   "cardUseSavedResets": "Tự động dùng lượt đặt lại đã lưu",
-  "cardWhyOnlyYou": "Lý do chỉ bạn mới làm được: {reason}"
+  "cardWhyOnlyYou": "Lý do chỉ bạn mới làm được: {reason}",
+  "cardWordingAfter": "Cách viết đề xuất",
+  "cardWordingBefore": "Cách viết hiện tại"
 }

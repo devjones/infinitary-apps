@@ -648,5 +648,7 @@
   "cardTradeoffTable": "Сравнение вариантов в виде таблицы",
   "cardUseSavedReset": "Использовать сохранённый сброс",
   "cardUseSavedResets": "Использовать сохранённые сбросы автоматически",
-  "cardWhyOnlyYou": "Почему только вы: {reason}"
+  "cardWhyOnlyYou": "Почему только вы: {reason}",
+  "cardWordingAfter": "Предлагаемая формулировка",
+  "cardWordingBefore": "Текущая формулировка"
 }

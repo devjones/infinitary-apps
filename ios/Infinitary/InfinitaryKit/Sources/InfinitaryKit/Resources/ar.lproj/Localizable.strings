@@ -979,6 +979,8 @@
 "cardUseSavedReset" = "استخدم إعادة تعيين محفوظة";
 "cardUseSavedResets" = "استخدام إعادات التعيين المحفوظة تلقائيًا";
 "cardWhyOnlyYou" = "لماذا أنت وحدك: %1$@";
+"cardWordingAfter" = "الصياغة المقترحة";
+"cardWordingBefore" = "الصياغة الحالية";
 "closeYourFirstMate" = "نائب القبطان: «%1$@»";
 "closedDropped" = "أُسقطت %1$@";
 "closedFinished" = "انتهت %1$@";
@@ -1254,12 +1256,10 @@
 "correctionEndedNotSaved" = "تعذّر حفظ التعليمة المختارة.";
 "correctionKept" = "حُفظ لـ %1$@: %2$@";
 "correctionKeptHere" = "حُفظ لهذا المشروع: %1$@";
-"correctionOfferCurrent" = "الصياغة الحالية";
 "correctionOfferDecline" = "هذه المرة فقط";
 "correctionOfferFromConversation" = "من تصحيحك في المحادثة الرئيسية.";
 "correctionOfferFromTask" = "من تصحيحك في %1$@.";
 "correctionOfferKeep" = "احفظه لهذا المشروع";
-"correctionOfferProposed" = "الصياغة المقترحة";
 "correctionOfferQuestion" = "هل تحفظ هذه التعليمة لـ %1$@؟";
 "correctionOfferReword" = "ردّ لتغيير الصياغة قبل حفظها.";
 "correctionOfferTitle" = "هل تحفظ هذا للعمل القادم؟";

@@ -1041,6 +1041,8 @@ public enum PhoneMessages {
     public static func `cardUseSavedReset`() -> String { PhoneWords.format("cardUseSavedReset", []) }
     public static func `cardUseSavedResets`() -> String { PhoneWords.format("cardUseSavedResets", []) }
     public static func `cardWhyOnlyYou`(`reason`: String) -> String { PhoneWords.format("cardWhyOnlyYou", [`reason`]) }
+    public static func `cardWordingAfter`() -> String { PhoneWords.format("cardWordingAfter", []) }
+    public static func `cardWordingBefore`() -> String { PhoneWords.format("cardWordingBefore", []) }
     public static func `closeYourFirstMate`(`sentence`: String) -> String { PhoneWords.format("closeYourFirstMate", [`sentence`]) }
     public static func `closedDropped`(`key`: String) -> String { PhoneWords.format("closedDropped", [`key`]) }
     public static func `closedFinished`(`key`: String) -> String { PhoneWords.format("closedFinished", [`key`]) }
@@ -1317,12 +1319,10 @@ public enum PhoneMessages {
     public static func `correctionEndedNotSaved`() -> String { PhoneWords.format("correctionEndedNotSaved", []) }
     public static func `correctionKept`(`project`: String, `text`: String) -> String { PhoneWords.format("correctionKept", [`project`, `text`]) }
     public static func `correctionKeptHere`(`text`: String) -> String { PhoneWords.format("correctionKeptHere", [`text`]) }
-    public static func `correctionOfferCurrent`() -> String { PhoneWords.format("correctionOfferCurrent", []) }
     public static func `correctionOfferDecline`() -> String { PhoneWords.format("correctionOfferDecline", []) }
     public static func `correctionOfferFromConversation`() -> String { PhoneWords.format("correctionOfferFromConversation", []) }
     public static func `correctionOfferFromTask`(`task`: String) -> String { PhoneWords.format("correctionOfferFromTask", [`task`]) }
     public static func `correctionOfferKeep`() -> String { PhoneWords.format("correctionOfferKeep", []) }
-    public static func `correctionOfferProposed`() -> String { PhoneWords.format("correctionOfferProposed", []) }
     public static func `correctionOfferQuestion`(`project`: String) -> String { PhoneWords.format("correctionOfferQuestion", [`project`]) }
     public static func `correctionOfferReword`() -> String { PhoneWords.format("correctionOfferReword", []) }
     public static func `correctionOfferTitle`() -> String { PhoneWords.format("correctionOfferTitle", []) }
@@ -7980,6 +7980,8 @@ extension PhoneWords {
         "cardUseSavedReset": [],
         "cardUseSavedResets": [],
         "cardWhyOnlyYou": ["reason"],
+        "cardWordingAfter": [],
+        "cardWordingBefore": [],
         "closeYourFirstMate": ["sentence"],
         "closedDropped": ["key"],
         "closedFinished": ["key"],
@@ -8256,12 +8258,10 @@ extension PhoneWords {
         "correctionEndedNotSaved": [],
         "correctionKept": ["project", "text"],
         "correctionKeptHere": ["text"],
-        "correctionOfferCurrent": [],
         "correctionOfferDecline": [],
         "correctionOfferFromConversation": [],
         "correctionOfferFromTask": ["task"],
         "correctionOfferKeep": [],
-        "correctionOfferProposed": [],
         "correctionOfferQuestion": ["project"],
         "correctionOfferReword": [],
         "correctionOfferTitle": [],

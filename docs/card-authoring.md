@@ -628,6 +628,20 @@ A saved card whose table the check now refuses, such as one whose rows name no o
 A question need not offer what the project does now: a table in a question with no option marked `data-inf-current` is sound, whatever kind of card holds it.
 A view or phone too old to know the chart shows the table as written.
 
+### Old and new wording
+
+A card that asks the captain to confirm a change to wording already in force - a standing direction, an automation rule's prompt, a runbook, a project's instructions file - shows that wording in one element any card may carry (INF-11387's plan, outside request #406).
+One sentence in the shared card rules (`CARD_AUTHORING`, `src/core/prompts/cardContract.ts`) tells every author when to use it, and the Keep card the core draws for a correction that rewords a direction writes the same element (`docs/decision-models.md`).
+The author writes a `<figure data-inf-wording>` holding the wording in force in a `<blockquote data-inf-before>` and the proposed wording in a `<blockquote data-inf-after>`, each plain text: the whole wording when it is short, and each changed paragraph in a figure of its own otherwise.
+The app reads no word of it and decides nothing about it: it compares the two quotes word by word and marks what changed.
+
+Every reader - the window, a view of another computer and the phone - draws the figure when it builds the body's markup (`withWordings`, `src/shared/wordingMarks.ts`, from `cardBodyMarkup`, beside `withTradeoffCharts`), so all of them draw the same marks and the core measures the drawn size.
+Each quote takes its label from the catalog, Current wording and Proposed wording, in the reader's language, and the edge spaces of each quote are dropped.
+Words the proposed wording removes are a `del` struck through on `--danger-dim`, and words it adds an `ins` on `--ok-dim`, both `--fg-1`; punctuation is compared apart from words and an emoji is marked whole (`markWordings`).
+Two wordings past 600 pieces on either side, or sharing fewer than a quarter of the longer one's words, show whole and unmarked.
+The two sides stand side by side while each keeps 20rem and stack on a narrower card, and a body holding the figure is wide (`src/core/pi/cardWidth.ts`).
+A figure the app cannot draw - one missing a quote, or holding two of one kind, or whose quote holds markup - stays as written, as does the figure in a view or phone too old to know it: the two quotes still read whole, one above the other.
+
 ### Style
 
 Prefer the design system, so a card looks like the app: design-token CSS variables (`--fg-1`, `--accent`, `--line-2`, `--font-mono`, ...) and the helper classes `inf-mono`, `inf-muted`, `inf-row`, `inf-grid`, `inf-panel`.
@@ -653,6 +667,7 @@ The vocabulary beyond plain text:
 - Data: a `<script type="application/json" src>` naming a JSON file in the working copy or the evidence folder, which the host checks and keeps and the body's script reads through the bridge (Data by reference, above).
 - Parts: an empty `<script data-inf-part="map"></script>` naming one of the app's own parts, whose code every reader puts in its place (Parts by reference, above).
 - A tradeoff: a `<table data-inf-tradeoff>` under a question's options, which every reader draws as a chart (The tradeoff chart, below).
+- Old and new wording: a `<figure data-inf-wording>` holding a `<blockquote data-inf-before>` and a `<blockquote data-inf-after>`, which every reader draws marked (Old and new wording, above).
 - Sizing: whatever units the body needs; relative ones follow the card.
 
 Links open through the app's safe external opener: https anywhere, plus http to loopback (`localhost`, `127.0.0.1`, `[::1]`) and to genuine `.localhost` subdomains, single-level or nested (`http://app.localhost:1355`, `http://task-1.soapbox.localhost:1355`).

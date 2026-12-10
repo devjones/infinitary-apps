@@ -248,9 +248,7 @@ Neither a receipt nor a draft offer is an active direction.
 `CorrectionCases` exposes bounded inspection, exact project offers, verified saving recovery and agent-declared affected-work guidance through `correction_case`.
 Its ordinary first-mate card has its own operation row and never changes the original task's approval or merge controls.
 That card, the Keep card, is worded in the captain's language each time the core draws it (`CORRECTION_OFFER_WORDS` in `src/shared/correctionWords.ts`).
-When the offer replaces a direction, it shows the current and the proposed wording side by side, stacked on a narrow card, with the words the new wording removes struck through and the words it adds highlighted (`markedWordingsHtml` in `src/shared/wordingMarks.ts`).
-Two wordings past 600 pieces on either side, or sharing fewer than a quarter of the longer one's words, show unmarked.
-The marks are plain `del` and `ins` in the body the host builds, drawn by the frame stylesheet's `.inf-wording`, so the window, a view and the phones draw them alike, and a body holding them is wide (`src/core/pi/cardWidth.ts`).
+When the offer replaces a direction, its body holds the current and the proposed wording in the old and new wording figure any card may carry (`docs/card-authoring.md`, "Old and new wording"), which every reader draws side by side, stacked on a narrow card, with the words the new wording removes struck through and the words it adds highlighted.
 A keep choice resolves the card normally but leaves that operation pending until the existing direction writer's exact identifier, wording, scope, revision and heard mark read back successfully.
 The selected-case wake carries the recovery pointer across a quit before saving; readback also handles a quit after saving and before confirmation.
 It goes out once per chosen offer; when the first mate's turn on it ends without a heard save landing, the sweep asks once more, as its own retry, and never again.

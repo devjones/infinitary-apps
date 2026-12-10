@@ -979,6 +979,8 @@
 "cardUseSavedReset" = "Gespeicherten Reset einlösen";
 "cardUseSavedResets" = "Gespeicherte Resets selbst einlösen";
 "cardWhyOnlyYou" = "Warum nur du: %1$@";
+"cardWordingAfter" = "Vorgeschlagene Formulierung";
+"cardWordingBefore" = "Aktuelle Formulierung";
 "closeYourFirstMate" = "Dein erster Offizier: „%1$@“";
 "closedDropped" = "%1$@ aufgegeben";
 "closedFinished" = "%1$@ abgeschlossen";
@@ -1254,12 +1256,10 @@
 "correctionEndedNotSaved" = "Die gewählte Anweisung konnte nicht gespeichert werden.";
 "correctionKept" = "Für %1$@ behalten: %2$@";
 "correctionKeptHere" = "Für dieses Projekt behalten: %1$@";
-"correctionOfferCurrent" = "Aktuelle Formulierung";
 "correctionOfferDecline" = "Nur dieses Mal";
 "correctionOfferFromConversation" = "Aus deiner Korrektur in der Hauptunterhaltung.";
 "correctionOfferFromTask" = "Aus deiner Korrektur zu %1$@.";
 "correctionOfferKeep" = "Für dieses Projekt behalten";
-"correctionOfferProposed" = "Vorgeschlagene Formulierung";
 "correctionOfferQuestion" = "Diese Anweisung für %1$@ behalten?";
 "correctionOfferReword" = "Antworte, um die Formulierung vor dem Behalten zu ändern.";
 "correctionOfferTitle" = "Für künftige Arbeit behalten?";

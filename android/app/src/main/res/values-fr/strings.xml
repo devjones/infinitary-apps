@@ -1266,6 +1266,8 @@
     <string name="cardUseSavedReset">Utiliser une réinitialisation enregistrée</string>
     <string name="cardUseSavedResets">Utiliser les réinitialisations enregistrées d’office</string>
     <string name="cardWhyOnlyYou">Pourquoi vous seul : %1$s</string>
+    <string name="cardWordingAfter">Formulation proposée</string>
+    <string name="cardWordingBefore">Formulation actuelle</string>
     <string name="closeYourFirstMate">Votre second : « %1$s »</string>
     <string name="closedDropped">%1$s écartée</string>
     <string name="closedFinished">%1$s terminée</string>
@@ -1546,12 +1548,10 @@
     <string name="correctionEndedNotSaved">La consigne choisie n\'a pas pu être enregistrée.</string>
     <string name="correctionKept">Gardée pour %1$s : %2$s</string>
     <string name="correctionKeptHere">Gardée pour ce projet : %1$s</string>
-    <string name="correctionOfferCurrent">Formulation actuelle</string>
     <string name="correctionOfferDecline">Juste cette fois</string>
     <string name="correctionOfferFromConversation">D’après votre correction dans la conversation principale.</string>
     <string name="correctionOfferFromTask">D’après votre correction sur %1$s.</string>
     <string name="correctionOfferKeep">Garder pour ce projet</string>
-    <string name="correctionOfferProposed">Formulation proposée</string>
     <string name="correctionOfferQuestion">Garder cette consigne pour %1$s ?</string>
     <string name="correctionOfferReword">Répondez pour changer la formulation avant de la garder.</string>
     <string name="correctionOfferTitle">Garder ceci pour le travail à venir ?</string>

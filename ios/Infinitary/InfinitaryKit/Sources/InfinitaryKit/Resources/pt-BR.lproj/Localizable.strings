@@ -979,6 +979,8 @@
 "cardUseSavedReset" = "Usar uma redefinição salva";
 "cardUseSavedResets" = "Usar redefinições salvas por conta própria";
 "cardWhyOnlyYou" = "Por que só você: %1$@";
+"cardWordingAfter" = "Redação proposta";
+"cardWordingBefore" = "Redação atual";
 "closeYourFirstMate" = "Seu imediato: “%1$@”";
 "closedDropped" = "%1$@ abandonada";
 "closedFinished" = "%1$@ concluída";
@@ -1254,12 +1256,10 @@
 "correctionEndedNotSaved" = "Não foi possível salvar a instrução escolhida.";
 "correctionKept" = "Guardada para %1$@: %2$@";
 "correctionKeptHere" = "Guardada para este projeto: %1$@";
-"correctionOfferCurrent" = "Redação atual";
 "correctionOfferDecline" = "Só desta vez";
 "correctionOfferFromConversation" = "Da sua correção na conversa principal.";
 "correctionOfferFromTask" = "Da sua correção em %1$@.";
 "correctionOfferKeep" = "Guardar para este projeto";
-"correctionOfferProposed" = "Redação proposta";
 "correctionOfferQuestion" = "Guardar esta instrução para %1$@?";
 "correctionOfferReword" = "Responda para mudar a redação antes de guardá-la.";
 "correctionOfferTitle" = "Guardar isto para trabalhos futuros?";

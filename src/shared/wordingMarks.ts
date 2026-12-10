@@ -1,9 +1,14 @@
+import { ElementType, parseDocument } from "htmlparser2";
 import { escapeHtml } from "./cardBodyMarkup";
+import { ELEMENT_TYPES } from "./cardHeadings";
+import { hasHook } from "./codeNames";
+import * as m from "./i18n/messages.generated.ts";
 
 /**
  * Two wordings of one passage, marked word by word: what the newer wording
- * removes from the older one and what it adds. The Keep card draws them when
- * a correction rewords a direction (docs/decision-models.md).
+ * removes from the older one and what it adds. Every reader draws them in
+ * the old and new wording figure any card may carry, the Keep card's
+ * included (docs/card-authoring.md, "Old and new wording").
  */
 
 /** One run of a side's wording; `changed` is a removal on the older side and an addition on the newer. */
@@ -167,23 +172,91 @@ function sideHtml(parts: WordingPart[], tag: "del" | "ins"): string {
     .join("");
 }
 
+type Node = {
+  type: string;
+  name?: string;
+  data?: string;
+  attribs?: Record<string, string>;
+  children?: Node[];
+  startIndex?: number | null;
+  endIndex?: number | null;
+};
+
+const tagOf = (node: Node) => node.name?.toLowerCase() ?? "";
+
+function figuresIn(node: Node, into: Node[] = []): Node[] {
+  for (const child of node.children ?? []) {
+    if (!ELEMENT_TYPES.has(child.type)) continue;
+    if (tagOf(child) === "figure" && hasHook(child.attribs, "wording")) into.push(child);
+    else figuresIn(child, into);
+  }
+  return into;
+}
+
+/** A quote of plain text: its words as written, or undefined when it holds markup. */
+function plainWords(quote: Node): string | undefined {
+  const children = quote.children ?? [];
+  if (children.some((child) => child.type !== ElementType.Text)) return undefined;
+  return children.map((child) => child.data ?? "").join("");
+}
+
+type Side = { quote: Node; words: string };
+
+/** The figure's two quotes, when it is one the app can draw. */
+function sidesOf(figure: Node): { before: Side; after: Side } | undefined {
+  const quotes = (figure.children ?? []).filter((child) => tagOf(child) === "blockquote");
+  const one = (key: "before" | "after"): Side | undefined => {
+    const found = quotes.filter((quote) => hasHook(quote.attribs, key));
+    const quote = found[0];
+    if (found.length !== 1 || !quote) return undefined;
+    const words = plainWords(quote);
+    return words === undefined ? undefined : { quote, words: words.trim() };
+  };
+  const before = one("before");
+  const after = one("after");
+  return before && after ? { before, after } : undefined;
+}
+
 /**
- * The two wordings as card markup: a figure the frame stylesheet sets side
- * by side, stacked when the card is narrow, with `del` and `ins` for the
- * marks. The host widens a card holding it (`src/core/pi/cardWidth.ts`).
+ * The old and new wording figure drawn (docs/card-authoring.md, "Old and new
+ * wording"): the author writes a `figure[data-inf-wording]` holding the
+ * wording in force in `blockquote[data-inf-before]` and the proposed wording
+ * in `blockquote[data-inf-after]`, plain text, and every reader draws it
+ * from `cardBodyMarkup`. Each quote keeps its own opening tag and gains its
+ * label and marks inside a side the frame stylesheet sets beside the other.
+ * A figure the app cannot draw - a quote missing or doubled, or holding
+ * markup - stays as written, its two quotes reading whole; so does a drawn
+ * one, whose quotes no longer sit directly in the figure.
  */
-export function markedWordingsHtml(
-  before: string,
-  after: string,
-  labels: { before: string; after: string },
-): string {
-  const marks = markWordings(before, after);
-  const side = (key: "before" | "after", label: string, html: string) =>
-    `<div data-inf-wording-side="${key}"><p class="inf-quote-k">${escapeHtml(label)}</p><blockquote>${html}</blockquote></div>`;
-  return (
-    '<figure class="inf-wording">' +
-    side("before", labels.before, sideHtml(marks.before, "del")) +
-    side("after", labels.after, sideHtml(marks.after, "ins")) +
-    "</figure>"
-  );
+export function withWordings(html: string): string {
+  if (!html.includes("wording")) return html;
+  const root = parseDocument(html, {
+    decodeEntities: true,
+    withStartIndices: true,
+    withEndIndices: true,
+  }) as unknown as Node;
+  const edits: { at: number; end: number; put: string }[] = [];
+  for (const figure of figuresIn(root)) {
+    const sides = sidesOf(figure);
+    if (!sides) continue;
+    const marks = markWordings(sides.before.words, sides.after.words);
+    const drawn = (key: "before" | "after", side: Side, label: string, parts: WordingPart[]) => {
+      const start = side.quote.startIndex ?? 0;
+      const end = (side.quote.endIndex ?? 0) + 1;
+      const first = side.quote.children?.[0]?.startIndex;
+      const open = html.slice(start, first ?? html.lastIndexOf("</", end));
+      const marked = sideHtml(parts, key === "before" ? "del" : "ins");
+      edits.push({
+        at: start,
+        end,
+        put: `<div data-inf-wording-side="${key}"><p class="inf-quote-k">${escapeHtml(label)}</p>${open}${marked}</blockquote></div>`,
+      });
+    };
+    drawn("before", sides.before, m.cardWordingBefore(), marks.before);
+    drawn("after", sides.after, m.cardWordingAfter(), marks.after);
+  }
+  edits.sort((a, b) => b.at - a.at);
+  let out = html;
+  for (const edit of edits) out = `${out.slice(0, edit.at)}${edit.put}${out.slice(edit.end)}`;
+  return out;
 }

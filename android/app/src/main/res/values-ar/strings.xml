@@ -1437,6 +1437,8 @@
     <string name="cardUseSavedReset">استخدم إعادة تعيين محفوظة</string>
     <string name="cardUseSavedResets">استخدام إعادات التعيين المحفوظة تلقائيًا</string>
     <string name="cardWhyOnlyYou">لماذا أنت وحدك: %1$s</string>
+    <string name="cardWordingAfter">الصياغة المقترحة</string>
+    <string name="cardWordingBefore">الصياغة الحالية</string>
     <string name="closeYourFirstMate">نائب القبطان: «%1$s»</string>
     <string name="closedDropped">أُسقطت %1$s</string>
     <string name="closedFinished">انتهت %1$s</string>
@@ -1720,12 +1722,10 @@
     <string name="correctionEndedNotSaved">تعذّر حفظ التعليمة المختارة.</string>
     <string name="correctionKept">حُفظ لـ %1$s: %2$s</string>
     <string name="correctionKeptHere">حُفظ لهذا المشروع: %1$s</string>
-    <string name="correctionOfferCurrent">الصياغة الحالية</string>
     <string name="correctionOfferDecline">هذه المرة فقط</string>
     <string name="correctionOfferFromConversation">من تصحيحك في المحادثة الرئيسية.</string>
     <string name="correctionOfferFromTask">من تصحيحك في %1$s.</string>
     <string name="correctionOfferKeep">احفظه لهذا المشروع</string>
-    <string name="correctionOfferProposed">الصياغة المقترحة</string>
     <string name="correctionOfferQuestion">هل تحفظ هذه التعليمة لـ %1$s؟</string>
     <string name="correctionOfferReword">ردّ لتغيير الصياغة قبل حفظها.</string>
     <string name="correctionOfferTitle">هل تحفظ هذا للعمل القادم؟</string>

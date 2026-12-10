@@ -979,6 +979,8 @@
 "cardUseSavedReset" = "Dùng lượt đặt lại đã lưu";
 "cardUseSavedResets" = "Tự động dùng lượt đặt lại đã lưu";
 "cardWhyOnlyYou" = "Lý do chỉ bạn mới làm được: %1$@";
+"cardWordingAfter" = "Cách viết đề xuất";
+"cardWordingBefore" = "Cách viết hiện tại";
 "closeYourFirstMate" = "Thuyền phó của bạn: “%1$@”";
 "closedDropped" = "%1$@ đã bỏ qua";
 "closedFinished" = "%1$@ đã hoàn thành";
@@ -1254,12 +1256,10 @@
 "correctionEndedNotSaved" = "Không thể lưu chỉ thị đã chọn.";
 "correctionKept" = "Đã giữ cho %1$@: %2$@";
 "correctionKeptHere" = "Đã giữ cho dự án này: %1$@";
-"correctionOfferCurrent" = "Cách viết hiện tại";
 "correctionOfferDecline" = "Chỉ lần này";
 "correctionOfferFromConversation" = "Từ chỉnh sửa của bạn trong cuộc trò chuyện chính.";
 "correctionOfferFromTask" = "Từ chỉnh sửa của bạn trên %1$@.";
 "correctionOfferKeep" = "Giữ cho dự án này";
-"correctionOfferProposed" = "Cách viết đề xuất";
 "correctionOfferQuestion" = "Giữ chỉ thị này cho %1$@?";
 "correctionOfferReword" = "Trả lời để đổi cách viết trước khi giữ.";
 "correctionOfferTitle" = "Giữ điều này cho công việc sau này?";

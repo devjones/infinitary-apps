@@ -979,6 +979,8 @@
 "cardUseSavedReset" = "保存済みのリセットを使う";
 "cardUseSavedResets" = "保存済みのリセットを自動で使う";
 "cardWhyOnlyYou" = "あなたにしかできない理由：%1$@";
+"cardWordingAfter" = "提案する文言";
+"cardWordingBefore" = "現在の文言";
 "closeYourFirstMate" = "一等航海士：「%1$@」";
 "closedDropped" = "%1$@ 取りやめ";
 "closedFinished" = "%1$@ 完了";
@@ -1254,12 +1256,10 @@
 "correctionEndedNotSaved" = "選んだ指示を保存できませんでした。";
 "correctionKept" = "%1$@ 用に保存しました: %2$@";
 "correctionKeptHere" = "このプロジェクト用に保存しました: %1$@";
-"correctionOfferCurrent" = "現在の文言";
 "correctionOfferDecline" = "今回だけ";
 "correctionOfferFromConversation" = "メインの会話でのあなたの訂正から。";
 "correctionOfferFromTask" = "%1$@ でのあなたの訂正から。";
 "correctionOfferKeep" = "このプロジェクト用に保存";
-"correctionOfferProposed" = "提案する文言";
 "correctionOfferQuestion" = "この指示を %1$@ 用に保存しますか？";
 "correctionOfferReword" = "保存する前に文言を変えるには、返信してください。";
 "correctionOfferTitle" = "今後の作業のために保存しますか？";

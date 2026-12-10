@@ -90,6 +90,13 @@ To send your answers without choosing, press ⌘Enter (Ctrl+Enter on Linux and W
 - Each question with options ends with **Something else**.
   Pick it and write your own answer in the field that opens.
 
+## Old and new wording
+
+When a card asks you to confirm new wording for something already in force, such as a direction, an automation's prompt, a runbook or a project's instructions file, it shows the current wording beside the proposed wording.
+Words the new wording removes are struck through, and words it adds are highlighted.
+On a narrow card the proposed wording sits under the current wording.
+Wording that is very long, or shares almost nothing with the current wording, shows whole without marks.
+
 ## The reply field and the thread
 
 Every card has a field under its body that reads "anything to add?", except the welcome.

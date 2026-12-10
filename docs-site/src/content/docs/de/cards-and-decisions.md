@@ -14,6 +14,8 @@ source:
     "bf6b3aee1900440d"
   "#answering-a-decision":
     "bcfa5ef78ceec0be"
+  "#old-and-new-wording":
+    "c05bed1b00287465"
   "#the-reply-field-and-the-thread":
     "f631f5ce0887530a"
   "#pointing-at-part-of-a-card":
@@ -126,6 +128,13 @@ Um deine Antworten zu senden, ohne zu wählen, drück in einer Frage ⌘Enter (C
   Passen die Schaltflächen nicht in eine Zeile, stehen die Zahl und **Ablehnen** neben dem Antwortfeld.
 - Jede Frage mit Möglichkeiten endet mit **Etwas anderes**.
   Wähl es und schreib deine eigene Antwort in das Feld, das sich öffnet.
+
+## Alte und neue Formulierung {#old-and-new-wording}
+
+Wenn eine Karte dich bittet, eine neue Formulierung für etwas zu bestätigen, das bereits gilt, etwa eine Vorgabe, die Nachricht einer Automatisierung, einen Leitfaden oder die Anweisungsdatei eines Projekts, zeigt sie die aktuelle Formulierung neben der vorgeschlagenen.
+Wörter, die die neue Formulierung entfernt, sind durchgestrichen, und Wörter, die sie hinzufügt, sind hervorgehoben.
+Auf einer schmalen Karte steht die vorgeschlagene Formulierung unter der aktuellen.
+Eine sehr lange Formulierung oder eine, die kaum etwas mit der aktuellen gemeinsam hat, wird ganz und ohne Markierungen gezeigt.
 
 ## Das Antwortfeld und der Verlauf {#the-reply-field-and-the-thread}
 

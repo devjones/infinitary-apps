@@ -979,6 +979,8 @@
 "cardUseSavedReset" = "Use a saved reset";
 "cardUseSavedResets" = "Use saved resets on their own";
 "cardWhyOnlyYou" = "Why only you: %1$@";
+"cardWordingAfter" = "Proposed wording";
+"cardWordingBefore" = "Current wording";
 "closeYourFirstMate" = "Your first mate: “%1$@”";
 "closedDropped" = "%1$@ dropped";
 "closedFinished" = "%1$@ finished";
@@ -1254,12 +1256,10 @@
 "correctionEndedNotSaved" = "The chosen instruction could not be saved.";
 "correctionKept" = "Kept for %1$@: %2$@";
 "correctionKeptHere" = "Kept for this project: %1$@";
-"correctionOfferCurrent" = "Current wording";
 "correctionOfferDecline" = "Just this time";
 "correctionOfferFromConversation" = "From your correction in the main conversation.";
 "correctionOfferFromTask" = "From your correction on %1$@.";
 "correctionOfferKeep" = "Keep for this project";
-"correctionOfferProposed" = "Proposed wording";
 "correctionOfferQuestion" = "Keep this instruction for %1$@?";
 "correctionOfferReword" = "Reply to change the wording before keeping it.";
 "correctionOfferTitle" = "Keep this for future work?";

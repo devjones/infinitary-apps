@@ -979,6 +979,8 @@
 "cardUseSavedReset" = "使用已儲存的重設";
 "cardUseSavedResets" = "自動使用已儲存的重設";
 "cardWhyOnlyYou" = "為什麼只能由你完成：%1$@";
+"cardWordingAfter" = "建議措辭";
+"cardWordingBefore" = "目前措辭";
 "closeYourFirstMate" = "你的大副：「%1$@」";
 "closedDropped" = "%1$@ 已放棄";
 "closedFinished" = "%1$@ 已完成";
@@ -1254,12 +1256,10 @@
 "correctionEndedNotSaved" = "無法保存所選的指示。";
 "correctionKept" = "已為 %1$@ 保存：%2$@";
 "correctionKeptHere" = "已為此專案保存：%1$@";
-"correctionOfferCurrent" = "目前措辭";
 "correctionOfferDecline" = "僅此一次";
 "correctionOfferFromConversation" = "來自你在主要對話中的修正。";
 "correctionOfferFromTask" = "來自你在 %1$@ 上的修正。";
 "correctionOfferKeep" = "為此專案保存";
-"correctionOfferProposed" = "建議措辭";
 "correctionOfferQuestion" = "要為 %1$@ 保存這條指示嗎？";
 "correctionOfferReword" = "如需在保存前修改措辭，請回覆。";
 "correctionOfferTitle" = "保存下來供日後的工作使用嗎？";

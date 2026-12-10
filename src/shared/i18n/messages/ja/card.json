@@ -549,5 +549,7 @@
   "cardTradeoffTable": "トレードオフを表で見る",
   "cardUseSavedReset": "保存済みのリセットを使う",
   "cardUseSavedResets": "保存済みのリセットを自動で使う",
-  "cardWhyOnlyYou": "あなたにしかできない理由：{reason}"
+  "cardWhyOnlyYou": "あなたにしかできない理由：{reason}",
+  "cardWordingAfter": "提案する文言",
+  "cardWordingBefore": "現在の文言"
 }

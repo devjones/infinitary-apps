@@ -1152,6 +1152,8 @@
     <string name="cardUseSavedReset">使用已保存的重置</string>
     <string name="cardUseSavedResets">自动使用已保存的重置</string>
     <string name="cardWhyOnlyYou">为什么只能由你完成：%1$s</string>
+    <string name="cardWordingAfter">建议措辞</string>
+    <string name="cardWordingBefore">当前措辞</string>
     <string name="closeYourFirstMate">你的大副：“%1$s”</string>
     <string name="closedDropped">%1$s 已放弃</string>
     <string name="closedFinished">%1$s 已完成</string>
@@ -1430,12 +1432,10 @@
     <string name="correctionEndedNotSaved">无法保存所选的指示。</string>
     <string name="correctionKept">已为 %1$s 保存：%2$s</string>
     <string name="correctionKeptHere">已为此项目保存：%1$s</string>
-    <string name="correctionOfferCurrent">当前措辞</string>
     <string name="correctionOfferDecline">仅此一次</string>
     <string name="correctionOfferFromConversation">来自你在主对话中的纠正。</string>
     <string name="correctionOfferFromTask">来自你在 %1$s 上的纠正。</string>
     <string name="correctionOfferKeep">为此项目保存</string>
-    <string name="correctionOfferProposed">建议措辞</string>
     <string name="correctionOfferQuestion">要为 %1$s 保存这条指示吗？</string>
     <string name="correctionOfferReword">如需在保存前修改措辞，请回复。</string>
     <string name="correctionOfferTitle">保存下来供以后的工作使用吗？</string>

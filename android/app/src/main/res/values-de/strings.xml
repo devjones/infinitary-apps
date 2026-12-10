@@ -1209,6 +1209,8 @@
     <string name="cardUseSavedReset">Gespeicherten Reset einlösen</string>
     <string name="cardUseSavedResets">Gespeicherte Resets selbst einlösen</string>
     <string name="cardWhyOnlyYou">Warum nur du: %1$s</string>
+    <string name="cardWordingAfter">Vorgeschlagene Formulierung</string>
+    <string name="cardWordingBefore">Aktuelle Formulierung</string>
     <string name="closeYourFirstMate">Dein erster Offizier: „%1$s“</string>
     <string name="closedDropped">%1$s aufgegeben</string>
     <string name="closedFinished">%1$s abgeschlossen</string>
@@ -1488,12 +1490,10 @@
     <string name="correctionEndedNotSaved">Die gewählte Anweisung konnte nicht gespeichert werden.</string>
     <string name="correctionKept">Für %1$s behalten: %2$s</string>
     <string name="correctionKeptHere">Für dieses Projekt behalten: %1$s</string>
-    <string name="correctionOfferCurrent">Aktuelle Formulierung</string>
     <string name="correctionOfferDecline">Nur dieses Mal</string>
     <string name="correctionOfferFromConversation">Aus deiner Korrektur in der Hauptunterhaltung.</string>
     <string name="correctionOfferFromTask">Aus deiner Korrektur zu %1$s.</string>
     <string name="correctionOfferKeep">Für dieses Projekt behalten</string>
-    <string name="correctionOfferProposed">Vorgeschlagene Formulierung</string>
     <string name="correctionOfferQuestion">Diese Anweisung für %1$s behalten?</string>
     <string name="correctionOfferReword">Antworte, um die Formulierung vor dem Behalten zu ändern.</string>
     <string name="correctionOfferTitle">Für künftige Arbeit behalten?</string>

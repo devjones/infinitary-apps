@@ -615,5 +615,7 @@
   "cardTradeoffTable": "A comparação em tabela",
   "cardUseSavedReset": "Usar uma redefinição salva",
   "cardUseSavedResets": "Usar redefinições salvas por conta própria",
-  "cardWhyOnlyYou": "Por que só você: {reason}"
+  "cardWhyOnlyYou": "Por que só você: {reason}",
+  "cardWordingAfter": "Redação proposta",
+  "cardWordingBefore": "Redação atual"
 }

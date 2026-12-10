@@ -37891,6 +37891,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Why only you: ${reason}`;
   }
+  function cardWordingAfter() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصياغة المقترحة`;
+      case "de":
+        return `Vorgeschlagene Formulierung`;
+      case "es":
+        return `Redacción propuesta`;
+      case "fr":
+        return `Formulation proposée`;
+      case "ja":
+        return `提案する文言`;
+      case "ko":
+        return `제안하는 문구`;
+      case "pt-BR":
+        return `Redação proposta`;
+      case "ru":
+        return `Предлагаемая формулировка`;
+      case "vi":
+        return `Cách viết đề xuất`;
+      case "zh-Hans":
+        return `建议措辞`;
+      case "zh-Hant":
+        return `建議措辭`;
+      case "en-XA":
+        return `[Þŕöþöšéð ŵöŕðîñĝ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Proposed wording‬`;
+    }
+    return `Proposed wording`;
+  }
+  function cardWordingBefore() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصياغة الحالية`;
+      case "de":
+        return `Aktuelle Formulierung`;
+      case "es":
+        return `Redacción actual`;
+      case "fr":
+        return `Formulation actuelle`;
+      case "ja":
+        return `現在の文言`;
+      case "ko":
+        return `현재 문구`;
+      case "pt-BR":
+        return `Redação atual`;
+      case "ru":
+        return `Текущая формулировка`;
+      case "vi":
+        return `Cách viết hiện tại`;
+      case "zh-Hans":
+        return `当前措辞`;
+      case "zh-Hant":
+        return `目前措辭`;
+      case "en-XA":
+        return `[Çûŕŕéñţ ŵöŕðîñĝ ~~~~~]`;
+      case "ar-XB":
+        return `‮Current wording‬`;
+    }
+    return `Current wording`;
+  }
   function closeYourFirstMate(input2) {
     const sentence = input2.sentence;
     switch (currentLanguage()) {
@@ -46541,37 +46603,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Kept for this project: ${text}`;
   }
-  function correctionOfferCurrent() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `الصياغة الحالية`;
-      case "de":
-        return `Aktuelle Formulierung`;
-      case "es":
-        return `Redacción actual`;
-      case "fr":
-        return `Formulation actuelle`;
-      case "ja":
-        return `現在の文言`;
-      case "ko":
-        return `현재 문구`;
-      case "pt-BR":
-        return `Redação atual`;
-      case "ru":
-        return `Текущая формулировка`;
-      case "vi":
-        return `Cách viết hiện tại`;
-      case "zh-Hans":
-        return `当前措辞`;
-      case "zh-Hant":
-        return `目前措辭`;
-      case "en-XA":
-        return `[Çûŕŕéñţ ŵöŕðîñĝ ~~~~~]`;
-      case "ar-XB":
-        return `‮Current wording‬`;
-    }
-    return `Current wording`;
-  }
   function correctionOfferDecline() {
     switch (currentLanguage()) {
       case "ar":
@@ -46696,37 +46727,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Keep for this project‬`;
     }
     return `Keep for this project`;
-  }
-  function correctionOfferProposed() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `الصياغة المقترحة`;
-      case "de":
-        return `Vorgeschlagene Formulierung`;
-      case "es":
-        return `Redacción propuesta`;
-      case "fr":
-        return `Formulation proposée`;
-      case "ja":
-        return `提案する文言`;
-      case "ko":
-        return `제안하는 문구`;
-      case "pt-BR":
-        return `Redação proposta`;
-      case "ru":
-        return `Предлагаемая формулировка`;
-      case "vi":
-        return `Cách viết đề xuất`;
-      case "zh-Hans":
-        return `建议措辞`;
-      case "zh-Hant":
-        return `建議措辭`;
-      case "en-XA":
-        return `[Þŕöþöšéð ŵöŕðîñĝ ~~~~~~]`;
-      case "ar-XB":
-        return `‮Proposed wording‬`;
-    }
-    return `Proposed wording`;
   }
   function correctionOfferQuestion(input2) {
     const project = input2.project;
@@ -197930,6 +197930,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardUseSavedReset,
     cardUseSavedResets,
     cardWhyOnlyYou,
+    cardWordingAfter,
+    cardWordingBefore,
     closeYourFirstMate,
     closedDropped,
     closedFinished,
@@ -198206,12 +198208,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     correctionEndedNotSaved,
     correctionKept,
     correctionKeptHere,
-    correctionOfferCurrent,
     correctionOfferDecline,
     correctionOfferFromConversation,
     correctionOfferFromTask,
     correctionOfferKeep,
-    correctionOfferProposed,
     correctionOfferQuestion,
     correctionOfferReword,
     correctionOfferTitle,
@@ -203581,6 +203581,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardUseSavedReset": [],
     "cardUseSavedResets": [],
     "cardWhyOnlyYou": ["reason"],
+    "cardWordingAfter": [],
+    "cardWordingBefore": [],
     "closeYourFirstMate": ["sentence"],
     "closedDropped": ["key"],
     "closedFinished": ["key"],
@@ -203857,12 +203859,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "correctionEndedNotSaved": [],
     "correctionKept": ["project", "text"],
     "correctionKeptHere": ["text"],
-    "correctionOfferCurrent": [],
     "correctionOfferDecline": [],
     "correctionOfferFromConversation": [],
     "correctionOfferFromTask": ["task"],
     "correctionOfferKeep": [],
-    "correctionOfferProposed": [],
     "correctionOfferQuestion": ["project"],
     "correctionOfferReword": [],
     "correctionOfferTitle": [],
@@ -220022,13 +220022,13 @@ ${FRAME_KEYBOARD_SCRIPT}
   function isElement(node2) {
     return ELEMENT_TYPES.has(node2.type);
   }
-  function tagOf(node2) {
+  function tagOf$1(node2) {
     return node2.name?.toLowerCase() ?? "";
   }
   function words$3(node2) {
     const collect = (each) => {
       if (each.type === Text$1) return each.data ?? "";
-      if (!isElement(each) || NON_COPY.has(tagOf(each))) return "";
+      if (!isElement(each) || NON_COPY.has(tagOf$1(each))) return "";
       return (each.children ?? []).map(collect).join("");
     };
     return collect(node2).replace(/\s+/g, " ").trim();
@@ -220042,24 +220042,24 @@ ${FRAME_KEYBOARD_SCRIPT}
     return into;
   }
   function cellsOf(row) {
-    return (row.children ?? []).filter((child) => ["th", "td"].includes(tagOf(child)));
+    return (row.children ?? []).filter((child) => ["th", "td"].includes(tagOf$1(child)));
   }
   function rowsOf(table) {
     const rows = [];
     for (const child of table.children ?? []) {
-      const tag = tagOf(child);
+      const tag = tagOf$1(child);
       if (tag === "tr") rows.push(child);
       else if (tag === "thead" || tag === "tbody" || tag === "tfoot") {
-        for (const row of child.children ?? []) if (tagOf(row) === "tr") rows.push(row);
+        for (const row of child.children ?? []) if (tagOf$1(row) === "tr") rows.push(row);
       }
     }
     return rows;
   }
   function questionOf(table, root2) {
-    for (let at = table.parent; at; at = at.parent) if (tagOf(at) === "fieldset") return at;
+    for (let at = table.parent; at; at = at.parent) if (tagOf$1(at) === "fieldset") return at;
     const starts = table.startIndex ?? 0;
     let nearest;
-    for (const each of descendants(root2, (node2) => tagOf(node2) === "fieldset")) {
+    for (const each of descendants(root2, (node2) => tagOf$1(node2) === "fieldset")) {
       const ends = each.endIndex ?? Number.POSITIVE_INFINITY;
       if (ends < starts && ends > (nearest?.endIndex ?? -1)) nearest = each;
     }
@@ -220067,19 +220067,19 @@ ${FRAME_KEYBOARD_SCRIPT}
   }
   function choicesIn(question) {
     return descendants(question, (each) => {
-      if (tagOf(each) !== "input") return false;
+      if (tagOf$1(each) !== "input") return false;
       const type = (each.attribs?.type ?? "").toLowerCase();
       return type === "radio" || type === "checkbox";
     });
   }
   function labelOf(choice, root2) {
-    for (let at = choice.parent; at; at = at.parent) if (tagOf(at) === "label") return at;
+    for (let at = choice.parent; at; at = at.parent) if (tagOf$1(at) === "label") return at;
     const id2 = choice.attribs?.id;
     if (!id2) return void 0;
-    return descendants(root2, (each) => tagOf(each) === "label" && each.attribs?.for === id2)[0];
+    return descendants(root2, (each) => tagOf$1(each) === "label" && each.attribs?.for === id2)[0];
   }
   function labelWords(label, html) {
-    return (label.children ?? []).filter((child) => tagOf(child) !== "input").map((child) => html.slice(child.startIndex ?? 0, (child.endIndex ?? -1) + 1)).join("").trim();
+    return (label.children ?? []).filter((child) => tagOf$1(child) !== "input").map((child) => html.slice(child.startIndex ?? 0, (child.endIndex ?? -1) + 1)).join("").trim();
   }
   function readTable(table, root2, html) {
     const [header, ...body] = rowsOf(table);
@@ -220216,7 +220216,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     });
     const tables = descendants(
       root2,
-      (each) => tagOf(each) === "table" && hasHook(each.attribs, "tradeoff")
+      (each) => tagOf$1(each) === "table" && hasHook(each.attribs, "tradeoff")
     );
     return tables.map((table) => readTable(table, root2, html));
   }
@@ -220337,6 +220337,160 @@ ${FRAME_KEYBOARD_SCRIPT}
     for (const edit of edits) out = `${out.slice(0, edit.at)}${edit.put}${out.slice(edit.end)}`;
     return out;
   }
+  const WORDING_MARKS_MAX_PIECES = 600;
+  const WORDING_MARKS_MIN_SHARED = 0.25;
+  const SEGMENTER = new Intl.Segmenter("en", { granularity: "word" });
+  const GRAPHEMES = new Intl.Segmenter("en", { granularity: "grapheme" });
+  function pieces(text) {
+    const out = [];
+    for (const segment of SEGMENTER.segment(text)) {
+      if (segment.isWordLike || /^\s+$/u.test(segment.segment)) {
+        out.push({ text: segment.segment, word: Boolean(segment.isWordLike) });
+        continue;
+      }
+      for (const { segment: mark } of GRAPHEMES.segment(segment.segment))
+        out.push({ text: mark, word: false });
+    }
+    return out;
+  }
+  function compare(a, b) {
+    const width = b.length + 1;
+    const table = new Uint16Array((a.length + 1) * width);
+    for (let i2 = a.length - 1; i2 >= 0; i2 -= 1)
+      for (let j2 = b.length - 1; j2 >= 0; j2 -= 1)
+        table[i2 * width + j2] = a[i2]?.text === b[j2]?.text ? (table[(i2 + 1) * width + j2 + 1] ?? 0) + 1 : Math.max(table[(i2 + 1) * width + j2] ?? 0, table[i2 * width + j2 + 1] ?? 0);
+    const ops = [];
+    let i = 0;
+    let j = 0;
+    while (i < a.length || j < b.length) {
+      const left = a[i];
+      const right = b[j];
+      if (left && right && left.text === right.text) {
+        ops.push({ kind: "same", text: left.text });
+        i += 1;
+        j += 1;
+      } else if (left && (!right || (table[(i + 1) * width + j] ?? 0) >= (table[i * width + j + 1] ?? 0))) {
+        ops.push({ kind: "removed", text: left.text });
+        i += 1;
+      } else if (right) {
+        ops.push({ kind: "added", text: right.text });
+        j += 1;
+      }
+    }
+    return ops;
+  }
+  function joinSpaces(ops) {
+    return ops.map((op, index) => {
+      if (op.kind !== "same" || op.text.trim() !== "") return op;
+      const prev = ops[index - 1];
+      const next2 = ops[index + 1];
+      if (!prev || !next2 || prev.kind === "same" || next2.kind === "same") return op;
+      return { kind: "both", text: op.text };
+    });
+  }
+  function sides(ops) {
+    const before = [];
+    const after = [];
+    const push = (parts, text, changed) => {
+      const last = parts.at(-1);
+      if (last && last.changed === changed) last.text += text;
+      else parts.push({ text, changed });
+    };
+    for (const op of ops) {
+      if (op.kind === "same") {
+        push(before, op.text, false);
+        push(after, op.text, false);
+      } else {
+        if (op.kind !== "added") push(before, op.text, true);
+        if (op.kind !== "removed") push(after, op.text, true);
+      }
+    }
+    return { before, after };
+  }
+  const unmarked = (before, after) => ({
+    marked: false,
+    before: before ? [{ text: before, changed: false }] : [],
+    after: after ? [{ text: after, changed: false }] : []
+  });
+  function markWordings(before, after) {
+    const a = pieces(before);
+    const b = pieces(after);
+    if (a.length > WORDING_MARKS_MAX_PIECES || b.length > WORDING_MARKS_MAX_PIECES)
+      return unmarked(before, after);
+    const ops = compare(a, b);
+    const words2 = Math.max(a.filter((p) => p.word).length, b.filter((p) => p.word).length);
+    const sharedWords = ops.filter(
+      (op) => op.kind === "same" && /[\p{L}\p{N}]/u.test(op.text)
+    ).length;
+    if (words2 === 0 || sharedWords < words2 * WORDING_MARKS_MIN_SHARED) return unmarked(before, after);
+    return { marked: true, ...sides(joinSpaces(ops)) };
+  }
+  function sideHtml(parts, tag) {
+    return parts.map((part) => {
+      if (!part.changed) return escapeHtml$1(part.text);
+      const [, lead = "", core = "", tail = ""] = /^(\s*)([\s\S]*?)(\s*)$/u.exec(part.text) ?? [];
+      return core ? `${escapeHtml$1(lead)}<${tag}>${escapeHtml$1(core)}</${tag}>${escapeHtml$1(tail)}` : escapeHtml$1(part.text);
+    }).join("");
+  }
+  const tagOf = (node2) => node2.name?.toLowerCase() ?? "";
+  function figuresIn(node2, into = []) {
+    for (const child of node2.children ?? []) {
+      if (!ELEMENT_TYPES.has(child.type)) continue;
+      if (tagOf(child) === "figure" && hasHook(child.attribs, "wording")) into.push(child);
+      else figuresIn(child, into);
+    }
+    return into;
+  }
+  function plainWords(quote) {
+    const children = quote.children ?? [];
+    if (children.some((child) => child.type !== Text$1)) return void 0;
+    return children.map((child) => child.data ?? "").join("");
+  }
+  function sidesOf(figure) {
+    const quotes = (figure.children ?? []).filter((child) => tagOf(child) === "blockquote");
+    const one = (key) => {
+      const found = quotes.filter((quote2) => hasHook(quote2.attribs, key));
+      const quote = found[0];
+      if (found.length !== 1 || !quote) return void 0;
+      const words2 = plainWords(quote);
+      return words2 === void 0 ? void 0 : { quote, words: words2.trim() };
+    };
+    const before = one("before");
+    const after = one("after");
+    return before && after ? { before, after } : void 0;
+  }
+  function withWordings(html) {
+    if (!html.includes("wording")) return html;
+    const root2 = parseDocument(html, {
+      decodeEntities: true,
+      withStartIndices: true,
+      withEndIndices: true
+    });
+    const edits = [];
+    for (const figure of figuresIn(root2)) {
+      const sides2 = sidesOf(figure);
+      if (!sides2) continue;
+      const marks = markWordings(sides2.before.words, sides2.after.words);
+      const drawn = (key, side, label, parts) => {
+        const start = side.quote.startIndex ?? 0;
+        const end = (side.quote.endIndex ?? 0) + 1;
+        const first = side.quote.children?.[0]?.startIndex;
+        const open2 = html.slice(start, first ?? html.lastIndexOf("</", end));
+        const marked = sideHtml(parts, key === "before" ? "del" : "ins");
+        edits.push({
+          at: start,
+          end,
+          put: `<div data-inf-wording-side="${key}"><p class="inf-quote-k">${escapeHtml$1(label)}</p>${open2}${marked}</blockquote></div>`
+        });
+      };
+      drawn("before", sides2.before, cardWordingBefore(), marks.before);
+      drawn("after", sides2.after, cardWordingAfter(), marks.after);
+    }
+    edits.sort((a, b) => b.at - a.at);
+    let out = html;
+    for (const edit of edits) out = `${out.slice(0, edit.at)}${edit.put}${out.slice(edit.end)}`;
+    return out;
+  }
   function cardBodyHtml(body) {
     return /<[a-z][\s\S]*>/i.test(body) ? body : plainTextBody(body);
   }
@@ -220376,7 +220530,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     };
   }
   function drawnParts(html) {
-    return withTradeoffCharts(withAppParts(html));
+    return withWordings(withTradeoffCharts(withAppParts(html)));
   }
   const revealsCss = `/* Shared by the shell and frame documents; no geometry or close choreography. */
 [data-in-place-reveal="drift"] {
@@ -220655,15 +220809,17 @@ a:hover {
     background: var(--accent-dim); border-radius: var(--radius-s); color: var(--fg-1);
   }
   .inf-quote-k { display: block; font-size: var(--text-xs); color: var(--fg-3); letter-spacing: var(--tracking-label); text-transform: uppercase; margin-bottom: 2px; }
-  /* Two wordings of one passage (src/shared/wordingMarks.ts): side by side while each keeps
-     20rem, stacked on a narrower card; removed words struck on the danger tint, added words
-     on the ok tint, the tints the crew's edit lines use. Spaces stay as written. */
-  .inf-wording { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-2) var(--space-4); }
-  .inf-wording > * { min-width: 0; }
-  .inf-wording blockquote { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .inf-wording :is(del, ins) { color: var(--fg-1); border-radius: var(--radius-xs); }
-  .inf-wording del { background: var(--danger-dim); text-decoration: line-through; }
-  .inf-wording ins { background: var(--ok-dim); text-decoration: none; }
+  /* Old and new wording of one passage (src/shared/wordingMarks.ts): side by side while each
+     keeps 20rem, stacked on a narrower card; removed words struck on the danger tint, added
+     words on the ok tint, the tints the crew's edit lines use. Spaces stay as written. Only a
+     drawn figure, whose quotes stand in sides, is set out: one the app left as written reads
+     as the author's own quotes. */
+  [data-inf-wording]:has(> [data-inf-wording-side]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-2) var(--space-4); }
+  [data-inf-wording-side] { min-width: 0; }
+  [data-inf-wording-side] > blockquote { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  [data-inf-wording-side] :is(del, ins) { color: var(--fg-1); border-radius: var(--radius-xs); }
+  [data-inf-wording-side] del { background: var(--danger-dim); text-decoration: line-through; }
+  [data-inf-wording-side] ins { background: var(--ok-dim); text-decoration: none; }
   mark { color: var(--fg-1); background: var(--accent-dim); border-radius: var(--radius-xs); padding: 0 var(--space-1); }
   kbd {
     font-family: var(--font-mono); font-size: var(--text-sm); color: var(--fg-2);

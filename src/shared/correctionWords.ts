@@ -20,12 +20,6 @@ export const CORRECTION_OFFER_WORDS = {
   get fromConversation() {
     return m.correctionOfferFromConversation();
   },
-  get current() {
-    return m.correctionOfferCurrent();
-  },
-  get proposed() {
-    return m.correctionOfferProposed();
-  },
   get reword() {
     return m.correctionOfferReword();
   },

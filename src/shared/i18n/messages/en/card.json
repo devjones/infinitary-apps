@@ -582,5 +582,7 @@
   "cardTradeoffTable": "The tradeoff as a table",
   "cardUseSavedReset": "Use a saved reset",
   "cardUseSavedResets": "Use saved resets on their own",
-  "cardWhyOnlyYou": "Why only you: {reason}"
+  "cardWhyOnlyYou": "Why only you: {reason}",
+  "cardWordingAfter": "Proposed wording",
+  "cardWordingBefore": "Current wording"
 }

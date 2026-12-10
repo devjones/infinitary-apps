@@ -1,5 +1,7 @@
+import { DomUtils, parseDocument } from "htmlparser2";
 import { describe, expect, it } from "vitest";
-import { markedWordingsHtml, markWordings, type WordingPart } from "./wordingMarks";
+import { cardBodyMarkup, escapeHtml } from "./cardBodyMarkup";
+import { markWordings, type WordingPart, withWordings } from "./wordingMarks";
 
 // Intent: INF-11387's approved plan, part 2 (outside request #406): the Keep
 // card shows the current and proposed wording of a direction with what the
@@ -111,21 +113,52 @@ describe("markWordings", () => {
   });
 });
 
-describe("markedWordingsHtml", () => {
-  it("escapes both wordings and marks additions with ins, leaving the run's edge spaces unmarked", () => {
+// Intent: INF-11387's approved plan, part any-card-wording (outside request
+// #406): any card shows wording already in force beside the proposed wording
+// in <figure data-inf-wording>, plain-text quotes the author writes, and every
+// reader draws them labelled and marked through cardBodyMarkup.
+describe("withWordings", () => {
+  it("labels both quotes and marks what changed, keeping each quote's own tag and escaping", () => {
     expect(
-      markedWordingsHtml("Merge <only> on green.", "Merge <only> on green & reviewed.", {
-        before: "Current wording",
-        after: "Proposed wording",
-      }),
+      withWordings(
+        "<p>Reword it?</p><figure data-inf-wording>" +
+          "<blockquote data-inf-before>\n  Merge &lt;only&gt; on green.\n</blockquote>" +
+          '<blockquote data-inf-after data-inf-target="40">Merge &lt;only&gt; on green &amp; reviewed.</blockquote>' +
+          "</figure>",
+      ),
     ).toBe(
-      '<figure class="inf-wording">' +
+      "<p>Reword it?</p><figure data-inf-wording>" +
         '<div data-inf-wording-side="before"><p class="inf-quote-k">Current wording</p>' +
-        "<blockquote>Merge &lt;only&gt; on green.</blockquote></div>" +
+        "<blockquote data-inf-before>Merge &lt;only&gt; on green.</blockquote></div>" +
         '<div data-inf-wording-side="after"><p class="inf-quote-k">Proposed wording</p>' +
-        "<blockquote>Merge &lt;only&gt; on green <ins>&amp; reviewed</ins>.</blockquote></div>" +
+        '<blockquote data-inf-after data-inf-target="40">Merge &lt;only&gt; on green <ins>&amp; reviewed</ins>.</blockquote></div>' +
         "</figure>",
     );
+  });
+
+  it("leaves a figure it cannot draw as written", () => {
+    const written = [
+      "<figure data-inf-wording><blockquote data-inf-before>Run the <strong>full</strong> suite.</blockquote><blockquote data-inf-after>Run the reached tests.</blockquote></figure>",
+      "<figure data-inf-wording><blockquote data-inf-before>Run the full suite.</blockquote></figure>",
+      "<figure data-inf-wording><blockquote data-inf-before>One.</blockquote><blockquote data-inf-before>Two.</blockquote><blockquote data-inf-after>Three.</blockquote></figure>",
+      "<figure><blockquote data-inf-before>Run the full suite.</blockquote><blockquote data-inf-after>Run the reached tests.</blockquote></figure>",
+    ];
+    for (const body of written) expect(withWordings(body)).toBe(body);
+  });
+
+  it("is drawn by cardBodyMarkup, the function every reader builds a body with", () => {
+    const { html } = cardBodyMarkup(
+      "<p>Reword it?</p><figure data-inf-wording><blockquote data-inf-before>Ask before merging.</blockquote><blockquote data-inf-after>Ask before merging docs.</blockquote></figure>",
+    );
+    const drawn = parseDocument(html, { decodeEntities: true });
+    expect(
+      DomUtils.findAll((e) => e.attribs["data-inf-wording-side"] !== undefined, drawn.children).map(
+        (side) => DomUtils.textContent(side),
+      ),
+    ).toEqual(["Current wordingAsk before merging.", "Proposed wordingAsk before merging docs."]);
+    expect(
+      DomUtils.findAll((e) => e.name === "ins", drawn.children).map((e) => DomUtils.textContent(e)),
+    ).toEqual(["docs"]);
   });
 });
 
@@ -203,5 +236,96 @@ describe("markWordings over generated rewordings", () => {
     }
     // The generator reaches the marked case most of the time, not only the fallback.
     expect(marked).toBeGreaterThan(1_500);
+  });
+});
+
+/** Card markup around the figures, as authors write it: prose, lists, entities, a question. */
+const AROUND = [
+  "<p>I propose rewording this direction.</p>",
+  "<p>People will notice it &amp; the crew asks first.</p>",
+  "<ul><li>Keeps the scope</li><li>Adds tests</li></ul>",
+  '<fieldset><legend>Use it?</legend><label><input type="radio" name="use" value="yes"> Yes</label></fieldset>',
+  "<details><summary>Why</summary><p>The review asked for it.</p></details>",
+  "\n",
+] as const;
+/** Figures the app leaves as written: markup in a quote, a quote missing or doubled. */
+const UNDRAWN = [
+  "<figure data-inf-wording><blockquote data-inf-before>Run the <strong>full</strong> suite.</blockquote><blockquote data-inf-after>Run the reached tests.</blockquote></figure>",
+  "<figure data-inf-wording><blockquote data-inf-after>Only the new wording.</blockquote></figure>",
+  "<figure data-inf-wording><blockquote data-inf-before>One.</blockquote><blockquote data-inf-before>Two.</blockquote><blockquote data-inf-after>Three.</blockquote></figure>",
+] as const;
+
+/** A quote's wording as an author writes it: escaped, sometimes with entities and edge lines. */
+function written(next: () => number, words: string): string {
+  const escaped = escapeHtml(words).replaceAll("&#39;", next() < 0.5 ? "&#39;" : "'");
+  return next() < 0.3 ? `\n  ${escaped}\n` : escaped;
+}
+
+describe("withWordings over generated card bodies", () => {
+  // Formal verification, property test: drawing a body leaves everything but
+  // its drawable wording figures exactly as written, and each drawn quote,
+  // read without its label and marks, gives back the author's wording with
+  // its edge spaces dropped, under the label of its side.
+  it("changes only the figures it draws and gives back each quote's wording", () => {
+    const next = seededRandom(11387);
+    let drawnFigures = 0;
+    for (let run = 0; run < 1_000; run += 1) {
+      const pick = <T>(items: readonly T[]): T => items[Math.floor(next() * items.length)] as T;
+      const segments: { html: string; wordings?: [string, string] }[] = [];
+      const count = 1 + Math.floor(next() * 5);
+      for (let at = 0; at < count; at += 1) {
+        const kind = next();
+        if (kind < 0.45) segments.push({ html: pick(AROUND) });
+        else if (kind < 0.6) segments.push({ html: pick(UNDRAWN) });
+        else {
+          const current = pick(DIRECTIONS);
+          let proposed: string = current;
+          const edits = Math.floor(next() * 4);
+          for (let edit = 0; edit < edits; edit += 1) proposed = reword(next, proposed);
+          segments.push({
+            html: `<figure data-inf-wording><blockquote data-inf-before>${written(next, current)}</blockquote><blockquote data-inf-after>${written(next, proposed)}</blockquote></figure>`,
+            wordings: [current.trim(), proposed.trim()],
+          });
+        }
+      }
+      const body = segments.map((segment) => segment.html).join("");
+      const drawn = withWordings(body);
+      let at = 0;
+      for (const segment of segments) {
+        const where = { run, body, at };
+        if (!segment.wordings) {
+          expect({ ...where, read: drawn.slice(at, at + segment.html.length) }).toEqual({
+            ...where,
+            read: segment.html,
+          });
+          at += segment.html.length;
+          continue;
+        }
+        const end = drawn.indexOf("</figure>", at) + "</figure>".length;
+        const figure = parseDocument(drawn.slice(at, end), { decodeEntities: true });
+        const sides = DomUtils.findAll(
+          (e) => e.attribs["data-inf-wording-side"] !== undefined,
+          figure.children,
+        ).map((side) => ({
+          key: side.attribs["data-inf-wording-side"],
+          label: DomUtils.textContent(DomUtils.findAll((e) => e.name === "p", side.children)),
+          words: DomUtils.textContent(
+            DomUtils.findAll((e) => e.name === "blockquote", side.children),
+          ),
+        }));
+        expect({ ...where, sides }).toEqual({
+          ...where,
+          sides: [
+            { key: "before", label: "Current wording", words: segment.wordings[0] },
+            { key: "after", label: "Proposed wording", words: segment.wordings[1] },
+          ],
+        });
+        drawnFigures += 1;
+        at = end;
+      }
+      expect({ run, rest: drawn.slice(at) }).toEqual({ run, rest: "" });
+    }
+    // The generator reaches drawn figures often, not only the markup around them.
+    expect(drawnFigures).toBeGreaterThan(800);
   });
 });

@@ -3,6 +3,7 @@ import { cardNavigationParts } from "./cardParts";
 import { REVISION_TARGETS_MAX } from "./cards";
 import { splitCardBodyUrls } from "./linkify";
 import { withTradeoffCharts } from "./tradeoffChart";
+import { withWordings } from "./wordingMarks";
 
 /**
  * The markup a card body reaches the window as: the window's card frame
@@ -57,7 +58,9 @@ function plainTextBody(text: string): string {
  * offset above was read against the body as written, so every reader that
  * draws or hashes the body's scripts draws the part's; and each tradeoff
  * table is drawn as its chart, the table folded under it
- * (`withTradeoffCharts`; docs/card-authoring.md, "The tradeoff chart").
+ * (`withTradeoffCharts`; docs/card-authoring.md, "The tradeoff chart"), and
+ * each old and new wording figure is labelled and marked (`withWordings`;
+ * docs/card-authoring.md, "Old and new wording").
  */
 export function cardBodyMarkup(
   body: string,
@@ -95,5 +98,5 @@ export function cardBodyMarkup(
 
 /** The app's own parts and drawings, put in the markup after every offset was read. */
 function drawnParts(html: string): string {
-  return withTradeoffCharts(withAppParts(html));
+  return withWordings(withTradeoffCharts(withAppParts(html)));
 }

@@ -14,6 +14,8 @@ source:
     "bf6b3aee1900440d"
   "#answering-a-decision":
     "bcfa5ef78ceec0be"
+  "#old-and-new-wording":
+    "c05bed1b00287465"
   "#the-reply-field-and-the-thread":
     "f631f5ce0887530a"
   "#pointing-at-part-of-a-card":
@@ -126,6 +128,13 @@ Nhấp vào bên trong thẻ không bao giờ tự gửi đi điều gì.
   Khi các nút không vừa trên một hàng, con số đó và **Từ chối** nằm cạnh ô trả lời.
 - Mỗi câu hỏi có lựa chọn đều kết thúc bằng **Điều khác**.
   Chọn nó và viết câu trả lời của riêng bạn vào ô vừa mở ra.
+
+## Cách viết cũ và mới {#old-and-new-wording}
+
+Khi một thẻ đề nghị bạn xác nhận cách viết mới cho một thứ đang có hiệu lực, chẳng hạn một chỉ dẫn, yêu cầu của một tự động hóa, một runbook hay tệp hướng dẫn của một dự án, thẻ sẽ hiển thị cách viết hiện tại bên cạnh cách viết đề xuất.
+Những từ mà cách viết mới bỏ đi bị gạch ngang, còn những từ nó thêm vào được tô sáng.
+Trên thẻ hẹp, cách viết đề xuất nằm bên dưới cách viết hiện tại.
+Cách viết rất dài, hoặc gần như không có gì chung với cách viết hiện tại, được hiển thị nguyên vẹn và không đánh dấu.
 
 ## Ô trả lời và chuỗi trao đổi {#the-reply-field-and-the-thread}
 

@@ -979,6 +979,8 @@
 "cardUseSavedReset" = "Использовать сохранённый сброс";
 "cardUseSavedResets" = "Использовать сохранённые сбросы автоматически";
 "cardWhyOnlyYou" = "Почему только вы: %1$@";
+"cardWordingAfter" = "Предлагаемая формулировка";
+"cardWordingBefore" = "Текущая формулировка";
 "closeYourFirstMate" = "Ваш старпом: «%1$@»";
 "closedDropped" = "Задача %1$@ снята";
 "closedFinished" = "Задача %1$@ завершена";
@@ -1254,12 +1256,10 @@
 "correctionEndedNotSaved" = "Не удалось сохранить выбранную инструкцию.";
 "correctionKept" = "Сохранено для %1$@: %2$@";
 "correctionKeptHere" = "Сохранено для этого проекта: %1$@";
-"correctionOfferCurrent" = "Текущая формулировка";
 "correctionOfferDecline" = "Только в этот раз";
 "correctionOfferFromConversation" = "Из вашей поправки в основном разговоре.";
 "correctionOfferFromTask" = "Из вашей поправки в %1$@.";
 "correctionOfferKeep" = "Сохранить для этого проекта";
-"correctionOfferProposed" = "Предлагаемая формулировка";
 "correctionOfferQuestion" = "Сохранить эту инструкцию для %1$@?";
 "correctionOfferReword" = "Ответьте, чтобы изменить формулировку перед сохранением.";
 "correctionOfferTitle" = "Сохранить это для будущей работы?";

@@ -549,5 +549,7 @@
   "cardTradeoffTable": "以表格檢視取捨",
   "cardUseSavedReset": "使用已儲存的重設",
   "cardUseSavedResets": "自動使用已儲存的重設",
-  "cardWhyOnlyYou": "為什麼只能由你完成：{reason}"
+  "cardWhyOnlyYou": "為什麼只能由你完成：{reason}",
+  "cardWordingAfter": "建議措辭",
+  "cardWordingBefore": "目前措辭"
 }

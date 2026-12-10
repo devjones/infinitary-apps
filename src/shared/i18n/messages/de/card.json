@@ -582,5 +582,7 @@
   "cardTradeoffTable": "Die Abwägung als Tabelle",
   "cardUseSavedReset": "Gespeicherten Reset einlösen",
   "cardUseSavedResets": "Gespeicherte Resets selbst einlösen",
-  "cardWhyOnlyYou": "Warum nur du: {reason}"
+  "cardWhyOnlyYou": "Warum nur du: {reason}",
+  "cardWordingAfter": "Vorgeschlagene Formulierung",
+  "cardWordingBefore": "Aktuelle Formulierung"
 }

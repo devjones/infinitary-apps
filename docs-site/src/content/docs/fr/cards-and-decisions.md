@@ -14,6 +14,8 @@ source:
     "bf6b3aee1900440d"
   "#answering-a-decision":
     "bcfa5ef78ceec0be"
+  "#old-and-new-wording":
+    "c05bed1b00287465"
   "#the-reply-field-and-the-thread":
     "f631f5ce0887530a"
   "#pointing-at-part-of-a-card":
@@ -126,6 +128,13 @@ Pour envoyer vos réponses sans choisir, appuyez sur ⌘Enter (Ctrl+Enter sous L
   Quand les boutons ne tiennent pas sur une ligne, le compteur et **Refuser** se placent à côté du champ de réponse.
 - Chaque question à options se termine par **Autre chose**.
   Choisissez-la et écrivez votre propre réponse dans le champ qui s’ouvre.
+
+## Ancienne et nouvelle formulation {#old-and-new-wording}
+
+Quand une carte vous demande de confirmer une nouvelle formulation pour quelque chose déjà en vigueur, comme une consigne, la consigne d'une automatisation, une procédure ou le fichier d'instructions d'un projet, elle montre la formulation actuelle à côté de la formulation proposée.
+Les mots que la nouvelle formulation retire sont barrés, et ceux qu'elle ajoute sont surlignés.
+Sur une carte étroite, la formulation proposée se place sous la formulation actuelle.
+Une formulation très longue, ou qui n'a presque rien en commun avec la formulation actuelle, s'affiche entière et sans marques.
 
 ## Le champ de réponse et le fil {#the-reply-field-and-the-thread}
 

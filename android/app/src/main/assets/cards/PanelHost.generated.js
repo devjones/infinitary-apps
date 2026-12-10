@@ -38124,6 +38124,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Why only you: ${reason}`;
   }
+  function cardWordingAfter() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصياغة المقترحة`;
+      case "de":
+        return `Vorgeschlagene Formulierung`;
+      case "es":
+        return `Redacción propuesta`;
+      case "fr":
+        return `Formulation proposée`;
+      case "ja":
+        return `提案する文言`;
+      case "ko":
+        return `제안하는 문구`;
+      case "pt-BR":
+        return `Redação proposta`;
+      case "ru":
+        return `Предлагаемая формулировка`;
+      case "vi":
+        return `Cách viết đề xuất`;
+      case "zh-Hans":
+        return `建议措辞`;
+      case "zh-Hant":
+        return `建議措辭`;
+      case "en-XA":
+        return `[Þŕöþöšéð ŵöŕðîñĝ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Proposed wording‬`;
+    }
+    return `Proposed wording`;
+  }
+  function cardWordingBefore() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصياغة الحالية`;
+      case "de":
+        return `Aktuelle Formulierung`;
+      case "es":
+        return `Redacción actual`;
+      case "fr":
+        return `Formulation actuelle`;
+      case "ja":
+        return `現在の文言`;
+      case "ko":
+        return `현재 문구`;
+      case "pt-BR":
+        return `Redação atual`;
+      case "ru":
+        return `Текущая формулировка`;
+      case "vi":
+        return `Cách viết hiện tại`;
+      case "zh-Hans":
+        return `当前措辞`;
+      case "zh-Hant":
+        return `目前措辭`;
+      case "en-XA":
+        return `[Çûŕŕéñţ ŵöŕðîñĝ ~~~~~]`;
+      case "ar-XB":
+        return `‮Current wording‬`;
+    }
+    return `Current wording`;
+  }
   function closeYourFirstMate(input2) {
     const sentence = input2.sentence;
     switch (currentLanguage()) {
@@ -46774,37 +46836,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Kept for this project: ${text}`;
   }
-  function correctionOfferCurrent() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `الصياغة الحالية`;
-      case "de":
-        return `Aktuelle Formulierung`;
-      case "es":
-        return `Redacción actual`;
-      case "fr":
-        return `Formulation actuelle`;
-      case "ja":
-        return `現在の文言`;
-      case "ko":
-        return `현재 문구`;
-      case "pt-BR":
-        return `Redação atual`;
-      case "ru":
-        return `Текущая формулировка`;
-      case "vi":
-        return `Cách viết hiện tại`;
-      case "zh-Hans":
-        return `当前措辞`;
-      case "zh-Hant":
-        return `目前措辭`;
-      case "en-XA":
-        return `[Çûŕŕéñţ ŵöŕðîñĝ ~~~~~]`;
-      case "ar-XB":
-        return `‮Current wording‬`;
-    }
-    return `Current wording`;
-  }
   function correctionOfferDecline() {
     switch (currentLanguage()) {
       case "ar":
@@ -46929,37 +46960,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Keep for this project‬`;
     }
     return `Keep for this project`;
-  }
-  function correctionOfferProposed() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `الصياغة المقترحة`;
-      case "de":
-        return `Vorgeschlagene Formulierung`;
-      case "es":
-        return `Redacción propuesta`;
-      case "fr":
-        return `Formulation proposée`;
-      case "ja":
-        return `提案する文言`;
-      case "ko":
-        return `제안하는 문구`;
-      case "pt-BR":
-        return `Redação proposta`;
-      case "ru":
-        return `Предлагаемая формулировка`;
-      case "vi":
-        return `Cách viết đề xuất`;
-      case "zh-Hans":
-        return `建议措辞`;
-      case "zh-Hant":
-        return `建議措辭`;
-      case "en-XA":
-        return `[Þŕöþöšéð ŵöŕðîñĝ ~~~~~~]`;
-      case "ar-XB":
-        return `‮Proposed wording‬`;
-    }
-    return `Proposed wording`;
   }
   function correctionOfferQuestion(input2) {
     const project = input2.project;
@@ -198163,6 +198163,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardUseSavedReset,
     cardUseSavedResets,
     cardWhyOnlyYou,
+    cardWordingAfter,
+    cardWordingBefore,
     closeYourFirstMate,
     closedDropped,
     closedFinished,
@@ -198439,12 +198441,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     correctionEndedNotSaved,
     correctionKept,
     correctionKeptHere,
-    correctionOfferCurrent,
     correctionOfferDecline,
     correctionOfferFromConversation,
     correctionOfferFromTask,
     correctionOfferKeep,
-    correctionOfferProposed,
     correctionOfferQuestion,
     correctionOfferReword,
     correctionOfferTitle,
@@ -203814,6 +203814,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardUseSavedReset": [],
     "cardUseSavedResets": [],
     "cardWhyOnlyYou": ["reason"],
+    "cardWordingAfter": [],
+    "cardWordingBefore": [],
     "closeYourFirstMate": ["sentence"],
     "closedDropped": ["key"],
     "closedFinished": ["key"],
@@ -204090,12 +204092,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "correctionEndedNotSaved": [],
     "correctionKept": ["project", "text"],
     "correctionKeptHere": ["text"],
-    "correctionOfferCurrent": [],
     "correctionOfferDecline": [],
     "correctionOfferFromConversation": [],
     "correctionOfferFromTask": ["task"],
     "correctionOfferKeep": [],
-    "correctionOfferProposed": [],
     "correctionOfferQuestion": ["project"],
     "correctionOfferReword": [],
     "correctionOfferTitle": [],

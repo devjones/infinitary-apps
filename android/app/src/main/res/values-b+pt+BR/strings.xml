@@ -1266,6 +1266,8 @@
     <string name="cardUseSavedReset">Usar uma redefinição salva</string>
     <string name="cardUseSavedResets">Usar redefinições salvas por conta própria</string>
     <string name="cardWhyOnlyYou">Por que só você: %1$s</string>
+    <string name="cardWordingAfter">Redação proposta</string>
+    <string name="cardWordingBefore">Redação atual</string>
     <string name="closeYourFirstMate">Seu imediato: “%1$s”</string>
     <string name="closedDropped">%1$s abandonada</string>
     <string name="closedFinished">%1$s concluída</string>
@@ -1546,12 +1548,10 @@
     <string name="correctionEndedNotSaved">Não foi possível salvar a instrução escolhida.</string>
     <string name="correctionKept">Guardada para %1$s: %2$s</string>
     <string name="correctionKeptHere">Guardada para este projeto: %1$s</string>
-    <string name="correctionOfferCurrent">Redação atual</string>
     <string name="correctionOfferDecline">Só desta vez</string>
     <string name="correctionOfferFromConversation">Da sua correção na conversa principal.</string>
     <string name="correctionOfferFromTask">Da sua correção em %1$s.</string>
     <string name="correctionOfferKeep">Guardar para este projeto</string>
-    <string name="correctionOfferProposed">Redação proposta</string>
     <string name="correctionOfferQuestion">Guardar esta instrução para %1$s?</string>
     <string name="correctionOfferReword">Responda para mudar a redação antes de guardá-la.</string>
     <string name="correctionOfferTitle">Guardar isto para trabalhos futuros?</string>

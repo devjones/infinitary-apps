@@ -1035,6 +1035,8 @@ cardTradeoffTable
 cardUseSavedReset		
 cardUseSavedResets		
 cardWhyOnlyYou	reason	
+cardWordingAfter		
+cardWordingBefore		
 closeYourFirstMate	sentence	
 closedDropped	key	
 closedFinished	key	
@@ -1311,12 +1313,10 @@ correctionEndedNotNeeded
 correctionEndedNotSaved		
 correctionKept	project,text	
 correctionKeptHere	text	
-correctionOfferCurrent		
 correctionOfferDecline		
 correctionOfferFromConversation		
 correctionOfferFromTask	task	
 correctionOfferKeep		
-correctionOfferProposed		
 correctionOfferQuestion	project	
 correctionOfferReword		
 correctionOfferTitle		

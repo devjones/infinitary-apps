@@ -825,9 +825,10 @@ it("keeps the full authoring and handoff sources word for word", () => {
   // and a preview's own settings stay unnamed, in a hidden field or inf.stage.
   // INF-9666's answer puts a tradeoff table inside its question's fieldset, after its options.
   // INF-9858 (the captain's yes) opens a card finishing or resuming an ask on a later turn with that ask and when they made it.
+  // INF-11387's approved plan (part any-card-wording) shows reworded guidance in the old and new wording figure the app marks.
   const hash = (text: string) => createHash("sha256").update(text).digest("hex");
   expect(hash(CARD_AUTHORING)).toBe(
-    "8805734800d95185c6d0048979427dcf969b502d6325f89cf93e2608d1e725f1",
+    "0a4ee15e8cb9a98d91469f9b3c108bc0a409021af8fc4ae5cae22fd65b3049a0",
   );
   // INF-416 piece H drops HANDOFF's restatement of reading the saved plan by key; the core still says it.
   // INF-976 widens the first mate's check before a start to filing, read off the built-on work.

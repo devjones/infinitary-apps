@@ -615,5 +615,7 @@
   "cardTradeoffTable": "Le compromis sous forme de tableau",
   "cardUseSavedReset": "Utiliser une réinitialisation enregistrée",
   "cardUseSavedResets": "Utiliser les réinitialisations enregistrées d’office",
-  "cardWhyOnlyYou": "Pourquoi vous seul : {reason}"
+  "cardWhyOnlyYou": "Pourquoi vous seul : {reason}",
+  "cardWordingAfter": "Formulation proposée",
+  "cardWordingBefore": "Formulation actuelle"
 }

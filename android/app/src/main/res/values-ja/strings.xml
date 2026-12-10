@@ -1152,6 +1152,8 @@
     <string name="cardUseSavedReset">保存済みのリセットを使う</string>
     <string name="cardUseSavedResets">保存済みのリセットを自動で使う</string>
     <string name="cardWhyOnlyYou">あなたにしかできない理由：%1$s</string>
+    <string name="cardWordingAfter">提案する文言</string>
+    <string name="cardWordingBefore">現在の文言</string>
     <string name="closeYourFirstMate">一等航海士：「%1$s」</string>
     <string name="closedDropped">%1$s 取りやめ</string>
     <string name="closedFinished">%1$s 完了</string>
@@ -1430,12 +1432,10 @@
     <string name="correctionEndedNotSaved">選んだ指示を保存できませんでした。</string>
     <string name="correctionKept">%1$s 用に保存しました: %2$s</string>
     <string name="correctionKeptHere">このプロジェクト用に保存しました: %1$s</string>
-    <string name="correctionOfferCurrent">現在の文言</string>
     <string name="correctionOfferDecline">今回だけ</string>
     <string name="correctionOfferFromConversation">メインの会話でのあなたの訂正から。</string>
     <string name="correctionOfferFromTask">%1$s でのあなたの訂正から。</string>
     <string name="correctionOfferKeep">このプロジェクト用に保存</string>
-    <string name="correctionOfferProposed">提案する文言</string>
     <string name="correctionOfferQuestion">この指示を %1$s 用に保存しますか？</string>
     <string name="correctionOfferReword">保存する前に文言を変えるには、返信してください。</string>
     <string name="correctionOfferTitle">今後の作業のために保存しますか？</string>

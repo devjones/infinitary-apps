@@ -1323,6 +1323,8 @@
     <string name="cardUseSavedReset">Использовать сохранённый сброс</string>
     <string name="cardUseSavedResets">Использовать сохранённые сбросы автоматически</string>
     <string name="cardWhyOnlyYou">Почему только вы: %1$s</string>
+    <string name="cardWordingAfter">Предлагаемая формулировка</string>
+    <string name="cardWordingBefore">Текущая формулировка</string>
     <string name="closeYourFirstMate">Ваш старпом: «%1$s»</string>
     <string name="closedDropped">Задача %1$s снята</string>
     <string name="closedFinished">Задача %1$s завершена</string>
@@ -1604,12 +1606,10 @@
     <string name="correctionEndedNotSaved">Не удалось сохранить выбранную инструкцию.</string>
     <string name="correctionKept">Сохранено для %1$s: %2$s</string>
     <string name="correctionKeptHere">Сохранено для этого проекта: %1$s</string>
-    <string name="correctionOfferCurrent">Текущая формулировка</string>
     <string name="correctionOfferDecline">Только в этот раз</string>
     <string name="correctionOfferFromConversation">Из вашей поправки в основном разговоре.</string>
     <string name="correctionOfferFromTask">Из вашей поправки в %1$s.</string>
     <string name="correctionOfferKeep">Сохранить для этого проекта</string>
-    <string name="correctionOfferProposed">Предлагаемая формулировка</string>
     <string name="correctionOfferQuestion">Сохранить эту инструкцию для %1$s?</string>
     <string name="correctionOfferReword">Ответьте, чтобы изменить формулировку перед сохранением.</string>
     <string name="correctionOfferTitle">Сохранить это для будущей работы?</string>

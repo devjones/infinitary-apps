@@ -1152,6 +1152,8 @@
     <string name="cardUseSavedReset">Dùng lượt đặt lại đã lưu</string>
     <string name="cardUseSavedResets">Tự động dùng lượt đặt lại đã lưu</string>
     <string name="cardWhyOnlyYou">Lý do chỉ bạn mới làm được: %1$s</string>
+    <string name="cardWordingAfter">Cách viết đề xuất</string>
+    <string name="cardWordingBefore">Cách viết hiện tại</string>
     <string name="closeYourFirstMate">Thuyền phó của bạn: “%1$s”</string>
     <string name="closedDropped">%1$s đã bỏ qua</string>
     <string name="closedFinished">%1$s đã hoàn thành</string>
@@ -1430,12 +1432,10 @@
     <string name="correctionEndedNotSaved">Không thể lưu chỉ thị đã chọn.</string>
     <string name="correctionKept">Đã giữ cho %1$s: %2$s</string>
     <string name="correctionKeptHere">Đã giữ cho dự án này: %1$s</string>
-    <string name="correctionOfferCurrent">Cách viết hiện tại</string>
     <string name="correctionOfferDecline">Chỉ lần này</string>
     <string name="correctionOfferFromConversation">Từ chỉnh sửa của bạn trong cuộc trò chuyện chính.</string>
     <string name="correctionOfferFromTask">Từ chỉnh sửa của bạn trên %1$s.</string>
     <string name="correctionOfferKeep">Giữ cho dự án này</string>
-    <string name="correctionOfferProposed">Cách viết đề xuất</string>
     <string name="correctionOfferQuestion">Giữ chỉ thị này cho %1$s?</string>
     <string name="correctionOfferReword">Trả lời để đổi cách viết trước khi giữ.</string>
     <string name="correctionOfferTitle">Giữ điều này cho công việc sau này?</string>

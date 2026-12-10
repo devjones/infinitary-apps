@@ -2,7 +2,6 @@ import { createHash, randomUUID } from "node:crypto";
 import { CARD_REPLY_MAX_CHARS } from "@shared/cards";
 import { CORRECTION_OFFER_WORDS, keptProjectDirection } from "@shared/correctionWords";
 import type { KnowledgeDirectionHeard } from "@shared/knowledge";
-import { markedWordingsHtml } from "@shared/wordingMarks";
 import { z } from "zod";
 import { FIRSTMATE_CARD_PREFIX } from "../orchestrator/cardEmit";
 import { escapeCardText } from "../orchestrator/cardText";
@@ -604,9 +603,11 @@ const filled = (sentence: string, html: string) =>
   escapeCardText(sentence).replace(escapeCardText(SLOT), () => html);
 
 /**
- * The Keep card's body, in the captain's language. A replacement shows the
- * current and proposed wording side by side with what changes marked; the
- * proposed wording is what Keep saves, so it is drawn exactly as offered.
+ * The Keep card's body, in the captain's language. A replacement holds the
+ * current and proposed wording in the old and new wording figure, which every
+ * reader draws with its labels and marks (docs/card-authoring.md, "Old and new
+ * wording"); the proposed wording is what Keep saves, so it is written exactly
+ * as offered.
  */
 function offerBody(offer: {
   project: string;
@@ -623,10 +624,7 @@ function offerBody(offer: {
   const wording =
     offer.current === undefined
       ? `<blockquote style="white-space:pre-wrap">${escapeCardText(offer.proposed)}</blockquote>`
-      : markedWordingsHtml(offer.current, offer.proposed, {
-          before: words.current,
-          after: words.proposed,
-        });
+      : `<figure data-inf-wording><blockquote data-inf-before>${escapeCardText(offer.current)}</blockquote><blockquote data-inf-after>${escapeCardText(offer.proposed)}</blockquote></figure>`;
   return (
     `<p>${filled(words.question(SLOT), `<strong>${escapeCardText(offer.project)}</strong>`)}</p>` +
     `<p>${source}</p>${wording}<p>${escapeCardText(words.reword)}</p>` +

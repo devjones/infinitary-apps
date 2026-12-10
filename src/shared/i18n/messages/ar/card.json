@@ -714,5 +714,7 @@
   "cardTradeoffTable": "الموازنة في جدول",
   "cardUseSavedReset": "استخدم إعادة تعيين محفوظة",
   "cardUseSavedResets": "استخدام إعادات التعيين المحفوظة تلقائيًا",
-  "cardWhyOnlyYou": "لماذا أنت وحدك: {reason}"
+  "cardWhyOnlyYou": "لماذا أنت وحدك: {reason}",
+  "cardWordingAfter": "الصياغة المقترحة",
+  "cardWordingBefore": "الصياغة الحالية"
 }

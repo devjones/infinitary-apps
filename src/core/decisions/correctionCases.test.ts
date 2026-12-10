@@ -1,3 +1,4 @@
+import { cardBodyMarkup } from "@shared/cardBodyMarkup";
 import { setCurrentLanguage } from "@shared/i18n/current";
 import { DomUtils, parseDocument } from "htmlparser2";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -298,6 +299,8 @@ describe("independent correction offers", () => {
   // INF-11387's plan, part 2 (outside request #406): a replacement shows the
   // current and proposed wording side by side on a wide card, with what the new
   // wording adds marked, and the card's own words in the captain's language.
+  // Part any-card-wording: the card writes them in the old and new wording
+  // figure, which every reader draws with its labels and marks.
   it("draws a replacement's two wordings marked on a wide card in the captain's language", async () => {
     const h = await fixture();
     const current = "For the next 3 reviews, keep the scope unchanged.";
@@ -324,8 +327,22 @@ describe("independent correction offers", () => {
       "今回だけ",
       "このプロジェクト用に保存",
     ]);
-    const body = parseDocument(card?.body ?? "", { decodeEntities: true });
+    const written = parseDocument(card?.body ?? "", { decodeEntities: true });
     const { findAll, findOne, textContent } = DomUtils;
+    const figure = findOne(
+      (element) => element.attribs["data-inf-wording"] !== undefined,
+      written.children,
+    );
+    expect(
+      findAll((element) => element.name === "blockquote", figure ? [figure] : []).map((quote) => [
+        Object.keys(quote.attribs),
+        textContent(quote),
+      ]),
+    ).toEqual([
+      [["data-inf-before"], current],
+      [["data-inf-after"], h.text],
+    ]);
+    const body = parseDocument(cardBodyMarkup(card?.body ?? "").html, { decodeEntities: true });
     const side = (key: string) => {
       const found = findOne(
         (element) => element.attribs["data-inf-wording-side"] === key,
