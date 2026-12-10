@@ -1507,6 +1507,11 @@ export class SessionHost {
     const state = tasks.state(task);
     const outbox = tasks.outbox(task, state.kept);
     const seq = Math.max(state.seq, outbox.at(-1)?.seq ?? 0, state.kept);
+    // A closed conversation with nothing left past its `kept` has no event
+    // that can still go: an earlier run let its refused ones go without
+    // moving `kept` (`letGoOfEvents`), and a save waiting on them would never
+    // answer (INF-11578).
+    const kept = state.closed && outbox.length === 0 ? seq : state.kept;
     // Older folders have the boundaries in their outbox but no state flag yet.
     const continuing = outbox.reduce(
       (active, { event }) =>
@@ -1519,7 +1524,7 @@ export class SessionHost {
     );
     const held: Held = {
       task,
-      state: { ...state, seq, continuing: continuing ? true : undefined },
+      state: { ...state, seq, kept, continuing: continuing ? true : undefined },
       session: null,
       speed: false,
       backend: null,
@@ -1536,7 +1541,7 @@ export class SessionHost {
       outbox,
       unwritten: [],
       synced: seq,
-      through: state.kept,
+      through: kept,
       sending: false,
       refused: false,
       flushes: [],
@@ -1681,9 +1686,14 @@ export class SessionHost {
     if (held.removed) return;
     held.outbox = [];
     held.unwritten = [];
+    // Nothing of it is left to wait for, after a welcome or a restart too:
+    // a save waits on every event past `kept` (INF-11578).
+    held.state = { ...held.state, kept: held.state.seq };
+    held.through = held.state.seq;
     try {
       // After every event already asked of the writer, and nothing newer is.
       this.options.tasks.trim(held.task, held.state.seq, false);
+      this.options.tasks.saveState(held.task, held.state);
     } catch (error) {
       this.log(`could not let go of ${held.task}'s refused events: ${messageOf(error)}`);
     }

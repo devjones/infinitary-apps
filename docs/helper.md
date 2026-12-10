@@ -500,6 +500,7 @@ This computer, not the home, decides when its work is saved:
    A turn its crewmate carries on by itself while the save holds (`continuation_started`) stops the same way, even after the save stopped an earlier turn of that task, and the save waits for it too when it began before the save answered.
 4. It answers once every stopped turn's end is written here and the home has taken every event written by then (`flushed`), naming each task whose turn it stopped.
    The home writes what it took before it answers, so each stopped turn's outcome is kept on both sides before anything here stops, and the home keeps answering the crew's tool calls until then.
+   A closed conversation whose events the home refused waits for none of them: they are let go for good, and its local state marks them so (`kept`), so neither a welcome nor a restart here waits for them again; a folder an older run let go of that way, with nothing left in its outbox, reads the same at a start.
 5. The same save asked again, such as after the home went out of reach and came back, joins the first and answers the same.
 
 Its stops and its wait for them are the ones the home's own update uses (`UpdateStops`, `src/core/session/updateStops.ts`), with neither a limit nor Update now of its own.
