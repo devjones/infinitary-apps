@@ -1,5 +1,4 @@
 import type { CardAction, CardMessage, CardThread } from "@shared/cards";
-import { questionSendKeyLabel } from "@shared/questionSend";
 import { expect, test } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
 import { fakeBridge } from "./bridge";
@@ -84,16 +83,15 @@ test("the send key in a card's question sends a reply and never chooses", async 
     .toBe("Bring the chart\nand the log");
   expect(offers()).toHaveLength(1);
 
-  // Chat names the send key while focus rests on a question.
-  await expect.poll(() => chat().textContent).toContain(questionSendKeyLabel(mac ? "mac" : "ctrl"));
+  // Chat names the send key while focus rests on a question. A test page carries no
+  // desktop mark, so the window reads as a Mac's on every system (desktop.ts).
+  await expect.poll(() => chat().textContent).toContain("⌘⏎");
 
   // An unnamed control, as a preview draws, asks nothing: its offer only gives the press back.
   await commands.clickWordsInFrame(`${TITLE} body`, "#preview-words", "Preview tide");
   await userEvent.keyboard("{Tab}");
   await expect.poll(() => inCardBody(TITLE, () => document.activeElement?.id)).toBe("preview");
-  await expect
-    .poll(() => chat().textContent)
-    .not.toContain(questionSendKeyLabel(mac ? "mac" : "ctrl"));
+  await expect.poll(() => chat().textContent).not.toContain("⌘⏎");
   await userEvent.keyboard(sendKey);
   await expect.poll(() => offers().length).toBe(2);
   expect(offers()[1]?.[1]).toBe(frame.name);
