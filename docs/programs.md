@@ -146,9 +146,9 @@ Parts open at once follow this Mac's processors (`PROGRAM_PARTS_CAP`, a physical
 The total is the captain's consent: before the program starts, the crewmate proposes `bound`, its upper bound on the script's `task()` calls, and when that number is large it asks the captain on its own card first - how large is the crewmate's judgment, never the host's.
 A call past the bound is held and nothing is filed: the `program-bound` soft hold (`src/shared/holds.ts`, `docs/delivery-rigor.md` "The holds").
 The program's timeline says it is held, and the crewmate that started it hears it once per bound value (the `program-bound` wake, `to: "crewmate"`), to ask the captain on a card, while its task is active and out of the backlog; otherwise, or for one filed before this rule, the first mate hears it instead.
-The crewmate raises the bound with `start_program` `program` and a larger `bound`, and the held call is filed, only in a turn that holds the captain's words: a steer of the captain's, or the first mate's on the captain's turn (`CrewSteer.carriesCaptainWords`); otherwise the raise is refused in words, as `update_task program_bound` is off a captain turn.
+The crewmate raises the bound with `start_program` `program` and a larger `bound`, and the held call is filed, only in a turn that holds the captain's words: a steer of the captain's, or the first mate's that names a message of theirs its turn holds (`CrewSteer.carriesCaptainWords`); otherwise the raise is refused in words, as `update_task program_bound` is on an action that names none.
 It may stop a program it started with `stop`, and the record names the crewmate as the one who dropped it.
-The first mate keeps `update_task program_bound`, taken only on a turn that carries the captain's words, and `update_task drop`.
+The first mate keeps `update_task program_bound`, taken only on an action that names a source carrying the captain's authority, and `update_task drop`.
 
 ## The end
 

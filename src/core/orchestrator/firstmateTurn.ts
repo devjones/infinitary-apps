@@ -29,11 +29,8 @@ export type FirstmateTurn = {
   closingText?: string;
   delivered: boolean;
   replyFacts: ReplyFacts;
-  /**
-   * Exact inputs waiting for the backend's read witness, in send order.
-   * `steered` marks the captain's words steered into a running turn.
-   */
-  pendingReads: { sha: string; asks: string[]; inboxIds: number[]; steered?: true }[];
+  /** Exact inputs waiting for the backend's read witness, in send order. */
+  pendingReads: { sha: string; asks: string[]; inboxIds: number[] }[];
   read: Set<string>;
   /**
    * Every inbox row the running turn has read other than a message of the

@@ -63,6 +63,7 @@ import type { TagSuggestionFacts } from "./tagSuggestionNote";
 import { receiptOf, TakeBacks } from "./takeBack";
 import {
   type ActionAuthority,
+  leastAuthority,
   messageAuthority,
   messageBesideSourcesRefusal,
   NO_AUTHORITY,
@@ -255,12 +256,11 @@ export class FirstmateAgent {
   /** The capture guarantee: asks open per turn, attached by tools or the host. */
   private readonly asks: AskCapture;
 
-  private expectRead(text: string, asks: string[], inboxIds: number[] = [], steered = false): void {
+  private expectRead(text: string, asks: string[], inboxIds: number[] = []): void {
     this.turn.pendingReads.push({
       sha: createHash("sha256").update(text).digest("hex"),
       asks,
       inboxIds,
-      ...(steered ? { steered } : {}),
     });
     this.context.delivery.expect(text);
   }
@@ -737,7 +737,7 @@ export class FirstmateAgent {
   ): Promise<void> {
     const { askId } = steer;
     const id = this.park(steer);
-    this.expectRead(input.framed.text, askId ? [askId] : [], [], true);
+    this.expectRead(input.framed.text, askId ? [askId] : []);
     if (askId) this.takeBacks.handing(askId, true);
     try {
       await session.steer(input.framed.text, images);
@@ -1038,23 +1038,33 @@ export class FirstmateAgent {
 
   /**
    * The running action's authority: its named source's, never the turn's
-   * (INF-11307, "Per action"). Messages named with ask_id give the captain's
-   * full authority with their words; a named run, click or report its own.
-   * An action that names neither takes the turn's latest message when the
-   * turn holds only the captain's messages, and otherwise what the other
-   * sources agree on (`unnamedAuthority`). Where the host would have to pick,
-   * an action is refused with the names it may give; outside an action, as
-   * a tool that names no source reads it, the pick is no authority.
+   * (INF-11307, "Per action"). Messages this turn holds, named with ask_id,
+   * give the captain's full authority with their words; a named run, click or
+   * report its own. An action that names neither takes the turn's latest
+   * message when the turn holds only the captain's messages, and otherwise
+   * what the other sources agree on (`unnamedAuthority`). Where the host
+   * would have to pick, an action is refused with the names it may give,
+   * unless it answers none of the captain's messages (`ask_id ""`) or names
+   * one the turn does not hold, which takes the least the sources give;
+   * outside an action, as a tool that names no source reads it, the pick is
+   * no authority.
    */
   private authority(lenient = false): ActionAuthority {
     const named = this.asks.actionSource();
     const reads = this.turn.sourcesRead;
-    if (named && named.messages.length > 0) return messageAuthority(this.wordsOf(named.messages));
+    const messages = this.heldMessages();
+    if (named && named.messages.length > 0) {
+      // A message only this turn holds gives the captain's authority: an
+      // earlier one names what the work answers, never who asked it now.
+      const held = named.messages.filter((id) => messages.includes(id));
+      if (held.length > 0) return messageAuthority(this.wordsOf(held));
+      const unnamed = unnamedAuthority(reads);
+      return "refused" in unnamed ? leastAuthority(reads) : unnamed;
+    }
     if (named?.origin) {
       const read = reads.find((entry) => entry.turnOrigin === named.origin);
       return read ? sourceAuthority(read.source) : NO_AUTHORITY;
     }
-    const messages = this.heldMessages();
     const others = reads;
     const omitted = !named || named.omitted;
     if (omitted && messages.length > 0) {
@@ -1068,6 +1078,7 @@ export class FirstmateAgent {
     }
     const unnamed = unnamedAuthority(others);
     if (!("refused" in unnamed)) return unnamed;
+    if (named && !named.omitted) return leastAuthority(others);
     if (lenient || !named) return NO_AUTHORITY;
     throw new Error(unnamed.refused);
   }

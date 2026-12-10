@@ -657,9 +657,11 @@ export async function startMockProvider(
           latestUserTail.includes('"tool_use_id"') ||
           latestUserTail.includes('"function_call_output"');
 
-        // The captain's newest message on a turn that carries their words,
-        // which the context lists first under open_asks.
-        const captainAsk = latestUserTail.includes("[user]")
+        // The captain's newest message on a turn that carries their typed
+        // words, which the context lists first under open_asks. A click is
+        // served under the same label, with its card's choice after the
+        // label, and names no message.
+        const captainAsk = typedCaptainTurn(latestUserTail)
           ? newestOpenAsk(latestUserTail)
           : undefined;
         const streamToolCalls = (scripted: ScriptedCall[], asWritten = false) => {
@@ -1522,6 +1524,14 @@ export async function startMockProvider(
  */
 function newestOpenAsk(served: string): string | undefined {
   return served.match(/open_asks[\s\S]{0,40}?\{ask_id[^}]*\}:(?:\\n|\n)\s*([0-9a-f]{8})/)?.[1];
+}
+
+/** Whether the newest captain segment served is words they typed, not a card's choice. */
+function typedCaptainTurn(served: string): boolean {
+  const at = served.lastIndexOf("[user]");
+  if (at < 0) return false;
+  // The label, the choice's label on one line, then "Choice on" (captainWakes.ts).
+  return !/^\[user\](?:\\n|\n)[^\n]*?(?:\\n|\n)Choice on /.test(served.slice(at, at + 2_000));
 }
 
 /** A first mate call naming the captain's message it answers, unless it names a source already. */

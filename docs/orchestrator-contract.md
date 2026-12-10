@@ -96,7 +96,7 @@ Piece 1 covers projects folder (own-words), notifications, window wash, crew mod
 Folder paths expand `~`; existing projects never move and missing folders are refused, not created.
 Each applied catalog change leaves a feed line and an operation attributed to whoever acted, never a card: one per change the first mate makes, and one per run of the captain's own steps on one setting ("Settled runs" below); unchanged values and refusals leave no success trail (usage refresh records each successful refresh even when unchanged).
 A captain choice can request asked settings, but is not own words for the projects folder.
-Scheduled authority is persisted when a captain turn creates the schedule and travels as a typed wake fact.
+Scheduled authority is persisted when an action naming the captain's authority creates the schedule and travels as a typed wake fact.
 An action on a captain-set schedule's run is stamped `scheduled`, and one on an autonomous or legacy schedule's run is stamped `other`; neither refuses an asked change, and the first mate never quotes a schedule it set itself as the captain's ask.
 The stamp is each action's, from the source it names (`docs/task-capture.md`, "Mechanics"): a turn that holds a run beside the captain's message stamps the action naming the message `captain` and the one naming the run `scheduled`.
 A recurring schedule made by an action that names no message of the captain's is saved as a draft that runs only once the captain turns it on, and `schedule_prompt`'s `draft` keeps an underspecified ask for the captain to finish (`docs/automation.md`, "Drafts").

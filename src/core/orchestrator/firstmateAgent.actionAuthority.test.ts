@@ -121,9 +121,10 @@ describe("relayed words and a click keep their own authority beside another sour
           })
       )?.content[0]?.text ?? "";
     const titles = () => f.supervisor.cards.snapshot().map((card) => card.title);
-    // The report grants what the notice does not, so the host picks neither.
+    // The report grants what the notice does not, so the host picks neither;
+    // work answering none of the captain's messages takes the least they give.
     expect(await add({})).toContain("several sources that carry different authority");
-    expect(await add({ ask_id: "" })).toContain("several sources that carry different authority");
+    expect(await add({ ask_id: "" })).toMatch(/^This action stays with the captain in Settings\./);
     expect(titles()).toEqual([]);
     await add({ origin: f.tasks.get("t1")?.key });
     expect(titles()).toEqual(["Add Acme EU"]);

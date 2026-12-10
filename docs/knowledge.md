@@ -57,7 +57,7 @@ Personal context and saved references live in the captain's collection (`captain
 Standing directions use one of three scopes, which say who reads them: `everywhere` (Everywhere: the first mate and every crewmate in every project, a project added later included), the captain's scope `captain` (First mate only: the first mate alone), or an exact project identifier (the first mate and that project's crewmates).
 Everywhere is for how work is done; First mate only is for how the first mate runs the work, such as routing, merges and starts (#395: a rule kept once per project because the old scope for everywhere reached only the first mate).
 The Collection picker lists the captain's collection and projects for their directions; it does not expose old project facts.
-The first mate reads all active directions and keeps them on its own judgment of what the captain wants, on any turn (below, "Directions are the first mate's to keep"); it writes a personal statement only on the captain's own turn.
+The first mate reads all active directions and keeps them on its own judgment of what the captain wants, on any turn (below, "Directions are the first mate's to keep"); it writes a personal statement only on an action that names the captain's own words.
 It does not import an article or reconcile a saved reference; that is a crewmate's write.
 Every crewmate can read and write personal context and saved references, including a task without a project.
 Use applicability as relevance, not an access restriction.
@@ -103,7 +103,7 @@ Findings relate to each other as contradicts, supersedes (the newer replaces the
 A finding's status is one of not yet checked, checked, disputed, superseded or retired.
 
 Retiring an entry takes the captain's word, through the first mate on that turn; a crewmate cannot retire one, and its history stays readable.
-`retire_many` retires a whole approved list in one write (`id` names the approving task, plus `reason`), only on a captain turn.
+`retire_many` retires a whole approved list in one write (`id` names the approving task, plus `reason`), only on an action that names a source carrying the captain's authority.
 The approval is the closing choice on a task's card: the card must have been resolved with a choice (a dismissal approves nothing), it retires every active entry that card names (the service also takes `ids` and `except` to narrow the list; the tool leaves them out to keep the first mate's fixed context inside its budget).
 The first mate judges that the choice approved removal; the host reads no words.
 Entries already retired or unreadable are left alone and listed, each retired entry keeps its history as a single retire does, and the whole list is one feed line.
@@ -122,7 +122,7 @@ Two tools serve the first mate and every crewmate on both runtimes from one decl
 The `knowledge` description also says that a card cites each finding it relies on by writing its id, which the app links (below, "References in an answer").
 Their words are short on purpose: the pair is part of every first mate request, so it counts against the fixed-context ceiling a small local model's window is held to (`tests/firstmate-fixed-context.test.ts`).
 
-The first mate publishes personal context only on a turn that carries the captain's own words.
+The first mate publishes personal context only on an action that names the captain's own words.
 Only a write that changed the collection is the turn's action for answer delivery (`docs/task-capture.md`); a read, a refusal and a repeated request are not, and the output-only retry refuses `record_knowledge` like any other change.
 Recording edits no project file, commits nothing and grants no permission.
 

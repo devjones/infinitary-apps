@@ -32,12 +32,11 @@ export type HeldSource =
 export type HeldRead = { source: HeldSource; turnOrigin?: TurnOrigin | undefined; name: string };
 
 /**
- * What one action may do on the source it names: the same five facts every
- * consent check read from the turn before, now read for the action.
- * `origin` is the knowledge stamp, `canCreate` whether kept words on the
- * record may be cited, `appWake` the app actor's wake, `typed` whether the
- * source is words the captain typed, `asked` the captain's words it carries
- * and `clicks` the card choices it is.
+ * What one action may do on the source it names, as every consent check
+ * reads it. `origin` is the knowledge stamp, `canCreate` whether kept words
+ * on the record may be cited, `appWake` the app actor's wake, `typed` whether
+ * the source is words the captain typed, `asked` the captain's words it
+ * carries and `clicks` the card choices it is.
  */
 export type ActionAuthority = {
   origin: KnowledgeOrigin;
@@ -132,16 +131,26 @@ export function unnamedAuthority(
   const authorities = reads.map((read) => sourceAuthority(read.source));
   const [only] = authorities;
   if (authorities.length === 1 && only) return only;
-  if (!authorities.some(grants)) {
-    const origins = new Set(authorities.map((authority) => authority.origin));
-    const [origin] = origins;
-    return {
-      ...NO_AUTHORITY,
-      origin: origins.size === 1 && origin ? origin : "agent",
-      canCreate: authorities.every((authority) => authority.canCreate),
-    };
-  }
+  if (!authorities.some(grants)) return leastAuthority(reads);
   return { refused: severalSourcesRefusal(reads) };
+}
+
+/**
+ * The least any held source other than a message gives: none of the
+ * captain's authority, the knowledge stamp they share or the agent's, and
+ * kept words citable only when every one may cite them. It is what an action
+ * gets that answers none of the captain's messages (`ask_id ""`), or names
+ * one this turn does not hold, among sources that disagree.
+ */
+export function leastAuthority(reads: readonly HeldRead[]): ActionAuthority {
+  const authorities = reads.map((read) => sourceAuthority(read.source));
+  const origins = new Set(authorities.map((authority) => authority.origin));
+  const [origin] = origins;
+  return {
+    ...NO_AUTHORITY,
+    origin: origins.size === 1 && origin && origin !== "captain-turn" ? origin : "agent",
+    canCreate: authorities.every((authority) => authority.canCreate),
+  };
 }
 
 /** Each held source once, by the name `origin` (or `ask_id`, for a message) accepts. */
@@ -157,7 +166,7 @@ export function heldNames(messages: readonly string[], reads: readonly HeldRead[
 
 function severalSourcesRefusal(reads: readonly HeldRead[]): string {
   // i18n-exempt: a refusal served to the first mate, never shown to a person
-  return `This turn holds several sources that carry different authority: name the one this action answers with origin, or the captain's message with ask_id. It holds ${heldNames([], reads)}.`;
+  return `This turn holds several sources that carry different authority: name the one this action answers with origin, the captain's message with ask_id, or ask_id "" for work that takes none of the captain's authority. It holds ${heldNames([], reads)}.`;
 }
 
 /**
@@ -204,12 +213,9 @@ export function heldReadOf(
       };
     return { source: { kind: "act", words: row.text ?? "" }, turnOrigin, name };
   }
-  if (turnOrigin?.origin.kind === "chose")
-    return {
-      source: { kind: "click", label: turnOrigin.origin.choice, chose: turnOrigin.origin },
-      turnOrigin,
-      name,
-    };
+  // A row the captain did not send is never their click, though it carries a
+  // card's choice for filing: an answer-closed wake, the app's own pick among
+  // them, is a notice.
   if (row.origin === "scheduled")
     return {
       source: {
