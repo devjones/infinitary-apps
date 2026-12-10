@@ -135,12 +135,26 @@ describe("computerPool", () => {
     for (const cutOff of [
       { class: "signed_out" as const, since: NOW - 60_000 },
       { class: "refused" as const, since: NOW - 60_000 },
-      { class: "no_headroom" as const, since: NOW - 60_000, resetsAt: NOW + 3_600_000 },
     ]) {
       const signIns = said([account("acct_claude", "anthropic-claude", { cutOff })]);
       expect(computerPool("Mac mini", signIns, CATALOG, NOW).available, cutOff.class).toEqual([]);
       expect(heldThere(signIns, NOW)?.id, cutOff.class).toBe("acct_claude");
     }
+    // The Dec 8 session audit, finding 4: a spent allowance keeps the sign-in's models, each
+    // read as spent until the hold's reset, so a start there names the spent allowance rather
+    // than a missing sign-in; the task still waits for the sign-in when nothing else serves.
+    const held = said([
+      account("acct_claude", "anthropic-claude", {
+        cutOff: { class: "no_headroom", since: NOW - 60_000, resetsAt: NOW + 3_600_000 },
+      }),
+    ]);
+    const heldPool = computerPool("Mac mini", held, CATALOG, NOW);
+    expect(heldPool.available).toEqual([
+      { provider: "anthropic-claude", id: "claude-opus-5-5" },
+      { provider: "anthropic-claude", id: "claude-sonnet-5-5" },
+    ]);
+    expect(heldPool.catalog.map((model) => model.effectivePercentRemaining)).toEqual([0, 0]);
+    expect(heldThere(held, NOW)?.id).toBe("acct_claude");
     // Past its reset a spent allowance stands no more: the sign-in serves again.
     const spent = said([
       account("acct_claude", "anthropic-claude", {

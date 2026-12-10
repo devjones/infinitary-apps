@@ -147,6 +147,7 @@ The models it names are only those on the person's model list there (docs/model-
 They come in the person's placements' order: the level nearest the asked one first, the stronger level of two equally near, then listed models in no level; within that, the catalog's spend order, and the newer generation first where spend ties, as one provider's models on one shared reading do, never the ids' A to Z order (`RoomOffer`, `src/core/routing/spentAllowance.ts`).
 A provider the catalog cannot name, such as a custom connection with an allowance reader, is named by its reading's label, the name the person gave the connection, never its internal id.
 A provider spent by its spending budget carries that budget (`SpentAllowance.budgets`), so the served words say the allowance is a budget of so many US dollars a period, spent until the period ends, and the card says what it spent of the amount.
+On a computer that runs work, a sign-in held as spent there until its reset counts as spent the same way, even while that computer's own reading of it still shows room (`heldReadings`, docs/helper.md, "A task's model").
 Any other cause keeps its words: a computer holding no sign-in that can take the work is still told to sign one in.
 A premium ask or an escalation still waits on its level's reset instead, with the first mate's `reasoning-wait` wake; an ordinary start never begins to wait silently.
 
