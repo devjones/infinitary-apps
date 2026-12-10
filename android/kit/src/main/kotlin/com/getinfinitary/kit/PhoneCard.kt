@@ -19,6 +19,8 @@ class PhoneCard private constructor(val value: JsonObject) {
         }
     val author: String get() = value["author"].text!!
     val meta: String? get() = value["meta"].text
+    /** INF-2714: the first mate's own answer, whose head says first mate and names no task, as the Mac's `firstmateOwnCard`. */
+    val isFirstmateOwn: Boolean get() = author == "firstmate" && meta == "firstmate"
     val body: String get() = value["body"].text!!
     val taskId: String? get() = value["taskId"].text
     val reviewTaskId: String? get() = value["reviewTaskId"].text

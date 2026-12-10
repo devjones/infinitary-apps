@@ -3197,6 +3197,7 @@
 "phoneSettingsGoogleSignedOut" = "未登入";
 "phoneSettingsGoogleSummary" = "Google：%1$@";
 "phoneSettingsIntegrations" = "整合";
+"phoneSettingsLanguageFollowsAndroid" = "Infinitary 會跟隨這支手機的語言。%1$@ 會保留自己的語言，船員用它來寫。";
 "phoneSettingsLanguageOpen" = "在設定中更改";
 "phoneSettingsLanguageScope" = "在這台 %2$@ 的「設定」裡 Infinitary 的頁面上設定。%1$@ 會保留自己的語言，船員用它來寫。";
 "phoneSettingsNotifications" = "通知";
@@ -3214,6 +3215,7 @@
 "phoneSettingsSwipeToDecideScope" = "將卡片往主要選項一側滑動即可選取，往另一側滑動可處理其他選項。只套用在這台 %1$@ 上。";
 "phoneSettingsTextSize" = "文字大小";
 "phoneSettingsTextSizeScope" = "Infinitary 會跟隨這台 %1$@ 的文字大小。若只想調整 Infinitary，請使用「控制中心」裡的「文字大小」。";
+"phoneSettingsTextSizeScopeAndroid" = "Infinitary（包含卡片）會跟隨這支手機的字型大小，可在「設定」的「顯示」中調整。";
 "phoneSettingsTheme" = "主題";
 "phoneSettingsThemeScope" = "只套用在這台 %2$@ 上。%1$@ 會保留自己的設定。";
 "phoneSettingsThemeSummary" = "主題：%1$@";

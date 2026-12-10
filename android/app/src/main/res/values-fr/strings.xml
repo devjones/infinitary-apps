@@ -3829,6 +3829,7 @@
     <string name="phoneSettingsGoogleSignedOut">Non connecté</string>
     <string name="phoneSettingsGoogleSummary">Google : %1$s</string>
     <string name="phoneSettingsIntegrations">Intégrations</string>
+    <string name="phoneSettingsLanguageFollowsAndroid">Infinitary suit la langue de ce téléphone. %1$s garde sa propre langue, dans laquelle l’équipage écrit.</string>
     <string name="phoneSettingsLanguageOpen">Modifier dans Réglages</string>
     <string name="phoneSettingsLanguageScope">Se règle sur la page d’Infinitary dans les Réglages de cet %2$s. %1$s garde sa propre langue, dans laquelle l’équipage écrit.</string>
     <string name="phoneSettingsNotifications">Notifications</string>
@@ -3846,6 +3847,7 @@
     <string name="phoneSettingsSwipeToDecideScope">Balayez une carte vers son choix principal pour le sélectionner, et dans l’autre sens pour ses autres choix. Réglé sur cet %1$s uniquement.</string>
     <string name="phoneSettingsTextSize">Taille du texte</string>
     <string name="phoneSettingsTextSizeScope">Infinitary suit la taille du texte de cet %1$s. Pour Infinitary seulement, utilisez Taille du texte dans le centre de contrôle.</string>
+    <string name="phoneSettingsTextSizeScopeAndroid">Infinitary, cartes comprises, suit la taille de police de ce téléphone, réglée dans ses Paramètres, sous Affichage.</string>
     <string name="phoneSettingsTheme">Thème</string>
     <string name="phoneSettingsThemeScope">Réglé sur cet %2$s uniquement. %1$s garde le sien.</string>
     <string name="phoneSettingsThemeSummary">Thème : %1$s</string>

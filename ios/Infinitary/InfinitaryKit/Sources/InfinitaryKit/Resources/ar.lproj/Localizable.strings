@@ -3197,6 +3197,7 @@
 "phoneSettingsGoogleSignedOut" = "لم يُسجَّل الدخول";
 "phoneSettingsGoogleSummary" = "Google: %1$@";
 "phoneSettingsIntegrations" = "التكاملات";
+"phoneSettingsLanguageFollowsAndroid" = "يتبع Infinitary لغة هذا الهاتف. يحتفظ %1$@ بلغته الخاصة، ويكتب بها الطاقم.";
 "phoneSettingsLanguageOpen" = "التغيير في الإعدادات";
 "phoneSettingsLanguageScope" = "تُضبط في صفحة Infinitary ضمن إعدادات جهاز %2$@ هذا. يحتفظ %1$@ بلغته الخاصة، ويكتب بها الطاقم.";
 "phoneSettingsNotifications" = "الإشعارات";
@@ -3214,6 +3215,7 @@
 "phoneSettingsSwipeToDecideScope" = "اسحب البطاقة نحو خيارها الرئيسي لاختياره، وبالاتجاه الآخر لخياراتها الأخرى. مضبوط على جهاز %1$@ هذا فقط.";
 "phoneSettingsTextSize" = "حجم النص";
 "phoneSettingsTextSizeScope" = "يتبع Infinitary حجم النص في جهاز %1$@ هذا. لتغييره في Infinitary وحده، استخدم حجم النص في مركز التحكم.";
+"phoneSettingsTextSizeScopeAndroid" = "يتبع Infinitary، ومعه البطاقات، حجم الخط في هذا الهاتف، ويُضبط في إعداداته ضمن العرض.";
 "phoneSettingsTheme" = "السمة";
 "phoneSettingsThemeScope" = "مضبوطة على جهاز %2$@ هذا فقط. يحتفظ %1$@ بسمته الخاصة.";
 "phoneSettingsThemeSummary" = "السمة: %1$@";

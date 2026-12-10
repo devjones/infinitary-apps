@@ -1,5 +1,6 @@
 package com.getinfinitary.app.scene
 
+import com.getinfinitary.kit.PhoneBoard
 import com.getinfinitary.kit.PhoneComputerPresence
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -7,7 +8,10 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
-/** Boards for the scene's tests, written as the JSON the phone's session holds and read through the scene's own reader. */
+/**
+ * Boards for the scene's tests, written as the JSON the computer sends and read as the app reads it: the kit's
+ * `PhoneBoard.read`, then `SceneBoard.of`.
+ */
 object SceneBoards {
     /** Plain Kotlin maps, lists and values as JSON. */
     fun json(value: Any?): JsonElement = when (value) {
@@ -29,7 +33,7 @@ object SceneBoards {
         ).apply { putAll(extra) }
 
     fun board(seq: Int, tasks: List<Map<String, Any?>>, projects: List<Map<String, Any?>> = listOf(mapOf("id" to "p", "name" to "Infinitary"))): SceneBoard =
-        SceneBoard.read(json(mapOf("seq" to seq, "tasks" to tasks, "projects" to projects, "links" to emptyList<Any>())))!!
+        SceneBoard.of(PhoneBoard.read(json(mapOf("seq" to seq, "tasks" to tasks, "projects" to projects, "links" to emptyList<Any>()))))!!
 
     val studio = listOf(PhoneComputerPresence("studio", "Studio", true))
 

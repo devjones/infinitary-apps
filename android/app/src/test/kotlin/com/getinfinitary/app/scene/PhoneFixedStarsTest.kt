@@ -206,4 +206,19 @@ class PhoneFixedStarsTest {
         assertTrue(back.starJoins.isEmpty())
         evenlySeated(back, unpinned.computers.first(), setOf("crew-2"), "unpinned")
     }
+
+    /**
+     * The fixed stars take the Tasks list's Pinned order - priority, then pin time - so a later pin of a more urgent
+     * task stands before an earlier, plainer one in both places (INF-11097's question 2; PhoneSceneRoster on the iPhone).
+     */
+    @Test
+    fun pinnedStarsFollowTheTasksListsPriorityOrder() {
+        val tasks = listOf(
+            SceneBoards.task("plain", createdAt = 1.0, extra = arrayOf("pinnedAt" to 100.0, "priority" to 2)),
+            SceneBoards.task("urgent", createdAt = 2.0, extra = arrayOf("pinnedAt" to 101.0, "priority" to 0)),
+        )
+        val board = SceneBoards.board(1, tasks)
+        assertEquals(listOf("urgent", "plain"), board.pinnedOrder)
+        assertEquals(listOf("urgent", "plain"), read(PhoneSceneRoster.Cache(), board).computers.first().pinned)
+    }
 }

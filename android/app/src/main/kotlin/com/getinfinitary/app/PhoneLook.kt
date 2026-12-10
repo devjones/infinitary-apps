@@ -6,6 +6,9 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -17,6 +20,8 @@ import androidx.compose.ui.unit.sp
 /** The palette of the appearance on screen, from the generated theme; never Material's Dynamic Color. */
 val LocalPalette = staticCompositionLocalOf { PhonePalette.Dark }
 val LocalDark = staticCompositionLocalOf { true }
+/** What a card's page takes as `colorTheme` under the look on screen: a built-in theme's id, own tokens, or null. */
+val LocalColorTheme = staticCompositionLocalOf<JsonElement> { JsonNull }
 
 /** Space Grotesk for words and JetBrains Mono for data, as on the iPhone; both are variable fonts set by weight. */
 object PhoneFonts {
@@ -43,10 +48,23 @@ object PhoneFonts {
     val micro = TextStyle(fontFamily = data, fontWeight = FontWeight.Normal, fontSize = 11.sp, lineHeight = 14.sp)
 }
 
-/** The app's look: the generated palette in the phone's appearance, carried to Material 3 components too. */
+/**
+ * The app's look: the palette of the phone's own choice (`PhoneAppearance`), carried to Material 3 components too. With
+ * no appearance, as in the screen tests, it draws the plain Dark or Light palette.
+ */
 @Composable
-fun PhoneLook(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    val palette = if (dark) PhonePalette.Dark else PhonePalette.Light
+fun PhoneLook(dark: Boolean = isSystemInDarkTheme(), appearance: PhoneAppearance? = null, content: @Composable () -> Unit) {
+    val look = appearance?.look?.collectAsState()?.value
+    appearance?.ownThemes?.collectAsState()
+    val drawnDark = if (appearance != null && look != null) appearance.dark(look, dark) else dark
+    val palette = if (appearance != null && look != null) appearance.palette(look, dark)
+        else if (dark) PhonePalette.Dark else PhonePalette.Light
+    val frame = if (appearance != null && look != null) appearance.frameValue(look) else JsonNull
+    PhoneScheme(palette, drawnDark, frame, content)
+}
+
+@Composable
+fun PhoneScheme(palette: PhonePalette, dark: Boolean, colorTheme: JsonElement = JsonNull, content: @Composable () -> Unit) {
     val scheme = if (dark) {
         darkColorScheme(
             primary = palette.accent, onPrimary = palette.onAccent, background = palette.background, onBackground = palette.text,
@@ -62,7 +80,7 @@ fun PhoneLook(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> 
             surfaceContainerLow = palette.panel, surfaceContainerHighest = palette.raised,
         )
     }
-    CompositionLocalProvider(LocalPalette provides palette, LocalDark provides dark) {
+    CompositionLocalProvider(LocalPalette provides palette, LocalDark provides dark, LocalColorTheme provides colorTheme) {
         MaterialTheme(colorScheme = scheme, content = content)
     }
 }

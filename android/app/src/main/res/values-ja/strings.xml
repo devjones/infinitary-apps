@@ -3577,6 +3577,7 @@
     <string name="phoneSettingsGoogleSignedOut">サインインしていません</string>
     <string name="phoneSettingsGoogleSummary">Google：%1$s</string>
     <string name="phoneSettingsIntegrations">連携</string>
+    <string name="phoneSettingsLanguageFollowsAndroid">Infinitary はこの電話の言語に従います。%1$s は独自の言語を保ち、乗組員はその言語で書きます。</string>
     <string name="phoneSettingsLanguageOpen">設定で変更</string>
     <string name="phoneSettingsLanguageScope">この %2$s の設定にある Infinitary のページで設定します。%1$s は独自の言語を保ち、乗組員はその言語で書きます。</string>
     <string name="phoneSettingsNotifications">通知</string>
@@ -3594,6 +3595,7 @@
     <string name="phoneSettingsSwipeToDecideScope">カードを主な選択肢の方向へスワイプすると選び、反対側へスワイプすると他の選択肢を開きます。この %1$s でのみ設定されます。</string>
     <string name="phoneSettingsTextSize">テキストサイズ</string>
     <string name="phoneSettingsTextSizeScope">Infinitary はこの %1$s のテキストサイズに従います。Infinitary だけを変えるには、コントロールセンターの「テキストサイズ」を使います。</string>
+    <string name="phoneSettingsTextSizeScopeAndroid">Infinitary はカードも含め、この電話のフォントサイズに従います。設定の「ディスプレイ」で変更できます。</string>
     <string name="phoneSettingsTheme">テーマ</string>
     <string name="phoneSettingsThemeScope">この %2$s でのみ設定されます。%1$s では独自の設定が保たれます。</string>
     <string name="phoneSettingsThemeSummary">テーマ：%1$s</string>

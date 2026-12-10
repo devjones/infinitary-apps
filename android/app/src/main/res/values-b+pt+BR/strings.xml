@@ -3829,6 +3829,7 @@
     <string name="phoneSettingsGoogleSignedOut">Sem login</string>
     <string name="phoneSettingsGoogleSummary">Google: %1$s</string>
     <string name="phoneSettingsIntegrations">Integrações</string>
+    <string name="phoneSettingsLanguageFollowsAndroid">O Infinitary segue o idioma deste celular. %1$s mantém o próprio idioma, e a tripulação escreve nele.</string>
     <string name="phoneSettingsLanguageOpen">Mudar nos Ajustes</string>
     <string name="phoneSettingsLanguageScope">Definido na página do Infinitary nos Ajustes deste %2$s. %1$s mantém o próprio idioma, e a tripulação escreve nele.</string>
     <string name="phoneSettingsNotifications">Notificações</string>
@@ -3846,6 +3847,7 @@
     <string name="phoneSettingsSwipeToDecideScope">Deslize um cartão na direção da opção principal para escolhê-la e para o outro lado para as outras opções. Definido só neste %1$s.</string>
     <string name="phoneSettingsTextSize">Tamanho do texto</string>
     <string name="phoneSettingsTextSizeScope">O Infinitary segue o tamanho do texto deste %1$s. Só para o Infinitary, use Tamanho do Texto na Central de Controle.</string>
+    <string name="phoneSettingsTextSizeScopeAndroid">O Infinitary, cartões incluídos, segue o tamanho da fonte deste celular, definido nas Configurações, em Tela.</string>
     <string name="phoneSettingsTheme">Tema</string>
     <string name="phoneSettingsThemeScope">Definido só neste %2$s. %1$s mantém o próprio.</string>
     <string name="phoneSettingsThemeSummary">Tema: %1$s</string>

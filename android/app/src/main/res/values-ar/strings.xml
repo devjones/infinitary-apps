@@ -4207,6 +4207,7 @@
     <string name="phoneSettingsGoogleSignedOut">لم يُسجَّل الدخول</string>
     <string name="phoneSettingsGoogleSummary">Google: %1$s</string>
     <string name="phoneSettingsIntegrations">التكاملات</string>
+    <string name="phoneSettingsLanguageFollowsAndroid">يتبع Infinitary لغة هذا الهاتف. يحتفظ %1$s بلغته الخاصة، ويكتب بها الطاقم.</string>
     <string name="phoneSettingsLanguageOpen">التغيير في الإعدادات</string>
     <string name="phoneSettingsLanguageScope">تُضبط في صفحة Infinitary ضمن إعدادات جهاز %2$s هذا. يحتفظ %1$s بلغته الخاصة، ويكتب بها الطاقم.</string>
     <string name="phoneSettingsNotifications">الإشعارات</string>
@@ -4224,6 +4225,7 @@
     <string name="phoneSettingsSwipeToDecideScope">اسحب البطاقة نحو خيارها الرئيسي لاختياره، وبالاتجاه الآخر لخياراتها الأخرى. مضبوط على جهاز %1$s هذا فقط.</string>
     <string name="phoneSettingsTextSize">حجم النص</string>
     <string name="phoneSettingsTextSizeScope">يتبع Infinitary حجم النص في جهاز %1$s هذا. لتغييره في Infinitary وحده، استخدم حجم النص في مركز التحكم.</string>
+    <string name="phoneSettingsTextSizeScopeAndroid">يتبع Infinitary، ومعه البطاقات، حجم الخط في هذا الهاتف، ويُضبط في إعداداته ضمن العرض.</string>
     <string name="phoneSettingsTheme">السمة</string>
     <string name="phoneSettingsThemeScope">مضبوطة على جهاز %2$s هذا فقط. يحتفظ %1$s بسمته الخاصة.</string>
     <string name="phoneSettingsThemeSummary">السمة: %1$s</string>

@@ -1,19 +1,13 @@
 package com.getinfinitary.app.scene
 
+import com.getinfinitary.kit.PhoneBoard
 import com.getinfinitary.kit.PhoneMessages
+import com.getinfinitary.kit.PhoneTaskList
 import com.getinfinitary.kit.PhoneTaskGroup
-import com.getinfinitary.kit.bool
-import com.getinfinitary.kit.get
-import com.getinfinitary.kit.isNull
-import com.getinfinitary.kit.list
-import com.getinfinitary.kit.numeric
-import com.getinfinitary.kit.text
-import com.getinfinitary.kit.whole
-import kotlinx.serialization.json.JsonElement
 
 /**
- * One task of the board as the crew scene reads it: only the facts the iPhone's `PhoneTask` hands its scene. This is the
- * scene's own reader of the board until the Tasks screens' port of the board lands, when the scene reads that instead.
+ * One task of the board as the crew scene reads it: only the facts the iPhone's `PhoneTask` hands its scene, taken from
+ * the kit's board that Tasks and Activity read (`SceneBoard.of`).
  */
 data class SceneTask(
     val id: String,
@@ -77,43 +71,6 @@ data class SceneTask(
                 else -> PhoneMessages.`phoneWorkStateNotStarted`()
             }
         }
-
-    companion object {
-        /** One task row, or null when it lacks a field every board row carries. */
-        fun read(row: JsonElement): SceneTask? {
-            val posture = row["workPosture"].takeUnless { it.isNull }?.let { p ->
-                WorkPosture(p["state"].text ?: return null, p["reason"].text ?: return null, p["batch"].text, p["maintainers"].bool)
-            }
-            val place = row["place"].takeUnless { it.isNull }?.let { p -> Place(p["where"].text ?: return null, p["name"].text) }
-            return SceneTask(
-                id = row["id"].text ?: return null,
-                key = row["key"].text ?: return null,
-                projectId = row["projectId"].text ?: return null,
-                parentId = row["parentId"].text,
-                kind = row["kind"].text ?: return null,
-                title = row["title"].text ?: return null,
-                status = row["status"].text ?: return null,
-                createdAt = row["createdAt"].numeric ?: return null,
-                activity = row["activity"].text,
-                tier = row["tier"].text,
-                executionDeviceId = row["executionDeviceId"].text,
-                reviewOf = row["reviewOf"].text,
-                program = row["program"].bool,
-                workPosture = posture,
-                place = place,
-                blockedBy = row["blockedBy"].list.mapNotNull { it.text },
-                pinnedAt = row["pinnedAt"].numeric,
-                priority = row["priority"].numeric,
-                waitingCardId = row["waitingCardId"].text,
-                answerNoteId = row["answerNoteId"].text,
-                startAttemptPhase = row["startAttempt"]["phase"].text,
-                startPolicy = row["startPolicy"].text,
-                requiredAction = !row["requiredAction"].isNull,
-                backlogSince = row["backlogSince"].numeric,
-                firstmate = row["firstmate"].text,
-            )
-        }
-    }
 }
 
 /** The board as the crew scene reads it: its tasks, projects and links, and the Tasks list's Pinned order. */
@@ -122,6 +79,8 @@ class SceneBoard(
     val tasks: List<SceneTask>,
     val projects: List<Project>,
     val links: List<Link> = emptyList(),
+    /** Every task the Tasks list shows under Pinned, in its order; the fixed stars follow it. */
+    val pinnedOrder: List<String> = emptyList(),
 ) {
     /** A project and whether a repository backs it, and of which kind: `personal` is the app's own workspace. */
     data class Project(val id: String, val name: String, val repo: Boolean, val repoKind: String? = null)
@@ -157,62 +116,31 @@ class SceneBoard(
         out
     }
 
-    /**
-     * Every task the Tasks list shows under Pinned, in its order (the Mac's `pinnedRowsOf`): each pinned task, oldest pin
-     * first, with its parts under it by priority then age; a finished part that is not pinned stays out and its own parts
-     * move up in its place. The scene reads it with no search, tag or project focus.
-     */
-    val pinnedOrder: List<String> by lazy {
-        val pins = tasks.indices.filter { tasks[it].pinnedAt != null }
-            .sortedWith(compareBy<Int>({ tasks[it].pinnedAt ?: 0.0 }, { it }))
-        if (pins.isEmpty()) return@lazy emptyList()
-        val indexOf = HashMap<String, Int>()
-        val partsOf = HashMap<String, MutableList<Int>>()
-        for ((index, task) in tasks.withIndex()) {
-            indexOf.putIfAbsent(task.id, index)
-            task.parentId?.let { partsOf.getOrPut(it) { ArrayList() } += index }
-        }
-        for (parts in partsOf.values) {
-            parts.sortWith(compareBy<Int>({ tasks[it].priority ?: 0.0 }, { tasks[it].createdAt }, { it }))
-        }
-        fun pinnedAbove(index: Int): Boolean {
-            val seen = hashSetOf(tasks[index].id)
-            var up = tasks[index].parentId
-            while (up != null && seen.add(up)) {
-                val parent = indexOf[up] ?: return false
-                if (tasks[parent].pinnedAt != null) return true
-                up = tasks[parent].parentId
-            }
-            return false
-        }
-        val placed = HashSet<String>()
-        val rows = ArrayList<String>()
-        fun place(index: Int) {
-            val task = tasks[index]
-            if (!placed.add(task.id)) return
-            val finished = groups[task.id] == PhoneTaskGroup.`landed` && task.pinnedAt == null
-            if (!finished && (task.pinnedAt != null || groups[task.id] != null)) rows += task.id
-            for (part in partsOf[task.id].orEmpty()) place(part)
-        }
-        for (index in pins) if (!pinnedAbove(index)) place(index)
-        // Pinned tasks whose parents only name each other have no top; they still list.
-        for (index in pins) place(index)
-        rows
-    }
-
     companion object {
-        /** The board `PhoneSession.board` holds, or null when it is not one. */
-        fun read(json: JsonElement?): SceneBoard? {
-            val seq = json["seq"].whole ?: return null
-            val rows = json["tasks"] as? kotlinx.serialization.json.JsonArray ?: return null
-            val projects = json["projects"].list.mapNotNull { p ->
-                val repo = p["repo"].takeUnless { it.isNull }
-                Project(p["id"].text ?: return@mapNotNull null, p["name"].text ?: return@mapNotNull null, repo != null, repo["kind"].text)
+        /**
+         * The board `PhoneSession.taskBoard` holds, the one Tasks and Activity read: it carries every delta the computer
+         * sends, so the scene reads it rather than a raw board that only full reads would refresh.
+         */
+        fun of(board: PhoneBoard?): SceneBoard? {
+            board ?: return null
+            val tasks = board.tasks.map { t ->
+                SceneTask(
+                    id = t.id, key = t.key, projectId = t.projectId, parentId = t.parentId, kind = t.kind, title = t.title,
+                    status = t.status, createdAt = t.createdAt, activity = t.activity, tier = t.tier,
+                    executionDeviceId = t.executionDeviceId, reviewOf = t.reviewOf, program = t.program,
+                    workPosture = t.workPosture?.let { SceneTask.WorkPosture(it.state, it.reason, it.batch, it.maintainers) },
+                    place = t.place?.let { SceneTask.Place(it.where, it.name) },
+                    blockedBy = t.blockedBy, pinnedAt = t.pinnedAt, priority = t.priority, waitingCardId = t.waitingCardId,
+                    answerNoteId = t.answerNoteId, startAttemptPhase = t.startAttempt?.phase, startPolicy = t.startPolicy,
+                    requiredAction = t.requiredAction != null, backlogSince = t.backlogSince, firstmate = t.firstmate,
+                )
             }
-            val links = json["links"].list.mapNotNull { l ->
-                Link(l["fromId"].text ?: return@mapNotNull null, l["toId"].text ?: return@mapNotNull null, l["type"].text ?: return@mapNotNull null)
-            }
-            return SceneBoard(seq, rows.mapNotNull(SceneTask::read), projects, links)
+            val projects = board.projects.map { Project(it.id, it.name, it.repo != null, it.repo?.kind) }
+            val links = board.links.orEmpty().map { Link(it.fromId, it.toId, it.type) }
+            // The Tasks list's own Pinned rows, as the iPhone's scene reads them, so both draw one order.
+            val pinned = if (board.tasks.none { it.pinnedAt != null }) emptyList()
+            else PhoneTaskList(board, emptyList()).parts.firstOrNull { it.section == PhoneTaskList.Section.pinned }?.rows?.map { it.id }.orEmpty()
+            return SceneBoard(board.seq, tasks, projects, links, pinned)
         }
     }
 }
