@@ -1637,6 +1637,18 @@ export class TaskStore {
   }
 
   /**
+   * A row's priority and parent by its key, without composing a record:
+   * the card stack's order reads these for every open card on each push.
+   */
+  rankRow(id: string): { priority: number; parentId: string | null } | undefined {
+    // i18n-exempt: an SQL query, never shown to a person
+    const row = prepared(this.db, "SELECT priority, parent_id FROM tasks WHERE id = ?").get(id) as
+      | Pick<Row, "priority" | "parent_id">
+      | undefined;
+    return row ? { priority: row.priority, parentId: row.parent_id } : undefined;
+  }
+
+  /**
    * Every row whose working copy the record still counts as present, live
    * or closed, sought through `tasks_workspace_present`, oldest first:
    * the start's fleet hygiene reads these instead of every task.

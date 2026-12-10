@@ -533,15 +533,15 @@ export function onStage(card: Pick<Card, "awaiting" | "sentBackAt">): boolean {
 }
 
 /**
- * The stack's order: by priority, then oldest. A reply never moves a card,
- * so a card awaiting its author's answer keeps its place. The core snapshot
- * owns the order.
+ * The stack's order, which the core snapshot owns: card priority, the passed-in
+ * task rank of the work a card asks about (0 first), then oldest.
  */
-export function compareStack(
-  a: Pick<Card, "priority" | "createdAt">,
-  b: Pick<Card, "priority" | "createdAt">,
+export function compareStack<C extends Pick<Card, "priority" | "createdAt">>(
+  a: C,
+  b: C,
+  rank: (card: C) => number = () => 0,
 ): number {
-  return b.priority - a.priority || a.createdAt - b.createdAt;
+  return b.priority - a.priority || rank(a) - rank(b) || a.createdAt - b.createdAt;
 }
 
 export const cardActionSourceSchema = z.enum(["chrome", "frame"]);
@@ -626,7 +626,7 @@ export const cardSchema = z.strictObject({
   /** Host-validated independent review of this card’s task (INF-63). */
   reviewTaskId: z.string().optional(),
   author: cardAuthorSchema,
-  /** Higher shows first in the stack. */
+  /** Higher shows first in the stack; the task rank orders one priority (`compareStack`). */
   priority: z.number(),
   title: z.string(),
   meta: z.string(),

@@ -210586,7 +210586,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** Host-validated independent review of this card’s task (INF-63). */
     reviewTaskId: string().optional(),
     author: cardAuthorSchema,
-    /** Higher shows first in the stack. */
+    /** Higher shows first in the stack; the task rank orders one priority (`compareStack`). */
     priority: number(),
     title: string(),
     meta: string(),

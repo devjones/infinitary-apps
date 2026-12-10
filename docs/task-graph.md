@@ -62,6 +62,7 @@ When completed blockers release a queued task, its Starting line in Activity nam
 Every task has a priority from 0 to 3: 0 urgent, 1 high, 2 normal, the default, and 3 low; P0 to P3 name the same four.
 The first mate sets it with `create_task`, `spawn_crewmate` and `update_task`, and a project's directions may ask for one, such as a held batch's repair at 0.
 It orders the ready query above, the board's lanes, the Tasks rows and the first mate's task list, and the heavy-run line starts waiting runs by it, then by join time ([Heavy runs](heavy-runs.md), "Capacity and pressure").
+Inside each card priority group, the card stack puts the cards about more urgent work first, and a priority change re-sorts it without moving the shown card ([Card threads](card-threads.md)).
 It never changes a consent, a check or a merge rule, and it never stops, pauses or puts back a running run.
 The task record's facts row names a priority other than normal, Urgent, High or Low, and nothing in the window sets it.
 
