@@ -3,6 +3,7 @@ import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { armWatchdog, isFreezeRecorderEnabled } from "../core/freeze/watchdog";
 import { hostPlatform } from "../core/platform";
+import { trustComputerRootsInBackground } from "../core/trustedRoots";
 import { appExecutable } from "./appExecutable";
 import { compileCacheBuild, startCompileCache } from "./compileCache";
 import { keepFaultSignalsFatal } from "./faultSignals";
@@ -163,7 +164,13 @@ if (word) {
   const { prepareWorkMode, runWorkMode } = await import("./work");
   // On Linux with no display, the work mode's own starts here, before
   // Chromium opens one (./ownDisplay.ts).
-  if (await prepareWorkMode(work)) runWorkMode(work, dirname(fileURLToPath(import.meta.url)));
+  if (await prepareWorkMode(work)) {
+    // Its first request trusts this computer's certificates (src/core/trustedRoots.ts). Read
+    // only once no early end is left: Electron on Linux can crash with a signal when the
+    // process exits while the reading thread is still starting.
+    await trustComputerRootsInBackground();
+    runWorkMode(work, dirname(fileURLToPath(import.meta.url)));
+  }
 } else if (status) {
   // Read before readiness: no screen, lock, core, migration or saved-data write.
   const { runStatusCommand } = await import("./runStatus");
