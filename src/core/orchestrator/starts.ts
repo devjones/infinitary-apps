@@ -800,7 +800,8 @@ export class CrewStarts {
       // The computer it runs on refused the start until it is updated: it
       // goes back in line with its computer and waits for that update, as a
       // turn it refused does (`CrewUpdates.waitForUpdate`); no loss is counted.
-      const behind = current && placed ? computerBehind(caught) : undefined;
+      // Only another computer refuses this way, so naming `machine` implies it is placed.
+      const behind = current ? computerBehind(caught) : undefined;
       const updateFirst = behind?.deviceId === machine ? behind : undefined;
       // A start that lost a computer it needs - the one it runs on, or the
       // one its brief reads from - goes back in line and waits for that
