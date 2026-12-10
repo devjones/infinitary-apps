@@ -569,7 +569,12 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
     }));
     const aliasOf = Object.fromEntries(Object.entries(records.ids).map(([alias, id]) => [id, alias]));
     const name = (id: string) => aliasOf[id] ?? (id === host.ids.BUILD ? "BUILD" : id);
-    const ids = { ...host.ids, ...records.ids, ...volatile(prompt) };
+    const ids = {
+      ...host.ids,
+      ...records.ids,
+      ...volatile(prompt),
+      ...(step.turn.kind === "runCard" ? runCardVolatile(prompt) : {}),
+    };
     return {
       ...host,
       prompt,
@@ -629,6 +634,16 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
     throw error;
   }
 };
+
+/**
+ * A run card's row field names are drawn fresh for each offer and its title names the clock time
+ * it was drawn, so the served choice differs between a run sheet and its live run unless both are
+ * named apart from the turn's text (`normalizedTurn`).
+ */
+function runCardVolatile(turn: string): Record<string, string> {
+  const found = turn.match(/inf-run-[0-9a-f]+|\b\d{1,2}:\d\d [AP]M\b/g) ?? [];
+  return Object.fromEntries([...new Set(found)].map((value, index) => [`RUN_CARD_${index + 1}`, value]));
+}
 
 const OWNER = () => "example-org/infinitary";
 
