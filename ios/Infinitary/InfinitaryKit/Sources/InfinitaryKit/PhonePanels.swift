@@ -63,6 +63,9 @@ public struct PhonePanel: Decodable, Sendable, Equatable, Identifiable {
     public let cardViews: [String]?
     public let cards: [String: PhonePanelCardDeclaration]?
     public let header: [PhonePanelHeaderButton]?
+    /// The settings its grant names (`actions` in manifest.json; for one from elsewhere, the captain agreed when they
+    /// added it), from the captain's panel list and the app panel list alike. A computer that lists none leaves it empty.
+    public let actions: [String]?
 
     /// One of the app's own panels, whose files come from `inf:plugins:app-panel-files`.
     public var isApp: Bool { source == PhoneAppPanelList.source }
@@ -83,6 +86,13 @@ public struct PhonePanel: Decodable, Sendable, Equatable, Identifiable {
         let declined = asks.filter { $0.state == "declined" }
         if !declined.isEmpty { sections.append(.declined(declined)) }
         return sections
+    }
+    /// The granted settings its page is handed (docs/ios.md, "Panels"): those that live with the first mate
+    /// (`PhonePanelRequest.sharedChanges`), and none unless `on`, the computer takes a panel's change from a view and
+    /// this phone may change (`ReadOnlySession.panelChangesOn`). A window's own look and the first mate's computer's
+    /// own settings never reach a phone's page; the computer reads the grant again on every change.
+    public func grantedChanges(on: Bool) -> [String] {
+        on ? (actions ?? []).filter(PhonePanelRequest.sharedChanges.contains) : []
     }
     /// The header's buttons as the desktop's `PanelHeaderButtons` draws them: one that puts up a card in both header
     /// states, one that asks the panel only while it shows its body.

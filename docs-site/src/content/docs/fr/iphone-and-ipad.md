@@ -11,7 +11,7 @@ source:
   "#more-than-one-computer":
     "9d8c6a349f2d62d9"
   "#what-it-shows":
-    "d188846b2dd4392d"
+    "985a108f43d03e48"
   "#swipe-to-decide":
     "e09f1059c2e57852"
   "#open-a-cards-files":
@@ -102,6 +102,8 @@ La barre du haut comporte **Accueil**, **Tâches** et **Activité**.
 - **Activité** montre ce qui s’est passé, le plus récent en bas.
 
 Quand vos panneaux sont activés, un quatrième onglet, **Panneaux**, les affiche les uns sous les autres.
+Les boutons d'un panneau y fonctionnent aussi, comme **Démarrer maintenant** et **Mettre en pause** dans le panneau **Lots**, ou le bouton d'un panneau qui démarre une tâche ou la met en file : touchez-en un et l'action a lieu sur votre ordinateur.
+Depuis votre téléphone, un panneau ne peut pas changer l'apparence propre de votre ordinateur, comme son thème.
 
 ## Balayer pour décider {#swipe-to-decide}
 

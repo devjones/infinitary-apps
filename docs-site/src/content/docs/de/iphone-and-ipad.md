@@ -11,7 +11,7 @@ source:
   "#more-than-one-computer":
     "9d8c6a349f2d62d9"
   "#what-it-shows":
-    "d188846b2dd4392d"
+    "985a108f43d03e48"
   "#swipe-to-decide":
     "e09f1059c2e57852"
   "#open-a-cards-files":
@@ -102,6 +102,8 @@ Ab zwei Projekten konzentriert **Filter** rechts in der oberen Leiste das Telefo
 - **Aktivität** zeigt, was passiert ist, das Neueste unten.
 
 Wenn deine Panels eingeschaltet sind, zeigt ein vierter Tab, **Panels**, sie untereinander.
+Die Tasten eines Panels funktionieren dort auch, etwa **Jetzt starten** und **Pausieren** im Panel **Bündel** oder die Taste eines Panels, die eine Aufgabe startet oder einreiht: Tippe darauf, und es geschieht auf deinem Computer.
+Vom Telefon aus kann ein Panel das eigene Aussehen deines Computers, etwa sein Design, nicht ändern.
 
 ## Wischen zum Entscheiden {#swipe-to-decide}
 

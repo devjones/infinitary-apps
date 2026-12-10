@@ -1204,17 +1204,6 @@ export async function startPhoneHome(
         case "POST panel-shy-remove":
           result = await panels.removeShy();
           break;
-        // docs/runbooks.md, "Panels": a runbook of the captain's own shows its panel while it is on.
-        case "POST panel-runbook-on":
-        case "POST panel-runbook-off":
-          result = await panels[command === "panel-runbook-on" ? "runbookOn" : "runbookOff"]();
-          break;
-        // The app's own Automation panel, which shows on the phone while a rule is saved.
-        case "POST panel-automation-on":
-        case "POST panel-automation-off":
-          result =
-            await panels[command === "panel-automation-on" ? "automationOn" : "automationOff"]();
-          break;
         case "POST panel-write":
           result = await panels.write(41);
           break;
@@ -3337,7 +3326,7 @@ export async function startPhoneHome(
           result = { ok: true, before: { ...readings } };
           await removeEveryDevice(core, await controlBody(request));
           break;
-        // The stand-in Google (tests/helpers/phoneGoogle.ts) answers first; the appearance commands, the take-over, the brings, a computer that cannot confirm, the secret uses, the project filter, the tasks-rest part, the run card, the launch pictures and the new cards answer every other request.
+        // The stand-in Google (tests/helpers/phoneGoogle.ts) answers first; the appearance commands, the take-over, the brings, a computer that cannot confirm, the secret uses, the project filter, the tasks-rest part, the run card, the launch pictures, the panels' runbook, app panel and press controls and the new cards answer every other request.
         default:
           result = await phoneCrewCardCommand(core, `${request.method} ${command}`);
           result ??=
@@ -3353,6 +3342,7 @@ export async function startPhoneHome(
             controlBody(request),
           );
           result ??= await sentRows.command(request, command, controlBody);
+          result ??= await panels.command(`${request.method} ${command}`);
           result ??= await newCards.command(
             `${request.method} ${command}`,
             await controlBody(request),

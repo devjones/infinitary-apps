@@ -211327,8 +211327,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "unqueue-task",
     "show-card"
   ];
-  _enum(TASK_LIFECYCLE_OPS);
-  object({
+  const taskLifecycleOpSchema = _enum(TASK_LIFECYCLE_OPS);
+  const dropTaskReviewSchema = object({
     parts: array(string().min(1).max(64)).max(64),
     waiting: array(string().min(1).max(64)).max(64),
     underway: array(string().min(1).max(64)).max(64)
@@ -229022,6 +229022,141 @@ a:hover {
     return `${cachedPanel}
 ${autoHeight ? PANEL_AUTO_HEIGHT_STYLE : PANEL_FILL_STYLE}`;
   }
+  const PANEL_SETTINGS_ACTION = "settings.change";
+  const changeSchema = strictObject({
+    action: actionNameSchema,
+    value: record(string(), unknown())
+  });
+  function pageSettings(panel, gate, change) {
+    return {
+      change: async (action, value) => {
+        const parsed = changeSchema.safeParse({ action, value });
+        if (!parsed.success) {
+          const issue2 = parsed.error.issues[0];
+          throw new Error(`settings.change: ${issue2?.path.join(".") || "change"}: ${issue2?.message}`);
+        }
+        if (!await gate()) return { ok: false, text: panelChangeNotAsked() };
+        try {
+          return await change(panel.id, parsed.data.action, parsed.data.value);
+        } catch (caught) {
+          return { ok: false, text: caught instanceof Error ? caught.message : String(caught) };
+        }
+      }
+    };
+  }
+  function frameSettingsAction(settings) {
+    return (value) => {
+      const arg = value ?? {};
+      return settings.change(arg.action, arg.value);
+    };
+  }
+  const PANEL_TASKS_ACTIONS = ["tasks.run", "tasks.pin"];
+  const pinSchema = strictObject({
+    taskId: string().min(1).max(64),
+    pinned: boolean()
+  });
+  const pinForReal = (taskId2, pinned, from) => window.infinitary.task.pin(taskId2, pinned, from);
+  const runSchema = strictObject({
+    taskId: string().min(1).max(64),
+    move: taskLifecycleOpSchema,
+    review: dropTaskReviewSchema.optional()
+  });
+  const runForReal = (taskId2, op, review, from) => window.infinitary.task.run(taskId2, op, review, from);
+  function panelTasks(panel, gate, run = runForReal, pin = pinForReal) {
+    return {
+      // A pin is checked and gated as a move is (INF-3127): only the captain's
+      // own click or key in this page writes it, naming the panel.
+      pin: async (taskId2, pinned) => {
+        const parsed = pinSchema.safeParse({ taskId: taskId2, pinned });
+        if (!parsed.success) {
+          const issue2 = parsed.error.issues[0];
+          throw new Error(`tasks.pin: ${issue2?.path.join(".") || "pin"}: ${issue2?.message}`);
+        }
+        if (!await gate()) return { ok: false, text: panelMoveNotAsked() };
+        try {
+          return await pin(
+            parsed.data.taskId,
+            parsed.data.pinned,
+            panel.own ? void 0 : { panel: panel.title }
+          );
+        } catch (caught) {
+          return { ok: false, text: caught instanceof Error ? caught.message : String(caught) };
+        }
+      },
+      run: async (taskId2, move, review) => {
+        const parsed = runSchema.safeParse({
+          taskId: taskId2,
+          move,
+          ...review === void 0 ? {} : { review }
+        });
+        if (!parsed.success) {
+          const issue2 = parsed.error.issues[0];
+          throw new Error(`tasks.run: ${issue2?.path.join(".") || "move"}: ${issue2?.message}`);
+        }
+        if (!await gate()) return { ok: false, text: panelMoveNotAsked() };
+        try {
+          return await run(
+            parsed.data.taskId,
+            parsed.data.move,
+            parsed.data.review,
+            panel.own ? void 0 : { panel: panel.title }
+          );
+        } catch (caught) {
+          return { ok: false, text: caught instanceof Error ? caught.message : String(caught) };
+        }
+      }
+    };
+  }
+  function frameTasksAction(tasks) {
+    return async (id2, value) => {
+      if (id2 === "tasks.pin") {
+        const arg2 = value ?? {};
+        return tasks.pin(arg2.taskId, arg2.pinned);
+      }
+      if (id2 !== "tasks.run") throw new Error(`"${id2}" is not a panel's move`);
+      const arg = value ?? {};
+      return tasks.run(arg.taskId, arg.move, arg.review);
+    };
+  }
+  const changesSettings = (panel) => (panel.settings?.length ?? 0) > 0;
+  function panelPageActions(value) {
+    const { panel, card } = value;
+    return [
+      ...card ? PANEL_CARD_VIEW_ACTIONS : PANEL_CARD_ACTIONS,
+      ...panel.reads.includes("tasks.board") ? PANEL_POINT_ACTIONS : [],
+      ...panel.reads.includes("feed.recent") ? [PANEL_LINE_PEEK_ACTION] : [],
+      PANEL_DRAFT_ACTION,
+      PANEL_OPEN_SETTINGS_ACTION,
+      ...panel.moves ? PANEL_TASKS_ACTIONS : [],
+      ...changesSettings(panel) ? [PANEL_SETTINGS_ACTION] : [],
+      ...card ? [] : ["rail.summarize", "rail.show"],
+      ...panel.server ? [PANEL_SERVER_ACTION] : [],
+      // Only the captain's own panel keeps files, as on the desktop (`FramedPanelBody`).
+      ...panel.server && panel.source === "yours" ? [PANEL_FILES_SHOW_ACTION] : [],
+      // The app's own panels call no integrations, as on the desktop (`FramedPanelBody`).
+      ...panel.source === "app" ? [] : [PANEL_INTEGRATIONS_ACTION]
+    ];
+  }
+  function phonePanelChanges(panel, tapped2, send) {
+    const tasks = frameTasksAction(panelTasks(
+      { id: panel.id, title: panel.title, own: panel.source === "app" },
+      tapped2,
+      // An empty review crosses the connection as null before the panel's name (`inf:task:run`).
+      (taskId2, op, review, from) => send("inf:task:run", [taskId2, op, review ?? null, ...from ? [from] : []]),
+      (taskId2, pinned, from) => send("inf:task:pin", [taskId2, pinned, ...from ? [from] : []])
+    ));
+    const settings = frameSettingsAction(pageSettings(
+      { id: panel.id },
+      tapped2,
+      (extensionId, action, to) => send("inf:plugins:settings:change", [extensionId, action, to])
+    ));
+    const changes2 = changesSettings(panel);
+    return (id2, value) => {
+      if (panel.moves && PANEL_TASKS_ACTIONS.includes(id2)) return tasks(id2, value);
+      if (changes2 && id2 === PANEL_SETTINGS_ACTION) return settings(value);
+      return void 0;
+    };
+  }
   function recordBarOf(task) {
     if (task.status === "done") return null;
     if (task.status === "dropped") {
@@ -229763,6 +229898,7 @@ svg { ${pinned} }
   let frame;
   let controller;
   let input;
+  let changes;
   let scale = 1;
   const sendScale = () => frame?.contentWindow?.postMessage({ fm: FRAME_BRIDGE_VERSION, type: "text-scale", scale }, "*");
   let state = { collapsed: false, shown: true, asks: {} };
@@ -229787,22 +229923,7 @@ svg { ${pinned} }
     return void 0;
   }
   const pressed = () => document.hasFocus() && navigator.userActivation.isActive;
-  function actionsOf(value) {
-    const { panel, card } = value;
-    return [
-      ...card ? PANEL_CARD_VIEW_ACTIONS : PANEL_CARD_ACTIONS,
-      ...panel.reads.includes("tasks.board") ? PANEL_POINT_ACTIONS : [],
-      ...panel.reads.includes("feed.recent") ? [PANEL_LINE_PEEK_ACTION] : [],
-      PANEL_DRAFT_ACTION,
-      PANEL_OPEN_SETTINGS_ACTION,
-      ...card ? [] : ["rail.summarize", "rail.show"],
-      ...panel.server ? [PANEL_SERVER_ACTION] : [],
-      // Only the captain's own panel keeps files, as on the desktop (`FramedPanelBody`).
-      ...panel.server && panel.source === "yours" ? [PANEL_FILES_SHOW_ACTION] : [],
-      // The app's own panels call no integrations, as on the desktop (`FramedPanelBody`).
-      ...panel.source === "app" ? [] : [PANEL_INTEGRATIONS_ACTION]
-    ];
-  }
+  const tapped = async () => pressed();
   function emitRefusal(error2) {
     const issue2 = error2.issues[0];
     const where = issue2 && issue2.path.length > 0 ? `${issue2.path.join(".")}: ` : "";
@@ -229870,6 +229991,8 @@ svg { ${pinned} }
   }
   async function onAction(id2, value) {
     const { panel } = input;
+    const changed = changes?.(id2, value);
+    if (changed) return changed;
     if (id2 === PANEL_SERVER_ACTION && panel.server) {
       const call = value;
       if (typeof call?.action !== "string" || call.action.length === 0 || call.action.length > 64) throw new Error("server.invoke: an action name");
@@ -229904,6 +230027,7 @@ svg { ${pinned} }
   window.phonePanel = {
     async mount(value) {
       input = value;
+      changes = phonePanelChanges(value.panel, tapped, ask);
       focusedProjectId = value.focusedProjectId ?? null;
       scale = textScale(value.textScale);
       const { panel, mount, card } = value;
@@ -229923,7 +230047,8 @@ svg { ${pinned} }
         sql: panel.sql,
         ...card ? { card: { id: card.id } } : {},
         ...panel.moves ? { moves: true } : {},
-        ...panel.server ? { server: true } : {}
+        ...panel.server ? { server: true } : {},
+        ...changesSettings(panel) ? { settings: true } : {}
       };
       const fill = card ? card.height === "fill" : panel.size === "fill";
       const body = buildPanelDocument({
@@ -229948,7 +230073,7 @@ svg { ${pinned} }
           pluginId: pluginIdOf(panel),
           reads: [...panel.reads, ...panel.sql.length ? ["sql"] : []],
           grant: { sql: panel.sql },
-          actions: actionsOf(value),
+          actions: panelPageActions(value),
           onAction: (id2, actionValue) => onAction(id2, actionValue),
           onResize: (height) => {
             if (fill || !frame) return;
