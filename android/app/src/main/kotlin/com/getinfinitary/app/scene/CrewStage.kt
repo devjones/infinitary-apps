@@ -71,13 +71,15 @@ fun CrewStage(session: PhoneSession, host: CrewSceneHost, modifier: Modifier = M
         if (size.width > 0) place(viewport.placing(pan.point, pan.viewport), viewport)
     }
     DisposableEffect(host) {
-        CharacterReactions.shown(host.painter.character, true)
+        val character = host.painter.character
+        CharacterReactions.shown(character, true)
         CharacterReactions.crew(host.painter.crew, true)
         onDispose {
-            CharacterReactions.shown(host.painter.character, false)
+            CharacterReactions.shown(character, false)
             CharacterReactions.crew(host.painter.crew, false)
-            CharacterReactions.left(host.painter.character)
-            host.painter.character.discardReactions(); host.painter.crew.discardEffects()
+            CharacterReactions.left(character)
+            character.discardReactions(); host.painter.crew.discardEffects()
+            host.painter.nextSight()
         }
     }
     LaunchedEffect(host) { session.sceneSignals.collect { CharacterReactions.signal(it.sceneSignal()) } }

@@ -26,7 +26,16 @@ class CrewScenePainter : SceneRenderer.ScenePainter {
         val litComputer: Boolean = false,
     )
 
-    val character = CharacterMotion()
+    /**
+     * The first mate's character. Each sight of the scene is a new one, as on the iPhone, where the scene is made again
+     * each time the stage empties: only a character's first frame takes the greeting or the last-card fidget waiting
+     * for it (`CharacterReactions`).
+     */
+    @Volatile var character = CharacterMotion()
+        private set
+
+    /** Hands the next sight a new character; called as the scene leaves the screen. */
+    fun nextSight() { character = CharacterMotion() }
     val crew = PhoneSceneMotion({ android.os.SystemClock.uptimeMillis() / 1000.0 })
 
     @Volatile var input: Input? = null
