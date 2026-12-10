@@ -5828,7 +5828,7 @@
     <string name="settingsPlaceWordsCostLimit">Ausgaben, Budget, Geld, Kosten, Dollar</string>
     <string name="settingsPlaceWordsDiagnostics">Absturzberichte, Protokolle, Datenschutz, Teilen</string>
     <string name="settingsPlaceWordsDictation">Stimme, Sprache, Mikrofon, sprechen</string>
-    <string name="settingsPlaceWordsInbox">Eingang, Notizen, Befehlszeile, Terminal</string>
+    <string name="settingsPlaceWordsInbox">Posteingang, Notizen, Befehlszeile, Terminal</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, Tastenkürzel, Tasten</string>
     <string name="settingsPlaceWordsNotifications">Mitteilungen, Benachrichtigungen, Hinweise</string>
     <string name="settingsPlaceWordsPurge">löschen, entfernen, aufräumen, Speicherplatz</string>
@@ -7032,8 +7032,8 @@
     <string name="shellCardShowPanels">Panels anzeigen</string>
     <string name="shellCardTaskRecord">Aufgabenprotokoll</string>
     <string name="shellCommandSearchHint">Pfeiltasten wählen · Enter führt aus · Esc geht zurück</string>
-    <string name="shellCommandSearchLabel">Befehle und Karten suchen</string>
-    <string name="shellCommandSearchList">Befehle und Karten</string>
+    <string name="shellCommandSearchLabel">Befehle, Karten und Einstellungen suchen</string>
+    <string name="shellCommandSearchList">Befehle, Karten und Einstellungen</string>
     <string name="shellCommandSearchNoMatch">Keine Treffer</string>
     <string name="shellComposerNoticeDismiss">Hinweis schließen</string>
     <string name="shellConversationAnswered">Beantwortet</string>

@@ -54,8 +54,10 @@ test("⌘K, Find a setting and Settings' field find a setting by its words and l
       await typeInto(search.field, "inbox");
       const inbox = search.dialog.locator('[role="option"][data-command-setting="inbox"]');
       await expect(inbox).toContainText(INBOX_WORDS.title);
-      await expect(inbox).toContainText("Integrations");
-      await expect(search.dialog.locator("[data-command-settings]")).toHaveText("Settings");
+      await expect(inbox).toHaveAttribute("data-command-setting-section", "integrations");
+      await expect(search.dialog.locator("[data-command-settings]")).toHaveText(
+        m.shellSettingSearchGroup(),
+      );
       await chooseDown(page, search.rows, inbox);
       await page.keyboard.press("Enter");
       await expect(search.dialog).toHaveCount(0);
@@ -94,6 +96,31 @@ test("⌘K, Find a setting and Settings' field find a setting by its words and l
       await expect(search.dialog).toHaveCount(0);
       await expect(settingRow(page, "theme")).toHaveAttribute("data-setting-landed", "on");
       await expect(settingsSection(page, "appearance")).toBeVisible();
+    });
+
+    await test.step("every setting Find a setting lists is drawn in its section on this computer", async () => {
+      await runFromSearch(app, page, "settings.find");
+      const search = settingSearch(page);
+      await untilFocused(search.field);
+      await expect(search.row("theme")).toBeVisible();
+      const listed = await search.dialog.locator("[data-command-setting]").evaluateAll((rows) =>
+        rows.map((row) => ({
+          section: row.getAttribute("data-command-setting-section") ?? "",
+          item: row.getAttribute("data-command-setting") ?? "",
+        })),
+      );
+      await page.keyboard.press("Escape");
+      await expect(search.dialog).toHaveCount(0);
+      for (const section of new Set(listed.map((row) => row.section))) {
+        await page.locator(`[data-settings-tab="${section}"]`).click();
+        const drawn = settingsSection(page, section);
+        await expect(drawn).toBeVisible();
+        for (const { item } of listed.filter((row) => row.section === section))
+          await expect(
+            drawn.locator(`[data-setting="${item}"]`).first(),
+            `${section} › ${item}`,
+          ).toBeAttached();
+      }
     });
 
     await test.step("Settings' search field is the Tab stop before the sections, and reaching it opens nothing", async () => {

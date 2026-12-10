@@ -1239,7 +1239,7 @@
   "settingsPlaceWordsCostLimit": "Ausgaben, Budget, Geld, Kosten, Dollar",
   "settingsPlaceWordsDiagnostics": "Absturzberichte, Protokolle, Datenschutz, Teilen",
   "settingsPlaceWordsDictation": "Stimme, Sprache, Mikrofon, sprechen",
-  "settingsPlaceWordsInbox": "Eingang, Notizen, Befehlszeile, Terminal",
+  "settingsPlaceWordsInbox": "Posteingang, Notizen, Befehlszeile, Terminal",
   "settingsPlaceWordsKeyboardPreset": "vim, emacs, tmux, Tastenkürzel, Tasten",
   "settingsPlaceWordsNotifications": "Mitteilungen, Benachrichtigungen, Hinweise",
   "settingsPlaceWordsPurge": "löschen, entfernen, aufräumen, Speicherplatz",

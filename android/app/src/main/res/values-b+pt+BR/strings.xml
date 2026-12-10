@@ -7254,8 +7254,8 @@
     <string name="shellCardShowPanels">Mostrar painéis</string>
     <string name="shellCardTaskRecord">Registro da tarefa</string>
     <string name="shellCommandSearchHint">Setas escolhem · Enter executa · Esc volta</string>
-    <string name="shellCommandSearchLabel">Buscar comandos e cartões</string>
-    <string name="shellCommandSearchList">Comandos e cartões</string>
+    <string name="shellCommandSearchLabel">Buscar comandos, cartões e ajustes</string>
+    <string name="shellCommandSearchList">Comandos, cartões e ajustes</string>
     <string name="shellCommandSearchNoMatch">Nenhum resultado</string>
     <string name="shellComposerNoticeDismiss">Dispensar aviso</string>
     <string name="shellConversationAnswered">Respondidos</string>

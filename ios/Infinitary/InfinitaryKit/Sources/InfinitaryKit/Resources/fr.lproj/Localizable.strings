@@ -6142,8 +6142,8 @@
 "shellCardShowPanels" = "Afficher les panneaux";
 "shellCardTaskRecord" = "Fiche de la tâche";
 "shellCommandSearchHint" = "Flèches pour choisir · Enter pour exécuter · Esc pour revenir";
-"shellCommandSearchLabel" = "Rechercher des commandes et des cartes";
-"shellCommandSearchList" = "Commandes et cartes";
+"shellCommandSearchLabel" = "Rechercher des commandes, des cartes et des réglages";
+"shellCommandSearchList" = "Commandes, cartes et réglages";
 "shellCommandSearchNoMatch" = "Aucun résultat";
 "shellComposerNoticeDismiss" = "Ignorer l’avis";
 "shellConversationAnswered" = "Réponse donnée";

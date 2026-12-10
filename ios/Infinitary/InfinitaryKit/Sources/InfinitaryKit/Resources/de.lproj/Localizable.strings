@@ -5042,7 +5042,7 @@
 "settingsPlaceWordsCostLimit" = "Ausgaben, Budget, Geld, Kosten, Dollar";
 "settingsPlaceWordsDiagnostics" = "Absturzberichte, Protokolle, Datenschutz, Teilen";
 "settingsPlaceWordsDictation" = "Stimme, Sprache, Mikrofon, sprechen";
-"settingsPlaceWordsInbox" = "Eingang, Notizen, Befehlszeile, Terminal";
+"settingsPlaceWordsInbox" = "Posteingang, Notizen, Befehlszeile, Terminal";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, Tastenkürzel, Tasten";
 "settingsPlaceWordsNotifications" = "Mitteilungen, Benachrichtigungen, Hinweise";
 "settingsPlaceWordsPurge" = "löschen, entfernen, aufräumen, Speicherplatz";
@@ -6142,8 +6142,8 @@
 "shellCardShowPanels" = "Panels anzeigen";
 "shellCardTaskRecord" = "Aufgabenprotokoll";
 "shellCommandSearchHint" = "Pfeiltasten wählen · Enter führt aus · Esc geht zurück";
-"shellCommandSearchLabel" = "Befehle und Karten suchen";
-"shellCommandSearchList" = "Befehle und Karten";
+"shellCommandSearchLabel" = "Befehle, Karten und Einstellungen suchen";
+"shellCommandSearchList" = "Befehle, Karten und Einstellungen";
 "shellCommandSearchNoMatch" = "Keine Treffer";
 "shellComposerNoticeDismiss" = "Hinweis schließen";
 "shellConversationAnswered" = "Beantwortet";

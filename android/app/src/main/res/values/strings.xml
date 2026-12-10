@@ -7032,8 +7032,8 @@
     <string name="shellCardShowPanels">Show panels</string>
     <string name="shellCardTaskRecord">Task record</string>
     <string name="shellCommandSearchHint">Arrow keys choose · Enter runs · Escape goes back</string>
-    <string name="shellCommandSearchLabel">Search commands and cards</string>
-    <string name="shellCommandSearchList">Commands and cards</string>
+    <string name="shellCommandSearchLabel">Search commands, cards and settings</string>
+    <string name="shellCommandSearchList">Commands, cards and settings</string>
     <string name="shellCommandSearchNoMatch">No matches</string>
     <string name="shellComposerNoticeDismiss">Dismiss notice</string>
     <string name="shellConversationAnswered">Answered</string>

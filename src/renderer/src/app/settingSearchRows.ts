@@ -22,6 +22,12 @@ export type SettingSearchFacts = {
   dock: boolean;
   /** This desktop's window can be the system's translucent material (`thisDesktop().material`). */
   material: boolean;
+  /** The installed keys are the tmux preset's. */
+  tmux: boolean;
+  /** The project pill shows, or crew grouping by project is on. */
+  projects: boolean;
+  /** This computer watches whether you are away (`usePresence().watched`). */
+  presence: boolean;
   /**
    * A section's name in the window's language when this window shows it,
    * else undefined: its rows are then not listed.
@@ -46,6 +52,12 @@ export function drawsPlace(place: SettingsPlace, facts: SettingSearchFacts): boo
       return home || thisMac?.homeResets === true;
     case "material":
       return facts.material;
+    case "tmux":
+      return facts.tmux;
+    case "projects":
+      return facts.projects;
+    case "presence":
+      return facts.presence;
     case "state":
       return false;
   }

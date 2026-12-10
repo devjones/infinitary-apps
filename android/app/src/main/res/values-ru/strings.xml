@@ -7476,8 +7476,8 @@
     <string name="shellCardShowPanels">Показать панели</string>
     <string name="shellCardTaskRecord">Журнал задачи</string>
     <string name="shellCommandSearchHint">Стрелки — выбор · Enter — выполнить · Escape — назад</string>
-    <string name="shellCommandSearchLabel">Поиск команд и карточек</string>
-    <string name="shellCommandSearchList">Команды и карточки</string>
+    <string name="shellCommandSearchLabel">Поиск команд, карточек и настроек</string>
+    <string name="shellCommandSearchList">Команды, карточки и настройки</string>
     <string name="shellCommandSearchNoMatch">Ничего не найдено</string>
     <string name="shellComposerNoticeDismiss">Закрыть уведомление</string>
     <string name="shellConversationAnswered">Отвечено</string>

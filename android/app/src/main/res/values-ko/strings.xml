@@ -6810,8 +6810,8 @@
     <string name="shellCardShowPanels">패널 보기</string>
     <string name="shellCardTaskRecord">작업 기록</string>
     <string name="shellCommandSearchHint">화살표 키로 고르기 · Enter로 실행 · Escape로 돌아가기</string>
-    <string name="shellCommandSearchLabel">명령과 카드 검색</string>
-    <string name="shellCommandSearchList">명령과 카드</string>
+    <string name="shellCommandSearchLabel">명령, 카드, 설정 검색</string>
+    <string name="shellCommandSearchList">명령, 카드, 설정</string>
     <string name="shellCommandSearchNoMatch">일치하는 항목 없음</string>
     <string name="shellComposerNoticeDismiss">알림 닫기</string>
     <string name="shellConversationAnswered">답변함</string>

@@ -30,7 +30,7 @@ Khi một thẻ đề nghị bạn đổi một cài đặt, nút của thẻ ch
 Nhấn nút sẽ mở mục đó với cài đặt hiện ra và nút điều khiển sẵn sàng, còn có đổi hay không vẫn do bạn chọn.
 
 Để tìm một cài đặt theo từ, hãy gõ vào **Tìm một cài đặt** ở đầu danh sách mục, hoặc nhấn ⌘K (Ctrl+K trên Linux và Windows) rồi gõ ở đó.
-Các từ như hộp thư, giao diện hay chi tiêu tìm được cài đặt ngay cả khi tên của nó không có các từ ấy; chọn một cài đặt bằng phím mũi tên và nhấn Enter để mở nó như nút của một thẻ.
+Các từ như hộp thư, chế độ tối hay chi tiêu tìm được cài đặt ngay cả khi tên của nó không có các từ ấy; chọn một cài đặt bằng phím mũi tên và nhấn Enter để mở nó như nút của một thẻ.
 
 <img class="picture-dark" src="/pictures/command-search-settings-dark.webp" alt="Tìm lệnh sau khi gõ inbox: nhóm Cài đặt liệt kê Lệnh Infinitary, với mục của nó, Tích hợp, ở dòng bên dưới. Phía trên là một lệnh của cửa sổ có từ inbox." width="600" height="300" />
 <img class="picture-light" src="/pictures/command-search-settings-light.webp" alt="Tìm lệnh sau khi gõ inbox: nhóm Cài đặt liệt kê Lệnh Infinitary, với mục của nó, Tích hợp, ở dòng bên dưới. Phía trên là một lệnh của cửa sổ có từ inbox." width="600" height="300" />

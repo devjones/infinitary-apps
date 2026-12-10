@@ -6810,8 +6810,8 @@
     <string name="shellCardShowPanels">Hiện các bảng</string>
     <string name="shellCardTaskRecord">Hồ sơ tác vụ</string>
     <string name="shellCommandSearchHint">Phím mũi tên chọn · Enter chạy · Escape quay lại</string>
-    <string name="shellCommandSearchLabel">Tìm lệnh và thẻ</string>
-    <string name="shellCommandSearchList">Lệnh và thẻ</string>
+    <string name="shellCommandSearchLabel">Tìm lệnh, thẻ và cài đặt</string>
+    <string name="shellCommandSearchList">Lệnh, thẻ và cài đặt</string>
     <string name="shellCommandSearchNoMatch">Không có kết quả khớp</string>
     <string name="shellComposerNoticeDismiss">Đóng thông báo</string>
     <string name="shellConversationAnswered">Đã trả lời</string>

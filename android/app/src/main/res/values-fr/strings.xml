@@ -7254,8 +7254,8 @@
     <string name="shellCardShowPanels">Afficher les panneaux</string>
     <string name="shellCardTaskRecord">Fiche de la tâche</string>
     <string name="shellCommandSearchHint">Flèches pour choisir · Enter pour exécuter · Esc pour revenir</string>
-    <string name="shellCommandSearchLabel">Rechercher des commandes et des cartes</string>
-    <string name="shellCommandSearchList">Commandes et cartes</string>
+    <string name="shellCommandSearchLabel">Rechercher des commandes, des cartes et des réglages</string>
+    <string name="shellCommandSearchList">Commandes, cartes et réglages</string>
     <string name="shellCommandSearchNoMatch">Aucun résultat</string>
     <string name="shellComposerNoticeDismiss">Ignorer l’avis</string>
     <string name="shellConversationAnswered">Réponse donnée</string>

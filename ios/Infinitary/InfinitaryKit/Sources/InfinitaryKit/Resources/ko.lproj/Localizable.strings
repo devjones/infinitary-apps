@@ -6144,8 +6144,8 @@
 "shellCardShowPanels" = "패널 보기";
 "shellCardTaskRecord" = "작업 기록";
 "shellCommandSearchHint" = "화살표 키로 고르기 · Enter로 실행 · Escape로 돌아가기";
-"shellCommandSearchLabel" = "명령과 카드 검색";
-"shellCommandSearchList" = "명령과 카드";
+"shellCommandSearchLabel" = "명령, 카드, 설정 검색";
+"shellCommandSearchList" = "명령, 카드, 설정";
 "shellCommandSearchNoMatch" = "일치하는 항목 없음";
 "shellComposerNoticeDismiss" = "알림 닫기";
 "shellConversationAnswered" = "답변함";

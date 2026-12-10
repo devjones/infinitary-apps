@@ -29,11 +29,23 @@ export type SettingsPlace = {
    * a command that runs it (`ThisMac.byCommand`); `resets` where the first
    * mate lives or on a computer that may reset it (`homeResets`); `material`
    * on a desktop whose window can be the system's translucent material;
-   * `state` only while something Settings reads holds, such as the inbox
-   * being on, which no window knows before Settings draws. Command search
-   * lists a row only where its window draws it, so never a `state` row.
+   * `tmux` only under the tmux preset; `projects` only where the project
+   * pill shows or crew grouping is on; `presence` only where this computer
+   * watches whether you are away; `state` only while something Settings
+   * reads holds, such as the inbox being on, which no window knows before
+   * Settings draws. Command search lists a row only where its window draws
+   * it, so never a `state` row.
    */
-  drawnOn?: "home" | "dock" | "command" | "resets" | "material" | "state";
+  drawnOn?:
+    | "home"
+    | "dock"
+    | "command"
+    | "resets"
+    | "material"
+    | "tmux"
+    | "projects"
+    | "presence"
+    | "state";
 };
 
 const FONT_TITLES = {
@@ -94,7 +106,6 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
     words: m.settingsPlaceWordsReset,
     drawnOn: "resets",
   },
-  { section: "general", item: "firstmate-model", title: m.settingsGeneralFirstMateModel },
   // Drawn only while an organization's policy limits Claude.
   {
     section: "general",
@@ -114,16 +125,35 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
     title: m.settingsSharingDiagnostics,
     words: m.settingsPlaceWordsDiagnostics,
   },
-  { section: "general", item: "contribution", title: m.settingsSharingContribution },
-  { section: "general", item: "local-seat", title: m.settingsLocalSeatRun },
-  { section: "general", item: "local-seat-url", title: m.settingsLocalSeatEndpoint },
-  { section: "general", item: "local-seat-model", title: m.settingsLocalSeatModel },
+  // Drawn only once contribution terms are published.
+  {
+    section: "general",
+    item: "contribution",
+    title: m.settingsSharingContribution,
+    drawnOn: "state",
+  },
+  // Drawn only where a local seat is available, which is a development checkout.
+  { section: "general", item: "local-seat", title: m.settingsLocalSeatRun, drawnOn: "state" },
+  {
+    section: "general",
+    item: "local-seat-url",
+    title: m.settingsLocalSeatEndpoint,
+    drawnOn: "state",
+  },
+  {
+    section: "general",
+    item: "local-seat-model",
+    title: m.settingsLocalSeatModel,
+    drawnOn: "state",
+  },
   { section: "general", item: "version", title: m.settingsVersionTitle },
   {
     section: "general",
     item: "update-channel",
     title: () => UPDATE_WORDS.channel,
     words: m.settingsPlaceWordsUpdateChannel,
+    // Drawn only where the update status offers a channel choice.
+    drawnOn: "state",
   },
   { section: "appearance", item: "language", title: m.settingsLanguage },
   {
@@ -140,7 +170,12 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
   },
   { section: "appearance", item: "side-by-side-views", title: m.settingsAppearanceSideBySide },
   { section: "appearance", item: "crew-model-names", title: m.settingsAppearanceCrewModelNames },
-  { section: "appearance", item: "crew-grouping", title: m.settingsAppearanceCrewGrouping },
+  {
+    section: "appearance",
+    item: "crew-grouping",
+    title: m.settingsAppearanceCrewGrouping,
+    drawnOn: "projects",
+  },
   {
     section: "appearance",
     item: "window-wash",
@@ -172,17 +207,35 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
     title: m.settingsSoundVolume,
     words: m.settingsPlaceWordsSound,
   },
-  { section: "appearance", item: "ambient-away", title: m.settingsSoundPauseWhenAway },
+  {
+    section: "appearance",
+    item: "ambient-away",
+    title: m.settingsSoundPauseWhenAway,
+    drawnOn: "presence",
+  },
   {
     section: "keyboard",
     item: "keyboard-preset",
     title: m.settingsKeyboardPreset,
     words: m.settingsPlaceWordsKeyboardPreset,
   },
-  { section: "keyboard", item: "keyboard-prefix", title: m.settingsKeyboardPrefix },
+  {
+    section: "keyboard",
+    item: "keyboard-prefix",
+    title: m.settingsKeyboardPrefix,
+    drawnOn: "tmux",
+  },
   { section: "keyboard", item: "keyboard-reminders", title: m.settingsKeyboardReminders },
   { section: "keyboard", item: "keyboard-typing-mark", title: m.settingsKeyboardTypingMark },
-  { section: "keyboard", item: "keyboard-card-overlay", title: m.settingsKeyboardCardOverlay },
+  // Drawn only where this computer supports the cards overlay, which Keyboard reads.
+  {
+    section: "keyboard",
+    item: "keyboard-card-overlay",
+    title: m.settingsKeyboardCardOverlay,
+    drawnOn: "state",
+  },
+  // Intelligence draws it, beside the models the crew uses.
+  { section: "subscriptions", item: "firstmate-model", title: m.settingsGeneralFirstMateModel },
   {
     section: "subscriptions",
     item: "personal-resources",

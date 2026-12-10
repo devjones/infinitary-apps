@@ -141025,7 +141025,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsPlaceWordsCostLimit() {
     switch (currentLanguage()) {
       case "ar":
-        return `إنفاق, ميزانية, مال, تكلفة, دولارات`;
+        return `الإنفاق, ميزانية, مال, تكلفة, دولارات`;
       case "de":
         return `Ausgaben, Budget, Geld, Kosten, Dollar`;
       case "es":
@@ -141120,7 +141120,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `صندوق الوارد, ملاحظات, سطر الأوامر, الطرفية`;
       case "de":
-        return `Eingang, Notizen, Befehlszeile, Terminal`;
+        return `Posteingang, Notizen, Befehlszeile, Terminal`;
       case "es":
         return `bandeja de entrada, notas, línea de comandos, terminal`;
       case "fr":
@@ -178403,64 +178403,64 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function shellCommandSearchLabel() {
     switch (currentLanguage()) {
       case "ar":
-        return `البحث عن الأوامر والبطاقات`;
+        return `البحث عن الأوامر والبطاقات والإعدادات`;
       case "de":
-        return `Befehle und Karten suchen`;
+        return `Befehle, Karten und Einstellungen suchen`;
       case "es":
-        return `Buscar comandos y tarjetas`;
+        return `Buscar comandos, tarjetas y ajustes`;
       case "fr":
-        return `Rechercher des commandes et des cartes`;
+        return `Rechercher des commandes, des cartes et des réglages`;
       case "ja":
-        return `コマンドとカードを検索`;
+        return `コマンド、カード、設定を検索`;
       case "ko":
-        return `명령과 카드 검색`;
+        return `명령, 카드, 설정 검색`;
       case "pt-BR":
-        return `Buscar comandos e cartões`;
+        return `Buscar comandos, cartões e ajustes`;
       case "ru":
-        return `Поиск команд и карточек`;
+        return `Поиск команд, карточек и настроек`;
       case "vi":
-        return `Tìm lệnh và thẻ`;
+        return `Tìm lệnh, thẻ và cài đặt`;
       case "zh-Hans":
-        return `搜索命令和卡片`;
+        return `搜索命令、卡片和设置`;
       case "zh-Hant":
-        return `搜尋指令和卡片`;
+        return `搜尋指令、卡片和設定`;
       case "en-XA":
-        return `[Šéáŕçĥ çöɱɱáñðš áñð çáŕðš ~~~~~~~~~]`;
+        return `[Šéáŕçĥ çöɱɱáñðš, çáŕðš áñð šéţţîñĝš ~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Search commands and cards‬`;
+        return `‮Search commands, cards and settings‬`;
     }
-    return `Search commands and cards`;
+    return `Search commands, cards and settings`;
   }
   function shellCommandSearchList() {
     switch (currentLanguage()) {
       case "ar":
-        return `الأوامر والبطاقات`;
+        return `الأوامر والبطاقات والإعدادات`;
       case "de":
-        return `Befehle und Karten`;
+        return `Befehle, Karten und Einstellungen`;
       case "es":
-        return `Comandos y tarjetas`;
+        return `Comandos, tarjetas y ajustes`;
       case "fr":
-        return `Commandes et cartes`;
+        return `Commandes, cartes et réglages`;
       case "ja":
-        return `コマンドとカード`;
+        return `コマンド、カード、設定`;
       case "ko":
-        return `명령과 카드`;
+        return `명령, 카드, 설정`;
       case "pt-BR":
-        return `Comandos e cartões`;
+        return `Comandos, cartões e ajustes`;
       case "ru":
-        return `Команды и карточки`;
+        return `Команды, карточки и настройки`;
       case "vi":
-        return `Lệnh và thẻ`;
+        return `Lệnh, thẻ và cài đặt`;
       case "zh-Hans":
-        return `命令和卡片`;
+        return `命令、卡片和设置`;
       case "zh-Hant":
-        return `指令和卡片`;
+        return `指令、卡片和設定`;
       case "en-XA":
-        return `[Çöɱɱáñðš áñð çáŕðš ~~~~~~]`;
+        return `[Çöɱɱáñðš, çáŕðš áñð šéţţîñĝš ~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Commands and cards‬`;
+        return `‮Commands, cards and settings‬`;
     }
-    return `Commands and cards`;
+    return `Commands, cards and settings`;
   }
   function shellCommandSearchNoMatch() {
     switch (currentLanguage()) {

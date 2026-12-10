@@ -5,7 +5,7 @@ It is host chrome, never inside a card, and nothing in a card can open it.
 **The surface.**
 The modal-level surface the picture viewer uses: `--bg-0` at 80% under `--blur-overlay`, over the whole window.
 On it one panel, centred across the window and 18% down from its top: `--bg-2`, a `--line-2` hairline, `--radius-l`, `--shadow-2`, `--space-3` of padding, as wide as six `--space-9` or the window less `--space-6` at each side.
-`role="dialog"`, `aria-modal`, named "Search commands and cards", or "Search open cards" in the cards-only view.
+`role="dialog"`, `aria-modal`, named "Search commands, cards and settings", "Search open cards" in the cards-only view, or "Search settings" in the settings-only one.
 It grows in like a popover, from `--scale-pop` over `--dur-quick`, and fades out over `--dur-popover-out`, inert while it fades; reduced motion makes both a cut.
 
 **The field.**

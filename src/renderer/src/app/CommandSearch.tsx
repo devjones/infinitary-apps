@@ -9,6 +9,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { usePresence } from "../ambient/presence";
 import { cardTaskOf } from "../cards/cardTask";
 import { taskKeyIndex } from "../cards/taskLinks";
 import { crewOrbit } from "../character/crew/crewSignal";
@@ -16,7 +17,7 @@ import { Input, KeyCap } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { useInstalledKeymap } from "../design/core/installedKeys";
 import { usePopoverPresence } from "../design/motion";
-import { showsSection } from "../devices/viewWords";
+import { sectionWaitsForUpdate, showsSection } from "../devices/viewWords";
 import { pluginHost } from "../plugins/host";
 import { beginPointing, settingsPlaceState } from "../plugins/point/settingsPlace";
 import {
@@ -90,7 +91,8 @@ function SearchPanel({
   const shell = useShellStore();
   // Reveal can change New's availability without changing the shell selection.
   useSyncExternalStore(subscribeCardStage, cardStageUnreadSnapshot);
-  const { bindings, panels } = useInstalledKeymap();
+  const { bindings, panels, saved } = useInstalledKeymap();
+  const presenceWatched = usePresence((s) => s.watched);
   const only = shell.commandSearchOnly;
   const opening = open ? (only ?? "mixed") : null;
   const [previousOpening, setPreviousOpening] = useState(opening);
@@ -110,7 +112,7 @@ function SearchPanel({
   const typed = query.trim() !== "";
   const includeCards = only === "cards" || (only === null && typed);
   const includeSettings = only === "settings" || (only === null && typed);
-  const { projectNames } = useProjectFocus();
+  const { projectNames, shown: projectsShown } = useProjectFocus();
   useEffect(() => (open && includeCards ? taskKeyIndex.hold() : undefined), [open, includeCards]);
   useSyncExternalStore(taskKeyIndex.subscribe, taskKeyIndex.version, taskKeyIndex.version);
 
@@ -148,10 +150,16 @@ function SearchPanel({
         thisMac: shell.thisMac,
         dock: thisDesktop().dock,
         material: thisDesktop().material,
+        tmux: saved.preset === "tmux",
+        projects: projectsShown || shell.crewGrouping === "project",
+        presence: presenceWatched,
         sectionLabel: (id) => {
           const section = pluginHost.settingsSections.get(id);
           // A section behind a gate (Secrets, Devices) is known only once read; none holds a listed row.
-          return section && !section.enabled && showsSection(shell.thisMac, section)
+          return section &&
+            !section.enabled &&
+            showsSection(shell.thisMac, section) &&
+            !sectionWaitsForUpdate(shell.thisMac, section)
             ? section.label
             : undefined;
         },

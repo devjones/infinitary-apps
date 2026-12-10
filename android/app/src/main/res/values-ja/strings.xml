@@ -6810,8 +6810,8 @@
     <string name="shellCardShowPanels">パネルを表示</string>
     <string name="shellCardTaskRecord">タスクの記録</string>
     <string name="shellCommandSearchHint">矢印キーで選択 · Enter で実行 · Escape で戻る</string>
-    <string name="shellCommandSearchLabel">コマンドとカードを検索</string>
-    <string name="shellCommandSearchList">コマンドとカード</string>
+    <string name="shellCommandSearchLabel">コマンド、カード、設定を検索</string>
+    <string name="shellCommandSearchList">コマンド、カード、設定</string>
     <string name="shellCommandSearchNoMatch">一致する項目がありません</string>
     <string name="shellComposerNoticeDismiss">お知らせを閉じる</string>
     <string name="shellConversationAnswered">回答済み</string>

@@ -6142,8 +6142,8 @@
 "shellCardShowPanels" = "显示面板";
 "shellCardTaskRecord" = "任务记录";
 "shellCommandSearchHint" = "方向键选择 · Enter 运行 · Escape 返回";
-"shellCommandSearchLabel" = "搜索命令和卡片";
-"shellCommandSearchList" = "命令和卡片";
+"shellCommandSearchLabel" = "搜索命令、卡片和设置";
+"shellCommandSearchList" = "命令、卡片和设置";
 "shellCommandSearchNoMatch" = "没有匹配项";
 "shellComposerNoticeDismiss" = "关闭提示";
 "shellConversationAnswered" = "已回答";

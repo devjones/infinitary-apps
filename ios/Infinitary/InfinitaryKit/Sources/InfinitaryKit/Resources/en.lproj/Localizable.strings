@@ -6142,8 +6142,8 @@
 "shellCardShowPanels" = "Show panels";
 "shellCardTaskRecord" = "Task record";
 "shellCommandSearchHint" = "Arrow keys choose · Enter runs · Escape goes back";
-"shellCommandSearchLabel" = "Search commands and cards";
-"shellCommandSearchList" = "Commands and cards";
+"shellCommandSearchLabel" = "Search commands, cards and settings";
+"shellCommandSearchList" = "Commands, cards and settings";
 "shellCommandSearchNoMatch" = "No matches";
 "shellComposerNoticeDismiss" = "Dismiss notice";
 "shellConversationAnswered" = "Answered";

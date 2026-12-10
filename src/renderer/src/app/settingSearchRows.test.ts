@@ -25,6 +25,9 @@ function facts(over: Partial<SettingSearchFacts> = {}): SettingSearchFacts {
     thisMac: HOME,
     dock: true,
     material: true,
+    tmux: true,
+    projects: true,
+    presence: true,
     sectionLabel: (id) => SECTIONS[id],
     ...over,
   };
@@ -63,8 +66,20 @@ it("lists only the rows this kind of window draws", () => {
   expect(items("dock", facts({ dock: false }))).toEqual([]);
   expect(items("wash")).toEqual(["window-wash"]);
   expect(items("wash", facts({ material: false }))).toEqual([]);
-  // Drawn only once the inbox was turned on, which no window knows before Settings draws.
-  expect(items("delete inbox notes")).toEqual([]);
+  expect(items("prefix")).toEqual(["keyboard-prefix"]);
+  expect(items("prefix", facts({ tmux: false }))).toEqual([]);
+  expect(items("crew animation by project")).toEqual(["crew-grouping"]);
+  expect(items("crew animation by project", facts({ projects: false }))).toEqual([]);
+  expect(items("away")).toEqual(["ambient-away"]);
+  expect(items("away", facts({ presence: false }))).toEqual([]);
+  // Drawn only while something Settings reads holds, which no window knows before Settings draws.
+  for (const query of ["delete inbox notes", "contribution", "local model", "channel", "overlay"])
+    expect(items(query)).toEqual([]);
+  // Intelligence draws it, so it lands there.
+  expect(settingSearchRows("first mate model", facts())[0]?.setting).toEqual({
+    section: "subscriptions",
+    item: "firstmate-model",
+  });
 
   const onAView = items("", facts({ thisMac: VIEW }));
   for (const item of ["start-at-login", "show-in-dock", "dictation", "your-panels"])

@@ -1320,7 +1320,7 @@
   "settingsPlaceMissing": "لا يوجد في هذا الحاسوب إعداد «{setting}».",
   "settingsPlacePath": "الإعدادات ‹ {section} ‹ {setting}",
   "settingsPlaceSection": "الإعدادات ‹ {section}",
-  "settingsPlaceWordsCostLimit": "إنفاق, ميزانية, مال, تكلفة, دولارات",
+  "settingsPlaceWordsCostLimit": "الإنفاق, ميزانية, مال, تكلفة, دولارات",
   "settingsPlaceWordsDiagnostics": "تقارير الأعطال, سجلات, الخصوصية, مشاركة",
   "settingsPlaceWordsDictation": "صوت, كلام, ميكروفون, تحدث",
   "settingsPlaceWordsInbox": "صندوق الوارد, ملاحظات, سطر الأوامر, الطرفية",

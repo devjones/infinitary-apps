@@ -6810,8 +6810,8 @@
     <string name="shellCardShowPanels">显示面板</string>
     <string name="shellCardTaskRecord">任务记录</string>
     <string name="shellCommandSearchHint">方向键选择 · Enter 运行 · Escape 返回</string>
-    <string name="shellCommandSearchLabel">搜索命令和卡片</string>
-    <string name="shellCommandSearchList">命令和卡片</string>
+    <string name="shellCommandSearchLabel">搜索命令、卡片和设置</string>
+    <string name="shellCommandSearchList">命令、卡片和设置</string>
     <string name="shellCommandSearchNoMatch">没有匹配项</string>
     <string name="shellComposerNoticeDismiss">关闭提示</string>
     <string name="shellConversationAnswered">已回答</string>

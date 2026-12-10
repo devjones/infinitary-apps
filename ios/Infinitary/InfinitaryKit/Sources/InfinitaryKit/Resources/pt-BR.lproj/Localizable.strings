@@ -6142,8 +6142,8 @@
 "shellCardShowPanels" = "Mostrar painéis";
 "shellCardTaskRecord" = "Registro da tarefa";
 "shellCommandSearchHint" = "Setas escolhem · Enter executa · Esc volta";
-"shellCommandSearchLabel" = "Buscar comandos e cartões";
-"shellCommandSearchList" = "Comandos e cartões";
+"shellCommandSearchLabel" = "Buscar comandos, cartões e ajustes";
+"shellCommandSearchList" = "Comandos, cartões e ajustes";
 "shellCommandSearchNoMatch" = "Nenhum resultado";
 "shellComposerNoticeDismiss" = "Dispensar aviso";
 "shellConversationAnswered" = "Respondidos";

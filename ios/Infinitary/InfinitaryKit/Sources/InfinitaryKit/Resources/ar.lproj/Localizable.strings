@@ -5039,7 +5039,7 @@
 "settingsPlaceMissing" = "لا يوجد في هذا الحاسوب إعداد «%1$@».";
 "settingsPlacePath" = "الإعدادات ‹ %1$@ ‹ %2$@";
 "settingsPlaceSection" = "الإعدادات ‹ %1$@";
-"settingsPlaceWordsCostLimit" = "إنفاق, ميزانية, مال, تكلفة, دولارات";
+"settingsPlaceWordsCostLimit" = "الإنفاق, ميزانية, مال, تكلفة, دولارات";
 "settingsPlaceWordsDiagnostics" = "تقارير الأعطال, سجلات, الخصوصية, مشاركة";
 "settingsPlaceWordsDictation" = "صوت, كلام, ميكروفون, تحدث";
 "settingsPlaceWordsInbox" = "صندوق الوارد, ملاحظات, سطر الأوامر, الطرفية";
@@ -6142,8 +6142,8 @@
 "shellCardShowPanels" = "إظهار اللوحات";
 "shellCardTaskRecord" = "سجل المهمة";
 "shellCommandSearchHint" = "مفاتيح الأسهم للاختيار · Enter للتنفيذ · Escape للرجوع";
-"shellCommandSearchLabel" = "البحث عن الأوامر والبطاقات";
-"shellCommandSearchList" = "الأوامر والبطاقات";
+"shellCommandSearchLabel" = "البحث عن الأوامر والبطاقات والإعدادات";
+"shellCommandSearchList" = "الأوامر والبطاقات والإعدادات";
 "shellCommandSearchNoMatch" = "لا توجد نتائج";
 "shellComposerNoticeDismiss" = "إغلاق التنبيه";
 "shellConversationAnswered" = "تمت الإجابة";

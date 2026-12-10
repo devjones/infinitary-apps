@@ -6609,7 +6609,7 @@
     <string name="settingsPlaceMissing">لا يوجد في هذا الحاسوب إعداد «%1$s».</string>
     <string name="settingsPlacePath">الإعدادات ‹ %1$s ‹ %2$s</string>
     <string name="settingsPlaceSection">الإعدادات ‹ %1$s</string>
-    <string name="settingsPlaceWordsCostLimit">إنفاق, ميزانية, مال, تكلفة, دولارات</string>
+    <string name="settingsPlaceWordsCostLimit">الإنفاق, ميزانية, مال, تكلفة, دولارات</string>
     <string name="settingsPlaceWordsDiagnostics">تقارير الأعطال, سجلات, الخصوصية, مشاركة</string>
     <string name="settingsPlaceWordsDictation">صوت, كلام, ميكروفون, تحدث</string>
     <string name="settingsPlaceWordsInbox">صندوق الوارد, ملاحظات, سطر الأوامر, الطرفية</string>
@@ -7920,8 +7920,8 @@
     <string name="shellCardShowPanels">إظهار اللوحات</string>
     <string name="shellCardTaskRecord">سجل المهمة</string>
     <string name="shellCommandSearchHint">مفاتيح الأسهم للاختيار · Enter للتنفيذ · Escape للرجوع</string>
-    <string name="shellCommandSearchLabel">البحث عن الأوامر والبطاقات</string>
-    <string name="shellCommandSearchList">الأوامر والبطاقات</string>
+    <string name="shellCommandSearchLabel">البحث عن الأوامر والبطاقات والإعدادات</string>
+    <string name="shellCommandSearchList">الأوامر والبطاقات والإعدادات</string>
     <string name="shellCommandSearchNoMatch">لا توجد نتائج</string>
     <string name="shellComposerNoticeDismiss">إغلاق التنبيه</string>
     <string name="shellConversationAnswered">تمت الإجابة</string>
