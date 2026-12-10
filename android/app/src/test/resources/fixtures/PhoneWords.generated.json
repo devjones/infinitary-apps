@@ -6051,6 +6051,8 @@
   {"said":{"m":"updateSourceStillAvailable","a":{"branch":"‹branch›","commit":"‹commit›","count":2}},"words":"‹branch› still has 2 newer commits, up to ‹commit›."},
   {"said":{"m":"updateSourceStillAvailable","a":{"branch":"‹branch›","commit":"‹commit›","count":1234}},"words":"‹branch› still has 1,234 newer commits, up to ‹commit›."},
   {"said":{"m":"updateSourceUpToDate","a":{"branch":"‹branch›"}},"words":"Up to date with ‹branch›."},
+  {"said":{"m":"updateStartReturned","a":{"name":"‹name›"}},"words":"returned to the queue - Infinitary on ‹name› must be updated before it can start; it starts by itself once it is"},
+  {"said":{"m":"updateStartWaits","a":{"handle":"‹handle›","here":"‹here›","name":"‹name›"}},"words":"‹handle› waits for Infinitary on ‹name› to be updated. It starts by itself once it is, and never runs on ‹here› instead."},
   {"said":{"m":"updateWindowsChannelNotPutBack"},"words":"Infinitary could not put back the update channel it followed before, so check the channel in Settings → General."},
   {"said":{"m":"updateWindowsInstallFailed"},"words":"The installer stopped before it finished, so this copy was kept."},
   {"said":{"m":"updateWindowsNoCopy","a":{"page":"‹page›"}},"words":"Infinitary could not open again after its update. Download the installer from ‹page› and run it; your tasks and settings are kept."},

@@ -32,6 +32,8 @@
     "other": "{branch} 仍有 {count} 個較新的提交，最新到 {commit}。"
   },
   "updateSourceUpToDate": "已與 {branch} 同步。",
+  "updateStartReturned": "已回到佇列 - {name} 上的 Infinitary 需要先更新才能開始；更新後它會自動開始",
+  "updateStartWaits": "{handle} 在等 {name} 上的 Infinitary 更新。更新後它會自動開始，絕不會改在{here}上執行。",
   "updateWindowsChannelNotPutBack": "Infinitary 無法還原先前使用的更新通道，請在 設定 → 一般 中檢查通道。",
   "updateWindowsInstallFailed": "安裝程式在完成前停止，因此保留了這份副本。",
   "updateWindowsNoCopy": "Infinitary 更新後無法再次開啟。請從 {page} 下載安裝程式並執行；你的任務和設定都會保留。",

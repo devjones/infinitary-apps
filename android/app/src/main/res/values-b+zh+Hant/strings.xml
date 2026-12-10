@@ -7321,6 +7321,8 @@
         <item quantity="other">%1$s 仍有 %3$s 個較新的提交，最新到 %2$s。</item>
     </plurals>
     <string name="updateSourceUpToDate">已與 %1$s 同步。</string>
+    <string name="updateStartReturned">已回到佇列 - %1$s 上的 Infinitary 需要先更新才能開始；更新後它會自動開始</string>
+    <string name="updateStartWaits">%1$s 在等 %3$s 上的 Infinitary 更新。更新後它會自動開始，絕不會改在%2$s上執行。</string>
     <string name="updateWindowsChannelNotPutBack">Infinitary 無法還原先前使用的更新通道，請在 設定 → 一般 中檢查通道。</string>
     <string name="updateWindowsInstallFailed">安裝程式在完成前停止，因此保留了這份副本。</string>
     <string name="updateWindowsNoCopy">Infinitary 更新後無法再次開啟。請從 %1$s 下載安裝程式並執行；你的任務和設定都會保留。</string>

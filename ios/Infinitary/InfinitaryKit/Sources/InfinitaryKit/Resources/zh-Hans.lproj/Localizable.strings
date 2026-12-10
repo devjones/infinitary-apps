@@ -6602,6 +6602,8 @@
 "updateSourceNotMoved" = "这份副本无法前移到 %2$@，因此仍停留在 %1$@。";
 "updateSourceNothingToTake" = "这份副本现在没有可以采用的更新。";
 "updateSourceUpToDate" = "已与 %1$@ 保持同步。";
+"updateStartReturned" = "已回到队列 - %1$@ 上的 Infinitary 需要先更新才能开始；更新后它会自己开始";
+"updateStartWaits" = "%1$@ 在等 %3$@ 上的 Infinitary 更新。更新后它会自己开始，绝不会改在%2$@上运行。";
 "updateWindowsChannelNotPutBack" = "Infinitary 无法恢复之前所用的更新渠道，请在 设置 → 通用 中检查渠道。";
 "updateWindowsInstallFailed" = "安装程序在完成前停止了，因此保留了当前这份副本。";
 "updateWindowsNoCopy" = "Infinitary 更新后无法再次打开。请从 %1$@ 下载安装程序并运行；你的任务和设置都会保留。";

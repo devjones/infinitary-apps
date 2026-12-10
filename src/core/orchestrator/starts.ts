@@ -3,6 +3,7 @@ import type { AttachmentRef } from "@shared/attachments";
 import { isClientIssueReason } from "@shared/claudeClient";
 import { preparedPublicationRemote } from "@shared/contributions";
 import { COMPUTER, HERE } from "@shared/deviceNames";
+import { said, saidLine } from "@shared/i18n/said";
 import { levelModel, levelModels, levelName } from "@shared/levelWords";
 import { placementNamedModelWait, UNCOMPARED_WAIT } from "@shared/placement";
 import type { TASK_CARD_VIA } from "@shared/provenance";
@@ -18,6 +19,7 @@ import {
 } from "@shared/routingPolicy";
 import { CUT_OFF_REFUSED, CUT_OFF_SIGNED_OUT } from "../accounts/credentialHealth";
 import { DeviceOutOfReachError } from "../connection/connection";
+import { computerBehind } from "../connection/contractChanges";
 import { capWithOverflow, type MessageFile } from "../overflow";
 import { crewmateReaderDir } from "../paths";
 import { type PlacedCopy, PreparationUnknown } from "../placed/placedCopies";
@@ -795,11 +797,17 @@ export class CrewStarts {
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : String(caught);
       const current = this.core.tasks.get(taskId) === task;
+      // The computer it runs on refused the start until it is updated: it
+      // goes back in line with its computer and waits for that update, as a
+      // turn it refused does (`CrewUpdates.waitForUpdate`); no loss is counted.
+      // Only another computer refuses this way, so naming `machine` implies it is placed.
+      const behind = current ? computerBehind(caught) : undefined;
+      const updateFirst = behind?.deviceId === machine ? behind : undefined;
       // A start that lost a computer it needs - the one it runs on, or the
       // one its brief reads from - goes back in line and waits for that
       // computer, once per step: lost again at the same step, it could not
       // start, and the first mate hears which step (INF-5142 part 4).
-      const loss = current ? lostComputer(caught) : undefined;
+      const loss = current && !updateFirst ? lostComputer(caught) : undefined;
       const needs = loss ? (loss.deviceId ?? (placed ? machine : undefined)) : undefined;
       const prior = this.lostAt.get(taskId);
       const lostAgain = needs !== undefined && prior?.step === step && prior.device === needs;
@@ -846,6 +854,7 @@ export class CrewStarts {
       if (
         record?.placement &&
         !backInLine &&
+        !updateFirst &&
         (!placed ||
           elsewhere ||
           !this.core.options.tasks.get(taskId)?.placement?.preparationStarted)
@@ -861,7 +870,7 @@ export class CrewStarts {
       // backlog: the working copy stays for the start that tries again.
       const held = caught instanceof PremiumUnasked || caught instanceof SourceNotHome;
       const keep = !forge && !held && (spec.asked || spec.backlog);
-      if (spec.fresh && !forge && !keep && !backInLine && !held) {
+      if (spec.fresh && !forge && !keep && !backInLine && !held && !updateFirst) {
         await this.core.sessions.cleanupFailedSpawn(task);
         this.spent.failed(taskId, caught); // Asks the captain, as a queued start does; nothing is listed.
         throw new StartFailure(message, { cause: caught });
@@ -887,6 +896,17 @@ export class CrewStarts {
           heldForSourceHome(this.core, taskId, now, false, caught.wait);
         else if (now && caught instanceof PremiumUnasked)
           heldForPremium(this.core, taskId, now, false, caught.wait);
+        return { taskId, crewmate: "queued" };
+      }
+      if (updateFirst) {
+        const name = this.core.options.machines?.nameOf(machine) ?? machine;
+        this.core.options.tasks.starts.returnStart(taskId, {
+          kind: "behind",
+          ...saidLine(said("updateStartReturned", { name })),
+        });
+        this.core.updates.waitForUpdate(taskId, updateFirst);
+        this.core.cards.scheduleBroadcast();
+        this.core.facts.broadcastCrewCounts();
         return { taskId, crewmate: "queued" };
       }
       if (backInLine) {

@@ -6602,6 +6602,8 @@
 "updateSourceNotMoved" = "Bản sao này không thể tiến lên %2$@, nên vẫn ở %1$@.";
 "updateSourceNothingToTake" = "Hiện không có bản cập nhật nào mà bản sao này có thể nhận.";
 "updateSourceUpToDate" = "Đã cập nhật mới nhất với %1$@.";
+"updateStartReturned" = "đã trở lại hàng đợi - cần cập nhật Infinitary trên %1$@ trước khi tác vụ có thể bắt đầu; tác vụ tự bắt đầu khi đã cập nhật";
+"updateStartWaits" = "%1$@ chờ Infinitary trên %3$@ được cập nhật. Tác vụ tự bắt đầu khi đã cập nhật, và không bao giờ chạy trên %2$@ thay vào đó.";
 "updateWindowsChannelNotPutBack" = "Infinitary không thể khôi phục kênh cập nhật đã theo dõi trước đó, nên hãy kiểm tra kênh trong Cài đặt → Chung.";
 "updateWindowsInstallFailed" = "Trình cài đặt đã dừng trước khi hoàn tất, nên bản sao này được giữ nguyên.";
 "updateWindowsNoCopy" = "Infinitary không thể mở lại sau khi cập nhật. Hãy tải trình cài đặt từ %1$@ và chạy nó; các tác vụ và cài đặt của bạn vẫn được giữ nguyên.";

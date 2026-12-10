@@ -7560,6 +7560,8 @@
         <item quantity="other">%1$s hat noch %3$s neuere Commits, bis %2$s.</item>
     </plurals>
     <string name="updateSourceUpToDate">Auf dem Stand von %1$s.</string>
+    <string name="updateStartReturned">zurück in die Warteschlange - Infinitary auf %1$s muss aktualisiert werden, bevor sie starten kann; sie startet von selbst, sobald es aktualisiert ist</string>
+    <string name="updateStartWaits">%1$s wartet darauf, dass Infinitary auf %3$s aktualisiert wird. Sie startet von selbst, sobald es aktualisiert ist, und läuft nie stattdessen auf %2$s.</string>
     <string name="updateWindowsChannelNotPutBack">Infinitary konnte den zuvor verwendeten Update-Kanal nicht wiederherstellen. Prüfe den Kanal unter Einstellungen → Allgemein.</string>
     <string name="updateWindowsInstallFailed">Das Installationsprogramm hielt vor dem Ende an, daher blieb diese Kopie erhalten.</string>
     <string name="updateWindowsNoCopy">Infinitary konnte nach dem Update nicht wieder öffnen. Lade das Installationsprogramm von %1$s herunter und führe es aus; deine Aufgaben und Einstellungen bleiben erhalten.</string>

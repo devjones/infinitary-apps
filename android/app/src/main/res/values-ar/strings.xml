@@ -8516,6 +8516,8 @@
         <item quantity="other">لا يزال في %1$s %3$s إيداع أحدث، حتى %2$s.</item>
     </plurals>
     <string name="updateSourceUpToDate">محدّثة مع %1$s.</string>
+    <string name="updateStartReturned">عادت إلى قائمة الانتظار - يجب تحديث Infinitary على %1$s قبل أن تبدأ؛ وستبدأ من تلقاء نفسها حين يُحدَّث</string>
+    <string name="updateStartWaits">تنتظر %1$s تحديث Infinitary على %3$s. ستبدأ من تلقاء نفسها حين يُحدَّث، ولن تعمل على %2$s بدلًا من ذلك أبدًا.</string>
     <string name="updateWindowsChannelNotPutBack">تعذّر على Infinitary إعادة قناة التحديث التي كان يتبعها من قبل، لذا تحقّق من القناة في الإعدادات ← عام.</string>
     <string name="updateWindowsInstallFailed">توقّف المثبّت قبل أن يكتمل، لذا أُبقيت هذه النسخة.</string>
     <string name="updateWindowsNoCopy">تعذّر على Infinitary أن يفتح مجددًا بعد تحديثه. نزّل المثبّت من %1$s وشغّله؛ مهامك وإعداداتك محفوظة.</string>

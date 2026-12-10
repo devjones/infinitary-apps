@@ -148,8 +148,8 @@ export class CrewUpdates {
   private localUpdate: LocalUpdate | undefined;
 
   /**
-   * The tasks whose turn their computer refused until it is updated
-   * (`waitForUpdateThere`), each with the computer and the change it lacks.
+   * The tasks whose order their computer refused until it is updated
+   * (`waitForUpdate`), each with the computer and the change it lacks.
    */
   private readonly behind = new Map<
     string,
@@ -159,7 +159,7 @@ export class CrewUpdates {
   constructor(
     private readonly options: Pick<
       CrewSupervisorOptions,
-      "inbox" | "machines" | "tasks" | "recallUpdateCard" | "restartingOf"
+      "inbox" | "machines" | "tasks" | "recallUpdateCard" | "restartingOf" | "broadcastEvent"
     >,
     private readonly host: CrewUpdatesHost,
   ) {}
@@ -249,37 +249,60 @@ export class CrewUpdates {
    * The task's computer refused its turn until it is updated
    * (`ComputerBehindError`; docs/helper.md, "Waiting for its update"): the
    * turn ends as a pause that never reached its model, so its words go
-   * again, and its lane waits (`waitsForUpdateThere`) until the computer
-   * lists the change. The task stays open, and nobody is woken: there is
-   * nothing to act on but the update, which that computer's one Update card
-   * asks the captain for. The first task to wait on that computer brings the
-   * card back, even after Not now; the tasks that wait beside it raise no
-   * second one.
+   * again, and its lane waits (`waitForUpdate`).
    */
   waitForUpdateThere(task: TaskRuntime, behind: ComputerBehindError): void {
-    const computer = this.options.machines?.nameOf(behind.deviceId) ?? behind.deviceId;
-    const first = ![...this.behind.keys()].some(
-      (taskId) =>
-        this.behind.get(taskId)?.deviceId === behind.deviceId && this.waitsForUpdateThere(taskId),
-    );
-    this.behind.set(task.id, behind);
-    if (first) this.options.recallUpdateCard?.(behind.deviceId);
-    task.turn.hold({ computer, unstarted: true, behind: true });
+    // The turn's end says it in the feed (`updatePauseLine`).
+    this.waitForUpdate(task.id, behind, true);
+    task.turn.hold({ computer: this.computerName(behind.deviceId), unstarted: true, behind: true });
     task.lastTurnError ??= behind.message;
-    this.host.restarts.recordRestartOutcome(
-      task.id,
-      "waiting",
-      `Infinitary on ${computer} must be updated first`,
-    );
-    this.options.tasks.note(task.id, `waits for Infinitary on ${computer} to be updated`, {
-      news: true,
-    });
   }
 
   /**
-   * The task waits for its computer's update (`waitForUpdateThere`): true
-   * until that computer, connected, lists the change it lacked. A task that
-   * moved to another computer, or closed, waits no more.
+   * The task's computer refused an order for it until it is updated - a
+   * turn, a start's working copy or conversation, a reopen, a move's reopen
+   * (`ComputerBehindError`; docs/helper.md, "Waiting for its update"): the
+   * task waits (`waitsForUpdateThere`), open, until the computer lists the
+   * change, and nobody is woken: there is nothing to act on but the update,
+   * which that computer's one Update card asks the captain for. The first
+   * task to wait on that computer brings the card back, even after Not now;
+   * the tasks that wait beside it raise no second one, and a task already
+   * waiting on that computer says nothing again.
+   */
+  waitForUpdate(taskId: string, behind: ComputerBehindError, turnEndSays = false): void {
+    const computer = this.computerName(behind.deviceId);
+    const waiting = this.waitsForUpdateThere(taskId);
+    const first = ![...this.behind.keys()].some(
+      (other) =>
+        this.behind.get(other)?.deviceId === behind.deviceId && this.waitsForUpdateThere(other),
+    );
+    this.behind.set(taskId, behind);
+    if (first) this.options.recallUpdateCard?.(behind.deviceId);
+    this.host.restarts.recordRestartOutcome(
+      taskId,
+      "waiting",
+      `Infinitary on ${computer} must be updated first`,
+    );
+    if (waiting) return;
+    this.options.tasks.note(taskId, `waits for Infinitary on ${computer} to be updated`, {
+      news: true,
+    });
+    const title = this.options.tasks.get(taskId)?.title;
+    if (!turnEndSays && title)
+      this.options.broadcastEvent({
+        type: "firstmate_note",
+        text: updatePauseLine(title, computer, true),
+      });
+  }
+
+  private computerName(deviceId: string): string {
+    return this.options.machines?.nameOf(deviceId) ?? deviceId;
+  }
+
+  /**
+   * The task waits for its computer's update (`waitForUpdate`): true until
+   * that computer, connected, lists the change it lacked. A task that moved
+   * to another computer, or closed, waits no more.
    */
   waitsForUpdateThere(taskId: string): boolean {
     const behind = this.behind.get(taskId);
@@ -287,7 +310,7 @@ export class CrewUpdates {
     const record = this.options.tasks.get(taskId);
     const machines = this.options.machines;
     if (
-      record?.status !== "active" ||
+      (record?.status !== "active" && record?.status !== "open") ||
       record.deviceId !== behind.deviceId ||
       behind.stillRequired?.() === false ||
       !machines?.listsChange ||

@@ -6602,6 +6602,8 @@
 "updateSourceNotMoved" = "Esta cópia não conseguiu avançar até %2$@, então continuou em %1$@.";
 "updateSourceNothingToTake" = "Agora não há nenhuma atualização que esta cópia possa receber.";
 "updateSourceUpToDate" = "Em dia com o %1$@.";
+"updateStartReturned" = "voltou para a fila - o Infinitary em %1$@ precisa ser atualizado antes que ela possa começar; ela começa sozinha assim que ele for atualizado";
+"updateStartWaits" = "%1$@ espera o Infinitary em %3$@ ser atualizado. Ela começa sozinha assim que ele for atualizado e nunca roda em %2$@ no lugar.";
 "updateWindowsChannelNotPutBack" = "O Infinitary não conseguiu restaurar o canal de atualização que seguia antes; confira o canal em Ajustes → Geral.";
 "updateWindowsInstallFailed" = "O instalador parou antes de terminar, então esta cópia foi mantida.";
 "updateWindowsNoCopy" = "O Infinitary não conseguiu abrir de novo depois da atualização. Baixe o instalador em %1$@ e execute-o; suas tarefas e ajustes são mantidos.";

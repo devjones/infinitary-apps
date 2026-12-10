@@ -125,6 +125,8 @@ export type TaskPlacementHost = {
   disposed(): boolean;
   /** The captain's model for a computer and level a spent allowance stopped, while it holds (`SpentStarts.held`). */
   heldModel(deviceId: string, bucket: Slot): string | undefined;
+  /** The task's computer refused an order for it until it is updated (`CrewUpdates.waitsForUpdateThere`). */
+  waitsForUpdate(taskId: string): boolean;
 };
 
 /**
@@ -762,8 +764,9 @@ export class TaskPlacement {
   /**
    * A task that has not started takes where it would start now, and says
    * whether it must wait for that computer: out of reach, back and not yet
-   * caught up, or connected on a version that takes no new work until it is
-   * updated (`takesNoWorkUntilUpdated`). It never runs on this Mac instead.
+   * caught up, connected on a version that takes no new work until it is
+   * updated (`takesNoWorkUntilUpdated`), or one that refused this task's start
+   * until it is updated (`waitsForUpdate`). It never runs on this Mac instead.
    */
   placeForStart(taskId: string): boolean {
     const record = this.options.tasks.get(taskId);
@@ -772,18 +775,26 @@ export class TaskPlacement {
     if (target && !record.deviceId) this.options.tasks.placement.setDevice(taskId, target);
     if (!(target ? this.waitsForComputer(taskId, target) : this.host.outOfReach(taskId)))
       return false;
-    if (target) this.sayPlacedWait(this.waitSubject(record), target);
+    // A wait for its computer's update said so once, as it began (`CrewUpdates.waitForUpdate`).
+    if (target && !this.host.waitsForUpdate(taskId))
+      this.sayPlacedWait(this.waitSubject(record), target);
     return true;
   }
 
   /**
    * Whether a task that has not started must wait for the computer it runs
-   * on: out of reach, or connected on a version that takes no new work until
-   * it is updated (`takesNoWorkUntilUpdated`), which holds it even in reach.
-   * The start, its outcome words and its settling all read this one fact.
+   * on: out of reach, connected on a version that takes no new work until
+   * it is updated (`takesNoWorkUntilUpdated`), or one that refused this
+   * task's start until it is updated (`waitsForUpdate`); either of the last
+   * two holds it even in reach. The start, its outcome words and its
+   * settling all read this one fact.
    */
   waitsForComputer(taskId: string, device: string): boolean {
-    return this.options.takesNoWorkUntilUpdated?.(device) === true || this.host.outOfReach(taskId);
+    return (
+      this.options.takesNoWorkUntilUpdated?.(device) === true ||
+      this.host.waitsForUpdate(taskId) ||
+      this.host.outOfReach(taskId)
+    );
   }
 
   /**

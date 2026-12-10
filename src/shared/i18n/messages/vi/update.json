@@ -32,6 +32,8 @@
     "other": "{branch} vẫn còn {count} commit mới hơn, tới {commit}."
   },
   "updateSourceUpToDate": "Đã cập nhật mới nhất với {branch}.",
+  "updateStartReturned": "đã trở lại hàng đợi - cần cập nhật Infinitary trên {name} trước khi tác vụ có thể bắt đầu; tác vụ tự bắt đầu khi đã cập nhật",
+  "updateStartWaits": "{handle} chờ Infinitary trên {name} được cập nhật. Tác vụ tự bắt đầu khi đã cập nhật, và không bao giờ chạy trên {here} thay vào đó.",
   "updateWindowsChannelNotPutBack": "Infinitary không thể khôi phục kênh cập nhật đã theo dõi trước đó, nên hãy kiểm tra kênh trong Cài đặt → Chung.",
   "updateWindowsInstallFailed": "Trình cài đặt đã dừng trước khi hoàn tất, nên bản sao này được giữ nguyên.",
   "updateWindowsNoCopy": "Infinitary không thể mở lại sau khi cập nhật. Hãy tải trình cài đặt từ {page} và chạy nó; các tác vụ và cài đặt của bạn vẫn được giữ nguyên.",

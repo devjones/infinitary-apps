@@ -194032,6 +194032,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Up to date with ${branch}.`;
   }
+  function updateStartReturned(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `عادت إلى قائمة الانتظار - يجب تحديث Infinitary على ${name} قبل أن تبدأ؛ وستبدأ من تلقاء نفسها حين يُحدَّث`;
+      case "de":
+        return `zurück in die Warteschlange - Infinitary auf ${name} muss aktualisiert werden, bevor sie starten kann; sie startet von selbst, sobald es aktualisiert ist`;
+      case "es":
+        return `volvió a la cola: Infinitary en ${name} debe actualizarse antes de que pueda empezar; empieza por sí sola cuando se actualice`;
+      case "fr":
+        return `remise dans la file - Infinitary sur ${name} doit être mis à jour avant qu’elle puisse démarrer ; elle démarre d’elle-même dès qu’il l’est`;
+      case "ja":
+        return `キューに戻りました - 開始する前に ${name} の Infinitary をアップデートする必要があります。アップデートされると自動で開始します`;
+      case "ko":
+        return `대기열로 돌아갔어요 - 시작하기 전에 ${name}의 Infinitary를 업데이트해야 해요. 업데이트되면 알아서 시작해요`;
+      case "pt-BR":
+        return `voltou para a fila - o Infinitary em ${name} precisa ser atualizado antes que ela possa começar; ela começa sozinha assim que ele for atualizado`;
+      case "ru":
+        return `вернулась в очередь — Infinitary на ${name} нужно обновить, прежде чем она сможет начаться; она начнётся сама, как только он обновится`;
+      case "vi":
+        return `đã trở lại hàng đợi - cần cập nhật Infinitary trên ${name} trước khi tác vụ có thể bắt đầu; tác vụ tự bắt đầu khi đã cập nhật`;
+      case "zh-Hans":
+        return `已回到队列 - ${name} 上的 Infinitary 需要先更新才能开始；更新后它会自己开始`;
+      case "zh-Hant":
+        return `已回到佇列 - ${name} 上的 Infinitary 需要先更新才能開始；更新後它會自動開始`;
+      case "en-XA":
+        return `[ŕéţûŕñéð ţö ţĥé ǫûéûé - Îñƒîñîţáŕý öñ ${name} ɱûšţ ƀé ûþðáţéð ƀéƒöŕé îţ çáñ šţáŕţ; îţ šţáŕţš ƀý îţšéļƒ öñçé îţ îš ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮returned to the queue - Infinitary on ‬${name}‮ must be updated before it can start; it starts by itself once it is‬`;
+    }
+    return `returned to the queue - Infinitary on ${name} must be updated before it can start; it starts by itself once it is`;
+  }
+  function updateStartWaits(input2) {
+    const handle = input2.handle;
+    const here = input2.here;
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تنتظر ${handle} تحديث Infinitary على ${name}. ستبدأ من تلقاء نفسها حين يُحدَّث، ولن تعمل على ${here} بدلًا من ذلك أبدًا.`;
+      case "de":
+        return `${handle} wartet darauf, dass Infinitary auf ${name} aktualisiert wird. Sie startet von selbst, sobald es aktualisiert ist, und läuft nie stattdessen auf ${here}.`;
+      case "es":
+        return `${handle} espera a que Infinitary en ${name} se actualice. Empieza por sí sola cuando se actualice y nunca se ejecuta en ${here} en su lugar.`;
+      case "fr":
+        return `${handle} attend que Infinitary sur ${name} soit mis à jour. Elle démarre d’elle-même dès qu’il l’est, et ne s’exécute jamais sur ${here} à la place.`;
+      case "ja":
+        return `${handle} は ${name} の Infinitary がアップデートされるのを待っています。アップデートされると自動で開始し、代わりに ${here} で実行されることはありません。`;
+      case "ko":
+        return `${handle}은(는) ${name}의 Infinitary가 업데이트되기를 기다려요. 업데이트되면 알아서 시작하고, 대신 ${here}에서 실행되지는 않아요.`;
+      case "pt-BR":
+        return `${handle} espera o Infinitary em ${name} ser atualizado. Ela começa sozinha assim que ele for atualizado e nunca roda em ${here} no lugar.`;
+      case "ru":
+        return `${handle} ждёт, пока Infinitary на ${name} обновится. Она начнётся сама, как только он обновится, и никогда не запустится вместо этого на ${here}.`;
+      case "vi":
+        return `${handle} chờ Infinitary trên ${name} được cập nhật. Tác vụ tự bắt đầu khi đã cập nhật, và không bao giờ chạy trên ${here} thay vào đó.`;
+      case "zh-Hans":
+        return `${handle} 在等 ${name} 上的 Infinitary 更新。更新后它会自己开始，绝不会改在${here}上运行。`;
+      case "zh-Hant":
+        return `${handle} 在等 ${name} 上的 Infinitary 更新。更新後它會自動開始，絕不會改在${here}上執行。`;
+      case "en-XA":
+        return `[${handle} ŵáîţš ƒöŕ Îñƒîñîţáŕý öñ ${name} ţö ƀé ûþðáţéð. Îţ šţáŕţš ƀý îţšéļƒ öñçé îţ îš, áñð ñéṽéŕ ŕûñš öñ ${here} îñšţéáð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${handle}‮ waits for Infinitary on ‬${name}‮ to be updated. It starts by itself once it is, and never runs on ‬${here}‮ instead.‬`;
+    }
+    return `${handle} waits for Infinitary on ${name} to be updated. It starts by itself once it is, and never runs on ${here} instead.`;
+  }
   function updateWindowsChannelNotPutBack() {
     switch (currentLanguage()) {
       case "ar":
@@ -203978,6 +204044,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     updateSourceNothingToTake,
     updateSourceStillAvailable,
     updateSourceUpToDate,
+    updateStartReturned,
+    updateStartWaits,
     updateWindowsChannelNotPutBack,
     updateWindowsInstallFailed,
     updateWindowsNoCopy,
@@ -209668,6 +209736,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "updateSourceNothingToTake": [],
     "updateSourceStillAvailable": ["branch", "commit", "count"],
     "updateSourceUpToDate": ["branch"],
+    "updateStartReturned": ["name"],
+    "updateStartWaits": ["handle", "here", "name"],
     "updateWindowsChannelNotPutBack": [],
     "updateWindowsInstallFailed": [],
     "updateWindowsNoCopy": ["page"],

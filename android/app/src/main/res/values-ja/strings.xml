@@ -7321,6 +7321,8 @@
         <item quantity="other">%1$s にはまだ新しいコミットが %3$s 件あります（%2$s まで）。</item>
     </plurals>
     <string name="updateSourceUpToDate">%1$s と同じ状態です。</string>
+    <string name="updateStartReturned">キューに戻りました - 開始する前に %1$s の Infinitary をアップデートする必要があります。アップデートされると自動で開始します</string>
+    <string name="updateStartWaits">%1$s は %3$s の Infinitary がアップデートされるのを待っています。アップデートされると自動で開始し、代わりに %2$s で実行されることはありません。</string>
     <string name="updateWindowsChannelNotPutBack">Infinitary は以前のアップデートチャンネルに戻せませんでした。設定 → 一般 でチャンネルを確認してください。</string>
     <string name="updateWindowsInstallFailed">インストーラーが途中で止まったため、このコピーをそのまま残しました。</string>
     <string name="updateWindowsNoCopy">Infinitary はアップデート後に再び開けませんでした。%1$s からインストーラーをダウンロードして実行してください。タスクと設定はそのまま残ります。</string>

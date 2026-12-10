@@ -6604,6 +6604,8 @@
 "updateSourceNotMoved" = "이 사본을 %2$@(으)로 옮기지 못해 %1$@에 그대로 있어요.";
 "updateSourceNothingToTake" = "지금 이 사본이 받을 수 있는 업데이트가 없어요.";
 "updateSourceUpToDate" = "%1$@와(과) 같은 상태예요.";
+"updateStartReturned" = "대기열로 돌아갔어요 - 시작하기 전에 %1$@의 Infinitary를 업데이트해야 해요. 업데이트되면 알아서 시작해요";
+"updateStartWaits" = "%1$@은(는) %3$@의 Infinitary가 업데이트되기를 기다려요. 업데이트되면 알아서 시작하고, 대신 %2$@에서 실행되지는 않아요.";
 "updateWindowsChannelNotPutBack" = "Infinitary가 이전에 따르던 업데이트 채널로 되돌릴 수 없습니다. 설정 → 일반에서 채널을 확인하세요.";
 "updateWindowsInstallFailed" = "설치 프로그램이 완료되기 전에 멈춰 이 사본을 그대로 유지했습니다.";
 "updateWindowsNoCopy" = "Infinitary가 업데이트 후 다시 열리지 않았습니다. %1$@에서 설치 프로그램을 다운로드해 실행하세요. 작업과 설정은 그대로 유지됩니다.";

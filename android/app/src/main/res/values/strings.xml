@@ -7560,6 +7560,8 @@
         <item quantity="other">%1$s still has %3$s newer commits, up to %2$s.</item>
     </plurals>
     <string name="updateSourceUpToDate">Up to date with %1$s.</string>
+    <string name="updateStartReturned">returned to the queue - Infinitary on %1$s must be updated before it can start; it starts by itself once it is</string>
+    <string name="updateStartWaits">%1$s waits for Infinitary on %3$s to be updated. It starts by itself once it is, and never runs on %2$s instead.</string>
     <string name="updateWindowsChannelNotPutBack">Infinitary could not put back the update channel it followed before, so check the channel in Settings → General.</string>
     <string name="updateWindowsInstallFailed">The installer stopped before it finished, so this copy was kept.</string>
     <string name="updateWindowsNoCopy">Infinitary could not open again after its update. Download the installer from %1$s and run it; your tasks and settings are kept.</string>

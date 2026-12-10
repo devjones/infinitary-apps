@@ -6602,6 +6602,8 @@
 "updateSourceNotMoved" = "This copy could not move forward to %2$@, so it stayed on %1$@.";
 "updateSourceNothingToTake" = "There is no update this copy can take now.";
 "updateSourceUpToDate" = "Up to date with %1$@.";
+"updateStartReturned" = "returned to the queue - Infinitary on %1$@ must be updated before it can start; it starts by itself once it is";
+"updateStartWaits" = "%1$@ waits for Infinitary on %3$@ to be updated. It starts by itself once it is, and never runs on %2$@ instead.";
 "updateWindowsChannelNotPutBack" = "Infinitary could not put back the update channel it followed before, so check the channel in Settings → General.";
 "updateWindowsInstallFailed" = "The installer stopped before it finished, so this copy was kept.";
 "updateWindowsNoCopy" = "Infinitary could not open again after its update. Download the installer from %1$@ and run it; your tasks and settings are kept.";

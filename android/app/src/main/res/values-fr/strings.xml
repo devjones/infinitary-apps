@@ -7799,6 +7799,8 @@
         <item quantity="other">%1$s a encore %3$s commits plus récents, jusqu’à %2$s.</item>
     </plurals>
     <string name="updateSourceUpToDate">À jour avec %1$s.</string>
+    <string name="updateStartReturned">remise dans la file - Infinitary sur %1$s doit être mis à jour avant qu’elle puisse démarrer ; elle démarre d’elle-même dès qu’il l’est</string>
+    <string name="updateStartWaits">%1$s attend que Infinitary sur %3$s soit mis à jour. Elle démarre d’elle-même dès qu’il l’est, et ne s’exécute jamais sur %2$s à la place.</string>
     <string name="updateWindowsChannelNotPutBack">Infinitary n’a pas pu rétablir le canal de mise à jour suivi auparavant ; vérifiez le canal dans Réglages → Général.</string>
     <string name="updateWindowsInstallFailed">Le programme d’installation s’est arrêté avant la fin ; cette copie a donc été conservée.</string>
     <string name="updateWindowsNoCopy">Infinitary n’a pas pu se rouvrir après sa mise à jour. Téléchargez le programme d’installation depuis %1$s et lancez-le ; vos tâches et réglages sont conservés.</string>

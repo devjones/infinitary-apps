@@ -6846,6 +6846,8 @@ object PhoneMessages {
     fun `updateSourceNothingToTake`(): String = PhoneWords.format("updateSourceNothingToTake", listOf())
     fun `updateSourceStillAvailable`(`branch`: String, `commit`: String, `count`: Int): String = PhoneWords.format("updateSourceStillAvailable", listOf(`branch`, `commit`, `count`), count = `count`)
     fun `updateSourceUpToDate`(`branch`: String): String = PhoneWords.format("updateSourceUpToDate", listOf(`branch`))
+    fun `updateStartReturned`(`name`: String): String = PhoneWords.format("updateStartReturned", listOf(`name`))
+    fun `updateStartWaits`(`handle`: String, `here`: String, `name`: String): String = PhoneWords.format("updateStartWaits", listOf(`handle`, `here`, `name`))
     fun `updateWindowsChannelNotPutBack`(): String = PhoneWords.format("updateWindowsChannelNotPutBack", listOf())
     fun `updateWindowsInstallFailed`(): String = PhoneWords.format("updateWindowsInstallFailed", listOf())
     fun `updateWindowsNoCopy`(`page`: String): String = PhoneWords.format("updateWindowsNoCopy", listOf(`page`))

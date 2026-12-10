@@ -7799,6 +7799,8 @@
         <item quantity="other">O %1$s ainda tem %3$s commits mais recentes, até %2$s.</item>
     </plurals>
     <string name="updateSourceUpToDate">Em dia com o %1$s.</string>
+    <string name="updateStartReturned">voltou para a fila - o Infinitary em %1$s precisa ser atualizado antes que ela possa começar; ela começa sozinha assim que ele for atualizado</string>
+    <string name="updateStartWaits">%1$s espera o Infinitary em %3$s ser atualizado. Ela começa sozinha assim que ele for atualizado e nunca roda em %2$s no lugar.</string>
     <string name="updateWindowsChannelNotPutBack">O Infinitary não conseguiu restaurar o canal de atualização que seguia antes; confira o canal em Ajustes → Geral.</string>
     <string name="updateWindowsInstallFailed">O instalador parou antes de terminar, então esta cópia foi mantida.</string>
     <string name="updateWindowsNoCopy">O Infinitary não conseguiu abrir de novo depois da atualização. Baixe o instalador em %1$s e execute-o; suas tarefas e ajustes são mantidos.</string>

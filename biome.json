@@ -515,6 +515,7 @@
         "!src/core/placed/placedSignIns.test.ts",
         "!src/core/placed/placedOutside.test.ts",
         "!src/core/placed/placedPolicy.test.ts",
+        "!src/core/placed/olderComputerWaits.test.ts",
         "!src/core/placed/placedRunsOn.test.ts",
         "!src/core/placed/placedComputers.test.ts",
         "!src/core/placed/placedPersonal.test.ts",

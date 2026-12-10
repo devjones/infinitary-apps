@@ -8038,6 +8038,8 @@
         <item quantity="other">В ветке %1$s всё ещё есть %3$s новых коммита, вплоть до %2$s.</item>
     </plurals>
     <string name="updateSourceUpToDate">Совпадает с последней версией ветки %1$s.</string>
+    <string name="updateStartReturned">вернулась в очередь — Infinitary на %1$s нужно обновить, прежде чем она сможет начаться; она начнётся сама, как только он обновится</string>
+    <string name="updateStartWaits">%1$s ждёт, пока Infinitary на %3$s обновится. Она начнётся сама, как только он обновится, и никогда не запустится вместо этого на %2$s.</string>
     <string name="updateWindowsChannelNotPutBack">Infinitary не удалось вернуть прежний канал обновлений, поэтому проверьте канал в разделе Настройки → Основные.</string>
     <string name="updateWindowsInstallFailed">Установщик остановился, не завершив работу, поэтому осталась прежняя копия.</string>
     <string name="updateWindowsNoCopy">Infinitary не удалось снова открыться после обновления. Загрузите установщик со страницы %1$s и запустите его; ваши задачи и настройки сохранятся.</string>

@@ -6840,6 +6840,8 @@ updateSourceNotMoved	from,to
 updateSourceNothingToTake		
 updateSourceStillAvailable	branch,commit,count	count
 updateSourceUpToDate	branch	
+updateStartReturned	name	
+updateStartWaits	handle,here,name	
 updateWindowsChannelNotPutBack		
 updateWindowsInstallFailed		
 updateWindowsNoCopy	page	
