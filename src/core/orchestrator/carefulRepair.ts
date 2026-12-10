@@ -113,6 +113,37 @@ export function recordCarefulApproval(
   });
 }
 
+/**
+ * A standing captain approval kept by a build that recorded no careful
+ * approval at its click (INF-10745, "reuse verifiable history"): it counts
+ * only when its clicked offer's version is the one a passed review covered
+ * before the click, with proof accepted there, exactly as the click would
+ * have recorded it now. Anything the record cannot show - an app approval,
+ * a reviewed pull request's merge, an offer missing or at another version,
+ * a review read after the click, or a careful decision this offer already
+ * has - records nothing and keeps the ordinary review path.
+ */
+export function adoptCarefulHistory(tasks: TaskService, record: TaskRecord): void {
+  const delivery = record.delivery;
+  const kept = delivery?.mergeAuthorization;
+  if (
+    !delivery ||
+    !kept ||
+    kept.status !== "standing" ||
+    kept.issuer !== "captain" ||
+    kept.review ||
+    delivery.carefulApprovals?.some((item) => item.offerId === kept.card.offerId) ||
+    delivery.reviewedAt === undefined ||
+    delivery.reviewedAt > kept.at
+  )
+    return;
+  const offer = delivery.completionOffers?.find(
+    (item) => item.cardId === kept.card.id && item.offerId === kept.card.offerId,
+  );
+  if (!offer || offer.headSha !== kept.approvedHead) return;
+  recordCarefulClick(tasks, record, kept.card.id, kept.card.offerId, kept.at);
+}
+
 export function currentCarefulApproval(
   record: TaskRecord | undefined,
 ): CarefulApproval | undefined {

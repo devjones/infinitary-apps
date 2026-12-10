@@ -3,7 +3,7 @@ import { forgePlace } from "@shared/forge";
 import type { ForgePull } from "../forge";
 import type { MergeAuthorization, MergeWait } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
-import { detachedRepairAssessment } from "./carefulRepair";
+import { adoptCarefulHistory, detachedRepairAssessment } from "./carefulRepair";
 import { mergedReceipt, otherMergedFacts } from "./changeMerge";
 import type { KeptApproval } from "./keptApproval";
 import {
@@ -516,6 +516,12 @@ export class KeptMerge {
    * read back (`reconcileUnsettledSends`).
    */
   reconcileMergeAuthorizations(now: number): void {
+    // Once per app start: approvals an earlier build kept before it recorded
+    // careful approvals at the click (`adoptCarefulHistory`).
+    if (!this.historyAdopted) {
+      this.historyAdopted = true;
+      for (const record of this.host.tasks.listLive()) adoptCarefulHistory(this.host.tasks, record);
+    }
     for (const record of this.host.tasks.listLive()) {
       const top = record.delivery?.mergeAuthorization;
       const others = top?.queued ?? [];
@@ -545,6 +551,7 @@ export class KeptMerge {
   }
 
   private readingUnsettled = false;
+  private historyAdopted = false;
   /** When each unsettled send was last read, by task and attempt token: the minute pass's backoff. */
   private readonly unsettledReads = new Map<string, { retries: number; retryAt?: number }>();
 
