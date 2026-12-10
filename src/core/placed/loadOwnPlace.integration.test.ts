@@ -126,8 +126,10 @@ const LISTS_CHECK = { ownPlaceCommands: ["/bin/sh  scripts/check.sh"] };
 describe("a command its project lists as taking its own place", () => {
   it("starts at once with no hold, from anywhere in the working copy, keeping its output and status", async () => {
     const f = await setup(LISTS_CHECK);
-    mkdirSync(join(f.dir, "src", "deep"), { recursive: true });
-    const program = run(f.shell, join(f.dir, "src", "deep"), [
+    // A package folder deep in the working copy, with its own script, as in a monorepo.
+    mkdirSync(join(f.dir, "packages", "app", "scripts"), { recursive: true });
+    writeFileSync(join(f.dir, "packages", "app", "scripts", "check.sh"), PLACES_ITSELF);
+    const program = run(f.shell, join(f.dir, "packages", "app"), [
       "/bin/sh",
       "scripts/check.sh",
       "--scope",
