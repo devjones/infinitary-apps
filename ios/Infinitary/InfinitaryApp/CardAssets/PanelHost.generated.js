@@ -8495,6 +8495,69 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Waiting for ${site}...`;
   }
+  function accountsComingSoonDetail(input2) {
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوقف Infinitary ${provider} مؤقتًا. سيعود قريبًا، وحتى ذلك الحين استخدم اشتراكًا آخر.`;
+      case "de":
+        return `Infinitary hat ${provider} vorerst ausgeschaltet. Es kommt bald zurück; nutze bis dahin ein anderes Abo.`;
+      case "es":
+        return `Infinitary ha desactivado ${provider} por ahora. Volverá pronto; mientras tanto, usa otra suscripción.`;
+      case "fr":
+        return `Infinitary a désactivé ${provider} pour l’instant. Il revient bientôt. D’ici là, utilisez un autre abonnement.`;
+      case "ja":
+        return `Infinitary は ${provider} を一時的にオフにしています。近日中に再開します。それまでは別のサブスクリプションを使ってください。`;
+      case "ko":
+        return `Infinitary가 ${provider}을(를) 당분간 껐어요. 곧 다시 제공되니 그동안은 다른 구독을 사용하세요.`;
+      case "pt-BR":
+        return `O Infinitary desativou o ${provider} por enquanto. Ele volta em breve; até lá, use outra assinatura.`;
+      case "ru":
+        return `Infinitary пока отключил ${provider}. Он скоро вернётся, а до тех пор используйте другую подписку.`;
+      case "vi":
+        return `Infinitary tạm tắt ${provider}. ${provider} sẽ sớm trở lại; trong lúc đó, hãy dùng gói đăng ký khác.`;
+      case "zh-Hans":
+        return `Infinitary 暂时关闭了 ${provider}。它很快会回来；在此之前，请使用其他订阅。`;
+      case "zh-Hant":
+        return `Infinitary 暫時關閉了 ${provider}。它很快會回來；在那之前，請使用其他訂閱方案。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ĥáš ţûŕñéð ${provider} öƒƒ ƒöŕ ñöŵ. Îţ îš çöɱîñĝ ƀáçķ šööñ; ûñţîļ ţĥéñ, ûšé áñöţĥéŕ šûƀšçŕîþţîöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary has turned ‬${provider}‮ off for now. It is coming back soon; until then, use another subscription.‬`;
+    }
+    return `Infinitary has turned ${provider} off for now. It is coming back soon; until then, use another subscription.`;
+  }
+  function accountsComingSoonNote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قريبًا`;
+      case "de":
+        return `bald verfügbar`;
+      case "es":
+        return `próximamente`;
+      case "fr":
+        return `bientôt disponible`;
+      case "ja":
+        return `近日対応予定`;
+      case "ko":
+        return `곧 제공`;
+      case "pt-BR":
+        return `em breve`;
+      case "ru":
+        return `скоро`;
+      case "vi":
+        return `sắp có`;
+      case "zh-Hans":
+        return `即将推出`;
+      case "zh-Hant":
+        return `即將推出`;
+      case "en-XA":
+        return `[çöɱîñĝ šööñ ~~~~]`;
+      case "ar-XB":
+        return `‮coming soon‬`;
+    }
+    return `coming soon`;
+  }
   function accountsConnectAddAnother(input2) {
     const provider = input2.provider;
     switch (currentLanguage()) {
@@ -26412,6 +26475,133 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Move waiting Claude work to ‬${to}‮?‬`;
     }
     return `Move waiting Claude work to ${to}?`;
+  }
+  function cardComingSoonBody(input2) {
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوقف Infinitary ${provider} مؤقتًا، لذا لم يعد تسجيل دخولك إلى ${provider} يشغّل نائب القبطان أو الطاقم.`;
+      case "de":
+        return `Infinitary hat ${provider} vorerst ausgeschaltet, deshalb führt deine ${provider}-Anmeldung deinen ersten Offizier und die Crew nicht mehr aus.`;
+      case "es":
+        return `Infinitary ha desactivado ${provider} por ahora, así que tu inicio de sesión de ${provider} ya no ejecuta a tu primer oficial ni a la tripulación.`;
+      case "fr":
+        return `Infinitary a désactivé ${provider} pour l’instant, donc votre connexion ${provider} ne fait plus travailler votre second ni l’équipage.`;
+      case "ja":
+        return `Infinitary が ${provider} を一時的にオフにしたため、${provider} のサインインでは一等航海士と乗組員が動かなくなりました。`;
+      case "ko":
+        return `Infinitary가 ${provider}을(를) 당분간 꺼서, ${provider} 로그인으로는 더 이상 일등항해사와 선원들을 실행하지 않아요.`;
+      case "pt-BR":
+        return `O Infinitary desativou o ${provider} por enquanto, então seu login do ${provider} não roda mais seu imediato nem a tripulação.`;
+      case "ru":
+        return `Infinitary пока отключил ${provider}, поэтому ваш вход в ${provider} больше не запускает старпома и экипаж.`;
+      case "vi":
+        return `Infinitary đã tạm tắt ${provider}, nên đăng nhập ${provider} của bạn không còn chạy thuyền phó hay thủy thủ đoàn nữa.`;
+      case "zh-Hans":
+        return `Infinitary 暂时关闭了 ${provider}，因此你的 ${provider} 登录不再运行你的大副和船员们。`;
+      case "zh-Hant":
+        return `Infinitary 暫時關閉了 ${provider}，因此你的 ${provider} 登入不再執行你的大副和船員。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ĥáš ţûŕñéð ${provider} öƒƒ ƒöŕ ñöŵ, šö ýöûŕ ${provider} šîĝñ-îñ ñö ļöñĝéŕ ŕûñš ýöûŕ ƒîŕšţ ɱáţé öŕ çŕéŵ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary has turned ‬${provider}‮ off for now, so your ‬${provider}‮ sign-in no longer runs your first mate or crew.‬`;
+    }
+    return `Infinitary has turned ${provider} off for now, so your ${provider} sign-in no longer runs your first mate or crew.`;
+  }
+  function cardComingSoonMove(input2) {
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `اربط اشتراكًا آخر من الإعدادات ← الذكاء لمواصلة العمل. يبقى تسجيل دخولك إلى ${provider} محفوظًا لحين عودته.`;
+      case "de":
+        return `Verbinde unter Einstellungen → Intelligenz ein anderes Abo, um weiterzuarbeiten. Deine ${provider}-Anmeldung bleibt gespeichert, bis es zurückkommt.`;
+      case "es":
+        return `Conecta otra suscripción en Configuración → Inteligencia para seguir trabajando. Tu inicio de sesión de ${provider} queda guardado para cuando vuelva.`;
+      case "fr":
+        return `Connectez un autre abonnement dans Réglages → Intelligence pour continuer. Votre connexion ${provider} reste enregistrée pour son retour.`;
+      case "ja":
+        return `作業を続けるには、設定 → インテリジェンス で別のサブスクリプションを接続してください。${provider} のサインインは再開に備えて保存されたままです。`;
+      case "ko":
+        return `계속 작업하려면 설정 → 지능에서 다른 구독을 연결하세요. ${provider} 로그인은 다시 제공될 때를 위해 저장된 채로 남아요.`;
+      case "pt-BR":
+        return `Conecte outra assinatura em Ajustes → Inteligência para continuar trabalhando. Seu login do ${provider} fica salvo para quando ele voltar.`;
+      case "ru":
+        return `Чтобы продолжить работу, подключите другую подписку в разделе Настройки → Интеллект. Ваш вход в ${provider} сохранится до его возвращения.`;
+      case "vi":
+        return `Hãy kết nối gói đăng ký khác trong Cài đặt → Trí tuệ để tiếp tục làm việc. Đăng nhập ${provider} của bạn vẫn được lưu cho đến khi ${provider} trở lại.`;
+      case "zh-Hans":
+        return `要继续工作，请在 设置 → 智能 中连接其他订阅。你的 ${provider} 登录会保留，等它回来时再用。`;
+      case "zh-Hant":
+        return `要繼續工作，請在 設定 → 智慧等級 中連接其他訂閱方案。你的 ${provider} 登入會保留，等它回來時再用。`;
+      case "en-XA":
+        return `[Çöññéçţ áñöţĥéŕ šûƀšçŕîþţîöñ îñ Šéţţîñĝš → Îñţéļļîĝéñçé ţö ķééþ ŵöŕķîñĝ. Ýöûŕ ${provider} šîĝñ-îñ šţáýš šáṽéð ƒöŕ ŵĥéñ îţ çöɱéš ƀáçķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Connect another subscription in Settings → Intelligence to keep working. Your ‬${provider}‮ sign-in stays saved for when it comes back.‬`;
+    }
+    return `Connect another subscription in Settings → Intelligence to keep working. Your ${provider} sign-in stays saved for when it comes back.`;
+  }
+  function cardComingSoonOpen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `افتح الإعدادات`;
+      case "de":
+        return `Einstellungen öffnen`;
+      case "es":
+        return `Abrir Configuración`;
+      case "fr":
+        return `Ouvrir les Réglages`;
+      case "ja":
+        return `設定を開く`;
+      case "ko":
+        return `설정 열기`;
+      case "pt-BR":
+        return `Abrir Ajustes`;
+      case "ru":
+        return `Открыть настройки`;
+      case "vi":
+        return `Mở Cài đặt`;
+      case "zh-Hans":
+        return `打开设置`;
+      case "zh-Hant":
+        return `打開設定`;
+      case "en-XA":
+        return `[Öþéñ šéţţîñĝš ~~~~~]`;
+      case "ar-XB":
+        return `‮Open settings‬`;
+    }
+    return `Open settings`;
+  }
+  function cardComingSoonTitle(input2) {
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${provider} متوقف مؤقتًا`;
+      case "de":
+        return `${provider} ist vorerst aus`;
+      case "es":
+        return `${provider} está desactivado por ahora`;
+      case "fr":
+        return `${provider} est désactivé pour l’instant`;
+      case "ja":
+        return `${provider} は一時的にオフです`;
+      case "ko":
+        return `${provider}이(가) 당분간 꺼져 있어요`;
+      case "pt-BR":
+        return `${provider} está desativado por enquanto`;
+      case "ru":
+        return `${provider} пока отключён`;
+      case "vi":
+        return `${provider} đang tạm tắt`;
+      case "zh-Hans":
+        return `${provider} 暂时关闭`;
+      case "zh-Hant":
+        return `${provider} 暫時關閉`;
+      case "en-XA":
+        return `[${provider} îš öƒƒ ƒöŕ ñöŵ ~~~~~]`;
+      case "ar-XB":
+        return `${provider}‮ is off for now‬`;
+    }
+    return `${provider} is off for now`;
   }
   function cardConsentChanges() {
     switch (currentLanguage()) {
@@ -196635,6 +196825,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsCodeStepCopyAndOpen,
     accountsCodeStepEnter,
     accountsCodeStepWaiting,
+    accountsComingSoonDetail,
+    accountsComingSoonNote,
     accountsConnectAddAnother,
     accountsConnectAddressCopied,
     accountsConnectAntigravityLoginThere,
@@ -197157,6 +197349,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardClaudeSwitchStopped,
     cardClaudeSwitchThere,
     cardClaudeSwitchTitle,
+    cardComingSoonBody,
+    cardComingSoonMove,
+    cardComingSoonOpen,
+    cardComingSoonTitle,
     cardConsentChanges,
     cardConsentChangesDetail,
     cardConsentChangesLine,
@@ -202264,6 +202460,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsCodeStepCopyAndOpen": ["site"],
     "accountsCodeStepEnter": ["site"],
     "accountsCodeStepWaiting": ["site"],
+    "accountsComingSoonDetail": ["provider"],
+    "accountsComingSoonNote": [],
     "accountsConnectAddAnother": ["provider"],
     "accountsConnectAddressCopied": [],
     "accountsConnectAntigravityLoginThere": [],
@@ -202786,6 +202984,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardClaudeSwitchStopped": ["count"],
     "cardClaudeSwitchThere": ["to", "where"],
     "cardClaudeSwitchTitle": ["to"],
+    "cardComingSoonBody": ["provider"],
+    "cardComingSoonMove": ["provider"],
+    "cardComingSoonOpen": [],
+    "cardComingSoonTitle": ["provider"],
     "cardConsentChanges": [],
     "cardConsentChangesDetail": [],
     "cardConsentChangesLine": ["setting"],
@@ -216830,7 +217032,14 @@ ${FRAME_KEYBOARD_SCRIPT}
     note: string(),
     detail: string(),
     link: object({ label: string(), url: string() }).optional(),
-    appFound: boolean().optional()
+    appFound: boolean().optional(),
+    /**
+     * The provider is off for now (`isComingSoonProvider`), not missing a
+     * program: the window says the computer's own words, never an install
+     * sentence of its own. A computer built before it
+     * (`unavailable-coming-soon.md`) sends none.
+     */
+    comingSoon: literal(true).optional()
   });
   const providerViewSchema = object({
     id: string(),

@@ -27,6 +27,13 @@ export const unavailableSchema = z.object({
   detail: z.string(),
   link: z.object({ label: z.string(), url: z.string() }).optional(),
   appFound: z.boolean().optional(),
+  /**
+   * The provider is off for now (`isComingSoonProvider`), not missing a
+   * program: the window says the computer's own words, never an install
+   * sentence of its own. A computer built before it
+   * (`unavailable-coming-soon.md`) sends none.
+   */
+  comingSoon: z.literal(true).optional(),
 });
 export type ProviderUnavailable = z.infer<typeof unavailableSchema>;
 
@@ -304,6 +311,42 @@ export function isRetiredProvider(id: string): boolean {
   return (RETIRED_PROVIDER_IDS as readonly string[]).includes(id);
 }
 
+/**
+ * Providers turned off for now (docs/antigravity-client.md, "Off for now"):
+ * the catalog keeps the entry, so its chip stays, greyed out as coming soon,
+ * but nothing runs for it - no sign-in, no session, no allowance read, no
+ * routing - and a saved sign-in stays on disk, unused, exactly as a retired
+ * provider's does. Taking an id off this list turns it back on.
+ */
+export const COMING_SOON_PROVIDER_IDS: readonly string[] = [ANTIGRAVITY_PROVIDER_ID];
+
+let comingSoonRuns = false;
+
+/**
+ * Runs the coming-soon providers as though they were on, so their code stays
+ * exercised while it is off for everyone: every test process turns it on
+ * (tests/helpers/comingSoonRuns.ts), and an unpackaged run's core when a
+ * journey names it (`readStandIns`). A packaged app never calls it. Each
+ * process holds its own answer, and the window, which never calls it, takes
+ * what the core sends.
+ */
+export function runComingSoonProviders(on: boolean): void {
+  comingSoonRuns = on;
+}
+
+/** Whether a provider is in the catalog but off for now, greyed out as coming soon. */
+export function isComingSoonProvider(id: string): boolean {
+  return !comingSoonRuns && COMING_SOON_PROVIDER_IDS.includes(id);
+}
+
+/**
+ * Whether this build runs nothing for a provider: retired, or coming soon.
+ * Every live read skips its accounts, models and routes.
+ */
+export function isProviderOff(id: string): boolean {
+  return isRetiredProvider(id) || isComingSoonProvider(id);
+}
+
 /** The mono note on a provider's chip: "API key" on a non-subscription, else none. */
 export function providerSignInNote(
   provider: Pick<ProviderView, "tier"> & Partial<Pick<ProviderView, "id">>,
@@ -348,9 +391,12 @@ export function githubEnterpriseHost(input: string): string | null {
   }
 }
 
-/** True when `id` is in the offered catalog (connect UI, routing, login). */
+/**
+ * True when `id` is in the offered catalog (connect UI, routing, login). A
+ * coming-soon provider is in the catalog but not offered.
+ */
 export function isOfferedProvider(id: string): boolean {
-  return PROVIDER_CATALOG.some((entry) => entry.id === id);
+  return !isComingSoonProvider(id) && PROVIDER_CATALOG.some((entry) => entry.id === id);
 }
 
 export function catalogEntry(id: string): ProviderCatalogEntry | undefined {
@@ -395,9 +441,18 @@ export function isOneActiveProvider(id: string): boolean {
  * outside the catalog is a custom provider from models.json: it rides the
  * base Pi runtime (`backendForProvider` defaults to Pi), which serves every
  * role - `resolveModel()` can auto-derive and persist such a pin. A retired
- * provider serves no role at all.
+ * or coming-soon provider serves no role at all.
  */
 export function providerServesRole(id: string, role: ProviderRole): boolean {
+  if (isProviderOff(id)) return false;
+  return catalogServesRole(id, role);
+}
+
+/**
+ * The catalog's own roles for a provider, whether or not it is off for now:
+ * where the window places a chip, which stays in its group while greyed out.
+ */
+export function catalogServesRole(id: string, role: ProviderRole): boolean {
   if (isRetiredProvider(id)) return false;
   const entry = catalogEntry(id);
   return entry ? entry.roles.includes(role) : backendForProvider(id) === "pi";

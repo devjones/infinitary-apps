@@ -57,6 +57,8 @@
     <string name="accountsCodeStepCopyAndOpen">Code kopieren und %1$s öffnen</string>
     <string name="accountsCodeStepEnter">Gib diesen Code auf %1$s ein:</string>
     <string name="accountsCodeStepWaiting">Warten auf %1$s ...</string>
+    <string name="accountsComingSoonDetail">Infinitary hat %1$s vorerst ausgeschaltet. Es kommt bald zurück; nutze bis dahin ein anderes Abo.</string>
+    <string name="accountsComingSoonNote">bald verfügbar</string>
     <string name="accountsConnectAddAnother">Weiteres %1$s-Konto hinzufügen</string>
     <string name="accountsConnectAddressCopied">Adresse kopiert.</string>
     <string name="accountsConnectAntigravityLoginThere">Antigravity nutzt die Anmeldung dort</string>
@@ -825,6 +827,10 @@
     </plurals>
     <string name="cardClaudeSwitchThere">Diese Arbeit läuft %2$s, und %1$s ist dort ebenfalls angemeldet, daher bleibt die Arbeit auf diesem Computer.</string>
     <string name="cardClaudeSwitchTitle">Wartende Claude-Arbeit zu %1$s verschieben?</string>
+    <string name="cardComingSoonBody">Infinitary hat %1$s vorerst ausgeschaltet, deshalb führt deine %1$s-Anmeldung deinen ersten Offizier und die Crew nicht mehr aus.</string>
+    <string name="cardComingSoonMove">Verbinde unter Einstellungen → Intelligenz ein anderes Abo, um weiterzuarbeiten. Deine %1$s-Anmeldung bleibt gespeichert, bis es zurückkommt.</string>
+    <string name="cardComingSoonOpen">Einstellungen öffnen</string>
+    <string name="cardComingSoonTitle">%1$s ist vorerst aus</string>
     <string name="cardConsentChanges">Ändert</string>
     <string name="cardConsentChangesDetail">Diese Einstellungen, jede nur, wenn du im Panel klickst oder eine Taste drückst. Es löscht nie etwas.</string>
     <string name="cardConsentChangesLine">Kann eine Einstellung auf deinen Klick ändern: %1$s</string>

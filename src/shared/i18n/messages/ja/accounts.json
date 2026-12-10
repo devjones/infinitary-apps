@@ -55,6 +55,8 @@
   "accountsCodeStepCopyAndOpen": "コードをコピーして {site} を開く",
   "accountsCodeStepEnter": "{site} でこのコードを入力してください：",
   "accountsCodeStepWaiting": "{site} を待っています...",
+  "accountsComingSoonDetail": "Infinitary は {provider} を一時的にオフにしています。近日中に再開します。それまでは別のサブスクリプションを使ってください。",
+  "accountsComingSoonNote": "近日対応予定",
   "accountsConnectAddAnother": "{provider} アカウントをもう1つ追加",
   "accountsConnectAddressCopied": "アドレスをコピーしました。",
   "accountsConnectAntigravityLoginThere": "Antigravity はそちらのログインを使います",

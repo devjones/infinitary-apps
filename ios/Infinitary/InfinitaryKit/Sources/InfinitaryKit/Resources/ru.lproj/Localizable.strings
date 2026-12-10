@@ -55,6 +55,8 @@
 "accountsCodeStepCopyAndOpen" = "Скопировать код и открыть %1$@";
 "accountsCodeStepEnter" = "Введите этот код на %1$@:";
 "accountsCodeStepWaiting" = "Ожидание %1$@…";
+"accountsComingSoonDetail" = "Infinitary пока отключил %1$@. Он скоро вернётся, а до тех пор используйте другую подписку.";
+"accountsComingSoonNote" = "скоро";
 "accountsConnectAddAnother" = "Добавить ещё один аккаунт %1$@";
 "accountsConnectAddressCopied" = "Адрес скопирован.";
 "accountsConnectAntigravityLoginThere" = "Antigravity использует вход на том компьютере";
@@ -687,6 +689,10 @@
 "cardClaudeSwitchRoom" = "У аккаунта %1$@ теперь есть лимит. Каждый разговор продолжится там.";
 "cardClaudeSwitchThere" = "Эта работа выполняется %2$@, и там тоже выполнен вход в аккаунт %1$@, поэтому работа остаётся на том компьютере.";
 "cardClaudeSwitchTitle" = "Перенести ожидающую работу Claude в аккаунт %1$@?";
+"cardComingSoonBody" = "Infinitary пока отключил %1$@, поэтому ваш вход в %1$@ больше не запускает старпома и экипаж.";
+"cardComingSoonMove" = "Чтобы продолжить работу, подключите другую подписку в разделе Настройки → Интеллект. Ваш вход в %1$@ сохранится до его возвращения.";
+"cardComingSoonOpen" = "Открыть настройки";
+"cardComingSoonTitle" = "%1$@ пока отключён";
 "cardConsentChanges" = "Меняет";
 "cardConsentChangesDetail" = "Эти настройки, каждую только по вашему щелчку или нажатию клавиши на панели. Она никогда ничего не удаляет.";
 "cardConsentChangesLine" = "Может менять настройку по вашему щелчку: %1$@";

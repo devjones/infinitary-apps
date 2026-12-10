@@ -5,7 +5,7 @@ import { TaskStore } from "../../src/core/storage/taskRecords";
 import { ANTIGRAVITY_PROVIDER_ID, ANTIGRAVITY_SIGN_IN_WORDS } from "../../src/shared/antigravity";
 import * as m from "../../src/shared/i18n/messages.generated";
 import type { AgyCommandScenario } from "../helpers/agyCommandStandIn";
-import { agyHome, standInAgy } from "./agyStandIn";
+import { ANTIGRAVITY_ON, agyHome, standInAgy } from "./agyStandIn";
 import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { MOCK_MODEL_ID, MOCK_PROVIDER_ID } from "./mockModels";
@@ -69,6 +69,7 @@ test("connects two Antigravity accounts, runs the active one out, clicks the swi
   const launched = await launchApp({
     withMockProvider: true,
     prepareHome: agyHome(agy),
+    env: ANTIGRAVITY_ON,
   });
   try {
     const { app, page, userDataDir } = launched;

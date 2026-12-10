@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "28abd3412a9a3a92"
+    "9a7984d01b26bcd3"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -110,6 +110,13 @@ Claude 계정의 할당량이 떨어지면, 그 계정의 작업은 턴 사이�
 Anthropic 약관은 로그인 공유를 허용하지 않고, 요금제 한도는 일반적인 개인 사용을 전제로 해요.
 
 ## Antigravity를 통한 Google AI 요금제 {#your-google-ai-plan-through-antigravity}
+
+Infinitary가 Antigravity를 당분간 꺼 두었어요. 곧 다시 돌아와요.
+그때까지 **계정 추가**와 첫 화면의 **Antigravity** 칩은 **곧 제공**과 함께 흐리게 표시되고, Google AI 요금제로는 아무것도 실행되지 않아요.
+Antigravity를 연결했다면 다른 구독을 연결하라는 카드가 나타나고, 카드의 **설정 열기** 버튼이 설정의 **지능**을 열어요.
+일등항해사와 선원들은 다른 구독으로 옮겨 가요. Antigravity에서 실행되던 작업은 멈춘 곳에서 이어 갈 수 없어서, 일등항해사가 그 작업에 새 선원을 시작해요.
+Antigravity 로그인은 저장된 채로 남아 있어서, Antigravity가 돌아오면 두고 간 그대로 작동해요.
+이 섹션의 나머지는 Antigravity가 켜져 있을 때 작동하는 방식을 설명해요.
 
 컴퓨터에 Google의 Antigravity CLI(`agy`)가 설치되어 있으면 **계정 추가**에 **Antigravity**도 나타나서, 선원이 Google AI 요금제의 Gemini 모델로 일할 수 있어요.
 Infinitary는 Antigravity CLI를 실행하고, Google은 이를 Antigravity 앱이나 IDE와 따로 설치해요.

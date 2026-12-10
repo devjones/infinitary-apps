@@ -25720,6 +25720,10 @@
                               },
                               "appFound": {
                                 "type": "boolean"
+                              },
+                              "comingSoon": {
+                                "type": "boolean",
+                                "const": true
                               }
                             },
                             "required": [
@@ -42210,6 +42214,10 @@
                 },
                 "appFound": {
                   "type": "boolean"
+                },
+                "comingSoon": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [
@@ -143375,6 +143383,10 @@
                         },
                         "appFound": {
                           "type": "boolean"
+                        },
+                        "comingSoon": {
+                          "type": "boolean",
+                          "const": true
                         }
                       },
                       "required": [
@@ -162521,6 +162533,10 @@
                               },
                               "appFound": {
                                 "type": "boolean"
+                              },
+                              "comingSoon": {
+                                "type": "boolean",
+                                "const": true
                               }
                             },
                             "required": [
@@ -164707,6 +164723,10 @@
                               },
                               "appFound": {
                                 "type": "boolean"
+                              },
+                              "comingSoon": {
+                                "type": "boolean",
+                                "const": true
                               }
                             },
                             "required": [
@@ -169775,6 +169795,10 @@
                       },
                       "appFound": {
                         "type": "boolean"
+                      },
+                      "comingSoon": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [

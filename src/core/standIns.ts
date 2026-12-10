@@ -71,6 +71,11 @@ export type StandIns = {
   addresses?: string[];
   /** Every device that joins stands in for another Mac, so two apps on one Mac read as two Macs. */
   joinsFromAnotherMac: boolean;
+  /**
+   * Runs the providers turned off for now as though they were on
+   * (`runComingSoonProviders`), for a journey of their dormant code.
+   */
+  comingSoonRuns?: boolean;
   /** This Mac's network name, instead of asking the network. */
   networkName?: string;
   /** The account set up from your first mate's computer names here, instead of this run's own. */
@@ -154,6 +159,7 @@ export function readStandIns(
     ...(loopbackPort > 0 && loopbackPort < 65_536 ? { loopbackPort } : {}),
     ...(addresses.length > 0 ? { addresses } : {}),
     joinsFromAnotherMac: settingFrom(env, "JOINS_FROM_ANOTHER_MAC") === "1",
+    ...(settingFrom(env, "COMING_SOON_RUNS") === "1" ? { comingSoonRuns: true } : {}),
     networkName: text(env, "STAND_IN_NETWORK_NAME"),
     user: text(env, "STAND_IN_USER"),
     ...(ownSshPort > 0 && ownSshPort < 65_536 ? { ownSshPort } : {}),

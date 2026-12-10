@@ -55,6 +55,8 @@
   "accountsCodeStepCopyAndOpen": "复制代码并打开 {site}",
   "accountsCodeStepEnter": "在 {site} 上输入此代码：",
   "accountsCodeStepWaiting": "正在等待 {site}...",
+  "accountsComingSoonDetail": "Infinitary 暂时关闭了 {provider}。它很快会回来；在此之前，请使用其他订阅。",
+  "accountsComingSoonNote": "即将推出",
   "accountsConnectAddAnother": "再添加一个 {provider} 账户",
   "accountsConnectAddressCopied": "地址已复制。",
   "accountsConnectAntigravityLoginThere": "Antigravity 使用那里的登录",

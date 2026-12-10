@@ -60,6 +60,8 @@ public enum PhoneMessages {
     public static func `accountsCodeStepCopyAndOpen`(`site`: String) -> String { PhoneWords.format("accountsCodeStepCopyAndOpen", [`site`]) }
     public static func `accountsCodeStepEnter`(`site`: String) -> String { PhoneWords.format("accountsCodeStepEnter", [`site`]) }
     public static func `accountsCodeStepWaiting`(`site`: String) -> String { PhoneWords.format("accountsCodeStepWaiting", [`site`]) }
+    public static func `accountsComingSoonDetail`(`provider`: String) -> String { PhoneWords.format("accountsComingSoonDetail", [`provider`]) }
+    public static func `accountsComingSoonNote`() -> String { PhoneWords.format("accountsComingSoonNote", []) }
     public static func `accountsConnectAddAnother`(`provider`: String) -> String { PhoneWords.format("accountsConnectAddAnother", [`provider`]) }
     public static func `accountsConnectAddressCopied`() -> String { PhoneWords.format("accountsConnectAddressCopied", []) }
     public static func `accountsConnectAntigravityLoginThere`() -> String { PhoneWords.format("accountsConnectAntigravityLoginThere", []) }
@@ -726,6 +728,10 @@ public enum PhoneMessages {
     public static func `cardClaudeSwitchStopped`(`count`: Int) -> String { PhoneWords.format("cardClaudeSwitchStopped", [`count`]) }
     public static func `cardClaudeSwitchThere`(`to`: String, `where`: String) -> String { PhoneWords.format("cardClaudeSwitchThere", [`to`, `where`]) }
     public static func `cardClaudeSwitchTitle`(`to`: String) -> String { PhoneWords.format("cardClaudeSwitchTitle", [`to`]) }
+    public static func `cardComingSoonBody`(`provider`: String) -> String { PhoneWords.format("cardComingSoonBody", [`provider`]) }
+    public static func `cardComingSoonMove`(`provider`: String) -> String { PhoneWords.format("cardComingSoonMove", [`provider`]) }
+    public static func `cardComingSoonOpen`() -> String { PhoneWords.format("cardComingSoonOpen", []) }
+    public static func `cardComingSoonTitle`(`provider`: String) -> String { PhoneWords.format("cardComingSoonTitle", [`provider`]) }
     public static func `cardConsentChanges`() -> String { PhoneWords.format("cardConsentChanges", []) }
     public static func `cardConsentChangesDetail`() -> String { PhoneWords.format("cardConsentChangesDetail", []) }
     public static func `cardConsentChangesLine`(`setting`: String) -> String { PhoneWords.format("cardConsentChangesLine", [`setting`]) }
@@ -6971,6 +6977,8 @@ extension PhoneWords {
         "accountsCodeStepCopyAndOpen": ["site"],
         "accountsCodeStepEnter": ["site"],
         "accountsCodeStepWaiting": ["site"],
+        "accountsComingSoonDetail": ["provider"],
+        "accountsComingSoonNote": [],
         "accountsConnectAddAnother": ["provider"],
         "accountsConnectAddressCopied": [],
         "accountsConnectAntigravityLoginThere": [],
@@ -7637,6 +7645,10 @@ extension PhoneWords {
         "cardClaudeSwitchStopped": ["count"],
         "cardClaudeSwitchThere": ["to", "where"],
         "cardClaudeSwitchTitle": ["to"],
+        "cardComingSoonBody": ["provider"],
+        "cardComingSoonMove": ["provider"],
+        "cardComingSoonOpen": [],
+        "cardComingSoonTitle": ["provider"],
         "cardConsentChanges": [],
         "cardConsentChangesDetail": [],
         "cardConsentChangesLine": ["setting"],

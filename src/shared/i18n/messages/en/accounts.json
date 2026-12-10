@@ -55,6 +55,8 @@
   "accountsCodeStepCopyAndOpen": "Copy code and open {site}",
   "accountsCodeStepEnter": "Enter this code on {site}:",
   "accountsCodeStepWaiting": "Waiting for {site}...",
+  "accountsComingSoonDetail": "Infinitary has turned {provider} off for now. It is coming back soon; until then, use another subscription.",
+  "accountsComingSoonNote": "coming soon",
   "accountsConnectAddAnother": "Add another {provider} account",
   "accountsConnectAddressCopied": "Address copied.",
   "accountsConnectAntigravityLoginThere": "Antigravity uses the login there",

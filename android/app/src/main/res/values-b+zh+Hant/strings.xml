@@ -57,6 +57,8 @@
     <string name="accountsCodeStepCopyAndOpen">複製代碼並開啟 %1$s</string>
     <string name="accountsCodeStepEnter">在 %1$s 上輸入這組代碼：</string>
     <string name="accountsCodeStepWaiting">正在等待 %1$s...</string>
+    <string name="accountsComingSoonDetail">Infinitary 暫時關閉了 %1$s。它很快會回來；在那之前，請使用其他訂閱方案。</string>
+    <string name="accountsComingSoonNote">即將推出</string>
     <string name="accountsConnectAddAnother">再加入一個 %1$s 帳號</string>
     <string name="accountsConnectAddressCopied">已複製網址。</string>
     <string name="accountsConnectAntigravityLoginThere">Antigravity 使用那裡的登入</string>
@@ -791,6 +793,10 @@
     </plurals>
     <string name="cardClaudeSwitchThere">這項工作%2$s執行，%1$s 也已在那裡登入，因此工作留在那台電腦上。</string>
     <string name="cardClaudeSwitchTitle">把等待中的 Claude 工作移到 %1$s？</string>
+    <string name="cardComingSoonBody">Infinitary 暫時關閉了 %1$s，因此你的 %1$s 登入不再執行你的大副和船員。</string>
+    <string name="cardComingSoonMove">要繼續工作，請在 設定 → 智慧等級 中連接其他訂閱方案。你的 %1$s 登入會保留，等它回來時再用。</string>
+    <string name="cardComingSoonOpen">打開設定</string>
+    <string name="cardComingSoonTitle">%1$s 暫時關閉</string>
     <string name="cardConsentChanges">更改</string>
     <string name="cardConsentChangesDetail">這些設定，每次僅在你於面板中點按或按鍵時更改。它從不刪除任何內容。</string>
     <string name="cardConsentChangesLine">在你點按時可更改設定：%1$s</string>

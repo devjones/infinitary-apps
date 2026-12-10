@@ -55,6 +55,8 @@
 "accountsCodeStepCopyAndOpen" = "コードをコピーして %1$@ を開く";
 "accountsCodeStepEnter" = "%1$@ でこのコードを入力してください：";
 "accountsCodeStepWaiting" = "%1$@ を待っています...";
+"accountsComingSoonDetail" = "Infinitary は %1$@ を一時的にオフにしています。近日中に再開します。それまでは別のサブスクリプションを使ってください。";
+"accountsComingSoonNote" = "近日対応予定";
 "accountsConnectAddAnother" = "%1$@ アカウントをもう1つ追加";
 "accountsConnectAddressCopied" = "アドレスをコピーしました。";
 "accountsConnectAntigravityLoginThere" = "Antigravity はそちらのログインを使います";
@@ -687,6 +689,10 @@
 "cardClaudeSwitchRoom" = "%1$@ には利用枠があります。それぞれの会話はそこで続きます。";
 "cardClaudeSwitchThere" = "この作業は%2$@実行されていて、%1$@ もそこでサインインしているため、作業はそのコンピュータに残ります。";
 "cardClaudeSwitchTitle" = "待機中の Claude の作業を %1$@ に移しますか？";
+"cardComingSoonBody" = "Infinitary が %1$@ を一時的にオフにしたため、%1$@ のサインインでは一等航海士と乗組員が動かなくなりました。";
+"cardComingSoonMove" = "作業を続けるには、設定 → インテリジェンス で別のサブスクリプションを接続してください。%1$@ のサインインは再開に備えて保存されたままです。";
+"cardComingSoonOpen" = "設定を開く";
+"cardComingSoonTitle" = "%1$@ は一時的にオフです";
 "cardConsentChanges" = "変更";
 "cardConsentChangesDetail" = "これらの設定は、パネル内でクリックかキーを押したときだけ変更します。何かを削除することはありません。";
 "cardConsentChangesLine" = "クリックしたときに設定を変更できます: %1$@";

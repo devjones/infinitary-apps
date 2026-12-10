@@ -1,6 +1,12 @@
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { CrewSpeed } from "@shared/crewSpeed";
-import { backendForProvider } from "@shared/providers";
+import * as m from "@shared/i18n/messages.generated";
+import {
+  backendForProvider,
+  isComingSoonProvider,
+  type ProviderUnavailable,
+  type ProviderView,
+} from "@shared/providers";
 import type { ComputerSignIns } from "@shared/signIns";
 import { isOfferedAntigravityModel } from "../antigravity/acpReading";
 import type { ManagedAuth } from "../quota/auth";
@@ -81,6 +87,73 @@ export function railVerdict(input: {
   const pi = new Set(input.piIds);
   const missing = input.protectedIds.filter((id) => pi.has(id) && !named.has(id));
   return missing.length > 0 ? { ok: false, detail: `omits ${missing.join(", ")}` } : { ok: true };
+}
+
+/**
+ * The greyed-out chip's words for a coming-soon provider, on this computer
+ * (`buildProviderViews`) and on a work computer built before it went off
+ * (`withoutComingSoon`). They live in the core, so the phone's bundles of
+ * the shared code carry none.
+ */
+export function comingSoonUnavailable(provider: string): ProviderUnavailable {
+  return {
+    note: m.accountsComingSoonNote(),
+    detail: m.accountsComingSoonDetail({ provider }),
+    comingSoon: true,
+  };
+}
+
+/**
+ * A computer's sign-ins as the home reads them while a provider is off for
+ * now (docs/antigravity-client.md, "Off for now"). A computer that runs
+ * work, built before the provider went off, still lists its accounts,
+ * their models and allowance, and offers its sign-in; the home drops them,
+ * so nothing routes there, and greys that computer's chip out as coming
+ * soon too, its `connected` saying a sign-in is held there.
+ */
+export function withoutComingSoon(signIns: ComputerSignIns | null): ComputerSignIns | null {
+  if (!signIns) return signIns;
+  const off = signIns.accounts.filter((account) => isComingSoonProvider(account.providerId));
+  const stale = signIns.providers.some(
+    (view) => isComingSoonProvider(view.id) && view.unavailable?.comingSoon !== true,
+  );
+  if (off.length === 0 && !stale) return signIns;
+  const offIds = new Set(off.map((account) => account.id));
+  const greyed = (view: ProviderView): ProviderView =>
+    isComingSoonProvider(view.id)
+      ? {
+          id: view.id,
+          name: view.name,
+          tier: view.tier,
+          authTypes: [],
+          unavailable: comingSoonUnavailable(view.name),
+          connected: view.connected || off.some((account) => account.providerId === view.id),
+          billedPerToken: false,
+        }
+      : view;
+  return {
+    ...signIns,
+    providers: signIns.providers.map(greyed),
+    accounts: signIns.accounts.filter((account) => !offIds.has(account.id)),
+    quota: signIns.quota
+      ? {
+          ...signIns.quota,
+          providers: signIns.quota.providers.filter(
+            (row) => row.accountId === undefined || !offIds.has(row.accountId),
+          ),
+        }
+      : null,
+    ...(signIns.served
+      ? {
+          served: signIns.served
+            .filter((row) => !offIds.has(row.accountId))
+            .map((row) => ({
+              ...row,
+              models: row.models.filter((model) => !isComingSoonProvider(model.provider)),
+            })),
+        }
+      : {}),
+  };
 }
 
 /**

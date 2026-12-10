@@ -17855,7 +17855,14 @@ ${events}` : prompt;
     note: string(),
     detail: string(),
     link: object({ label: string(), url: string() }).optional(),
-    appFound: boolean().optional()
+    appFound: boolean().optional(),
+    /**
+     * The provider is off for now (`isComingSoonProvider`), not missing a
+     * program: the window says the computer's own words, never an install
+     * sentence of its own. A computer built before it
+     * (`unavailable-coming-soon.md`) sends none.
+     */
+    comingSoon: literal(true).optional()
   });
   const providerViewSchema = object({
     id: string(),

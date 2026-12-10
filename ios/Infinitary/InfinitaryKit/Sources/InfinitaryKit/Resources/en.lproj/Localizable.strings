@@ -55,6 +55,8 @@
 "accountsCodeStepCopyAndOpen" = "Copy code and open %1$@";
 "accountsCodeStepEnter" = "Enter this code on %1$@:";
 "accountsCodeStepWaiting" = "Waiting for %1$@...";
+"accountsComingSoonDetail" = "Infinitary has turned %1$@ off for now. It is coming back soon; until then, use another subscription.";
+"accountsComingSoonNote" = "coming soon";
 "accountsConnectAddAnother" = "Add another %1$@ account";
 "accountsConnectAddressCopied" = "Address copied.";
 "accountsConnectAntigravityLoginThere" = "Antigravity uses the login there";
@@ -687,6 +689,10 @@
 "cardClaudeSwitchRoom" = "%1$@ has allowance now. Each conversation carries on there.";
 "cardClaudeSwitchThere" = "This work runs %2$@, and %1$@ is signed in there too, so the work stays on that computer.";
 "cardClaudeSwitchTitle" = "Move waiting Claude work to %1$@?";
+"cardComingSoonBody" = "Infinitary has turned %1$@ off for now, so your %1$@ sign-in no longer runs your first mate or crew.";
+"cardComingSoonMove" = "Connect another subscription in Settings → Intelligence to keep working. Your %1$@ sign-in stays saved for when it comes back.";
+"cardComingSoonOpen" = "Open settings";
+"cardComingSoonTitle" = "%1$@ is off for now";
 "cardConsentChanges" = "Changes";
 "cardConsentChangesDetail" = "These settings, each only when you click or press a key in the panel. It never deletes anything.";
 "cardConsentChangesLine" = "Can change a setting when you click: %1$@";

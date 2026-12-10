@@ -273,6 +273,7 @@ A Pi-served session - the seat, a crewmate or a question - is a Pi `AgentSession
   Browser sign-in opens `openrouter.ai/auth`, exchanges the returned authorization with `POST openrouter.ai/api/v1/auth/keys`, and listens on a local loopback callback while sign-in is underway.
   The standing rule (captain, 2026-09-24, widened 2026-11-11): supported subscriptions are only those that run through Pi; Claude and Antigravity are the two exceptions.
   Antigravity runs crewmates and the first mate on the person's installed program, signed in by that program under its catalog entry `google-antigravity` (`docs/antigravity-client.md`).
+  Antigravity is turned off for now: its chip stays, greyed out as coming soon, and its stored accounts are skipped like a retired provider's until it is on again (`isComingSoonProvider`, `docs/antigravity-client.md`, "Off for now").
   Cursor was removed; a stored account for it is skipped on load (`isRetiredProvider`) and its files stay on disk.
   Kimi Code and GitHub Copilot were removed with it and came back through Pi on 2026-10-19 (INF-560): an account stored under `kimi-coding` or `github-copilot` before then loads again, and once its sign-in has lapsed its row says sign in again.
   Pi's Copilot sign-in presents itself to GitHub as VS Code's Copilot Chat (its client id and editor headers are fixed inside Pi's provider); the captain chose to proceed through Pi, and the code step says GitHub will ask to approve a GitHub Copilot app (INF-842 dropped the chip's "connects through Pi" note).

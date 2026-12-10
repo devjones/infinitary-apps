@@ -57,6 +57,8 @@
     <string name="accountsCodeStepCopyAndOpen">Copier le code et ouvrir %1$s</string>
     <string name="accountsCodeStepEnter">Saisissez ce code sur %1$s :</string>
     <string name="accountsCodeStepWaiting">En attente de %1$s...</string>
+    <string name="accountsComingSoonDetail">Infinitary a désactivé %1$s pour l’instant. Il revient bientôt. D’ici là, utilisez un autre abonnement.</string>
+    <string name="accountsComingSoonNote">bientôt disponible</string>
     <string name="accountsConnectAddAnother">Ajouter un autre compte %1$s</string>
     <string name="accountsConnectAddressCopied">Adresse copiée.</string>
     <string name="accountsConnectAntigravityLoginThere">Antigravity utilise la connexion de là-bas</string>
@@ -859,6 +861,10 @@
     </plurals>
     <string name="cardClaudeSwitchThere">Ce travail tourne %2$s, et %1$s y est aussi connecté, donc le travail reste sur cet ordinateur.</string>
     <string name="cardClaudeSwitchTitle">Déplacer le travail Claude en attente vers %1$s ?</string>
+    <string name="cardComingSoonBody">Infinitary a désactivé %1$s pour l’instant, donc votre connexion %1$s ne fait plus travailler votre second ni l’équipage.</string>
+    <string name="cardComingSoonMove">Connectez un autre abonnement dans Réglages → Intelligence pour continuer. Votre connexion %1$s reste enregistrée pour son retour.</string>
+    <string name="cardComingSoonOpen">Ouvrir les Réglages</string>
+    <string name="cardComingSoonTitle">%1$s est désactivé pour l’instant</string>
     <string name="cardConsentChanges">Modifie</string>
     <string name="cardConsentChangesDetail">Ces réglages, chacun seulement quand vous cliquez ou appuyez sur une touche dans le panneau. Il ne supprime jamais rien.</string>
     <string name="cardConsentChangesLine">Peut modifier un réglage quand vous cliquez : %1$s</string>

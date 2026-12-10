@@ -744,6 +744,10 @@ A task that ran on it, refused a resume while the provider was retired, resumes 
 Allowance readings pushed before the removal stay in `pushed_quota` and are shown with their age until the next reading replaces them.
 A build that still retires the id skips the account again, as before.
 
+While Antigravity is turned off for now (`COMING_SOON_PROVIDER_IDS`, `docs/antigravity-client.md`, "Off for now"), every live read skips the same row again, as it did while the id was retired, and nothing deletes or rewrites it: the registry row, the pin, the account's own agy folder and its token stay as saved.
+The card asking the person to move is a host card row (`card-coming-soon-google-antigravity`) the card store keeps like every other, so it goes up once per profile.
+When Antigravity is on again the row loads as it was saved, with no migration, and an older build that runs Antigravity reads it whole.
+
 The first mate can sit on an Antigravity account too (`docs/antigravity-client.md`, "The first mate's seat").
 Its conversation's id is a settings row of its own, `firstmate-antigravity-session`, beside the Claude seat's, and the program's agent file, tool server entry and conversation store live in the app's `firstmate/antigravity` folder.
 Forgetting the first mate clears both; nothing else writes them, and no migration or saved-data format revision is needed.

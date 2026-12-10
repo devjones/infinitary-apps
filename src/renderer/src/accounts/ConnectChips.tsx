@@ -10,7 +10,7 @@ import {
   API_KEY_LABEL,
   CLAUDE_PROVIDER_ID,
   catalogEntry,
-  providerServesRole,
+  catalogServesRole,
   providerSignInNote,
 } from "@shared/providers";
 import type React from "react";
@@ -140,7 +140,7 @@ export type ProviderGroups = { firstmate: ProviderView[]; crew: ProviderView[] }
 export function groupProviders(providers: readonly ProviderView[]): ProviderGroups {
   const groups: ProviderGroups = { firstmate: [], crew: [] };
   for (const provider of providers) {
-    const serves = providerServesRole(provider.id, "firstmate");
+    const serves = catalogServesRole(provider.id, "firstmate");
     (serves ? groups.firstmate : groups.crew).push(provider);
   }
   return groups;
@@ -268,9 +268,14 @@ export function ProviderChips({
       claudeTaken && account && !account.access
         ? m.accountsConnectClaudeSignInRestThere({ account: account.label })
         : undefined;
+    // A provider off for now keeps the computer's own words: there is
+    // nothing to install.
     const reason =
       provider.authTypes.length === 0
-        ? unavailable && provider.id === ANTIGRAVITY_PROVIDER_ID && placeName
+        ? unavailable &&
+          !unavailable.comingSoon &&
+          provider.id === ANTIGRAVITY_PROVIDER_ID &&
+          placeName
           ? antigravityMissingText(placeName, unavailable.appFound === true)
           : (unavailable?.detail ?? name)
         : loginTaken

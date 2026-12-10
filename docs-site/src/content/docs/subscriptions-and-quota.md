@@ -64,6 +64,13 @@ Anthropic's terms don't allow sharing a sign-in, and its plan limits assume ordi
 
 ## Your Google AI plan through Antigravity
 
+Infinitary has turned Antigravity off for now; it is coming back soon.
+Until then, the **Antigravity** chip under **Add account** and on the first screen is greyed out with **coming soon**, and nothing runs on your Google AI plan.
+If you connected Antigravity, a card asks you to connect another subscription, and its **Open settings** button opens **Intelligence** in Settings.
+Your first mate and crew move to your other subscriptions; a task that was running on Antigravity cannot pick up where it left off, so the first mate starts a new crewmate for it.
+Your Antigravity sign-in stays saved, so when Antigravity comes back it works as you left it.
+The rest of this section describes Antigravity as it works when it is on.
+
 If Google's Antigravity CLI (`agy`) is installed on your computer, **Add account** also offers **Antigravity**, so your crewmates can work on the Gemini models in your Google AI plan.
 Infinitary runs Antigravity CLI, which Google installs separately from its Antigravity app and IDE.
 Without it, the **Antigravity** chip is greyed out with **install Antigravity CLI first**, and the **Install Antigravity CLI** link beside it opens [Google's install page](https://antigravity.google/docs/getting-started/?tab=cli).

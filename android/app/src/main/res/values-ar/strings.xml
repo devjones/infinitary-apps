@@ -57,6 +57,8 @@
     <string name="accountsCodeStepCopyAndOpen">نسخ الرمز وفتح %1$s</string>
     <string name="accountsCodeStepEnter">أدخل هذا الرمز على %1$s:</string>
     <string name="accountsCodeStepWaiting">في انتظار %1$s...</string>
+    <string name="accountsComingSoonDetail">أوقف Infinitary %1$s مؤقتًا. سيعود قريبًا، وحتى ذلك الحين استخدم اشتراكًا آخر.</string>
+    <string name="accountsComingSoonNote">قريبًا</string>
     <string name="accountsConnectAddAnother">إضافة حساب %1$s آخر</string>
     <string name="accountsConnectAddressCopied">تم نسخ العنوان.</string>
     <string name="accountsConnectAntigravityLoginThere">يستخدم Antigravity تسجيل الدخول هناك</string>
@@ -961,6 +963,10 @@
     </plurals>
     <string name="cardClaudeSwitchThere">يعمل هذا العمل %2$s، و%1$s مسجّل الدخول هناك أيضًا، لذا يبقى العمل على ذلك الحاسوب.</string>
     <string name="cardClaudeSwitchTitle">هل تنقل عمل Claude المنتظر إلى %1$s؟</string>
+    <string name="cardComingSoonBody">أوقف Infinitary %1$s مؤقتًا، لذا لم يعد تسجيل دخولك إلى %1$s يشغّل نائب القبطان أو الطاقم.</string>
+    <string name="cardComingSoonMove">اربط اشتراكًا آخر من الإعدادات ← الذكاء لمواصلة العمل. يبقى تسجيل دخولك إلى %1$s محفوظًا لحين عودته.</string>
+    <string name="cardComingSoonOpen">افتح الإعدادات</string>
+    <string name="cardComingSoonTitle">%1$s متوقف مؤقتًا</string>
     <string name="cardConsentChanges">يغيّر</string>
     <string name="cardConsentChangesDetail">هذه الإعدادات، كلٌّ منها فقط عند نقرك أو ضغطك مفتاحًا داخل اللوحة. لا يحذف أي شيء أبدًا.</string>
     <string name="cardConsentChangesLine">يمكنه تغيير إعداد عند نقرك: %1$s</string>
