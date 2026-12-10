@@ -62,6 +62,7 @@ import {
 import type { ResumeAccount } from "./crewSupervisorOptions";
 import { CrewTurn } from "./crewTurn";
 import { crewWebSearch } from "./crewWebSearch";
+import { customConnectionGone } from "./customConnection";
 import { notePersonalRead } from "./personalRead";
 import { premiumWaitAt } from "./premiumHold";
 import { keptOn, reopenedOn } from "./reopenedOn";
@@ -867,19 +868,7 @@ export class CrewSessions {
     const previousProvider = this.core.options.router?.servedProvider(taskId);
     const custom = previousProvider && isCustomApiProvider(previousProvider);
     const machine = this.core.facts.machineOf(record.id);
-    // A custom connection is gone where the task runs once that computer no longer lists it;
-    // there, only a binding it names (a move clears it first), once it said what it holds.
-    const here = machine === LOCAL_MACHINE_ID;
-    const customThere = here || !custom ? undefined : this.accountThere(machine, record.id);
-    const accounts = this.core.options.accounts;
-    const goneThere =
-      customThere !== undefined &&
-      (await this.core.options.machines?.signInsOf(machine).catch(() => null)) != null &&
-      !accounts?.labelOf(customThere, machine);
-    if (
-      custom &&
-      (here ? !record.accountId || !accounts?.labelOf(record.accountId, null) : goneThere)
-    )
+    if (custom && (await customConnectionGone(this.core, record)))
       throw new Error(
         "This task’s custom connection was disconnected. It cannot resume on another server automatically.",
       );
