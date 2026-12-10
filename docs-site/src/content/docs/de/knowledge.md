@@ -3,7 +3,7 @@ source:
   start:
     "660e0826e0708ebf"
   "#give-a-standing-direction":
-    "2a582127e9b73a95"
+    "3db7f768d5a9189d"
   "#who-follows-a-direction":
     "452ad73bf8c2e39a"
   "#see-change-or-retire-a-direction":
@@ -38,6 +38,9 @@ Sag deinem ersten Offizier in deinen eigenen Worten, wie etwas ab jetzt laufen s
 Zum Beispiel: „Frag mich ab jetzt, bevor du etwas in Website zusammenführst“ oder „Nimm für jede Aufgabe im Docs-Projekt Claude“.
 Dein erster Offizier entscheidet, wann deine Worte auf Dauer gemeint sind, und hält sie als Vorgabe fest.
 Er kann auch aus einer Wahl, die du auf einer Karte triffst, eine Vorgabe machen, wenn diese Wahl für spätere Arbeit gelten soll.
+Wenn du deine Crew in einer Antwort korrigierst, kann dein erster Offizier auf einer Karte mit dem Titel **Für künftige Arbeit behalten?** anbieten, deine Korrektur für das Projekt zu behalten.
+Wähle **Für dieses Projekt behalten** oder **Nur dieses Mal**, oder antworte auf der Karte, um die Formulierung vorher zu ändern.
+Ändert deine Korrektur eine Vorgabe, die du schon hast, zeigt die Karte die aktuelle Formulierung neben der vorgeschlagenen: Wörter, die wegfallen, sind durchgestrichen, und Wörter, die dazukommen, sind hervorgehoben.
 
 Eine Vorgabe gilt für eines davon, und das bestimmt, wer sie liest:
 

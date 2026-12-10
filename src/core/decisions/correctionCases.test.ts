@@ -1,3 +1,5 @@
+import { setCurrentLanguage } from "@shared/i18n/current";
+import { DomUtils, parseDocument } from "htmlparser2";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   fakeCrewmate,
@@ -291,6 +293,92 @@ describe("independent correction offers", () => {
     h.cases.saved(existing.direction.id);
     expect(h.consumer.input(h.inputId)?.offer?.savedRevision).toBe(saved.direction.revision);
     expect(h.cardStore.messages(h.originalCard).at(-1)?.text).toContain(revised);
+  });
+
+  // INF-11387's plan, part 2 (outside request #406): a replacement shows the
+  // current and proposed wording side by side on a wide card, with what the new
+  // wording adds marked, and the card's own words in the captain's language.
+  it("draws a replacement's two wordings marked on a wide card in the captain's language", async () => {
+    const h = await fixture();
+    const current = "For the next 3 reviews, keep the scope unchanged.";
+    const existing = h.knowledge.directions.change({
+      op: "add",
+      scope: h.offer.projectId,
+      text: current,
+      reason: "An existing project instruction.",
+    });
+    setCurrentLanguage("ja");
+    cleanup.push(() => setCurrentLanguage("en"));
+    await h.cases.handle({
+      op: "offer",
+      inputId: h.inputId,
+      projectId: h.offer.projectId,
+      directionId: existing.direction.id,
+      expectedRevision: existing.direction.revision,
+      text: h.text,
+    });
+    const card = h.cardStore.get(h.offer.cardId);
+    expect(card?.width).toBe("wide");
+    expect(card?.title).toBe("今後の作業のために保存しますか？");
+    expect(card?.actions.map((action) => action.label)).toEqual([
+      "今回だけ",
+      "このプロジェクト用に保存",
+    ]);
+    const body = parseDocument(card?.body ?? "", { decodeEntities: true });
+    const { findAll, findOne, textContent } = DomUtils;
+    const side = (key: string) => {
+      const found = findOne(
+        (element) => element.attribs["data-inf-wording-side"] === key,
+        body.children,
+      );
+      if (!found) throw new Error(`The ${key} side is missing.`);
+      return found;
+    };
+    expect(textContent(findAll((e) => e.name === "p", side("before").children))).toBe("現在の文言");
+    expect(textContent(findAll((e) => e.name === "p", side("after").children))).toBe(
+      "提案する文言",
+    );
+    const quote = (key: string) =>
+      findOne((element) => element.name === "blockquote", side(key).children);
+    expect(textContent(quote("before") ?? [])).toBe(current);
+    expect(textContent(quote("after") ?? [])).toBe(h.text);
+    expect(findAll((e) => e.name === "del", body.children)).toEqual([]);
+    expect(
+      findAll((e) => e.name === "ins", body.children).map((e) => textContent(e).trim()),
+    ).toEqual(["proposed"]);
+  });
+
+  // Review of INF-11387's part 2: a project's name is drawn as written, even
+  // with the dollar patterns a replacement string would expand.
+  it("draws the project's name as written in the catalog's question", async () => {
+    const h = await fixture();
+    const project = h.projects[0];
+    if (!project) throw new Error("The fixture has no project.");
+    project.name = "Money$$ & A$'s";
+    await h.cases.handle({
+      op: "offer",
+      inputId: h.inputId,
+      projectId: h.offer.projectId,
+      text: h.text,
+    });
+    const body = parseDocument(h.cardStore.get(h.offer.cardId)?.body ?? "", {
+      decodeEntities: true,
+    });
+    const strong = DomUtils.findOne((element) => element.name === "strong", body.children);
+    expect(DomUtils.textContent(strong ?? [])).toBe("Money$$ & A$'s");
+  });
+
+  // Review of INF-11387's part 2: the reason an ended Keep card shows is in
+  // the captain's language, like the rest of the card.
+  it("ends a withdrawn offer with its reason in the captain's language", async () => {
+    const h = await fixture();
+    setCurrentLanguage("ja");
+    cleanup.push(() => setCurrentLanguage("en"));
+    h.projects.splice(0);
+    h.cases.sweep();
+    expect(h.cardStore.chosenAction(h.offer.cardId)).toBe(
+      "指定されたプロジェクトはもう利用できません。",
+    );
   });
 
   it("never confirms a newer revision against an older replacement choice", async () => {

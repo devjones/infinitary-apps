@@ -138,6 +138,8 @@ function markupWidth(body: string): CardWidth {
         if (hasHookClass(node.attribs?.class, "pictures") && pictures.length >= 2) {
           width = widerCardWidth(width, "wide");
         }
+        // Two wordings side by side need two columns of 20rem (the frame stylesheet's `.inf-wording`).
+        if (hasHookClass(node.attribs?.class, "wording")) width = widerCardWidth(width, "wide");
       }
       walk((node.children ?? []) as Node[]);
     }

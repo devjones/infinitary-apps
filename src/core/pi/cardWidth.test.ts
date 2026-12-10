@@ -1,4 +1,5 @@
 import type { CardPicture } from "@shared/cards";
+import { markedWordingsHtml } from "@shared/wordingMarks";
 import { describe, expect, it } from "vitest";
 import { contentCardWidth, decidedCardWidth } from "./cardWidth";
 
@@ -87,6 +88,15 @@ describe("the width a card's body asks for", () => {
     expect(contentCardWidth(`${ANSWER}${group}`)).toBe("wide");
     const lone = '<figure class="inf-pictures"><img src="a.png" alt="a"></figure>';
     expect(contentCardWidth(`${ANSWER}${lone}`)).toBe("regular");
+  });
+
+  // INF-11387's plan, part 2: the Keep card goes wide when it shows both wordings.
+  it("is wide for two wordings set side by side", () => {
+    const wordings = markedWordingsHtml("Ask before merging.", "Ask before merging in docs.", {
+      before: "Current wording",
+      after: "Proposed wording",
+    });
+    expect(contentCardWidth(`${ANSWER}${wordings}`)).toBe("wide");
   });
 
   it("is wide for a preview body", () => {

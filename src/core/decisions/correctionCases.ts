@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { CARD_REPLY_MAX_CHARS } from "@shared/cards";
 import { CORRECTION_OFFER_WORDS, keptProjectDirection } from "@shared/correctionWords";
 import type { KnowledgeDirectionHeard } from "@shared/knowledge";
+import { markedWordingsHtml } from "@shared/wordingMarks";
 import { z } from "zod";
 import { FIRSTMATE_CARD_PREFIX } from "../orchestrator/cardEmit";
 import { escapeCardText } from "../orchestrator/cardText";
@@ -162,9 +163,7 @@ export class CorrectionCases {
       }
       this.withdrawOffer(
         input,
-        chosen
-          ? "The chosen instruction could not be saved."
-          : "This correction needs no new standing instruction.",
+        chosen ? CORRECTION_OFFER_WORDS.endedNotSaved : CORRECTION_OFFER_WORDS.endedNotNeeded,
       );
       this.finish(request.inputId);
       return { status: "ignored" };
@@ -232,22 +231,19 @@ export class CorrectionCases {
       : input.source.cardId
         ? this.options.tasks.capture.taskForCard(input.source.cardId)
         : undefined;
-    const sourceLink = sourceTask?.key
-      ? `<p>From your correction on <a href="#" data-inf-task="${escapeCardText(sourceTask.key)}">${escapeCardText(sourceTask.key)}</a>.</p>`
-      : "<p>From your correction in the main conversation.</p>";
     const card: EmittedCardInput = {
       id: cardId,
       title: CORRECTION_OFFER_WORDS.title,
       continues: true,
       ...(request.reply ? { reply: request.reply } : {}),
       ...(request.answersMessage !== undefined ? { answersMessage: request.answersMessage } : {}),
-      body:
-        `<p>Keep this instruction for <strong>${escapeCardText(project.name)}</strong>?</p>${sourceLink}` +
-        (existing
-          ? `<p>Current wording</p><blockquote>${escapeCardText(existing.text)}</blockquote><p>Proposed wording</p>`
-          : "") +
-        `<blockquote style="white-space:pre-wrap">${escapeCardText(offer.text)}</blockquote><p>Reply to change the wording before keeping it.</p>` +
-        `<details><summary>Your correction</summary><p>${escapeCardText(quote)}</p></details>`,
+      body: offerBody({
+        project: project.name,
+        taskKey: sourceTask?.key,
+        current: existing?.text,
+        proposed: offer.text,
+        quote,
+      }),
       actions: [
         { id: offer.declineActionId, label: CORRECTION_OFFER_WORDS.decline, declines: true },
         { id: offer.keepActionId, label: CORRECTION_OFFER_WORDS.keep, default: true },
@@ -490,11 +486,7 @@ export class CorrectionCases {
             text: "the direction was saved and read back",
             feed: false,
           });
-        this.tell(
-          input,
-          offer.cardId,
-          keptProjectDirection(project?.name ?? "this project", actual.text),
-        );
+        this.tell(input, offer.cardId, keptProjectDirection(project?.name, actual.text));
       });
     }
     return {
@@ -558,7 +550,7 @@ export class CorrectionCases {
         choice !== offer.keepActionId &&
         !input.explicitSourceId
       ) {
-        this.withdrawOffer(input, "The named project is no longer available.");
+        this.withdrawOffer(input, CORRECTION_OFFER_WORDS.endedNoProject);
         this.finish(id);
         continue;
       }
@@ -604,4 +596,40 @@ export class CorrectionCases {
       }
     }
   }
+}
+
+/** A blank the catalog's sentence leaves for markup the host draws in it, such as a name in bold. */
+const SLOT = "\u0000";
+const filled = (sentence: string, html: string) =>
+  escapeCardText(sentence).replace(escapeCardText(SLOT), () => html);
+
+/**
+ * The Keep card's body, in the captain's language. A replacement shows the
+ * current and proposed wording side by side with what changes marked; the
+ * proposed wording is what Keep saves, so it is drawn exactly as offered.
+ */
+function offerBody(offer: {
+  project: string;
+  taskKey: string | undefined;
+  current: string | undefined;
+  proposed: string;
+  quote: string;
+}): string {
+  const words = CORRECTION_OFFER_WORDS;
+  const key = offer.taskKey ? escapeCardText(offer.taskKey) : "";
+  const source = offer.taskKey
+    ? filled(words.fromTask(SLOT), `<a href="#" data-inf-task="${key}">${key}</a>`)
+    : escapeCardText(words.fromConversation);
+  const wording =
+    offer.current === undefined
+      ? `<blockquote style="white-space:pre-wrap">${escapeCardText(offer.proposed)}</blockquote>`
+      : markedWordingsHtml(offer.current, offer.proposed, {
+          before: words.current,
+          after: words.proposed,
+        });
+  return (
+    `<p>${filled(words.question(SLOT), `<strong>${escapeCardText(offer.project)}</strong>`)}</p>` +
+    `<p>${source}</p>${wording}<p>${escapeCardText(words.reword)}</p>` +
+    `<details><summary>${escapeCardText(words.yourCorrection)}</summary><p>${escapeCardText(offer.quote)}</p></details>`
+  );
 }
