@@ -112,16 +112,26 @@ export const FRAME_QUESTION_SCRIPT = `  // Moving between the body's questions (
   // for a key nothing in the body used, that no input method composed and
   // that is not a held key's repeat. The window then sends only a press the
   // main process saw in this frame while it held the window's focus.
-  var targetOfEvent = Object.getOwnPropertyDescriptor(Event.prototype, "target").get;
+  // The event's readings, the timer and the post are the ones the bridge
+  // held from its start (\`host\`, as for "focused"), so a body's script
+  // cannot hold the offer back to spend the press later.
+  var later = setTimeout;
+  var sendReads = {};
+  [[Event.prototype, ["target", "defaultPrevented"]], [KeyboardEvent.prototype, ["key", "code", "metaKey", "ctrlKey", "altKey", "shiftKey", "isComposing", "keyCode", "repeat"]]].forEach(function (pair) {
+    pair[1].forEach(function (name) { sendReads[name] = Object.getOwnPropertyDescriptor(pair[0], name).get; });
+  });
   window.addEventListener("keydown", function (event) {
-    if (event.key !== "Enter" || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey || !event.isTrusted) return;
-    var target = apply(targetOfEvent, event, []);
-    setTimeout(function () {
+    function read(name) { return apply(sendReads[name], event, []); }
+    if (!event.isTrusted || read("key") !== "Enter" || !(read("metaKey") || read("ctrlKey")) || read("altKey") || read("shiftKey")) return;
+    var target = read("target");
+    var press = { key: "Enter", code: read("code"), meta: read("metaKey"), ctrl: read("ctrlKey"), alt: false, shift: false, composing: read("isComposing"), repeat: read("repeat") };
+    var held = press.composing || read("keyCode") === 229 || press.repeat;
+    apply(later, window, [function () {
       var name = questionAt(target);
-      var asks = !event.defaultPrevented && !event.isComposing && event.keyCode !== 229 && !event.repeat && !form.locked && document.hasFocus() &&
+      var asks = !read("defaultPrevented") && !held && !form.locked && document.hasFocus() &&
         !!name && askable().some(function (group) { return group.name === name; });
-      post({ type: "send", asks: asks, press: { key: event.key, code: event.code, meta: event.metaKey, ctrl: event.ctrlKey, alt: false, shift: false, composing: event.isComposing, repeat: event.repeat } });
-    });
+      host.postMessage({ fm: VERSION, type: "send", document: documentId, asks: asks, press: press }, "*");
+    }]);
   }, true);
   // Whether focus rests on a question, for Chat to name the send key there.
   var asking = false;

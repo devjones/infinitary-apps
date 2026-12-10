@@ -9,7 +9,8 @@ import { openSize, openWindow } from "./window";
 
 // Intent: INF-11167's approved plan, the reply option (outside request #429): ⌘Enter, or
 // Ctrl+Enter, in a question of the shown card's body sends what Chat sends as a reply that
-// never closes the card; with the field empty it sends the answers alone; a preview's unnamed
+// never closes the card; with the field empty it sends the answers alone, a Recommended
+// pick included; a preview's unnamed
 // control asks nothing; Enter keeps its jobs; Chat names the key while focus is in a question.
 // The main process's witness is its own test (src/main/questionSendKey.test.ts): here the
 // bridge's offer is read as it reaches the window, and the stand-in for the main process
@@ -25,7 +26,7 @@ const ACTIONS: CardAction[] = [
 const BODY = `
   <fieldset><legend>Which harbour?</legend>
     <label><input type="radio" name="harbour" value="north"> North Basin</label>
-    <label><input type="radio" name="harbour" value="south"> <span id="south-words">South Basin</span></label>
+    <label><input type="radio" name="harbour" value="south" data-inf-recommended> <span id="south-words">South Basin</span></label>
   </fieldset>
   <label><span id="notes-words">Notes for the crew</span> <textarea id="notes" name="crew_notes"></textarea></label>
   <label><span id="line-words">One line for the log</span> <input id="line" type="text" name="log_line"></label>
@@ -62,6 +63,17 @@ test("the send key in a card's question sends a reply and never chooses", async 
       (one) => one.name === name,
     )?.values;
 
+  // With the field empty, a pick of the Recommended option goes alone, from an option: it
+  // matches what the author proposed, yet it is the person's own answer. It comes first,
+  // while no other answer differs from the author's.
+  await commands.clickWordsInFrame(`${TITLE} body`, "#south-words", "South Basin");
+  await userEvent.keyboard(sendKey);
+  await expect.poll(() => replies().length).toBe(1);
+  expect(offers()[0]?.[2]).toBe(true);
+  const [, alone] = replies()[0] ?? [];
+  expect((alone as { text?: string }).text).toBeUndefined();
+  expect(answer("harbour")(alone)).toEqual(["south"]);
+
   // Enter keeps its jobs: a box of lines adds a line and sends nothing.
   await commands.clickWordsInFrame(`${TITLE} body`, "#notes-words", "Notes for the crew");
   await userEvent.keyboard("Bring the chart{Enter}and the log");
@@ -70,7 +82,7 @@ test("the send key in a card's question sends a reply and never chooses", async 
       inCardBody(TITLE, () => (document.getElementById("notes") as HTMLTextAreaElement).value),
     )
     .toBe("Bring the chart\nand the log");
-  expect(offers()).toEqual([]);
+  expect(offers()).toHaveLength(1);
 
   // Chat names the send key while focus rests on a question.
   await expect.poll(() => chat().textContent).toContain(questionSendKeyLabel(mac ? "mac" : "ctrl"));
@@ -83,11 +95,11 @@ test("the send key in a card's question sends a reply and never chooses", async 
     .poll(() => chat().textContent)
     .not.toContain(questionSendKeyLabel(mac ? "mac" : "ctrl"));
   await userEvent.keyboard(sendKey);
-  await expect.poll(() => offers().length).toBe(1);
-  expect(offers()[0]?.[1]).toBe(frame.name);
-  expect(offers()[0]?.[2]).toBe(false);
-  expect(offers()[0]?.[0]).toMatchObject({ key: "Enter", meta: mac, ctrl: !mac, repeat: false });
-  expect(replies()).toEqual([]);
+  await expect.poll(() => offers().length).toBe(2);
+  expect(offers()[1]?.[1]).toBe(frame.name);
+  expect(offers()[1]?.[2]).toBe(false);
+  expect(offers()[1]?.[0]).toMatchObject({ key: "Enter", meta: mac, ctrl: !mac, repeat: false });
+  expect(replies()).toHaveLength(1);
 
   // Words in the reply field go with the answers, from a one-line question.
   await userEvent.click(page.elementLocator(field()));
@@ -95,21 +107,13 @@ test("the send key in a card's question sends a reply and never chooses", async 
   await commands.clickWordsInFrame(`${TITLE} body`, "#line-words", "One line for the log");
   await userEvent.keyboard("Fair winds");
   await userEvent.keyboard(sendKey);
-  await expect.poll(() => replies().length).toBe(1);
-  expect(offers()[1]?.[2]).toBe(true);
-  const [, withWords] = replies()[0] ?? [];
+  await expect.poll(() => replies().length).toBe(2);
+  expect(offers()[2]?.[2]).toBe(true);
+  const [, withWords] = replies()[1] ?? [];
   expect((withWords as { text?: string }).text).toBe("Which tide suits the boat?");
   expect(answer("log_line")(withWords)).toEqual(["Fair winds"]);
   // The caret goes to the card's field, as Chat leaves it.
   await expect.poll(() => document.activeElement).toBe(field());
-
-  // With the field empty, a changed answer goes alone, from an option.
-  await commands.clickWordsInFrame(`${TITLE} body`, "#south-words", "South Basin");
-  await userEvent.keyboard(sendKey);
-  await expect.poll(() => replies().length).toBe(2);
-  const [, alone] = replies()[1] ?? [];
-  expect((alone as { text?: string }).text).toBeUndefined();
-  expect(answer("harbour")(alone)).toEqual(["south"]);
 
   // The send key never chooses: no footer press left the card.
   expect(bridge.requests("inf:cards:act")).toEqual([]);

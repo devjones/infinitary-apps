@@ -4,18 +4,20 @@ import { openDatabase } from "../../src/core/storage/db";
 import { scratchDir } from "../helpers/scratchDirs";
 import { cardBody, cardBodyElement } from "./frames";
 import { launchApp } from "./launch";
-import { cardReply, cardThread, showCard, shownEntry, stageAtRest } from "./stack";
+import { cardReply, cardThread, shownCard, shownEntry, stageAtRest } from "./stack";
 import { focusOn, frameHoldsWindowFocus, pressKey, pressWindowKey, typeInto } from "./windowKeys";
 
 /**
  * The send key from a card's question (INF-11167's approved plan, the reply
  * option, answering outside request #429): ⌘Enter, or Ctrl+Enter on Linux
  * and Windows, pressed in a question of the shown card's body sends what
- * Chat sends as a reply that never closes the card. With nothing changed
+ * Chat sends as a reply that never closes the card. With nothing picked
  * and nothing typed it puts the caret in the card's field; with the field
- * empty it sends the changed answers alone. Only the person's own press
- * counts: a key the body's script made or used, or an offer no press stands
- * behind, sends nothing. Enter keeps its jobs.
+ * empty it sends the answers alone. Only the person's own press counts: a
+ * key the body's script made or used, or an offer no press stands behind,
+ * sends nothing, and a script cannot hold the bridge's offer back. Enter
+ * keeps its jobs. The card answered is the one the stage prepared behind
+ * another card and showed in place once that card closed (docs/renderer.md).
  *
  * Through the real path: native keys through the main process, the real
  * bridge in the card's frame, the real window and the real core, which
@@ -25,10 +27,13 @@ import { focusOn, frameHoldsWindowFocus, pressKey, pressWindowKey, typeInto } fr
 const CARD_ID = "card-question-send";
 const TITLE = "Choose where the survey starts";
 const REPLY_WORDS = "Which tide suits the boat?";
+// The card shown first: the survey card waits behind it, prepared, until it closes.
+const FIRST_TITLE = "Check the charts are aboard";
+const FIRST_DONE = "Charts are aboard";
 const BODY = `
   <fieldset><legend>Which harbour?</legend>
     <label><input type="radio" name="harbour" value="north"> North Basin</label>
-    <label><input type="radio" name="harbour" value="south"> South Basin</label>
+    <label><input type="radio" name="harbour" value="south" data-inf-recommended> South Basin</label>
   </fieldset>
   <label>Notes for the crew <textarea id="notes" name="crew_notes"></textarea></label>
   <label>One line for the log <input id="line" type="text" name="log_line"></label>
@@ -38,6 +43,14 @@ const BODY = `
     document.getElementById("sign").addEventListener("keydown", function (event) {
       if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) event.preventDefault();
     });
+    // A body that tries to hold the bridge's send offer back, to spend the
+    // press later: the offer goes through the timer the bridge held from its
+    // start (docs/keyboard.md, "none waits for an offer the body makes up").
+    var realTimeout = window.setTimeout;
+    window.setTimeout = function (callback) {
+      if (String(callback).indexOf('"send"') >= 0) return 0;
+      return realTimeout.apply(window, arguments);
+    };
     // A made-up send key, as a card's script could dispatch it.
     window.makeSendKey = function () {
       var field = document.getElementById("line");
@@ -50,7 +63,19 @@ test("the send key in a card's question sends a reply, and only the person's own
   const userDataDir = scratchDir("infinitary-card-question-send-");
   const db = openDatabase(userDataDir);
   try {
-    new CardStore(db).upsert({
+    const store = new CardStore(db);
+    store.upsert({
+      id: "card-charts",
+      author: "firstmate",
+      meta: "first mate",
+      priority: 90,
+      title: FIRST_TITLE,
+      body: "<p>The survey needs the harbour charts on board.</p>",
+      status: "ready",
+      createdAt: Date.now() - 60_000,
+      actions: [{ id: "done", label: FIRST_DONE, variant: "primary", default: true }],
+    });
+    store.upsert({
       id: CARD_ID,
       author: "firstmate",
       meta: "first mate",
@@ -69,7 +94,12 @@ test("the send key in a card's question sends a reply, and only the person's own
   }
   const { app, page, close } = await launchApp({ userDataDir, withMockProvider: true });
   try {
-    await showCard(page, TITLE);
+    // The survey card is the one the stage prepared behind the first card,
+    // and it is shown in place once that card closes.
+    await expect(shownCard(page, FIRST_TITLE)).toBeVisible();
+    await stageAtRest(page);
+    await shownEntry(page).getByRole("button", { name: FIRST_DONE, exact: true }).click();
+    await expect(shownCard(page, TITLE)).toBeVisible();
     await stageAtRest(page);
     const body = cardBody(page, TITLE);
     const reply = cardReply(page);
@@ -158,7 +188,7 @@ test("the send key in a card's question sends a reply, and only the person's own
       await expect(shownEntry(page)).toBeVisible();
     });
 
-    await test.step("from an option, with the field empty, the changed answers go alone", async () => {
+    await test.step("from an option, with the field empty, the answers go alone", async () => {
       await inQuestion('input[value="south"]');
       await page.keyboard.press("Space");
       await expect(body.locator('input[value="south"]')).toBeChecked();

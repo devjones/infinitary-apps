@@ -235,7 +235,7 @@ export type FrameMountSpec = {
   /**
    * A card body's send key from one of its questions that the main process
    * said was the person's own press (docs/keyboard.md, "Moving between a
-   * card's questions"); only a mount given it offers the key back.
+   * card's questions"); a mount without it offers the key back asking nothing.
    */
   onQuestionSend?: () => void;
   /** Display only: whether focus rests on a named question; undefined forgets it. */

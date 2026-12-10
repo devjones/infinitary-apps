@@ -892,13 +892,12 @@ export function StackedCard({
               else shell.beginDraft(text);
             }}
             // The send key from a question sends Chat's reply, where Chat is drawn
-            // (docs/keyboard.md, "Moving between a card's questions").
+            // (docs/keyboard.md, "Moving between a card's questions"). Read when
+            // the key lands, so a prepared card sends once it is shown.
             {...(chat && cardTakesReplies(card)
-              ? {
-                  onQuestionSend: () => sendFromQuestion(card.id, collect, bodyElement.current),
-                  onAsking: (asking: boolean) => noteAsking(card.id, asking),
-                }
+              ? { onQuestionSend: () => sendFromQuestion(card.id, collect, bodyElement.current) }
               : {})}
+            onAsking={(asking: boolean) => noteAsking(card.id, asking)}
             form={{
               fill: () => useShellStore.getState().cardAnswers[card.id]?.answers,
               onDocumentChange: forgetStepReading,

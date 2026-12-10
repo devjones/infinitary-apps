@@ -874,8 +874,8 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
         if (answers && cardAnswersBytes(answers) > CARD_ANSWERS_MAX_BYTES) {
           throw new Error(CARD_ANSWERS_TOO_LONG);
         }
-        // Answers alone leave only once the captain changed one.
-        if (empty && (!answers?.length || !reading?.changed)) return;
+        // Answers alone leave only once the captain picked one, a Recommended pick included.
+        if (empty && (!answers?.length || !reading?.picked)) return;
         const drawn = await marked;
         drawnFit([...images, ...drawn]);
         // The window's project filter rides a reply too: the first mate hears

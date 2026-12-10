@@ -7,8 +7,9 @@ import type { CollectAnswers } from "./PrototypeBody";
  * The send key from a card's question (docs/keyboard.md, "Moving between a
  * card's questions"): ⌘Enter, or Ctrl+Enter, on a named question of the
  * shown card's body sends what Chat sends, as a reply that never closes the
- * card. With nothing to send but changed answers it sends those alone, and
- * with nothing changed either it does what Chat does with nothing to send:
+ * card. With nothing to send but the person's own picks (a Recommended
+ * option picked included) it sends the answers alone, and with nothing
+ * picked either it does what Chat does with nothing to send:
  * the caret goes to the card's field, or Chat opens the thread.
  *
  * The body's bridge offers the key, and the main process has already said it
@@ -40,7 +41,7 @@ export function sendFromQuestion(
       return;
     }
   }
-  if ((s.cardAnswers[cardId]?.changed ?? 0) > 0) {
+  if ((s.cardAnswers[cardId]?.picked ?? 0) > 0) {
     // As Chat leaves it after a send: the caret in the field, where there is one.
     if (!chat.hasAttribute("data-card-chat-opens")) chat.click();
     void s.sendReply(cardId, collect, true);

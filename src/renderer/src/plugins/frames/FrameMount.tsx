@@ -179,25 +179,25 @@ export function useFrameController(
           if (document.activeElement === frameRef.current)
             offerNotTypingKey(press, frameRef.current?.name);
         },
-        ...(specRef.current.onQuestionSend
-          ? {
-              onSend: (press, asks) => {
-                const frame = frameRef.current;
-                if (!frame?.name) return;
-                // A key that asks nothing still goes back, so its witness goes.
-                const asked = asks && document.activeElement === frame;
-                void window.infinitary.keyboard
-                  .send(press, frame.name, asked)
-                  .then(({ sent }) => {
-                    if (sent && frameRef.current === frame) specRef.current.onQuestionSend?.();
-                  })
-                  .catch(() => {});
-              },
-            }
-          : {}),
-        ...(specRef.current.onAsking
-          ? { onAsking: (asking) => specRef.current.onAsking?.(asking) }
-          : {}),
+        // Wired for every frame, since the controller outlives the spec it
+        // started with: a card the stage prepared has no Chat until it is
+        // shown in place. A frame with no send of its own still offers the
+        // key back, asking nothing, so the main process lets its witness go.
+        onSend: (press, asks) => {
+          const frame = frameRef.current;
+          if (!frame?.name) return;
+          const asked =
+            asks &&
+            document.activeElement === frame &&
+            specRef.current.onQuestionSend !== undefined;
+          void window.infinitary.keyboard
+            .send(press, frame.name, asked)
+            .then(({ sent }) => {
+              if (sent && frameRef.current === frame) specRef.current.onQuestionSend?.();
+            })
+            .catch(() => {});
+        },
+        onAsking: (asking) => specRef.current.onAsking?.(asking),
         onTyping: (typing) => {
           if (typing === undefined) forgetTyping();
           else {
