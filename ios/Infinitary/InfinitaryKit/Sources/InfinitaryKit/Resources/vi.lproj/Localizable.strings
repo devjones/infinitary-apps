@@ -826,6 +826,16 @@
 "cardPicturesUnreadSettings" = "Mở cài đặt";
 "cardPicturesUnreadTitle" = "Mô hình của thuyền phó không đọc được ảnh";
 "cardPicturesUnreadWaits" = "Tin nhắn có ảnh của bạn đã được lưu và đang chờ, vì thuyền phó của bạn đang trả lời bằng %1$@, mô hình chỉ đọc được chữ. Các tin nhắn không có ảnh vẫn gửi tới bình thường.";
+"cardPlanCritique" = "Phản biện";
+"cardPlanCritiqueAgain" = "Phản biện lại";
+"cardPlanCritiqueBlocked" = "Phản biện: chưa chạy, vì người phản biện không đọc được kế hoạch: %1$@";
+"cardPlanCritiqueDone" = "Phản biện: xong trên %1$@. Nghiêm trọng: %2$@. Nên cân nhắc: %3$@.";
+"cardPlanCritiqueEarlier" = "Phản biện: xong trên %1$@, cho một phiên bản trước của kế hoạch này.";
+"cardPlanCritiqueFailed" = "Phản biện: chưa chạy, vì ứng dụng không khởi động được.";
+"cardPlanCritiqueNoModel" = "Phản biện: chưa chạy, vì hiện không mô hình nào nhận được.";
+"cardPlanCritiqueRunning" = "Phản biện: đang chạy trên %1$@.";
+"cardPlanCritiqueStarting" = "Phản biện: đang bắt đầu.";
+"cardPlanCritiqueStopped" = "Phản biện: chưa chạy, vì nó đã dừng trước khi báo cáo.";
 "cardQuickAnswer" = "Trả lời nhanh";
 "cardReaderAsksTitle" = "Cho phép ghi lên %1$@ và mở trang web?";
 "cardReaderCallChanges" = "Thay đổi nội dung bên ngoài dự án của bạn.";

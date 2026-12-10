@@ -1063,6 +1063,16 @@
     <string name="cardPicturesUnreadSettings">Ouvrir les Réglages</string>
     <string name="cardPicturesUnreadTitle">Le modèle de votre second ne peut pas lire les images</string>
     <string name="cardPicturesUnreadWaits">Votre message avec une image est enregistré et attend, car votre second répond avec %1$s, qui ne lit que les mots. Les messages sans image lui parviennent toujours.</string>
+    <string name="cardPlanCritique">Critiquer</string>
+    <string name="cardPlanCritiqueAgain">Critiquer à nouveau</string>
+    <string name="cardPlanCritiqueBlocked">Critique : pas faite, car le critique n’a pas pu lire le plan : %1$s</string>
+    <string name="cardPlanCritiqueDone">Critique : faite sur %1$s. Graves : %2$s. À considérer : %3$s.</string>
+    <string name="cardPlanCritiqueEarlier">Critique : faite sur %1$s, sur une version antérieure de ce plan.</string>
+    <string name="cardPlanCritiqueFailed">Critique : pas faite, car l’app n’a pas pu la démarrer.</string>
+    <string name="cardPlanCritiqueNoModel">Critique : pas faite, car aucun modèle ne peut la prendre maintenant.</string>
+    <string name="cardPlanCritiqueRunning">Critique : en cours sur %1$s.</string>
+    <string name="cardPlanCritiqueStarting">Critique : en démarrage.</string>
+    <string name="cardPlanCritiqueStopped">Critique : pas faite, car elle s’est arrêtée avant son rapport.</string>
     <string name="cardQuickAnswer">Réponse rapide</string>
     <string name="cardReaderAsksTitle">Autoriser les écritures sur %1$s et des pages web ?</string>
     <string name="cardReaderCallChanges">Change quelque chose en dehors de votre projet.</string>

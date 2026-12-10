@@ -193,6 +193,45 @@ class PhoneSessionTest {
     }
 
     /**
+     * #426, "Critique on plan cards": Critique answers nothing, so its press goes as the card's `act` and the card stays on
+     * the stage before and after the computer accepts it; a refusal says why at the card, which never left.
+     */
+    @Test fun aCritiquePressSendsItsActionAndLeavesTheCardOnTheStage() = runTest {
+        val h = harness()
+        val computer = h.computer()
+        h.session.start()
+        runCurrent()
+        h.welcome(computer, 0, "reload")
+        h.answer(computer)
+        val critique = PhoneJson.obj("id" to JsonPrimitive("critique"), "label" to JsonPrimitive("Critique"), "critique" to JsonPrimitive(true))
+        assertTrue(PhoneCard.isCritique(critique))
+        assertFalse(PhoneCard.isCritique(PhoneJson.obj("id" to JsonPrimitive("approve"), "default" to JsonPrimitive(true))))
+
+        fun press() = backgroundScope.async {
+            runCatching { h.session.pressInPlace(PhoneCardRequest.`act`, listOf(JsonPrimitive("c-chart"), JsonPrimitive("critique")), "c-chart") }
+        }
+        val accepted = press()
+        runCurrent()
+        assertEquals("The card stays at the tap", listOf("c-chart", "c-buoys", "c-tide"), h.session.cards.value.map { it.id })
+        val sent = computer.invokes.last()
+        assertEquals(PhoneCardRequest.`act`.raw, sent["channel"].text)
+        assertEquals(JsonArray(listOf(JsonPrimitive("c-chart"), JsonPrimitive("critique"))), sent["args"])
+        computer.frame("t" to "result", "id" to sent["id"].whole, "ok" to true, "value" to null)
+        runCurrent()
+        assertTrue(accepted.await().isSuccess)
+        assertEquals("The card stays once accepted", listOf("c-chart", "c-buoys", "c-tide"), h.session.cards.value.map { it.id })
+
+        val refused = press()
+        runCurrent()
+        computer.frame("t" to "result", "id" to computer.invokes.last()["id"].whole, "ok" to false, "error" to mapOf("message" to "The card changed."))
+        runCurrent()
+        assertTrue(refused.await().isFailure)
+        assertEquals(listOf("c-chart", "c-buoys", "c-tide"), h.session.cards.value.map { it.id })
+        assertEquals("The card changed.", h.session.changeNotice.value?.words)
+        assertEquals("c-chart", h.session.changeNotice.value?.place)
+    }
+
+    /**
      * The design skill's Android section: the soft tap plays on the iPhone's moments only, a footer choice or reply the
      * computer accepted; a refused choice and a seen update play none.
      */

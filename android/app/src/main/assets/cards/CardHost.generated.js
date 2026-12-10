@@ -31977,6 +31977,322 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your message with a picture is saved and waits, because your first mate answers on ${model}, which reads words only. Messages without pictures still reach it.`;
   }
+  function cardPlanCritique() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتقاد`;
+      case "de":
+        return `Kritik`;
+      case "es":
+        return `Criticar`;
+      case "fr":
+        return `Critiquer`;
+      case "ja":
+        return `批評`;
+      case "ko":
+        return `비평`;
+      case "pt-BR":
+        return `Criticar`;
+      case "ru":
+        return `Критика`;
+      case "vi":
+        return `Phản biện`;
+      case "zh-Hans":
+        return `评审`;
+      case "zh-Hant":
+        return `評審`;
+      case "en-XA":
+        return `[Çŕîţîǫûé ~~~]`;
+      case "ar-XB":
+        return `‮Critique‬`;
+    }
+    return `Critique`;
+  }
+  function cardPlanCritiqueAgain() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتقاد مرة أخرى`;
+      case "de":
+        return `Erneut kritisieren`;
+      case "es":
+        return `Criticar de nuevo`;
+      case "fr":
+        return `Critiquer à nouveau`;
+      case "ja":
+        return `もう一度批評`;
+      case "ko":
+        return `다시 비평`;
+      case "pt-BR":
+        return `Criticar de novo`;
+      case "ru":
+        return `Критиковать снова`;
+      case "vi":
+        return `Phản biện lại`;
+      case "zh-Hans":
+        return `再次评审`;
+      case "zh-Hant":
+        return `再次評審`;
+      case "en-XA":
+        return `[Çŕîţîǫûé áĝáîñ ~~~~~]`;
+      case "ar-XB":
+        return `‮Critique again‬`;
+    }
+    return `Critique again`;
+  }
+  function cardPlanCritiqueBlocked(input2) {
+    const reason = input2.reason;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقاد: لم يجرِ، لأن الناقد لم يستطع قراءة الخطة: ${reason}`;
+      case "de":
+        return `Kritik: nicht gelaufen, weil der Kritiker den Plan nicht lesen konnte: ${reason}`;
+      case "es":
+        return `Crítica: no se hizo, porque el crítico no pudo leer el plan: ${reason}`;
+      case "fr":
+        return `Critique : pas faite, car le critique n’a pas pu lire le plan : ${reason}`;
+      case "ja":
+        return `批評：未実行。批評役がプランを読めませんでした：${reason}`;
+      case "ko":
+        return `비평: 실행 안 됨. 비평자가 계획을 읽지 못했습니다: ${reason}`;
+      case "pt-BR":
+        return `Crítica: não feita, porque o crítico não conseguiu ler o plano: ${reason}`;
+      case "ru":
+        return `Критика: не выполнена, потому что критик не смог прочитать план: ${reason}`;
+      case "vi":
+        return `Phản biện: chưa chạy, vì người phản biện không đọc được kế hoạch: ${reason}`;
+      case "zh-Hans":
+        return `评审：未进行，因为评审者无法读取计划：${reason}`;
+      case "zh-Hant":
+        return `評審：未進行，因為評審者無法讀取計畫：${reason}`;
+      case "en-XA":
+        return `[Çŕîţîǫûé: ñöţ ŕûñ, ƀéçáûšé ţĥé çŕîţîç çöûļð ñöţ ŕéáð ţĥé þļáñ: ${reason} ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Critique: not run, because the critic could not read the plan: ‬${reason}`;
+    }
+    return `Critique: not run, because the critic could not read the plan: ${reason}`;
+  }
+  function cardPlanCritiqueDone(input2) {
+    const model = input2.model;
+    const serious = input2.serious;
+    const worthRaising = input2.worthRaising;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقاد: انتهى على ${model}. جدية: ${serious}. تستحق الطرح: ${worthRaising}.`;
+      case "de":
+        return `Kritik: fertig auf ${model}. Ernst: ${serious}. Erwähnenswert: ${worthRaising}.`;
+      case "es":
+        return `Crítica: hecha con ${model}. Graves: ${serious}. Para considerar: ${worthRaising}.`;
+      case "fr":
+        return `Critique : faite sur ${model}. Graves : ${serious}. À considérer : ${worthRaising}.`;
+      case "ja":
+        return `批評：${model}で完了。重大：${serious}。検討の価値あり：${worthRaising}。`;
+      case "ko":
+        return `비평: ${model}에서 완료. 심각: ${serious}. 검토할 만함: ${worthRaising}.`;
+      case "pt-BR":
+        return `Crítica: feita no ${model}. Graves: ${serious}. A considerar: ${worthRaising}.`;
+      case "ru":
+        return `Критика: готова на ${model}. Серьёзных: ${serious}. Стоит обсудить: ${worthRaising}.`;
+      case "vi":
+        return `Phản biện: xong trên ${model}. Nghiêm trọng: ${serious}. Nên cân nhắc: ${worthRaising}.`;
+      case "zh-Hans":
+        return `评审：已在 ${model} 上完成。严重：${serious}。值得提出：${worthRaising}。`;
+      case "zh-Hant":
+        return `評審：已在 ${model} 上完成。嚴重：${serious}。值得提出：${worthRaising}。`;
+      case "en-XA":
+        return `[Çŕîţîǫûé: ðöñé öñ ${model}. Šéŕîöûš: ${serious}. Ŵöŕţĥ ŕáîšîñĝ: ${worthRaising}. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Critique: done on ‬${model}‮. Serious: ‬${serious}‮. Worth raising: ‬${worthRaising}‮.‬`;
+    }
+    return `Critique: done on ${model}. Serious: ${serious}. Worth raising: ${worthRaising}.`;
+  }
+  function cardPlanCritiqueEarlier(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقاد: انتهى على ${model}، على إصدار سابق من هذه الخطة.`;
+      case "de":
+        return `Kritik: fertig auf ${model}, für eine frühere Fassung dieses Plans.`;
+      case "es":
+        return `Crítica: hecha con ${model}, sobre una versión anterior de este plan.`;
+      case "fr":
+        return `Critique : faite sur ${model}, sur une version antérieure de ce plan.`;
+      case "ja":
+        return `批評：${model}で完了（このプランの以前の版に対して）。`;
+      case "ko":
+        return `비평: ${model}에서 완료, 이 계획의 이전 버전에 대해.`;
+      case "pt-BR":
+        return `Crítica: feita no ${model}, sobre uma versão anterior deste plano.`;
+      case "ru":
+        return `Критика: готова на ${model}, для более ранней версии этого плана.`;
+      case "vi":
+        return `Phản biện: xong trên ${model}, cho một phiên bản trước của kế hoạch này.`;
+      case "zh-Hans":
+        return `评审：已在 ${model} 上完成，针对此计划的较早版本。`;
+      case "zh-Hant":
+        return `評審：已在 ${model} 上完成，針對此計畫的較早版本。`;
+      case "en-XA":
+        return `[Çŕîţîǫûé: ðöñé öñ ${model}, öñ áñ éáŕļîéŕ ṽéŕšîöñ öƒ ţĥîš þļáñ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Critique: done on ‬${model}‮, on an earlier version of this plan.‬`;
+    }
+    return `Critique: done on ${model}, on an earlier version of this plan.`;
+  }
+  function cardPlanCritiqueFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقاد: لم يجرِ، لأن التطبيق لم يستطع بدءه.`;
+      case "de":
+        return `Kritik: nicht gelaufen, weil die App sie nicht starten konnte.`;
+      case "es":
+        return `Crítica: no se hizo, porque la app no pudo iniciarla.`;
+      case "fr":
+        return `Critique : pas faite, car l’app n’a pas pu la démarrer.`;
+      case "ja":
+        return `批評：未実行。アプリが開始できませんでした。`;
+      case "ko":
+        return `비평: 실행 안 됨. 앱이 시작하지 못했습니다.`;
+      case "pt-BR":
+        return `Crítica: não feita, porque o app não conseguiu iniciá-la.`;
+      case "ru":
+        return `Критика: не выполнена, потому что приложение не смогло её запустить.`;
+      case "vi":
+        return `Phản biện: chưa chạy, vì ứng dụng không khởi động được.`;
+      case "zh-Hans":
+        return `评审：未进行，因为应用无法启动它。`;
+      case "zh-Hant":
+        return `評審：未進行，因為應用程式無法啟動它。`;
+      case "en-XA":
+        return `[Çŕîţîǫûé: ñöţ ŕûñ, ƀéçáûšé ţĥé áþþ çöûļð ñöţ šţáŕţ îţ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Critique: not run, because the app could not start it.‬`;
+    }
+    return `Critique: not run, because the app could not start it.`;
+  }
+  function cardPlanCritiqueNoModel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقاد: لم يجرِ، لأنه لا يوجد نموذج يمكنه تولّيه الآن.`;
+      case "de":
+        return `Kritik: nicht gelaufen, weil gerade kein Modell sie übernehmen kann.`;
+      case "es":
+        return `Crítica: no se hizo, porque ningún modelo puede encargarse ahora.`;
+      case "fr":
+        return `Critique : pas faite, car aucun modèle ne peut la prendre maintenant.`;
+      case "ja":
+        return `批評：未実行。今は引き受けられるモデルがありません。`;
+      case "ko":
+        return `비평: 실행 안 됨. 지금 맡을 수 있는 모델이 없습니다.`;
+      case "pt-BR":
+        return `Crítica: não feita, porque nenhum modelo pode assumi-la agora.`;
+      case "ru":
+        return `Критика: не выполнена, потому что сейчас ни одна модель не может её взять.`;
+      case "vi":
+        return `Phản biện: chưa chạy, vì hiện không mô hình nào nhận được.`;
+      case "zh-Hans":
+        return `评审：未进行，因为现在没有模型能接手。`;
+      case "zh-Hant":
+        return `評審：未進行，因為現在沒有模型能接手。`;
+      case "en-XA":
+        return `[Çŕîţîǫûé: ñöţ ŕûñ, ƀéçáûšé ñö ɱöðéļ çáñ ţáķé îţ ñöŵ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Critique: not run, because no model can take it now.‬`;
+    }
+    return `Critique: not run, because no model can take it now.`;
+  }
+  function cardPlanCritiqueRunning(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقاد: يجري على ${model}.`;
+      case "de":
+        return `Kritik: läuft auf ${model}.`;
+      case "es":
+        return `Crítica: en curso con ${model}.`;
+      case "fr":
+        return `Critique : en cours sur ${model}.`;
+      case "ja":
+        return `批評：${model}で実行中。`;
+      case "ko":
+        return `비평: ${model}에서 진행 중.`;
+      case "pt-BR":
+        return `Crítica: em andamento no ${model}.`;
+      case "ru":
+        return `Критика: идёт на ${model}.`;
+      case "vi":
+        return `Phản biện: đang chạy trên ${model}.`;
+      case "zh-Hans":
+        return `评审：正在 ${model} 上进行。`;
+      case "zh-Hant":
+        return `評審：正在 ${model} 上進行。`;
+      case "en-XA":
+        return `[Çŕîţîǫûé: ŕûññîñĝ öñ ${model}. ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Critique: running on ‬${model}‮.‬`;
+    }
+    return `Critique: running on ${model}.`;
+  }
+  function cardPlanCritiqueStarting() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقاد: يبدأ.`;
+      case "de":
+        return `Kritik: startet.`;
+      case "es":
+        return `Crítica: empezando.`;
+      case "fr":
+        return `Critique : en démarrage.`;
+      case "ja":
+        return `批評：開始中。`;
+      case "ko":
+        return `비평: 시작하는 중.`;
+      case "pt-BR":
+        return `Crítica: começando.`;
+      case "ru":
+        return `Критика: запускается.`;
+      case "vi":
+        return `Phản biện: đang bắt đầu.`;
+      case "zh-Hans":
+        return `评审：正在开始。`;
+      case "zh-Hant":
+        return `評審：正在開始。`;
+      case "en-XA":
+        return `[Çŕîţîǫûé: šţáŕţîñĝ. ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Critique: starting.‬`;
+    }
+    return `Critique: starting.`;
+  }
+  function cardPlanCritiqueStopped() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقاد: لم يجرِ، لأنه توقف قبل أن يقدّم تقريره.`;
+      case "de":
+        return `Kritik: nicht gelaufen, weil sie vor ihrem Bericht anhielt.`;
+      case "es":
+        return `Crítica: no se hizo, porque se detuvo antes de informar.`;
+      case "fr":
+        return `Critique : pas faite, car elle s’est arrêtée avant son rapport.`;
+      case "ja":
+        return `批評：未実行。報告の前に止まりました。`;
+      case "ko":
+        return `비평: 실행 안 됨. 보고 전에 멈췄습니다.`;
+      case "pt-BR":
+        return `Crítica: não feita, porque parou antes de relatar.`;
+      case "ru":
+        return `Критика: не выполнена, потому что остановилась до отчёта.`;
+      case "vi":
+        return `Phản biện: chưa chạy, vì nó đã dừng trước khi báo cáo.`;
+      case "zh-Hans":
+        return `评审：未进行，因为它在报告前停止了。`;
+      case "zh-Hant":
+        return `評審：未進行，因為它在報告前停止了。`;
+      case "en-XA":
+        return `[Çŕîţîǫûé: ñöţ ŕûñ, ƀéçáûšé îţ šţöþþéð ƀéƒöŕé îţ ŕéþöŕţéð. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Critique: not run, because it stopped before it reported.‬`;
+    }
+    return `Critique: not run, because it stopped before it reported.`;
+  }
   function cardQuickAnswer() {
     switch (currentLanguage()) {
       case "ar":
@@ -197833,6 +198149,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardPicturesUnreadSettings,
     cardPicturesUnreadTitle,
     cardPicturesUnreadWaits,
+    cardPlanCritique,
+    cardPlanCritiqueAgain,
+    cardPlanCritiqueBlocked,
+    cardPlanCritiqueDone,
+    cardPlanCritiqueEarlier,
+    cardPlanCritiqueFailed,
+    cardPlanCritiqueNoModel,
+    cardPlanCritiqueRunning,
+    cardPlanCritiqueStarting,
+    cardPlanCritiqueStopped,
     cardQuickAnswer,
     cardReaderAsksTitle,
     cardReaderCallChanges,
@@ -203486,6 +203812,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardPicturesUnreadSettings": [],
     "cardPicturesUnreadTitle": [],
     "cardPicturesUnreadWaits": ["model"],
+    "cardPlanCritique": [],
+    "cardPlanCritiqueAgain": [],
+    "cardPlanCritiqueBlocked": ["reason"],
+    "cardPlanCritiqueDone": ["model", "serious", "worthRaising"],
+    "cardPlanCritiqueEarlier": ["model"],
+    "cardPlanCritiqueFailed": [],
+    "cardPlanCritiqueNoModel": [],
+    "cardPlanCritiqueRunning": ["model"],
+    "cardPlanCritiqueStarting": [],
+    "cardPlanCritiqueStopped": [],
     "cardQuickAnswer": [],
     "cardReaderAsksTitle": ["place"],
     "cardReaderCallChanges": [],
@@ -208895,6 +209231,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     requestWriteEffectSchema,
     openEffectSchema
   ]);
+  function mergeEffectOf(action) {
+    const effect = action.effect;
+    if (effect?.kind === "merge") return effect;
+    if (effect?.kind === "settle" && effect.mode === "merge")
+      return {
+        kind: "merge",
+        after: "close",
+        ...effect.proceedWithOpen ? { proceedWithOpen: true } : {}
+      };
+    if (effect?.kind === "request_merge" && typeof effect.review === "string")
+      return { kind: "merge", review: effect.review, after: "continue" };
+    return void 0;
+  }
   const VIEWABLE_KINDS = ["pdf", "video", "picture", "sound"];
   const CARD_FILE_KINDS = [...VIEWABLE_KINDS, "other"];
   const CARD_FILE_ID = /^([A-Za-z0-9_-]{1,64})-([0-9a-f]{32})$/;
@@ -209276,6 +209625,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * press it.
      */
     passes: literal("checks").optional(),
+    /**
+     * Critique on a ready plan card (#426, docs/delivery-rigor.md "Critiquing
+     * a plan"): the press starts a critique of the plan shown and resolves
+     * nothing, so no automatic choice or swipe presses it. Only the host adds
+     * it, and a body's script cannot press it.
+     */
+    critique: literal(true).optional(),
     /** The choice says no to every other one (INF-3108); a decision with none gets `withAppDecline`'s. */
     declines: literal(true).optional(),
     /** A put-off ("Not until…", INF-3846 piece 3): the host keeps the card and raises it again (`./putOff`). */
@@ -209728,19 +210084,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   });
   function settleEffectOf(action) {
     return action.effect?.kind === "settle" ? action.effect : void 0;
-  }
-  function mergeEffectOf(action) {
-    const effect = action.effect;
-    if (effect?.kind === "merge") return effect;
-    if (effect?.kind === "settle" && effect.mode === "merge")
-      return {
-        kind: "merge",
-        after: "close",
-        ...effect.proceedWithOpen ? { proceedWithOpen: true } : {}
-      };
-    if (effect?.kind === "request_merge" && typeof effect.review === "string")
-      return { kind: "merge", review: effect.review, after: "continue" };
-    return void 0;
   }
   object({
     kind: literal("open"),

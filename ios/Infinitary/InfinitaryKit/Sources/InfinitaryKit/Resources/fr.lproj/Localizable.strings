@@ -826,6 +826,16 @@
 "cardPicturesUnreadSettings" = "Ouvrir les Réglages";
 "cardPicturesUnreadTitle" = "Le modèle de votre second ne peut pas lire les images";
 "cardPicturesUnreadWaits" = "Votre message avec une image est enregistré et attend, car votre second répond avec %1$@, qui ne lit que les mots. Les messages sans image lui parviennent toujours.";
+"cardPlanCritique" = "Critiquer";
+"cardPlanCritiqueAgain" = "Critiquer à nouveau";
+"cardPlanCritiqueBlocked" = "Critique : pas faite, car le critique n’a pas pu lire le plan : %1$@";
+"cardPlanCritiqueDone" = "Critique : faite sur %1$@. Graves : %2$@. À considérer : %3$@.";
+"cardPlanCritiqueEarlier" = "Critique : faite sur %1$@, sur une version antérieure de ce plan.";
+"cardPlanCritiqueFailed" = "Critique : pas faite, car l’app n’a pas pu la démarrer.";
+"cardPlanCritiqueNoModel" = "Critique : pas faite, car aucun modèle ne peut la prendre maintenant.";
+"cardPlanCritiqueRunning" = "Critique : en cours sur %1$@.";
+"cardPlanCritiqueStarting" = "Critique : en démarrage.";
+"cardPlanCritiqueStopped" = "Critique : pas faite, car elle s’est arrêtée avant son rapport.";
 "cardQuickAnswer" = "Réponse rapide";
 "cardReaderAsksTitle" = "Autoriser les écritures sur %1$@ et des pages web ?";
 "cardReaderCallChanges" = "Change quelque chose en dehors de votre projet.";

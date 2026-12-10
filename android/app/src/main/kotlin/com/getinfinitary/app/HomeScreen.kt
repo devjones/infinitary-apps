@@ -366,12 +366,13 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
         busy = true
         val words = reply
         CharacterReactions.pressed(card.id)
+        val args = listOf(JsonPrimitive(card.id), JsonPrimitive(id), JsonPrimitive("chrome"),
+            PhoneJson.obj("answers" to JsonArray(answers())), submission())
         session.launch {
             try {
-                session.change(
-                    PhoneIntent.Kind.Choose(card.id, card.lifecycleId, card.offerId), PhoneCardRequest.`act`,
-                    listOf(JsonPrimitive(card.id), JsonPrimitive(id), JsonPrimitive("chrome"),
-                        PhoneJson.obj("answers" to JsonArray(answers())), submission()),
+                if (PhoneCard.isCritique(action)) session.pressInPlace(PhoneCardRequest.`act`, args, card.id, taps = true)
+                else session.change(
+                    PhoneIntent.Kind.Choose(card.id, card.lifecycleId, card.offerId), PhoneCardRequest.`act`, args,
                     restore = { drafts.type(card.id, words) }, taps = true,
                 )
                 drafts.type(card.id, "")

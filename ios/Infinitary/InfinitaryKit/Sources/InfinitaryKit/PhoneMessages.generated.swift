@@ -878,6 +878,16 @@ public enum PhoneMessages {
     public static func `cardPicturesUnreadSettings`() -> String { PhoneWords.format("cardPicturesUnreadSettings", []) }
     public static func `cardPicturesUnreadTitle`() -> String { PhoneWords.format("cardPicturesUnreadTitle", []) }
     public static func `cardPicturesUnreadWaits`(`model`: String) -> String { PhoneWords.format("cardPicturesUnreadWaits", [`model`]) }
+    public static func `cardPlanCritique`() -> String { PhoneWords.format("cardPlanCritique", []) }
+    public static func `cardPlanCritiqueAgain`() -> String { PhoneWords.format("cardPlanCritiqueAgain", []) }
+    public static func `cardPlanCritiqueBlocked`(`reason`: String) -> String { PhoneWords.format("cardPlanCritiqueBlocked", [`reason`]) }
+    public static func `cardPlanCritiqueDone`(`model`: String, `serious`: String, `worthRaising`: String) -> String { PhoneWords.format("cardPlanCritiqueDone", [`model`, `serious`, `worthRaising`]) }
+    public static func `cardPlanCritiqueEarlier`(`model`: String) -> String { PhoneWords.format("cardPlanCritiqueEarlier", [`model`]) }
+    public static func `cardPlanCritiqueFailed`() -> String { PhoneWords.format("cardPlanCritiqueFailed", []) }
+    public static func `cardPlanCritiqueNoModel`() -> String { PhoneWords.format("cardPlanCritiqueNoModel", []) }
+    public static func `cardPlanCritiqueRunning`(`model`: String) -> String { PhoneWords.format("cardPlanCritiqueRunning", [`model`]) }
+    public static func `cardPlanCritiqueStarting`() -> String { PhoneWords.format("cardPlanCritiqueStarting", []) }
+    public static func `cardPlanCritiqueStopped`() -> String { PhoneWords.format("cardPlanCritiqueStopped", []) }
     public static func `cardQuickAnswer`() -> String { PhoneWords.format("cardQuickAnswer", []) }
     public static func `cardReaderAsksTitle`(`place`: String) -> String { PhoneWords.format("cardReaderAsksTitle", [`place`]) }
     public static func `cardReaderCallChanges`() -> String { PhoneWords.format("cardReaderCallChanges", []) }
@@ -7819,6 +7829,16 @@ extension PhoneWords {
         "cardPicturesUnreadSettings": [],
         "cardPicturesUnreadTitle": [],
         "cardPicturesUnreadWaits": ["model"],
+        "cardPlanCritique": [],
+        "cardPlanCritiqueAgain": [],
+        "cardPlanCritiqueBlocked": ["reason"],
+        "cardPlanCritiqueDone": ["model", "serious", "worthRaising"],
+        "cardPlanCritiqueEarlier": ["model"],
+        "cardPlanCritiqueFailed": [],
+        "cardPlanCritiqueNoModel": [],
+        "cardPlanCritiqueRunning": ["model"],
+        "cardPlanCritiqueStarting": [],
+        "cardPlanCritiqueStopped": [],
         "cardQuickAnswer": [],
         "cardReaderAsksTitle": ["place"],
         "cardReaderCallChanges": [],

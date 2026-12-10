@@ -826,6 +826,16 @@
 "cardPicturesUnreadSettings" = "فتح الإعدادات";
 "cardPicturesUnreadTitle" = "نموذج نائب القبطان لا يستطيع قراءة الصور";
 "cardPicturesUnreadWaits" = "رسالتك التي فيها صورة محفوظة وتنتظر، لأن نائب القبطان يجيب بالنموذج %1$@ الذي يقرأ الكلمات فقط. الرسائل التي بلا صور ما زالت تصله.";
+"cardPlanCritique" = "انتقاد";
+"cardPlanCritiqueAgain" = "انتقاد مرة أخرى";
+"cardPlanCritiqueBlocked" = "الانتقاد: لم يجرِ، لأن الناقد لم يستطع قراءة الخطة: %1$@";
+"cardPlanCritiqueDone" = "الانتقاد: انتهى على %1$@. جدية: %2$@. تستحق الطرح: %3$@.";
+"cardPlanCritiqueEarlier" = "الانتقاد: انتهى على %1$@، على إصدار سابق من هذه الخطة.";
+"cardPlanCritiqueFailed" = "الانتقاد: لم يجرِ، لأن التطبيق لم يستطع بدءه.";
+"cardPlanCritiqueNoModel" = "الانتقاد: لم يجرِ، لأنه لا يوجد نموذج يمكنه تولّيه الآن.";
+"cardPlanCritiqueRunning" = "الانتقاد: يجري على %1$@.";
+"cardPlanCritiqueStarting" = "الانتقاد: يبدأ.";
+"cardPlanCritiqueStopped" = "الانتقاد: لم يجرِ، لأنه توقف قبل أن يقدّم تقريره.";
 "cardQuickAnswer" = "إجابة سريعة";
 "cardReaderAsksTitle" = "هل تسمح بالكتابة على %1$@ وبصفحات الويب؟";
 "cardReaderCallChanges" = "يغيّر شيئًا خارج مشروعك.";

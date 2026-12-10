@@ -1016,6 +1016,16 @@
     <string name="cardPicturesUnreadSettings">Open settings</string>
     <string name="cardPicturesUnreadTitle">Your first mate\'s model cannot read pictures</string>
     <string name="cardPicturesUnreadWaits">Your message with a picture is saved and waits, because your first mate answers on %1$s, which reads words only. Messages without pictures still reach it.</string>
+    <string name="cardPlanCritique">Critique</string>
+    <string name="cardPlanCritiqueAgain">Critique again</string>
+    <string name="cardPlanCritiqueBlocked">Critique: not run, because the critic could not read the plan: %1$s</string>
+    <string name="cardPlanCritiqueDone">Critique: done on %1$s. Serious: %2$s. Worth raising: %3$s.</string>
+    <string name="cardPlanCritiqueEarlier">Critique: done on %1$s, on an earlier version of this plan.</string>
+    <string name="cardPlanCritiqueFailed">Critique: not run, because the app could not start it.</string>
+    <string name="cardPlanCritiqueNoModel">Critique: not run, because no model can take it now.</string>
+    <string name="cardPlanCritiqueRunning">Critique: running on %1$s.</string>
+    <string name="cardPlanCritiqueStarting">Critique: starting.</string>
+    <string name="cardPlanCritiqueStopped">Critique: not run, because it stopped before it reported.</string>
     <string name="cardQuickAnswer">Quick answer</string>
     <string name="cardReaderAsksTitle">Allow writes on %1$s and web pages?</string>
     <string name="cardReaderCallChanges">Changes something outside your project.</string>

@@ -826,6 +826,16 @@
 "cardPicturesUnreadSettings" = "開啟設定";
 "cardPicturesUnreadTitle" = "你的大副所用的模型無法讀取圖片";
 "cardPicturesUnreadWaits" = "你附有圖片的訊息已儲存，正在等待，因為你的大副用 %1$@ 回覆，而它只能讀取文字。沒有圖片的訊息仍會送達大副。";
+"cardPlanCritique" = "評審";
+"cardPlanCritiqueAgain" = "再次評審";
+"cardPlanCritiqueBlocked" = "評審：未進行，因為評審者無法讀取計畫：%1$@";
+"cardPlanCritiqueDone" = "評審：已在 %1$@ 上完成。嚴重：%2$@。值得提出：%3$@。";
+"cardPlanCritiqueEarlier" = "評審：已在 %1$@ 上完成，針對此計畫的較早版本。";
+"cardPlanCritiqueFailed" = "評審：未進行，因為應用程式無法啟動它。";
+"cardPlanCritiqueNoModel" = "評審：未進行，因為現在沒有模型能接手。";
+"cardPlanCritiqueRunning" = "評審：正在 %1$@ 上進行。";
+"cardPlanCritiqueStarting" = "評審：正在開始。";
+"cardPlanCritiqueStopped" = "評審：未進行，因為它在報告前停止了。";
 "cardQuickAnswer" = "快速回答";
 "cardReaderAsksTitle" = "允許在 %1$@ 上寫入並開啟網頁嗎？";
 "cardReaderCallChanges" = "變更你專案之外的內容。";

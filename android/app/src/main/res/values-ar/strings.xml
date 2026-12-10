@@ -1204,6 +1204,16 @@
     <string name="cardPicturesUnreadSettings">فتح الإعدادات</string>
     <string name="cardPicturesUnreadTitle">نموذج نائب القبطان لا يستطيع قراءة الصور</string>
     <string name="cardPicturesUnreadWaits">رسالتك التي فيها صورة محفوظة وتنتظر، لأن نائب القبطان يجيب بالنموذج %1$s الذي يقرأ الكلمات فقط. الرسائل التي بلا صور ما زالت تصله.</string>
+    <string name="cardPlanCritique">انتقاد</string>
+    <string name="cardPlanCritiqueAgain">انتقاد مرة أخرى</string>
+    <string name="cardPlanCritiqueBlocked">الانتقاد: لم يجرِ، لأن الناقد لم يستطع قراءة الخطة: %1$s</string>
+    <string name="cardPlanCritiqueDone">الانتقاد: انتهى على %1$s. جدية: %2$s. تستحق الطرح: %3$s.</string>
+    <string name="cardPlanCritiqueEarlier">الانتقاد: انتهى على %1$s، على إصدار سابق من هذه الخطة.</string>
+    <string name="cardPlanCritiqueFailed">الانتقاد: لم يجرِ، لأن التطبيق لم يستطع بدءه.</string>
+    <string name="cardPlanCritiqueNoModel">الانتقاد: لم يجرِ، لأنه لا يوجد نموذج يمكنه تولّيه الآن.</string>
+    <string name="cardPlanCritiqueRunning">الانتقاد: يجري على %1$s.</string>
+    <string name="cardPlanCritiqueStarting">الانتقاد: يبدأ.</string>
+    <string name="cardPlanCritiqueStopped">الانتقاد: لم يجرِ، لأنه توقف قبل أن يقدّم تقريره.</string>
     <string name="cardQuickAnswer">إجابة سريعة</string>
     <string name="cardReaderAsksTitle">هل تسمح بالكتابة على %1$s وبصفحات الويب؟</string>
     <string name="cardReaderCallChanges">يغيّر شيئًا خارج مشروعك.</string>

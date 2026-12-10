@@ -795,6 +795,24 @@ class PhoneSession(
         }
     }
 
+    /**
+     * A card press that answers nothing, a plan's Critique (#426): it goes with no intent, so the card neither leaves the
+     * stage nor waits as chosen, and the computer redraws it in place. A refusal says why at `place`; a lost reply stays
+     * the computer's to report, as `change`'s does.
+     */
+    suspend fun pressInPlace(channel: PhoneCardRequest, args: List<JsonElement>, place: String, taps: Boolean = false): JsonElement {
+        try {
+            val value = invoke(channel.raw, changes = true, args)
+            if (taps) _taps.tryEmit(Unit)
+            return value
+        } catch (error: Throwable) {
+            if (error !is PhoneError.Unconfirmed && error !is kotlinx.coroutines.CancellationException) {
+                say(error.message ?: PhoneMessages.`phoneSessionRequestRefused`(), place)
+            }
+            throw error
+        }
+    }
+
     /** Words the phone itself says in the change notice, such as an answer the card needs before its default choice. */
     fun say(words: String, place: String? = null) {
         _changeNotice.value = PhoneChangeNotice(words, place)

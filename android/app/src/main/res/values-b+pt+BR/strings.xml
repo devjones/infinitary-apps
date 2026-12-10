@@ -1063,6 +1063,16 @@
     <string name="cardPicturesUnreadSettings">Abrir Ajustes</string>
     <string name="cardPicturesUnreadTitle">O modelo do seu imediato não consegue ler imagens</string>
     <string name="cardPicturesUnreadWaits">Sua mensagem com uma imagem está salva e esperando, porque seu imediato responde com %1$s, que só lê palavras. Mensagens sem imagens continuam chegando a ele.</string>
+    <string name="cardPlanCritique">Criticar</string>
+    <string name="cardPlanCritiqueAgain">Criticar de novo</string>
+    <string name="cardPlanCritiqueBlocked">Crítica: não feita, porque o crítico não conseguiu ler o plano: %1$s</string>
+    <string name="cardPlanCritiqueDone">Crítica: feita no %1$s. Graves: %2$s. A considerar: %3$s.</string>
+    <string name="cardPlanCritiqueEarlier">Crítica: feita no %1$s, sobre uma versão anterior deste plano.</string>
+    <string name="cardPlanCritiqueFailed">Crítica: não feita, porque o app não conseguiu iniciá-la.</string>
+    <string name="cardPlanCritiqueNoModel">Crítica: não feita, porque nenhum modelo pode assumi-la agora.</string>
+    <string name="cardPlanCritiqueRunning">Crítica: em andamento no %1$s.</string>
+    <string name="cardPlanCritiqueStarting">Crítica: começando.</string>
+    <string name="cardPlanCritiqueStopped">Crítica: não feita, porque parou antes de relatar.</string>
     <string name="cardQuickAnswer">Resposta rápida</string>
     <string name="cardReaderAsksTitle">Permitir escritas em %1$s e páginas da web?</string>
     <string name="cardReaderCallChanges">Muda algo fora do seu projeto.</string>

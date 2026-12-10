@@ -969,6 +969,16 @@
     <string name="cardPicturesUnreadSettings">Mở cài đặt</string>
     <string name="cardPicturesUnreadTitle">Mô hình của thuyền phó không đọc được ảnh</string>
     <string name="cardPicturesUnreadWaits">Tin nhắn có ảnh của bạn đã được lưu và đang chờ, vì thuyền phó của bạn đang trả lời bằng %1$s, mô hình chỉ đọc được chữ. Các tin nhắn không có ảnh vẫn gửi tới bình thường.</string>
+    <string name="cardPlanCritique">Phản biện</string>
+    <string name="cardPlanCritiqueAgain">Phản biện lại</string>
+    <string name="cardPlanCritiqueBlocked">Phản biện: chưa chạy, vì người phản biện không đọc được kế hoạch: %1$s</string>
+    <string name="cardPlanCritiqueDone">Phản biện: xong trên %1$s. Nghiêm trọng: %2$s. Nên cân nhắc: %3$s.</string>
+    <string name="cardPlanCritiqueEarlier">Phản biện: xong trên %1$s, cho một phiên bản trước của kế hoạch này.</string>
+    <string name="cardPlanCritiqueFailed">Phản biện: chưa chạy, vì ứng dụng không khởi động được.</string>
+    <string name="cardPlanCritiqueNoModel">Phản biện: chưa chạy, vì hiện không mô hình nào nhận được.</string>
+    <string name="cardPlanCritiqueRunning">Phản biện: đang chạy trên %1$s.</string>
+    <string name="cardPlanCritiqueStarting">Phản biện: đang bắt đầu.</string>
+    <string name="cardPlanCritiqueStopped">Phản biện: chưa chạy, vì nó đã dừng trước khi báo cáo.</string>
     <string name="cardQuickAnswer">Trả lời nhanh</string>
     <string name="cardReaderAsksTitle">Cho phép ghi lên %1$s và mở trang web?</string>
     <string name="cardReaderCallChanges">Thay đổi nội dung bên ngoài dự án của bạn.</string>

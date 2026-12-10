@@ -826,6 +826,16 @@
 "cardPicturesUnreadSettings" = "Open settings";
 "cardPicturesUnreadTitle" = "Your first mate's model cannot read pictures";
 "cardPicturesUnreadWaits" = "Your message with a picture is saved and waits, because your first mate answers on %1$@, which reads words only. Messages without pictures still reach it.";
+"cardPlanCritique" = "Critique";
+"cardPlanCritiqueAgain" = "Critique again";
+"cardPlanCritiqueBlocked" = "Critique: not run, because the critic could not read the plan: %1$@";
+"cardPlanCritiqueDone" = "Critique: done on %1$@. Serious: %2$@. Worth raising: %3$@.";
+"cardPlanCritiqueEarlier" = "Critique: done on %1$@, on an earlier version of this plan.";
+"cardPlanCritiqueFailed" = "Critique: not run, because the app could not start it.";
+"cardPlanCritiqueNoModel" = "Critique: not run, because no model can take it now.";
+"cardPlanCritiqueRunning" = "Critique: running on %1$@.";
+"cardPlanCritiqueStarting" = "Critique: starting.";
+"cardPlanCritiqueStopped" = "Critique: not run, because it stopped before it reported.";
 "cardQuickAnswer" = "Quick answer";
 "cardReaderAsksTitle" = "Allow writes on %1$@ and web pages?";
 "cardReaderCallChanges" = "Changes something outside your project.";

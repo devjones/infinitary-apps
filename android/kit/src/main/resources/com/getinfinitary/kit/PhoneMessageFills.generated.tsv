@@ -872,6 +872,16 @@ cardPicturesUnreadReader	model
 cardPicturesUnreadSettings		
 cardPicturesUnreadTitle		
 cardPicturesUnreadWaits	model	
+cardPlanCritique		
+cardPlanCritiqueAgain		
+cardPlanCritiqueBlocked	reason	
+cardPlanCritiqueDone	model,serious,worthRaising	
+cardPlanCritiqueEarlier	model	
+cardPlanCritiqueFailed		
+cardPlanCritiqueNoModel		
+cardPlanCritiqueRunning	model	
+cardPlanCritiqueStarting		
+cardPlanCritiqueStopped		
 cardQuickAnswer		
 cardReaderAsksTitle	place	
 cardReaderCallChanges		

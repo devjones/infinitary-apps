@@ -826,6 +826,16 @@
 "cardPicturesUnreadSettings" = "Einstellungen öffnen";
 "cardPicturesUnreadTitle" = "Das Modell deines ersten Offiziers kann keine Bilder lesen";
 "cardPicturesUnreadWaits" = "Deine Nachricht mit einem Bild ist gespeichert und wartet, denn dein erster Offizier antwortet mit %1$@, das nur Wörter liest. Nachrichten ohne Bilder erreichen ihn weiterhin.";
+"cardPlanCritique" = "Kritik";
+"cardPlanCritiqueAgain" = "Erneut kritisieren";
+"cardPlanCritiqueBlocked" = "Kritik: nicht gelaufen, weil der Kritiker den Plan nicht lesen konnte: %1$@";
+"cardPlanCritiqueDone" = "Kritik: fertig auf %1$@. Ernst: %2$@. Erwähnenswert: %3$@.";
+"cardPlanCritiqueEarlier" = "Kritik: fertig auf %1$@, für eine frühere Fassung dieses Plans.";
+"cardPlanCritiqueFailed" = "Kritik: nicht gelaufen, weil die App sie nicht starten konnte.";
+"cardPlanCritiqueNoModel" = "Kritik: nicht gelaufen, weil gerade kein Modell sie übernehmen kann.";
+"cardPlanCritiqueRunning" = "Kritik: läuft auf %1$@.";
+"cardPlanCritiqueStarting" = "Kritik: startet.";
+"cardPlanCritiqueStopped" = "Kritik: nicht gelaufen, weil sie vor ihrem Bericht anhielt.";
 "cardQuickAnswer" = "Schnelle Antwort";
 "cardReaderAsksTitle" = "Schreibzugriffe auf %1$@ und Webseiten erlauben?";
 "cardReaderCallChanges" = "Ändert etwas außerhalb deines Projekts.";

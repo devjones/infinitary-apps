@@ -1016,6 +1016,16 @@
     <string name="cardPicturesUnreadSettings">Einstellungen öffnen</string>
     <string name="cardPicturesUnreadTitle">Das Modell deines ersten Offiziers kann keine Bilder lesen</string>
     <string name="cardPicturesUnreadWaits">Deine Nachricht mit einem Bild ist gespeichert und wartet, denn dein erster Offizier antwortet mit %1$s, das nur Wörter liest. Nachrichten ohne Bilder erreichen ihn weiterhin.</string>
+    <string name="cardPlanCritique">Kritik</string>
+    <string name="cardPlanCritiqueAgain">Erneut kritisieren</string>
+    <string name="cardPlanCritiqueBlocked">Kritik: nicht gelaufen, weil der Kritiker den Plan nicht lesen konnte: %1$s</string>
+    <string name="cardPlanCritiqueDone">Kritik: fertig auf %1$s. Ernst: %2$s. Erwähnenswert: %3$s.</string>
+    <string name="cardPlanCritiqueEarlier">Kritik: fertig auf %1$s, für eine frühere Fassung dieses Plans.</string>
+    <string name="cardPlanCritiqueFailed">Kritik: nicht gelaufen, weil die App sie nicht starten konnte.</string>
+    <string name="cardPlanCritiqueNoModel">Kritik: nicht gelaufen, weil gerade kein Modell sie übernehmen kann.</string>
+    <string name="cardPlanCritiqueRunning">Kritik: läuft auf %1$s.</string>
+    <string name="cardPlanCritiqueStarting">Kritik: startet.</string>
+    <string name="cardPlanCritiqueStopped">Kritik: nicht gelaufen, weil sie vor ihrem Bericht anhielt.</string>
     <string name="cardQuickAnswer">Schnelle Antwort</string>
     <string name="cardReaderAsksTitle">Schreibzugriffe auf %1$s und Webseiten erlauben?</string>
     <string name="cardReaderCallChanges">Ändert etwas außerhalb deines Projekts.</string>

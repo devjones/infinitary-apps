@@ -1110,6 +1110,16 @@
     <string name="cardPicturesUnreadSettings">Открыть настройки</string>
     <string name="cardPicturesUnreadTitle">Модель вашего старпома не читает изображения</string>
     <string name="cardPicturesUnreadWaits">Ваше сообщение с изображением сохранено и ждёт: ваш старпом отвечает на модели %1$s, которая читает только текст. Сообщения без изображений по-прежнему до него доходят.</string>
+    <string name="cardPlanCritique">Критика</string>
+    <string name="cardPlanCritiqueAgain">Критиковать снова</string>
+    <string name="cardPlanCritiqueBlocked">Критика: не выполнена, потому что критик не смог прочитать план: %1$s</string>
+    <string name="cardPlanCritiqueDone">Критика: готова на %1$s. Серьёзных: %2$s. Стоит обсудить: %3$s.</string>
+    <string name="cardPlanCritiqueEarlier">Критика: готова на %1$s, для более ранней версии этого плана.</string>
+    <string name="cardPlanCritiqueFailed">Критика: не выполнена, потому что приложение не смогло её запустить.</string>
+    <string name="cardPlanCritiqueNoModel">Критика: не выполнена, потому что сейчас ни одна модель не может её взять.</string>
+    <string name="cardPlanCritiqueRunning">Критика: идёт на %1$s.</string>
+    <string name="cardPlanCritiqueStarting">Критика: запускается.</string>
+    <string name="cardPlanCritiqueStopped">Критика: не выполнена, потому что остановилась до отчёта.</string>
     <string name="cardQuickAnswer">Быстрый ответ</string>
     <string name="cardReaderAsksTitle">Разрешить запись на %1$s и открытие веб-страниц?</string>
     <string name="cardReaderCallChanges">Меняет что-то за пределами вашего проекта.</string>
