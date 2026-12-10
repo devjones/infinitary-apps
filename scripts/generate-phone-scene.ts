@@ -697,14 +697,19 @@ try {
       row(2912, "Log the tides", { ...done(10), priority: 0 }),
       row(2919, "Check the moorings", { ...done(30), parentId: "t-2912" }),
       row(2913, "Mark the old wreck", { status: "dropped", closedReason: "dropped", closedAt: now - 5 * min }),
+      // INF-11309: a plan answered before the week, unpinned, that the board holds as the parent of an open part: it
+      // lists in no done · 7d group, and its part lists on its own.
+      row(2932, "Plan the harbour lights", { ...done(12000), closedReason: "answered" }),
+      row(2933, "Fit the harbour lights", { ...started(8), ...running, parentId: "t-2932" }),
     ];
     const earlier = [
       row(2801, "Paint the harbour wall", { ...done(8000), createdAt: now - 9000 * min }),
       row(2802, "Rope the harbour bell", { status: "dropped", closedReason: "dropped", createdAt: now - 9500 * min, closedAt: now - 7000 * min }),
       row(2911, "Survey the harbour floor", { ...done(60), pinnedAt: now - 25 * min }),
     ];
-    const several = { tasks, projects: [project("p-inf", "INF", "Infinitary", "infinitary"), project("p-har", "HAR", "Harbour", "harbour")] };
-    const single = { tasks, projects: [project("p-inf", "INF", "Infinitary", "infinitary"), project("p-har", "HAR", "Harbour", null)] };
+    // The board's read time, which the week's rule (`closedPastWeek`) reads.
+    const several = { at: now, tasks, projects: [project("p-inf", "INF", "Infinitary", "infinitary"), project("p-har", "HAR", "Harbour", "harbour")] };
+    const single = { at: now, tasks, projects: [project("p-inf", "INF", "Infinitary", "infinitary"), project("p-har", "HAR", "Harbour", null)] };
     // INF-6620 piece 5: the tag row and a pressed tag, read where Infinitary is the only project with tags, and where
     // both have tags, so no row shows and a tag asked for is let go, as the Mac's panel lets go of it.
     const tag = (id: string, name: string) => ({ id: `tag-${id}`, name, description: `Tasks about ${name}.`, revision: 1, tasks: 0 });
@@ -719,9 +724,9 @@ try {
     };
     const taggedTasks = tasks.map(tagged);
     const taggedEarlier = earlier.map(tagged);
-    const oneTagged = { tasks: taggedTasks, projects: [{ ...project("p-inf", "INF", "Infinitary", "infinitary"), tags: projectTags },
+    const oneTagged = { at: now, tasks: taggedTasks, projects: [{ ...project("p-inf", "INF", "Infinitary", "infinitary"), tags: projectTags },
       project("p-har", "HAR", "Harbour", "harbour")] };
-    const bothTagged = { tasks: taggedTasks, projects: [{ ...project("p-inf", "INF", "Infinitary", "infinitary"), tags: projectTags },
+    const bothTagged = { at: now, tasks: taggedTasks, projects: [{ ...project("p-inf", "INF", "Infinitary", "infinitary"), tags: projectTags },
       { ...project("p-har", "HAR", "Harbour", "harbour"), tags: [tag("lamp", "lamp")] }] };
     type Board = NowBoard;
     const read = (name: string, board: typeof several, query: string, found: TaskView[], asked: string | null = null,
@@ -753,7 +758,7 @@ try {
     // INF-7344: started work only someone outside can move, or that the captain put off, lists last in Working under
     // its own sub-line, a tree resting only when every part rests the same way; a clock wait keeps its place.
     const posture = (workPosture: Record<string, unknown>) => ({ activity: "idle", workPosture });
-    const resting = { tasks: [
+    const resting = { at: now, tasks: [
       row(2950, "Contribute the widget fix upstream", { ...started(50), ...posture({ state: "idle", reason: "checks", maintainers: true }) }),
       row(2951, "Choose the logo later", { ...started(48), ...posture({ state: "idle", reason: "captain", putOff: "word" }) }),
       row(2952, "Confirm the caterer's quote", { ...started(46), ...posture({ state: "idle", reason: "inactive", outside: "the caterer" }) }),
