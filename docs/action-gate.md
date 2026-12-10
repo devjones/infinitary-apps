@@ -59,12 +59,16 @@ To make it ask before every call, the crewmate's own `--gemini-dir` holds `confi
 The session answers each request through the gate and picks only an allow-once option, never allow-always.
 ACP's reject carries no reason, so the gate's words for each stopped call lead the crewmate's next prompt.
 Infinitary's reviewer stays on for Antigravity, since nothing tells the app that the program is forced to review calls on its own: the program runs on the crewmate's own settings folder, the app reads no review mode from it, and the hooks file makes it ask about every call rather than decide one alone.
+The reviewer answers only on the crewmate's own account, and an Antigravity account answers no question, so under Automatic review an Antigravity crewmate's command, web request or outside edit runs only on the captain's yes, as under Ask first ("The reviewer", below).
 A call the program refuses on its own still never runs.
 The first mate's seat on Antigravity calls only the app's tools and is not gated.
 
 ## The reviewer
 
 Under Automatic review a call with no first-step pass goes to the reviewer, a decision model use, `action-review` (`src/core/decisions/actionReview.ts`, [decision models](decision-models.md)).
+It answers only on the crewmate's own account and provider (`DecisionCaller.on`, `crewmatePin`): the provider of the task's routed model, on the account the crewmate is bound to, on that provider's cheapest model in the routable pool and then the crewmate's own model (`QuestionTurns.bindOn`), so no words reach a provider the work was not already sent to.
+A native model or provider the person picked for decisions never answers it, and nothing walks on to another account or provider.
+When that account cannot answer - a crewmate with no routed model, an account this home cannot answer on, such as one signed in only on the computer that runs the task, or an Antigravity crewmate, whose program answers no question - the review is `failed` and the call runs only on the captain's yes.
 It is handed:
 
 - the call's tool and its exact input, up to 100,000 characters (`GATE_INPUT_MAX`), which fits beside the rest of the question in a 64,000-token window, the smallest among the models that answer decision questions by default;

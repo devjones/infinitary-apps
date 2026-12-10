@@ -579,6 +579,97 @@ describe("an adapted question's requests in the usage ledger", () => {
   });
 });
 
+/**
+ * The captain's choice on the action reviewer: "The crewmate's own account
+ * and provider; stop when it cannot answer". A question pinned with
+ * `caller.on` answers only there, whatever decision model the person picked.
+ */
+describe("a question pinned to a crewmate's own account", () => {
+  const PICKED_JEV = answering("jev", true, "right");
+
+  function adapter(runtimeFor: (accountId: string) => Promise<never>) {
+    const opened: { model: string; accountId?: string }[] = [];
+    const session = {
+      subscribe: (listener: (event: unknown) => void) => {
+        session.listener = listener;
+        return () => {};
+      },
+      listener: (_event: unknown) => {},
+      prompt: async () => session.listener({ type: "turn_closed", taskId: "t", text: "left" }),
+      abort: async () => {},
+      dispose: () => {},
+    };
+    const adapted = new AdaptedDecisionModel({
+      homeDir: "/synthetic",
+      availableModels: () => [
+        { provider: "xai", id: "grok-cheap", slot: "low" },
+        { provider: "openai-codex", id: "gpt-5.4-mini", slot: "low" },
+        { provider: "openai-codex", id: "gpt-5.4", slot: "high" },
+      ],
+      quotaModels: () => undefined,
+      selectAccount: () => "acct_other",
+      flagshipAccountId: () => null,
+      runtimeFor,
+      sessions: {
+        pi: {
+          backend: "pi",
+          controlProfile: {
+            steer: "native",
+            interruptGranularity: "turn",
+            quotaEvents: false,
+            backgroundWork: "host",
+            failureSignals: "text",
+          },
+          open: async (spec: { model: { id: string }; binding: { accountId?: string } }) => {
+            opened.push({
+              model: spec.model.id,
+              ...(spec.binding.accountId ? { accountId: spec.binding.accountId } : {}),
+            });
+            return session as never;
+          },
+        } as never,
+      },
+    });
+    return { opened, service: serviceWith(adapted, PICKED_JEV, NATIVE_SETTINGS) };
+  }
+
+  const ask = (service: DecisionModels, on: { provider: string; model: string }) =>
+    service.decide(
+      {
+        purpose: "action-review",
+        use: "kind",
+        taskId: "t",
+        on: { ...on, accountId: "acct_codex" },
+      },
+      { facts: {} },
+      { q: QUESTION },
+      new AbortController().signal,
+    );
+
+  it("answers on the crewmate's provider's cheapest model and its own account, never the picked model", async () => {
+    const { opened, service } = adapter(async () => ({}) as never);
+    const answers = await ask(service, { provider: "openai-codex", model: "gpt-5.4" });
+    expect(answers.q).toMatchObject({ value: "left", outcome: "answered" });
+    expect(opened).toEqual([{ model: "gpt-5.4-mini", accountId: "acct_codex" }]);
+  });
+
+  it("fails, asking nothing else, when the crewmate's account cannot answer", async () => {
+    const { opened, service } = adapter(async () => {
+      throw new Error("the account store is locked");
+    });
+    const answers = await ask(service, { provider: "openai-codex", model: "gpt-5.4" });
+    expect(answers.q).toMatchObject({ outcome: "failed", reason: "no-model" });
+    expect(opened).toEqual([]);
+  });
+
+  it("fails for a crewmate whose program answers no question", async () => {
+    const { opened, service } = adapter(async () => ({}) as never);
+    const answers = await ask(service, { provider: "google-antigravity", model: "gemini-3-pro" });
+    expect(answers.q).toMatchObject({ outcome: "failed", reason: "no-model" });
+    expect(opened).toEqual([]);
+  });
+});
+
 describe("what a pinned offering comes to", () => {
   const PI_FACTORY = {
     pi: {

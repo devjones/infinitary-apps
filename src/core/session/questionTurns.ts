@@ -1,5 +1,6 @@
 import type { CutOff } from "@shared/authFailure";
 import { isCustomApiProvider } from "@shared/customApi";
+import type { DecisionPin } from "@shared/decisions";
 import type { FmUsage } from "@shared/events";
 import { backendForProvider } from "@shared/providers";
 import type { ModelsCatalogView, Slot } from "@shared/quota";
@@ -130,10 +131,14 @@ export class QuestionTurns {
     set?: boolean;
     /** A model the person named, tried before the walk. */
     named?: { provider: string; id: string };
+    /** Answer only on this account and provider, never on the walk (`DecisionCaller.on`). */
+    on?: DecisionPin;
   }): Promise<QuestionTurn> {
     const { signal } = input;
     if (signal.aborted) return { failed: stopReason(signal) };
-    const bound = await this.resolveBinding(input.attribution, input.named);
+    const bound = input.on
+      ? await this.bindOn(input.on)
+      : await this.resolveBinding(input.attribution, input.named);
     if (!bound) return { failed: "no-model" };
     const { model, binding } = bound;
     const factory = this.options.sessions[binding.backend];
@@ -291,6 +296,36 @@ export class QuestionTurns {
         return await this.bindAccount(lastResort.model, lastResort.accountId);
       } catch {
         // The flagship store is dead too: nothing can answer.
+      }
+    }
+    return undefined;
+  }
+
+  /**
+   * The binding on a crewmate's own account and provider: that provider's
+   * models in the routable pool, cheapest first, then the crewmate's own
+   * model, each on the crewmate's account (or the base runtime for a
+   * crewmate on none). Never another account or provider, and never the
+   * walk, so no words reach a provider the work was not already sent to.
+   */
+  private async bindOn(on: DecisionPin): Promise<BoundCandidate | undefined> {
+    const models = [
+      ...this.candidateModels().filter((model) => model.provider === on.provider),
+      { provider: on.provider, id: on.model },
+    ].filter(
+      (model, at, all) =>
+        all.findIndex((other) => other.id === model.id) === at && this.answers(model),
+    );
+    for (const model of models) {
+      if (on.accountId === null) {
+        const base = this.unmanaged(model);
+        if (base) return base;
+        continue;
+      }
+      try {
+        return await this.bindAccount(model, on.accountId);
+      } catch {
+        // This model's runtime cannot be built on the account: try the next.
       }
     }
     return undefined;

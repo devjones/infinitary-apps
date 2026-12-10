@@ -5685,7 +5685,7 @@
     <string name="settingsCrewActionsFull">وصول كامل</string>
     <string name="settingsCrewActionsRunsAs">يعمل طاقمك وفق «%1$s»، وهو أقرب وضع تسمح به مؤسستك.</string>
     <string name="settingsDecisionUseActionReviewName">مراجعة إجراءات الطاقم</string>
-    <string name="settingsDecisionUseActionReviewReads">في المراجعة التلقائية، يُفحص كل أمر أو طلب ويب أو تعديل خارج نسخة العمل يوشك فرد الطاقم على تنفيذه قبل أن يعمل، ويُوقَف الخطِر منها. ويقرأ لذلك الإجراء وهدف المهمة وكلماتك وعمل فرد الطاقم الأخير وقواعد المراجعة في مؤسستك.</string>
+    <string name="settingsDecisionUseActionReviewReads">في المراجعة التلقائية، يُفحص كل أمر أو طلب ويب أو تعديل خارج نسخة العمل يوشك فرد الطاقم على تنفيذه قبل أن يعمل، ويُوقَف الخطِر منها. ويقرأ لذلك الإجراء وهدف المهمة وكلماتك وعمل فرد الطاقم الأخير وقواعد المراجعة في مؤسستك. ويُجيب على حساب فرد الطاقم نفسه، لا على النموذج المختار أعلاه، وإذا تعذّر على ذلك الحساب الإجابة يُوقَف الإجراء.</string>
     <string name="settingsDecisionUseCardReaderChoice">يرى فرد الطاقم أي القراءات لم تنجح ويقرر هل يعيد كتابة البطاقة؛ ولا تُحجب بطاقة أبدًا. أوقف هذا متى شئت.</string>
     <string name="settingsDecisionUseCardReaderCost">سؤالان قصيران لكل بطاقة. وحين تجيب نماذجك أنت، يستغرق ذلك بضع ثوانٍ وقدرًا قليلًا من رصيد باقتك في كل مرة.</string>
     <string name="settingsDecisionUseCardReaderName">فحص قراءة البطاقات</string>

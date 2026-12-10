@@ -3465,7 +3465,7 @@
   {"said":{"m":"settingsCrewActionsFull"},"words":"Full access"},
   {"said":{"m":"settingsCrewActionsRunsAs","a":{"mode":"‹mode›"}},"words":"Your crew runs under ‹mode›, the nearest mode your organization allows."},
   {"said":{"m":"settingsDecisionUseActionReviewName"},"words":"Review crew actions"},
-  {"said":{"m":"settingsDecisionUseActionReviewReads"},"words":"Under Automatic review, each command, web request or outside edit a crewmate is about to make is checked before it runs, and a risky one is stopped. It reads the action, the task's goal, your words, the crewmate's recent work and your organization's review rules."},
+  {"said":{"m":"settingsDecisionUseActionReviewReads"},"words":"Under Automatic review, each command, web request or outside edit a crewmate is about to make is checked before it runs, and a risky one is stopped. It reads the action, the task's goal, your words, the crewmate's recent work and your organization's review rules. It answers on the crewmate's own account, never on the model picked above, and when that account cannot answer, the action is stopped."},
   {"said":{"m":"settingsDecisionUseCardReaderChoice"},"words":"The crewmate sees which readings did not pass and decides whether to rewrite the card; a card is never held back. Turn this off at any time."},
   {"said":{"m":"settingsDecisionUseCardReaderCost"},"words":"Two short questions per card. With your own models answering, that takes a few seconds and a little of your plan's allowance each time."},
   {"said":{"m":"settingsDecisionUseCardReaderName"},"words":"Reader check on cards"},

@@ -1,6 +1,8 @@
 import type { GateAction, GateRecord, GateVerdict } from "@shared/actionGate";
 import type { CrewApproval } from "@shared/approvalMode";
 import type { CrewLine } from "@shared/crewTranscript";
+import type { DecisionPin } from "@shared/decisions";
+import { parseOfferingKey } from "@shared/modelSlots";
 import { cutTextEnd } from "@shared/textCut";
 import {
   ACTION_REVIEW_LIMITS,
@@ -93,6 +95,20 @@ export function verdictLine(record: GateRecord): string {
   return `Action gate: ${ran} ${record.tool} (${record.key}): ${why[record.step]}.`;
 }
 
+/**
+ * The crewmate's own account and provider (docs/action-gate.md, "The
+ * reviewer"): its routed model, `provider/id`, on the account it is bound
+ * to, or undefined while no model is recorded.
+ */
+export function crewmatePin(
+  task: Pick<TaskRecord, "model" | "accountId">,
+): DecisionPin | undefined {
+  const key = task.model?.trim();
+  if (!key) return undefined;
+  const { provider, id } = parseOfferingKey(key);
+  return provider && id ? { provider, model: id, accountId: task.accountId } : undefined;
+}
+
 /** Whether the captain's yes can lift a stop: every stop but an administrator's refusal and a hard deny. */
 function liftable(record: Pick<GateRecord, "run" | "step" | "review">): boolean {
   return !record.run && record.step !== "admin" && record.review !== "hard-deny";
@@ -182,6 +198,9 @@ export class ActionGate {
     approval: CrewApproval,
     signal?: AbortSignal,
   ): Promise<ReviewAnswer> {
+    const on = crewmatePin(task);
+    // A crewmate with no routed model has no account of its own to answer on.
+    if (!on) return { verdict: "failed" };
     let lines: readonly CrewLine[] = [];
     try {
       lines = this.options.transcript(task);
@@ -205,6 +224,7 @@ export class ActionGate {
         transcript: transcriptTail(lines),
         trusted,
         rules: approval.autoReview ?? { environment: [], allow: [], soft_deny: [], hard_deny: [] },
+        on,
       },
       signal,
     );

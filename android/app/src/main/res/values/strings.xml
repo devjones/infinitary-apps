@@ -4965,7 +4965,7 @@
     <string name="settingsCrewActionsFull">Full access</string>
     <string name="settingsCrewActionsRunsAs">Your crew runs under %1$s, the nearest mode your organization allows.</string>
     <string name="settingsDecisionUseActionReviewName">Review crew actions</string>
-    <string name="settingsDecisionUseActionReviewReads">Under Automatic review, each command, web request or outside edit a crewmate is about to make is checked before it runs, and a risky one is stopped. It reads the action, the task\'s goal, your words, the crewmate\'s recent work and your organization\'s review rules.</string>
+    <string name="settingsDecisionUseActionReviewReads">Under Automatic review, each command, web request or outside edit a crewmate is about to make is checked before it runs, and a risky one is stopped. It reads the action, the task\'s goal, your words, the crewmate\'s recent work and your organization\'s review rules. It answers on the crewmate\'s own account, never on the model picked above, and when that account cannot answer, the action is stopped.</string>
     <string name="settingsDecisionUseCardReaderChoice">The crewmate sees which readings did not pass and decides whether to rewrite the card; a card is never held back. Turn this off at any time.</string>
     <string name="settingsDecisionUseCardReaderCost">Two short questions per card. With your own models answering, that takes a few seconds and a little of your plan\'s allowance each time.</string>
     <string name="settingsDecisionUseCardReaderName">Reader check on cards</string>

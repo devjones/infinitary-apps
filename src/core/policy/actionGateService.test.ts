@@ -1,7 +1,7 @@
 import type { GateRecord } from "@shared/actionGate";
 import type { CrewApproval } from "@shared/approvalMode";
 import type { CrewLine } from "@shared/crewTranscript";
-import type { DecisionAnswer, DecisionState } from "@shared/decisions";
+import type { DecisionAnswer, DecisionCaller, DecisionState } from "@shared/decisions";
 import { describe, expect, it } from "vitest";
 import type { ActionReviewModels } from "../decisions/actionReview";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -21,6 +21,8 @@ const TASK = {
   title: "Ship the export",
   goal: "Add a CSV export to the reports page",
   intent: { userWords: "add csv export to reports, push it when done" },
+  model: "openai-codex/gpt-5.4-mini",
+  accountId: "acct-codex",
 } as unknown as TaskRecord;
 
 const PUSH = gateAction("claude", "Bash", { command: "git push origin HEAD" }, undefined);
@@ -46,21 +48,27 @@ const LINES: CrewLine[] = [
   },
 ];
 
-function harness(mode: CrewApproval["mode"], answer?: Partial<DecisionAnswer>) {
+function harness(
+  mode: CrewApproval["mode"],
+  answer?: Partial<DecisionAnswer>,
+  task: TaskRecord = TASK,
+) {
   const grants = new Map<string, string>();
   const records: { record: GateRecord; text: string }[] = [];
   const asked: DecisionState[] = [];
+  const callers: DecisionCaller[] = [];
   const models: ActionReviewModels = {
     allowsUse: () => true,
-    decide: async (_caller, state) => {
+    decide: async (caller, state) => {
       asked.push(state);
+      callers.push(caller);
       return {
         review: { value: "allow", outcome: "answered", version: "ar1-x", source: "m/1", ...answer },
       };
     },
   };
   const options: ActionGateOptions = {
-    task: (id) => (id === TASK.id ? TASK : undefined),
+    task: (id) => (id === task.id ? task : undefined),
     approval: () => ({ mode }),
     grant: (_task, key) => grants.get(key),
     spendGrant: (_task, card, key) => {
@@ -73,7 +81,7 @@ function harness(mode: CrewApproval["mode"], answer?: Partial<DecisionAnswer>) {
     models,
     record: (_task, record, text) => records.push({ record, text }),
   };
-  return { gate: new ActionGate(options), grants, records, asked };
+  return { gate: new ActionGate(options), grants, records, asked, callers };
 }
 
 describe("Ask first", () => {
@@ -173,6 +181,23 @@ describe("Automatic review", () => {
     expect(await gate.decide(TASK.id, "local", long)).toMatchObject({ run: true, step: "consent" });
     expect(await gate.decide(TASK.id, "local", long)).toMatchObject({ run: false });
     expect(asked).toEqual([]);
+  });
+
+  // The captain's choice on the review: "The crewmate's own account and provider; stop when it cannot answer".
+  it("asks the reviewer on the crewmate's own account and provider, and stops a crewmate with none", async () => {
+    const { gate, callers } = harness("auto");
+    await gate.decide(TASK.id, "local", PUSH);
+    expect(callers[0]?.on).toEqual({
+      provider: "openai-codex",
+      model: "gpt-5.4-mini",
+      accountId: "acct-codex",
+    });
+    const unrouted = harness("auto", undefined, { ...TASK, model: null });
+    expect(await unrouted.gate.decide(TASK.id, "local", PUSH)).toMatchObject({
+      run: false,
+      review: "failed",
+    });
+    expect(unrouted.asked).toEqual([]);
   });
 
   it("asks no reviewer of its own when the model's own reviewer decides", async () => {

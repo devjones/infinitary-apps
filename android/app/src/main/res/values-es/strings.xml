@@ -5145,7 +5145,7 @@
     <string name="settingsCrewActionsFull">Acceso total</string>
     <string name="settingsCrewActionsRunsAs">Tu tripulación trabaja en «%1$s», el modo más cercano que permite tu organización.</string>
     <string name="settingsDecisionUseActionReviewName">Revisar las acciones de la tripulación</string>
-    <string name="settingsDecisionUseActionReviewReads">Con Revisión automática, cada comando, solicitud web o edición fuera de la copia de trabajo que un tripulante va a hacer se comprueba antes de ejecutarse, y se detiene si es arriesgado. Lee la acción, el objetivo de la tarea, tus palabras, el trabajo reciente del tripulante y las reglas de revisión de tu organización.</string>
+    <string name="settingsDecisionUseActionReviewReads">Con Revisión automática, cada comando, solicitud web o edición fuera de la copia de trabajo que un tripulante va a hacer se comprueba antes de ejecutarse, y se detiene si es arriesgado. Lee la acción, el objetivo de la tarea, tus palabras, el trabajo reciente del tripulante y las reglas de revisión de tu organización. Responde en la propia cuenta del tripulante, nunca en el modelo elegido arriba, y si esa cuenta no puede responder, la acción se detiene.</string>
     <string name="settingsDecisionUseCardReaderChoice">El tripulante ve qué lecturas no pasaron y decide si reescribe la tarjeta; nunca se retiene una tarjeta. Desactívalo cuando quieras.</string>
     <string name="settingsDecisionUseCardReaderCost">Dos preguntas breves por tarjeta. Si responden tus propios modelos, cada vez tarda unos segundos y gasta un poco de la asignación de tu plan.</string>
     <string name="settingsDecisionUseCardReaderName">Revisión de lectura en las tarjetas</string>

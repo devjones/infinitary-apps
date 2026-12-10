@@ -4243,7 +4243,7 @@
 "settingsCrewActionsFull" = "Voller Zugriff";
 "settingsCrewActionsRunsAs" = "Deine Crew arbeitet unter „%1$@“, dem nächstgelegenen Modus, den deine Organisation erlaubt.";
 "settingsDecisionUseActionReviewName" = "Crew-Aktionen prüfen";
-"settingsDecisionUseActionReviewReads" = "Beim Automatischen Review wird jeder Befehl, jede Webanfrage und jede Änderung außerhalb der Arbeitskopie eines Crewmitglieds geprüft, bevor sie läuft, und eine riskante wird gestoppt. Gelesen werden die Aktion, das Ziel der Aufgabe, deine Worte, die letzte Arbeit des Crewmitglieds und die Review-Regeln deiner Organisation.";
+"settingsDecisionUseActionReviewReads" = "Beim Automatischen Review wird jeder Befehl, jede Webanfrage und jede Änderung außerhalb der Arbeitskopie eines Crewmitglieds geprüft, bevor sie läuft, und eine riskante wird gestoppt. Gelesen werden die Aktion, das Ziel der Aufgabe, deine Worte, die letzte Arbeit des Crewmitglieds und die Review-Regeln deiner Organisation. Geantwortet wird auf dem eigenen Konto des Crewmitglieds, nie auf dem oben gewählten Modell; kann dieses Konto nicht antworten, wird die Aktion gestoppt.";
 "settingsDecisionUseCardReaderChoice" = "Das Crewmitglied sieht, welche Prüfungen nicht bestanden haben, und entscheidet, ob es die Karte umschreibt; eine Karte wird nie zurückgehalten. Schalte das jederzeit aus.";
 "settingsDecisionUseCardReaderCost" = "Zwei kurze Fragen pro Karte. Wenn deine eigenen Modelle antworten, dauert das jedes Mal ein paar Sekunden und kostet etwas vom Kontingent deines Tarifs.";
 "settingsDecisionUseCardReaderName" = "Leseprüfung für Karten";

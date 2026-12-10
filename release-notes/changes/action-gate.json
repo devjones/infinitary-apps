@@ -5,7 +5,7 @@
       "kind": "improvement",
       "area": "crewmates",
       "title": "Automatic review and Ask first now work on every model",
-      "body": "Crew actions now applies to your crew on every subscription, not only Claude. Under Automatic review, a reviewer checks each command, web request and edit outside the task's own copy against your organization's rules, and stops one that would send secrets or personal data somewhere untrusted or sign in for you. Under Ask first, the crewmate asks you on a card that shows the exact command it was stopped on, and your yes lets that command run once; a command too long for the reviewer to read whole waits for your yes the same way. Each decision appears on the task's timeline, and the first mate steps in when a crewmate keeps getting stopped.",
+      "body": "Crew actions now applies to your crew on every subscription, not only Claude. Under Automatic review, a reviewer checks each command, web request and edit outside the task's own copy against your organization's rules, and stops one that would send secrets or personal data somewhere untrusted or sign in for you. The reviewer answers on the crewmate's own account, so the work's words reach no other provider; where that account cannot answer, as for an Antigravity crewmate, each such action waits for your yes. Under Ask first, the crewmate asks you on a card that shows the exact command it was stopped on, and your yes lets that command run once; a command too long for the reviewer to read whole waits for your yes the same way. Each decision appears on the task's timeline, and the first mate steps in when a crewmate keeps getting stopped.",
       "picture": {
         "dark": "action-gate-dark.webp",
         "light": "action-gate-light.webp",
