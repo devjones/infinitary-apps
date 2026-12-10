@@ -93,6 +93,19 @@ describe("a quiet heavy run", () => {
     expect(f.run("lab").quietMs).toBe(0);
   });
 
+  // A stretch lives in memory: after a restart, or a table it could not read, the line
+  // first reads a run that may have stopped working long before.
+  it("counts a run quiet from the first table that shows it already used seconds of processor time", async () => {
+    const f = fixture();
+    f.set(group(5102, "0:12.40"));
+    f.observe(0);
+    await f.line.forTask("lab").claim({ pid: 5102, demand: { cpu: 1, memoryBytes: 2 * gib } });
+    f.observe(2_000);
+    expect(f.run("lab").quietMs).toBe(0);
+    f.observe(2_000 + 10 * minute);
+    expect(f.run("lab").quietMs).toBe(10 * minute);
+  });
+
   it("has no quiet stretch while a process's processor time cannot be read", async () => {
     const f = fixture();
     const unread = (cpuTime: string) =>
@@ -208,7 +221,8 @@ describe("a quiet heavy run", () => {
       woken: () => false,
       steer: (taskId) => steered.push(taskId),
     });
-    f.set([...group(5102, "0:00.01"), ...group(5203, "0:00.03")]);
+    // 0.41 s in all: what a placeholder hold's wrapper had used after waiting 45 minutes.
+    f.set([...group(5102, "0:00.41"), ...group(5203, "0:00.03")]);
     f.observe(0);
     await f.line.forTask("placed").claim({ pid: 5102, demand: { cpu: 2, memoryBytes: 2 * gib } });
     const other = await f.line
