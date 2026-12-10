@@ -357,7 +357,7 @@ export const LEDGER: Ledger = {
   },
 
   names: {
-    "src/core/accounts/homeAccountCards.ts": [merges("accounts-shape", 2)],
+    "src/core/accounts/homeAccountCards.ts": [stands("owns", "a task on a computer that runs work has its account bound by that computer, which its session there reports", 2)],
     "src/core/browser/homeBrowsers.ts": [stands("link", HANDS_IN_ADAPTER, 3)],
     "src/core/orchestrator/crewSupervisorOptions.ts": [merges("secrets-there", 1)],
     "src/core/orchestrator/homeChangeDelivery.ts": [stands("one record", BRANCH_HOME, 10)],
@@ -366,7 +366,6 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/settleHost.ts": [stands("link", HANDS_IN_ADAPTER, 1)],
     "src/core/orchestrator/starts.ts": [stands("owns", "a task on a computer that runs work has its working copy prepared there by that computer", 9)],
     "src/core/orchestrator/workflowEvidence.ts": [stands("owns", FILES_THERE, 1)],
-    "src/core/routing/homeRouting.ts": [merges("accounts-shape", 4)],
     "src/core/routing/placementEngine.ts": [stands("one record", NULL_IS_HOME, 2)],
     "src/core/routing/router.ts": [stands("owns", "a placed task routes among the sign-ins of the computer it runs on, which that computer prepares", 8)],
     "src/core/services.ts": [stands("link", HANDS_IN_ADAPTER, 16)],
@@ -384,7 +383,9 @@ export const LEDGER: Ledger = {
   },
 
   twins: {
-    "src/core/orchestrator/spentStarts.ts": [merges("accounts-shape", 1)],
+    "src/core/orchestrator/spentStarts.ts": [
+      stands("owns", "a start that finds no model sends the person to where its sign-ins live: this Mac's Settings, or the computer it runs on, which owns its own", 1),
+    ],
     "src/renderer/src/devices/SetUpThere.tsx": [
       stands("link", "the component sets up another computer from this one over the connection; SetUpHere is the type of the answer a set-up sends, sharing only the word", 1),
     ],
