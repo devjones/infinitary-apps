@@ -765,6 +765,22 @@ describe("a pinned task's parts in Pinned (INF-3512)", () => {
 
   // The captain's answer on INF-11309's review: "Take closed plans out of Done
   // after seven days unless pinned".
+  // docs/task-record.md, "Minimized cards in Tasks": the board keeps a
+  // finished task with a put-aside card however old, under Waiting on you.
+  it("lists a task closed before the week under waiting on you while its card is put aside", () => {
+    const at = 4 * 7 * 24 * 60 * 60 * 1000;
+    const aside = task({
+      id: "aside",
+      key: "FI3-1390",
+      status: "done",
+      activity: null,
+      closedAt: 1,
+      minimizedCardId: "card-9",
+    });
+    const rows = rowsOf({ ...board({ tasks: [aside, other] }), at }, noFilter);
+    expect(listed(rows, "waiting")).toEqual([["FI3-1390", 0]]);
+  });
+
   it("lists an unpinned plan answered before the week in no group, its live parts in their own", () => {
     const week = 7 * 24 * 60 * 60 * 1000;
     const at = 4 * week;

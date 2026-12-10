@@ -170,6 +170,20 @@ describe("the task board's lanes", () => {
     ]);
   });
 
+  // docs/task-record.md, "Minimized cards in Tasks": the board keeps a
+  // finished task with a put-aside card however old, under Waiting on you.
+  it("keeps a task closed before the week under Waiting on you while its card is put aside", () => {
+    const at = 4 * WEEK;
+    const aside = task({
+      id: "aside",
+      key: "FI3-9",
+      status: "done",
+      closedAt: at - WEEK - DAY,
+      minimizedCardId: "card-9",
+    });
+    expect(keys(boardTilesOf({ ...board([aside]), at }, noFilter), "waiting")).toEqual(["FI3-9"]);
+  });
+
   it("folds only program parts across lanes, while Find reaches a part (INF-1137 friction 8)", () => {
     const program = task({
       id: "program",
