@@ -360,6 +360,9 @@ public struct PhoneBoard: Decodable, Sendable {
     public internal(set) var tasks: [PhoneTask]
     public let projects: [Project]
     public let links: [Link]?
+    /// When the Mac read the board, in milliseconds (the board's and each delta's `at`); absent from an older Mac.
+    /// Done work closed before the board's seven days lists in no done group (the Mac's `closedPastWeek`).
+    public internal(set) var at: Double? = nil
     /// INF-3764: present when the board was read without its closed rows (`board-without-closed`): the ids of the
     /// rows left out that Tasks lists under Done, by project, so Done counts them before they are read.
     public internal(set) var closedLeftOut: ClosedLeftOut? = nil
@@ -420,7 +423,7 @@ public struct PhoneBoard: Decodable, Sendable {
         return PhoneBoard(seq: delta.seq,
                           tasks: rows.sorted { $0.createdAt == $1.createdAt ? $0.id < $1.id : $0.createdAt < $1.createdAt },
                           projects: delta.projects, links: edges.sorted { key($0) < key($1) },
-                          closedLeftOut: leaving(removed.union(upserted)))
+                          at: delta.at ?? at, closedLeftOut: leaving(removed.union(upserted)))
     }
 
     /// INF-2773: a run of deltas read in one catch-up, folded with one sort at the end. It gives the board that
@@ -431,7 +434,7 @@ public struct PhoneBoard: Decodable, Sendable {
         func key(_ link: Link) -> String { "\(link.fromId) \(link.toId) \(link.type)" }
         var rows = Dictionary(tasks.map { ($0.id, $0) }, uniquingKeysWith: { _, later in later })
         var edges = Dictionary((links ?? []).map { (key($0), $0) }, uniquingKeysWith: { _, later in later })
-        var at = seq, projects = self.projects
+        var at = seq, projects = self.projects, readAt = self.at
         var gone = Set<String>()
         for delta in deltas where delta.seq > at {
             guard delta.baseSeq == at else { return nil }
@@ -439,12 +442,12 @@ public struct PhoneBoard: Decodable, Sendable {
             for task in delta.upserts { rows[task.id] = task; gone.insert(task.id) }
             for link in delta.links.removed { edges[key(link)] = nil }
             for link in delta.links.added { edges[key(link)] = link }
-            at = delta.seq; projects = delta.projects
+            at = delta.seq; projects = delta.projects; readAt = delta.at ?? readAt
         }
         return PhoneBoard(seq: at,
                           tasks: rows.values.sorted { $0.createdAt == $1.createdAt ? $0.id < $1.id : $0.createdAt < $1.createdAt },
                           projects: projects, links: edges.values.sorted { key($0) < key($1) },
-                          closedLeftOut: leaving(gone))
+                          at: readAt, closedLeftOut: leaving(gone))
     }
 
     /// INF-1517: the Mac's `presentTask` rule (src/shared/taskWaiting.ts, docs/task-record.md "Minimized cards in
@@ -521,8 +524,12 @@ public struct PhoneBoard: Decodable, Sendable {
                 member = liveParent(next)
             }
         }
+        // Work closed before the board's seven days lists in no done group, such as a plan the board holds as the
+        // parent of open parts (the Mac's `closedPastWeek`; the captain's answer on INF-11309's review).
+        let weekStart = at.map { $0 - 7 * 24 * 60 * 60 * 1000 }
         return Dictionary(uniqueKeysWithValues: tasks.compactMap { task in
             guard let group = task.group else { return nil }
+            if group == .landed, let weekStart, (task.closedAt ?? 0) < weekStart { return nil }
             return (task.id, working.contains(task.id) && group != .waiting ? .working : group)
         })
     }
@@ -532,6 +539,8 @@ public struct PhoneBoard: Decodable, Sendable {
 public struct PhoneBoardDelta: Decodable, Sendable {
     public let baseSeq: Int
     public let seq: Int
+    /// When the Mac read the board this delta brings it to; absent from an older Mac.
+    public var at: Double? = nil
     public let upserts: [PhoneTask]
     public let removed: [String]
     public let projects: [PhoneBoard.Project]
