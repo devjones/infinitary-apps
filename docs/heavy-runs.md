@@ -251,7 +251,7 @@ It deletes only the captain's explicit picks, after reading each owner's status 
 ## A quiet run
 
 A running run whose processes use almost no processor for 10 minutes while another run waits in its line wakes its task's crewmate once (INF-11418, the captain's "the stuck-run wake").
-The line measures each running run's quiet stretch from its group's processor time in each process table: the stretch goes on while the group's processes together used at most `QUIET_CPU` (5 percent of one processor) on average since it began, and begins again at the reading where they used more.
+The line measures each running run's quiet stretch from its group's processor time in each process table: the stretch goes on while the group's processes together used at most `QUIET_CPU` (5 percent of one processor, `src/core/placed/quietStretch.ts`) on average since it began, and begins again at the reading where they used more.
 A process new since the last table counts all the processor time it ever used, a run whose program exited has no stretch, and a group with a process whose processor time could not be read has none, since not knowing is not quiet.
 The stretch lives in memory, so a restart starts it again, and it rides the run as `quietMs`.
 The home reads it from the resource feed (`QuietRun`, `src/core/placed/quietRun.ts`): once a fresh line reading shows a running run quiet for `QUIET_RUN_BOUND_MS` (10 minutes) and at least one run waiting there, the run's open or active task hears a `heavy-run-quiet` wake through its own lane, once per run, remembered across restarts by `heavy-run-quiet:<computer or home>:<hold>`.

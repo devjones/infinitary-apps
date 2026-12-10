@@ -292,8 +292,10 @@ export const JOB_WORDS: KindWords<JobFacts> = {
 function renderQuietRun(facts: QuietRunFacts): string {
   const processors = `${facts.demand.cpu} ${facts.demand.cpu === 1 ? "processor" : "processors"}`;
   const memory = `${(facts.demand.memoryBytes / 1024 ** 3).toFixed(2)} GB`;
+  // i18n-exempt: a wake served to the crewmate, never shown to a person
   const ran =
     facts.runningMs === undefined ? "" : ` and has run ${formatDurationShort(facts.runningMs)}`;
+  // i18n-exempt: a wake served to the crewmate, never shown to a person
   const waits = facts.waiting === 1 ? "1 other run waits" : `${facts.waiting} other runs wait`;
   // i18n-exempt: a wake served to the crewmate, never shown to a person
   return `Your heavy run ${facts.hold} on ${facts.label} has used almost no processor for ${formatDurationShort(facts.quietMs)} while ${waits} in its line. It holds ${processors} and ${memory} declared${ran}. If its program is stuck or waiting on something that will not come, end it with \`${LOAD_COMMAND} cancel ${facts.hold}\` and say so in your next report; if it is still making progress, leave it running. The app stopped nothing.`;

@@ -27,9 +27,11 @@ import {
 import { z } from "zod";
 import { type StepRunner, unstepped } from "../freeze/passSteps";
 import { hostPlatform } from "../platform";
+import { compareInLine, type InLine, taskHoldings } from "./loadOrder";
 import { memoryUsedBytes } from "./memoryUsed";
 import { type ProcessReading, readProcesses, readReceiptProcess } from "./processResources";
 import { processRoots } from "./processRoots";
+import { nextQuietStretch, type QuietStretch } from "./quietStretch";
 import { emptyCapacity, pressureBlocksAdmission, resourceCapacity } from "./resourceCapacity";
 import type { CpuWindow, ProcessWindow } from "./resourceSampler";
 import { windowsJobs } from "./windowsProcesses";
@@ -116,13 +118,6 @@ export const ENDED_KEPT_MS = 2 * 60_000;
  * answers its peak so far once this passes.
  */
 export const PEAK_WAIT_MS = 5_000;
-
-/**
- * The processor use, in processor equivalents, under which a running run counts
- * as quiet: its group's processes together used less than this on average since
- * its quiet stretch began (INF-11418, "a run that uses almost no processor").
- */
-export const QUIET_CPU = 0.05;
 
 /** One journal line: what the line did, to which run, and what it compared against. */
 export type LoadJournalEntry = {
@@ -310,16 +305,8 @@ export class LoadLine {
    * measured it. In memory only: after a restart a run counts from its first reading.
    */
   private readonly peaks = new Map<string, { bytes: number; readings: number }>();
-  /**
-   * Each running hold's quiet stretch: when it began, the processor time its
-   * group spent since then, and each process's processor time at the last
-   * reading, by process number and birth. In memory only: a restart starts
-   * every stretch again at its first reading.
-   */
-  private readonly quiet = new Map<
-    string,
-    { since: number; at: number; spentMs: number; cpu: Map<string, number> }
-  >();
+  /** Each running hold's quiet stretch; in memory only, so a restart starts each again. */
+  private readonly quiet = new Map<string, QuietStretch>();
   /** Running holds that left the line, kept until `until` so their wrapper can read their peak. */
   private leftRuns: (LoadPeak & {
     taskId: string;
@@ -373,7 +360,7 @@ export class LoadLine {
    */
   private readonly used = new Map<string, number>();
   /**
-   * The waiting runs this line restored from its saved holds, in saved order,
+   * The waiting runs this line restored from its saved holds, least held first,
    * until its priorities are known: the runs that could have been first in line.
    */
   private restored: readonly { id: string; taskId: string }[] | undefined;
@@ -450,9 +437,8 @@ export class LoadLine {
         this.held = dated;
       }
     }
-    this.restored = this.held
-      .filter((held) => held.state === "waiting")
-      .map((held) => ({ id: held.id, taskId: held.taskId }));
+    // With every priority alike, so each priority keeps the line's own order: least held first.
+    this.restored = this.ordered(new Map()).map((held) => ({ id: held.id, taskId: held.taskId }));
     this.spendRestoredWindows();
     this.watch();
   }
@@ -473,16 +459,11 @@ export class LoadLine {
    * restored waiting run of each priority, may already have used its window;
    * none gets a new one. Each is picked among every restored run, including
    * those that started or left since, so a run that only became first after
-   * the restart keeps the window it has; within a priority the first is the one
-   * whose task holds the least now, as the line orders them.
+   * the restart keeps the window it has.
    */
   private spendRestoredWindows(): void {
     const levels = new Set<number>();
-    const holdings = this.holdings();
-    const restored = (this.restored ?? [])
-      .map((run, index) => ({ ...run, index, holding: holdings.get(run.taskId) ?? 0 }))
-      .sort((a, b) => a.holding - b.holding || a.index - b.index);
-    for (const { id, taskId } of restored) {
+    for (const { id, taskId } of this.restored ?? []) {
       const level = this.priorityOf(taskId);
       if (levels.has(level)) continue;
       levels.add(level);
@@ -636,13 +617,7 @@ export class LoadLine {
     this.notify();
   }
 
-  /**
-   * Moves each running hold's quiet stretch on by one process table: the
-   * processor time its group's processes spent since the last table, a process
-   * new since then counting all it ever spent. A stretch whose average use
-   * reaches `QUIET_CPU` begins again now, and a group with a process whose
-   * processor time could not be read has no stretch, since not knowing is not quiet.
-   */
+  /** Moves each running hold's quiet stretch on by one process table (`nextQuietStretch`). */
   private measureQuiet(processes: ProcessReading[], owners: Map<number, string>, at: number): void {
     const groups = new Map<string, ProcessReading[]>();
     for (const row of processes) {
@@ -652,23 +627,10 @@ export class LoadLine {
     const live = new Set<string>();
     for (const held of this.held) {
       if (held.state !== "running" || this.exited.has(held.id)) continue;
-      const rows = groups.get(held.id) ?? [];
-      if (!rows.length || rows.some((row) => row.cpuMs === undefined)) continue;
+      const next = nextQuietStretch(this.quiet.get(held.id), groups.get(held.id) ?? [], at);
+      if (!next) continue;
       live.add(held.id);
-      const cpu = new Map(rows.map((row) => [`${row.pid}:${row.started}`, row.cpuMs ?? 0]));
-      const last = this.quiet.get(held.id);
-      if (!last) {
-        this.quiet.set(held.id, { since: at, at, spentMs: 0, cpu });
-        continue;
-      }
-      let spent = 0;
-      for (const [key, ms] of cpu) spent += Math.max(0, ms - (last.cpu.get(key) ?? 0));
-      const spentMs = last.spentMs + spent;
-      const quiet = spentMs <= QUIET_CPU * (at - last.since);
-      this.quiet.set(
-        held.id,
-        quiet ? { since: last.since, at, spentMs, cpu } : { since: at, at, spentMs: 0, cpu },
-      );
+      this.quiet.set(held.id, next);
     }
     for (const id of this.quiet.keys()) if (!live.has(id)) this.quiet.delete(id);
   }
@@ -701,16 +663,13 @@ export class LoadLine {
     const holdings = this.holdings();
     const order = this.ordered(priorities, holdings);
     const place = new Map(order.map((held, index) => [held.id, index]));
-    const quietFor = (held: Held) => {
-      const stretch = this.quiet.get(held.id);
-      return stretch ? { quietMs: Math.max(0, Math.floor(stretch.at - stretch.since)) } : {};
-    };
     const level = (held: Held) => {
       const priority = priorities.get(held.taskId) ?? NORMAL_PRIORITY;
       return priority === NORMAL_PRIORITY ? {} : { priority };
     };
     return {
       runs: this.held.map((held): LoadRun => {
+        const quiet = this.quiet.get(held.id);
         if (held.state === "running") {
           return {
             id: held.id,
@@ -721,7 +680,7 @@ export class LoadLine {
             ...level(held),
             ...age(held),
             ...(held.admitted === undefined ? {} : { runningMs: elapsed(held.admitted) }),
-            ...quietFor(held),
+            ...(quiet ? { quietMs: Math.floor(quiet.at - quiet.since) } : {}),
           };
         }
         // Not in line until its wrapper asks again, so no run behind it counts it.
@@ -1389,8 +1348,7 @@ export class LoadLine {
     const entries: Omit<LoadJournalEntry, "at">[] = [];
     const pressure = this.observation()?.value.memory.memoryPressure;
     const priorities = this.priorities();
-    // What each task holds, counted on as this pass starts runs, so only a run whose
-    // task holds no more than the first in line's passes it.
+    // Counted on as this pass starts runs: only a task holding no more than the front's passes it.
     const holdings = this.holdings();
     const order = this.ordered(priorities, holdings);
     let frontPriority = NORMAL_PRIORITY;
@@ -1412,8 +1370,7 @@ export class LoadLine {
         held.demand.cpu <= remaining.cpu &&
         held.demand.memoryBytes <= remaining.memoryBytes;
       // Behind a blocked front only measured room counts: the lone-run rule is the front's.
-      // Only a run of the front's own priority passes it; a less urgent one never does,
-      // nor one whose task holds more than the front's task.
+      // Only a run of the front's own priority, whose task holds no more, passes it.
       const fits =
         remaining !== null &&
         (front !== undefined
@@ -1563,19 +1520,9 @@ export class LoadLine {
     this.used.delete(first.id);
   }
 
-  /**
-   * The memory each task's running runs hold now, as admission counts it: the
-   * larger of a run's declaration and its measured resident memory. A run whose
-   * program exited counts nothing, as admission reserves nothing for it.
-   */
+  /** What each task's running runs hold now (`taskHoldings`). */
   private holdings(): Map<string, number> {
-    const holdings = new Map<string, number>();
-    for (const held of this.held) {
-      if (held.state !== "running" || this.exited.has(held.id)) continue;
-      const bytes = Math.max(held.demand.memoryBytes, this.measuredMemory.get(held.id) ?? 0);
-      holdings.set(held.taskId, (holdings.get(held.taskId) ?? 0) + bytes);
-    }
-    return holdings;
+    return taskHoldings(this.held, this.exited, this.measuredMemory);
   }
 
   /** Each held task's priority, read once for one pass. */
@@ -1590,12 +1537,7 @@ export class LoadLine {
     return loadPriority(this.options.priority?.(taskId));
   }
 
-  /**
-   * The waiting runs in line, in the order they may start: most urgent first,
-   * then the run whose task holds the least memory now (INF-11418, the
-   * captain's "Least-held first"), then their saved order, which is the order
-   * they joined.
-   */
+  /** The waiting runs in line, in the order they may start (`compareInLine`). */
   private ordered(priorities = this.priorities(), holdings = this.holdings()): Held[] {
     return this.held
       .filter((held) => held.state === "waiting" && !this.uncollected.has(held.id))
@@ -1605,7 +1547,7 @@ export class LoadLine {
         priority: priorities.get(held.taskId) ?? NORMAL_PRIORITY,
         holding: holdings.get(held.taskId) ?? 0,
       }))
-      .sort((a, b) => a.priority - b.priority || a.holding - b.holding || a.index - b.index)
+      .sort(compareInLine)
       .map(({ held }) => held);
   }
 
@@ -1616,13 +1558,12 @@ export class LoadLine {
     priorities = this.priorities(),
     holdings = this.holdings(),
   ): boolean {
-    const first = priorities.get(a.taskId) ?? this.priorityOf(a.taskId);
-    const second = priorities.get(b.taskId) ?? this.priorityOf(b.taskId);
-    if (first !== second) return first < second;
-    const holdsA = holdings.get(a.taskId) ?? 0;
-    const holdsB = holdings.get(b.taskId) ?? 0;
-    if (holdsA !== holdsB) return holdsA < holdsB;
-    return this.held.indexOf(a) < this.held.indexOf(b);
+    const ranked = (run: Held): InLine => ({
+      priority: priorities.get(run.taskId) ?? this.priorityOf(run.taskId),
+      holding: holdings.get(run.taskId) ?? 0,
+      index: this.held.indexOf(run),
+    });
+    return compareInLine(ranked(a), ranked(b)) < 0;
   }
 
   /**
