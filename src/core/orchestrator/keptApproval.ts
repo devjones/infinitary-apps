@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { removalAnswer } from "@shared/checkRepair";
 import { failedBatch } from "@shared/checkSnapshot";
 import { hasChangeRequests } from "@shared/forge";
+import { said, saidLine } from "@shared/i18n/said";
 import { deliveryForRecord, opensPullRequest, ownsBatches } from "@shared/repos";
 import { forgeLocationOf } from "../forge";
 import { currentChange } from "../storage/changeProjection";
@@ -153,14 +154,29 @@ export class KeptApproval {
     void this.queueMarksSettled(taskId).catch(() => {});
   }
 
-  /** Restore eligibility removals implied by a durable held/ended approval from an older app. */
+  /**
+   * Restore eligibility removals implied by a durable ended approval from an older app. A
+   * standing approval held by the captain's words keeps its place: only the batch's last
+   * look waits on them (docs/forge.md, "Words to a change's crewmate").
+   */
   restoreQueueMarks(taskId: string, approval: MergeAuthorization): void {
-    const guidance = outstandingGuidance(approval) !== undefined;
-    if (!guidance && (approval.status === "standing" || approval.status === "consumed")) return;
+    if (approval.status === "standing" || approval.status === "consumed") return;
     this.removeQueueMark(taskId, approval);
-    const drop = guidance ? () => true : endsWith(approval);
+    const drop = endsWith(approval);
     if (drop)
       for (const item of approval.queued ?? []) if (drop(item)) this.removeQueueMark(taskId, item);
+  }
+
+  /**
+   * Its crewmate declared that the captain's words change the approved work, which ended the
+   * approval (`declareMergeGuidance`): its change leaves the line and the batch at once, with
+   * every approval waiting behind it, since that end holds the task's merge for the captain.
+   */
+  guidanceChangedWork(taskId: string): void {
+    const ended = this.host.tasks.get(taskId)?.delivery?.mergeAuthorization;
+    if (!ended || ended.status === "standing" || ended.status === "consumed") return;
+    this.removeQueueMark(taskId, ended);
+    for (const item of ended.queued ?? []) this.removeQueueMark(taskId, item);
   }
 
   async queueMarksSettled(taskId: string): Promise<void> {
@@ -689,6 +705,8 @@ export class KeptApproval {
    * under `guidance.scope`; undefined when no approval stands. A waiting
    * message re-marked behind rows put back names its earlier mark,
    * `vacates`, which no declaration names after (`guidance.vacated`).
+   * Its change keeps its place in line and in an open batch, whose last look
+   * waits for the declaration (docs/forge.md, "Words to a change's crewmate").
    */
   holdForGuidance(taskId: string, vacates?: { mark: number; scope?: string }): number | undefined {
     const record = this.host.tasks.get(taskId);
@@ -703,8 +721,6 @@ export class KeptApproval {
     };
     const mark = before.latest + 1;
     const began = outstandingGuidance(authorization) === undefined;
-    this.removeQueueMark(taskId, authorization);
-    for (const item of authorization.queued ?? []) this.removeQueueMark(taskId, item);
     // Words that move to the new mark leave theirs in the same write, so no declaration of the old
     // one can stand for them.
     const vacated =
@@ -714,7 +730,6 @@ export class KeptApproval {
     this.host.tasks.delivery.recordPermissionRecords(taskId, {
       mergeAuthorization: {
         ...authorization,
-        queueRemovals: this.pendingRemovals(taskId),
         guidance: { ...before, latest: mark, at: now, ...(vacated ? { vacated } : {}) },
       },
     });
@@ -726,7 +741,7 @@ export class KeptApproval {
     if (began) {
       this.host.broadcastEvent({
         type: "firstmate_note",
-        text: `Your merge of "${record.title}" is kept and waits until its crewmate says whether your newer words change the work you approved.`,
+        ...saidLine(said("feedGuidanceKeepsPlace", { task: record.title })),
         taskId,
       });
     }
@@ -770,12 +785,9 @@ export class KeptApproval {
       (entry) => !unread.some((row) => row.row === entry.row),
     );
     const stranded = [...kept, ...unread.map(({ row, mark }) => ({ row, mark }))];
-    this.removeQueueMark(taskId, authorization);
-    for (const item of authorization.queued ?? []) this.removeQueueMark(taskId, item);
     this.host.tasks.delivery.recordPermissionRecords(taskId, {
       mergeAuthorization: {
         ...authorization,
-        queueRemovals: this.pendingRemovals(taskId),
         guidance: { ...guidance, stranded },
       },
     });

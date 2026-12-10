@@ -5,6 +5,7 @@ import {
   type MergeWays,
   mergeWayFor,
   type OpenBatch,
+  WORDS_WAIT_MS,
   withCredit,
 } from "@shared/batches";
 import type { Said } from "@shared/i18n/said";
@@ -22,7 +23,16 @@ import {
 import type { BatchesOptions } from "./batches";
 import { landedCommits, missingCredit } from "./combine";
 import { batchList } from "./description";
-import { abandoned, declarationsOf, hold, merged, rebuildStands, reopened, unfixed } from "./line";
+import {
+  abandoned,
+  declarationsOf,
+  hold,
+  merged,
+  rebuildStands,
+  reopened,
+  unfixed,
+  withdraw,
+} from "./line";
 import { stackReady } from "./stackPractice";
 import { BATCH_WORDS } from "./words";
 
@@ -204,10 +214,12 @@ export class BatchMerges {
     forge: Forge,
     change: ForgeChange,
   ): Promise<BatchRecord> {
-    const open = followed.open as OpenBatch;
+    // Every save below spreads `open`, so the waits for words stay off it once no member is
+    // held; only waitForWords, which reads them from `record`, writes them back.
+    const { waits, ...open } = followed.open as OpenBatch;
     const ways = await this.ways(repo, forge);
     // The read keeps the allowed merges on the saved record; this pass's copy carries them too.
-    const record = ways ? { ...followed, ways } : followed;
+    let record = ways ? { ...followed, ways } : followed;
     const way = ways
       ? mergeWayFor(
           ways,
@@ -244,6 +256,12 @@ export class BatchMerges {
         this.host.save(repo.id, this.host.withCurrentApprovals(repo, record)),
         "none",
       );
+    // ...and no member's crewmate still owes an answer to the captain's newer words.
+    const held = open.members.filter(
+      (member) => this.host.options.guidanceHolds?.(member.taskId, member.head, repo) === true,
+    );
+    if (held.length) return this.waitForWords(repo, record, held);
+    if (waits) record = this.host.save(repo.id, { ...record, open });
     const only = open.members.length === 1 ? (open.members[0] as BatchMember) : undefined;
     let sha: string | undefined;
     let mergedHead: string | undefined;
@@ -360,6 +378,55 @@ export class BatchMerges {
       delivered.headSha,
       way === "squash" ? delivered.mergedSha : undefined,
     );
+  }
+
+  /**
+   * The batch is ready to merge, and `held` are its members whose crewmates have not yet
+   * answered the captain's newer words (docs/forge.md, "Words to a change's crewmate"): nothing
+   * is sent, the batch keeps its version and records since when each waits, and the feed says
+   * so once. A member still waiting `WORDS_WAIT_MS` after that leaves the batch, the captain's
+   * answer on the plan (wait up to 30 minutes, then leave that change out), and the rest combine
+   * again without it; its kept merge puts it back in line once its crewmate answers.
+   */
+  private async waitForWords(
+    repo: RepoView,
+    record: BatchRecord,
+    held: readonly BatchMember[],
+  ): Promise<BatchRecord> {
+    const open = record.open as OpenBatch;
+    const now = this.host.options.now();
+    const waits = held.map((member) => ({
+      taskId: member.taskId,
+      since: open.waits?.find((wait) => wait.taskId === member.taskId)?.since ?? now,
+    }));
+    const overdue = waits.filter((wait) => now - wait.since >= WORDS_WAIT_MS);
+    if (overdue.length) {
+      let left: BatchRecord = { ...record, open: { ...open, waits: undefined } };
+      for (const wait of overdue) left = withdraw(left, wait.taskId);
+      const label = this.host.label(repo, open);
+      for (const wait of overdue)
+        this.host.options.note(
+          BATCH_WORDS.leftForWords(
+            repo.name,
+            label,
+            memberName(this.host.options, record, wait.taskId),
+          ),
+        );
+      return this.host.recombine(repo, this.host.save(repo.id, left), "none");
+    }
+    if (JSON.stringify(waits) === JSON.stringify(open.waits)) return record;
+    const saved = this.host.save(repo.id, { ...record, open: { ...open, waits } });
+    const label = this.host.label(repo, open);
+    for (const wait of waits)
+      if (!open.waits?.some((before) => before.taskId === wait.taskId))
+        this.host.options.note(
+          BATCH_WORDS.waitsForWords(
+            repo.name,
+            label,
+            memberName(this.host.options, record, wait.taskId),
+          ),
+        );
+    return saved;
   }
 
   /** Resolve receipts and credit before saving completion or removing delivery evidence. */
@@ -542,4 +609,17 @@ export class BatchMerges {
       this.host.save(repo.id, { ...record, ways });
     return ways;
   }
+}
+
+/** A member of the open batch as the batch's words name it: its task's key, else its title. */
+export function memberName(
+  options: Pick<BatchesOptions, "name">,
+  record: BatchRecord,
+  taskId: string,
+): string {
+  return (
+    options.name?.(taskId) ??
+    record.open?.members.find((member) => member.taskId === taskId)?.title ??
+    taskId
+  );
 }

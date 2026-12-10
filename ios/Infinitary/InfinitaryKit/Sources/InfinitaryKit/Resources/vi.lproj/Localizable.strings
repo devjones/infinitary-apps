@@ -498,6 +498,7 @@
 "batchesPanelStateCombining" = "Đang kết hợp lại các thay đổi trên nhánh chính mới nhất";
 "batchesPanelStateOpening" = "Đang mở pull request của lô";
 "batchesPanelStateQueue" = "Đã qua các kiểm tra và đang chờ trong hàng chờ gộp của dự án";
+"batchesPanelStateWaitsForWords" = "Đã đạt kiểm tra; từ %2$@ đang chờ thủy thủ của %1$@ trả lời lời mới của bạn";
 "batchesPanelStop" = "Dừng";
 "batchesPanelStopAsk" = "Dừng lô #%1$@?";
 "batchesPanelStopConfirm" = "Dừng lô";
@@ -514,6 +515,7 @@
 "batchesPanelWaitsFits" = "Khớp với lô tiếp theo";
 "batchesPanelWaitsFitsAfter" = "Khớp với lô tiếp theo ngay sau %1$@";
 "batchesPanelWaitsFix" = "Vào lô đang tạm giữ làm bản sửa";
+"batchesPanelWaitsForWords" = "chờ %2$@ %1$@";
 "batchesPanelWaitsGap" = "Vào lô tiếp theo lúc %1$@";
 "batchesPanelWaitsNow" = "Vào lô tiếp theo";
 "batchesPanelWaitsPaused" = "Vào lô tiếp theo sau khi bạn bắt đầu hoặc tiếp tục các lô mới";
@@ -1689,6 +1691,7 @@
 "feedBatchHeldUnanswered" = "%3$@: %1$@ đang tạm giữ vì %2$@ không xác nhận việc gộp và pull request vẫn đang mở ở đó. Không có gì được gửi lại: nhấn Thử lại để gửi một lần gộp mới.";
 "feedBatchHeldUnansweredHost" = "%2$@: %1$@ đang tạm giữ vì máy chủ dự án không xác nhận việc gộp và pull request vẫn đang mở ở đó. Không có gì được gửi lại: nhấn Thử lại để gửi một lần gộp mới.";
 "feedBatchHeldUnnamed" = "%2$@: %1$@ đang tạm giữ vì các kiểm tra của nó thất bại. Các thay đổi được duyệt trong lúc này sẽ chờ lô này.";
+"feedBatchLeftForWords" = "%2$@: %3$@ đã rời %1$@ vì thủy thủ của nó chưa trả lời lời mới của bạn sau 30 phút kể từ khi các kiểm tra đạt. Các thay đổi khác tiếp tục mà không có nó, và %3$@ quay lại hàng chờ khi thủy thủ trả lời.";
 "feedBatchMergeRunning" = "%3$@: %2$@ đã nhận lệnh gộp %1$@ và vẫn báo đang chạy, nên không có gì được gửi lại và các thay đổi được duyệt trong lúc này sẽ chờ. Nhấn Thử lại trong Cài đặt → Dự án để đóng pull request đó và gom các thay đổi vào một pull request mới.";
 "feedBatchMergeRunningHost" = "%2$@: máy chủ dự án đã nhận lệnh gộp %1$@ và vẫn báo đang chạy, nên không có gì được gửi lại và các thay đổi được duyệt trong lúc này sẽ chờ. Nhấn Thử lại trong Cài đặt → Dự án để đóng pull request đó và gom các thay đổi vào một pull request mới.";
 "feedBatchMergedOne" = "%2$@: %1$@ đã được gộp.";
@@ -1700,6 +1703,7 @@
 "feedBatchTrial" = "%2$@: %1$@ đang chạy các kiểm tra cùng bản sửa đã khai báo trước khi bản sửa được duyệt. Khi bản sửa được duyệt ở phiên bản này và các kiểm tra này đạt, lô sẽ được gộp nguyên trạng.";
 "feedBatchTrialFailed" = "%3$@: %2$@ vẫn đang tạm giữ vì %1$@ thất bại với bản sửa đã khai báo. Thủy thủ phụ trách bản sửa đang sửa lại ở một phiên bản mới.";
 "feedBatchTrialFailedUnnamed" = "%2$@: %1$@ vẫn đang tạm giữ vì các kiểm tra thất bại với bản sửa đã khai báo. Thủy thủ phụ trách bản sửa đang sửa lại ở một phiên bản mới.";
+"feedBatchWaitsForWords" = "%2$@: %1$@ đã đạt các kiểm tra và đang chờ %3$@, thủy thủ của nó chưa trả lời lời mới của bạn. Lô sẽ được gộp khi thủy thủ trả lời, hoặc tiếp tục mà không có %3$@ sau 30 phút.";
 "feedBranchPushed" = "Đã đẩy nhánh lên";
 "feedBuildRowKept" = "Đã đưa “%2$@” vào kho chờ dưới tên %1$@ để làm sau.";
 "feedBuildRowNotFiled" = "Không đưa “%1$@” vào kho chờ.";
@@ -1760,6 +1764,7 @@
 "feedFirstMateSet" = "Thuyền phó · %1$@";
 "feedFirstmateStepFiled" = "Đã chuyển cho thuyền phó của bạn khi %1$@ được gộp, đúng như thẻ gộp đã liệt kê";
 "feedFirstmateStepFiledWhy" = "Đã chuyển cho thuyền phó của bạn khi %1$@ được gộp, đúng như thẻ gộp đã liệt kê: %2$@";
+"feedGuidanceKeepsPlace" = "Lệnh gộp \"%1$@\" của bạn vẫn được giữ, và thay đổi của nó giữ nguyên chỗ. Nó được gộp khi thủy thủ nói rằng lời mới của bạn để nguyên công việc bạn đã duyệt.";
 "feedHandedToFirstmate" = "Đã giao cho thuyền phó của bạn để tự thực hiện bằng các công cụ của mình";
 "feedMerged" = "Đã gộp";
 "feedMergesOnItsOwn" = "tự động gộp";

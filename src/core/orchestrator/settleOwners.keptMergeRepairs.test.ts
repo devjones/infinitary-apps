@@ -1523,11 +1523,13 @@ describe("CrewSupervisor", () => {
       );
       expect(h.authorization()?.guidance).toMatchObject({ latest: 1, declared: 0 });
       expect(h.forge.merges).toEqual([]);
-      expect(h.events).toContainEqual({
-        type: "firstmate_note",
-        taskId: h.taskId,
-        text: 'Your merge of "Ship the meter" is kept and waits until its crewmate says whether your newer words change the work you approved.',
-      });
+      expect(h.events).toContainEqual(
+        expect.objectContaining({
+          type: "firstmate_note",
+          taskId: h.taskId,
+          said: { m: "feedGuidanceKeepsPlace", a: { task: "Ship the meter" } },
+        }),
+      );
       // The Firstmate's own steer outside his turn is not his guidance, and
       // a mark no message of his named cannot be declared.
       let said: string | undefined;

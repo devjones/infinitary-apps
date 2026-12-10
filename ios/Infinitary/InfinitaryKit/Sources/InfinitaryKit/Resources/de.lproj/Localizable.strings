@@ -498,6 +498,7 @@
 "batchesPanelStateCombining" = "Die Änderungen werden auf dem neuesten Hauptbranch neu zusammengestellt";
 "batchesPanelStateOpening" = "Der Pull Request des Bündels wird geöffnet";
 "batchesPanelStateQueue" = "Überprüfungen erfolgreich, wartet in der Merge-Warteschlange deines Projekts";
+"batchesPanelStateWaitsForWords" = "Überprüfungen bestanden; wartet seit %2$@ darauf, dass das Crewmitglied von %1$@ deine neueren Worte beantwortet";
 "batchesPanelStop" = "Stoppen";
 "batchesPanelStopAsk" = "Bündel #%1$@ stoppen?";
 "batchesPanelStopConfirm" = "Bündel stoppen";
@@ -514,6 +515,7 @@
 "batchesPanelWaitsFits" = "Passt in den nächsten Batch";
 "batchesPanelWaitsFitsAfter" = "Passt in den nächsten Batch direkt hinter %1$@";
 "batchesPanelWaitsFix" = "Kommt als Korrektur ins angehaltene Bündel";
+"batchesPanelWaitsForWords" = "wartet seit %1$@ auf %2$@";
 "batchesPanelWaitsGap" = "Kommt um %1$@ ins nächste Bündel";
 "batchesPanelWaitsNow" = "Kommt ins nächste Bündel";
 "batchesPanelWaitsPaused" = "Kommt ins nächste Bündel, sobald du neue Bündel startest oder fortsetzt";
@@ -1689,6 +1691,7 @@
 "feedBatchHeldUnanswered" = "%3$@: %1$@ ist angehalten, weil %2$@ das Zusammenführen nicht bestätigt hat und der Pull Request dort noch offen ist. Nichts wurde erneut gesendet: Erneut versuchen sendet ein neues Zusammenführen.";
 "feedBatchHeldUnansweredHost" = "%2$@: %1$@ ist angehalten, weil der Host des Projekts das Zusammenführen nicht bestätigt hat und der Pull Request dort noch offen ist. Nichts wurde erneut gesendet: Erneut versuchen sendet ein neues Zusammenführen.";
 "feedBatchHeldUnnamed" = "%2$@: %1$@ ist angehalten, weil seine Überprüfungen fehlgeschlagen sind. Inzwischen bestätigte Änderungen warten darauf.";
+"feedBatchLeftForWords" = "%2$@: %3$@ hat %1$@ verlassen, weil sein Crewmitglied deine neueren Worte 30 Minuten nach den bestandenen Überprüfungen noch nicht beantwortet hatte. Die anderen Änderungen gehen ohne es weiter, und %3$@ kommt wieder in die Reihe, sobald sein Crewmitglied antwortet.";
 "feedBatchMergeRunning" = "%3$@: %2$@ hat das Zusammenführen von %1$@ angenommen und meldet es noch als laufend, deshalb wird nichts erneut gesendet, und inzwischen bestätigte Änderungen warten. Erneut versuchen unter Einstellungen → Projekte schließt diesen Pull Request und fasst die Änderungen in einem neuen zusammen.";
 "feedBatchMergeRunningHost" = "%2$@: Der Host des Projekts hat das Zusammenführen von %1$@ angenommen und meldet es noch als laufend, deshalb wird nichts erneut gesendet, und inzwischen bestätigte Änderungen warten. Erneut versuchen unter Einstellungen → Projekte schließt diesen Pull Request und fasst die Änderungen in einem neuen zusammen.";
 "feedBatchMergedOne" = "%2$@: %1$@ wurde zusammengeführt.";
@@ -1700,6 +1703,7 @@
 "feedBatchTrial" = "%2$@: %1$@ führt seine Überprüfungen mit der angekündigten Korrektur aus, bevor die Korrektur bestätigt ist. Wird die Korrektur in dieser Version bestätigt und bestehen diese Überprüfungen, wird der Stapel so zusammengeführt, wie er ist.";
 "feedBatchTrialFailed" = "%3$@: %2$@ bleibt angehalten, weil diese Überprüfungen mit der angekündigten Korrektur fehlgeschlagen sind: %1$@. Das Crewmitglied der Korrektur repariert sie in einer neuen Version.";
 "feedBatchTrialFailedUnnamed" = "%2$@: %1$@ bleibt angehalten, weil seine Überprüfungen mit der angekündigten Korrektur fehlgeschlagen sind. Das Crewmitglied der Korrektur repariert sie in einer neuen Version.";
+"feedBatchWaitsForWords" = "%2$@: %1$@ hat seine Überprüfungen bestanden und wartet auf %3$@, dessen Crewmitglied deine neueren Worte noch nicht beantwortet hat. Es wird zusammengeführt, sobald es antwortet, oder geht nach 30 Minuten ohne %3$@ weiter.";
 "feedBranchPushed" = "Den Branch gepusht";
 "feedBuildRowKept" = "„%2$@“ als %1$@ für später abgelegt.";
 "feedBuildRowNotFiled" = "„%1$@“ nicht abgelegt.";
@@ -1760,6 +1764,7 @@
 "feedFirstMateSet" = "Erster Offizier · %1$@";
 "feedFirstmateStepFiled" = "Für deinen ersten Offizier angelegt, als %1$@ zusammengeführt wurde, wie seine Karte zum Zusammenführen es aufführte";
 "feedFirstmateStepFiledWhy" = "Für deinen ersten Offizier angelegt, als %1$@ zusammengeführt wurde, wie seine Karte zum Zusammenführen es aufführte: %2$@";
+"feedGuidanceKeepsPlace" = "Dein Zusammenführen von „%1$@“ bleibt bestehen, und seine Änderung behält ihren Platz. Sie wird zusammengeführt, sobald sein Crewmitglied sagt, dass deine neueren Worte die genehmigte Arbeit unverändert lassen.";
 "feedHandedToFirstmate" = "An deinen ersten Offizier übergeben, der sie mit seinen eigenen Werkzeugen erledigt";
 "feedMerged" = "Zusammengeführt";
 "feedMergesOnItsOwn" = "führt selbst zusammen";

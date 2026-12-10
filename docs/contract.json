@@ -4690,6 +4690,24 @@
                         "members",
                         "at"
                       ]
+                    },
+                    "waits": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "taskId": {
+                            "type": "string"
+                          },
+                          "since": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "taskId",
+                          "since"
+                        ]
+                      }
                     }
                   },
                   "required": [
@@ -7190,6 +7208,24 @@
                           "members",
                           "at"
                         ]
+                      },
+                      "waits": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "taskId": {
+                              "type": "string"
+                            },
+                            "since": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "taskId",
+                            "since"
+                          ]
+                        }
                       }
                     },
                     "required": [
@@ -10060,6 +10096,24 @@
                       "members",
                       "at"
                     ]
+                  },
+                  "waits": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "taskId": {
+                          "type": "string"
+                        },
+                        "since": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "taskId",
+                        "since"
+                      ]
+                    }
                   }
                 },
                 "required": [
@@ -12448,6 +12502,24 @@
                       "members",
                       "at"
                     ]
+                  },
+                  "waits": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "taskId": {
+                          "type": "string"
+                        },
+                        "since": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "taskId",
+                        "since"
+                      ]
+                    }
                   }
                 },
                 "required": [
@@ -14043,6 +14115,39 @@
                           "type": "array",
                           "items": {
                             "type": "string"
+                          }
+                        },
+                        "waits": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "taskId": {
+                                "type": "string"
+                              },
+                              "key": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "since": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "taskId",
+                              "key",
+                              "title",
+                              "since"
+                            ]
                           }
                         },
                         "checks": {
@@ -24671,6 +24776,24 @@
                       "members",
                       "at"
                     ]
+                  },
+                  "waits": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "taskId": {
+                          "type": "string"
+                        },
+                        "since": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "taskId",
+                        "since"
+                      ]
+                    }
                   }
                 },
                 "required": [

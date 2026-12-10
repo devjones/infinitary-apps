@@ -498,6 +498,7 @@
 "batchesPanelStateCombining" = "최신 기본 분기에서 변경을 다시 묶고 있어요";
 "batchesPanelStateOpening" = "일괄 끌어오기 요청을 여는 중이에요";
 "batchesPanelStateQueue" = "검사를 통과해 프로젝트의 병합 대기열에서 기다리고 있어요";
+"batchesPanelStateWaitsForWords" = "검사 통과, %2$@부터 %1$@의 선원이 선장님의 새 말에 답하기를 기다려요";
 "batchesPanelStop" = "중지";
 "batchesPanelStopAsk" = "일괄 끌어오기 요청 #%1$@을(를) 중지할까요?";
 "batchesPanelStopConfirm" = "중지하기";
@@ -514,6 +515,7 @@
 "batchesPanelWaitsFits" = "다음 배치에 적합합니다";
 "batchesPanelWaitsFitsAfter" = "%1$@ 바로 뒤에서 다음 배치에 적합합니다";
 "batchesPanelWaitsFix" = "보류된 일괄 끌어오기 요청에 수정으로 들어가요";
+"batchesPanelWaitsForWords" = "%2$@ 기다리는 중 %1$@";
 "batchesPanelWaitsGap" = "%1$@에 다음 일괄 끌어오기 요청에 들어가요";
 "batchesPanelWaitsNow" = "다음 일괄 끌어오기 요청에 들어가요";
 "batchesPanelWaitsPaused" = "새 일괄 끌어오기 요청을 시작하거나 재개하면 다음 일괄 끌어오기 요청에 들어가요";
@@ -1689,6 +1691,7 @@
 "feedBatchHeldUnanswered" = "%3$@: %2$@이(가) 병합을 확인하지 않았고 끌어오기 요청이 그곳에서 아직 열려 있어서 %1$@이(가) 보류됐어요. 아무것도 다시 보내지 않았어요. 다시 시도하면 새 병합을 보내요.";
 "feedBatchHeldUnansweredHost" = "%2$@: 프로젝트 호스트가 병합을 확인하지 않았고 끌어오기 요청이 그곳에서 아직 열려 있어서 %1$@이(가) 보류됐어요. 아무것도 다시 보내지 않았어요. 다시 시도하면 새 병합을 보내요.";
 "feedBatchHeldUnnamed" = "%2$@: 검사가 실패해서 %1$@이(가) 보류됐어요. 그동안 승인된 변경은 이것을 기다려요.";
+"feedBatchLeftForWords" = "%2$@: 검사를 통과하고 30분이 지나도 선원이 선장님의 새 말에 답하지 않아 %3$@이(가) %1$@에서 빠졌어요. 다른 변경은 그대로 진행되고, %3$@은(는) 선원이 답하면 다시 줄에 들어가요.";
 "feedBatchMergeRunning" = "%3$@: %2$@이(가) %1$@의 병합을 받았고 아직 진행 중으로 표시해서, 아무것도 다시 보내지 않고 그동안 승인된 변경은 기다려요. 설정 → 프로젝트에서 다시 시도하면 그 끌어오기 요청을 닫고 변경을 새 요청으로 묶어요.";
 "feedBatchMergeRunningHost" = "%2$@: 프로젝트 호스트가 %1$@의 병합을 받았고 아직 진행 중으로 표시해서, 아무것도 다시 보내지 않고 그동안 승인된 변경은 기다려요. 설정 → 프로젝트에서 다시 시도하면 그 끌어오기 요청을 닫고 변경을 새 요청으로 묶어요.";
 "feedBatchMergedOne" = "%2$@: %1$@이(가) 병합됐어요.";
@@ -1700,6 +1703,7 @@
 "feedBatchTrial" = "%2$@: %1$@은(는) 선언된 수정이 승인되기 전에 그 수정을 포함해 검사를 실행해요. 수정이 이 버전으로 승인되고 이 검사가 통과하면 묶음은 그대로 병합돼요.";
 "feedBatchTrialFailed" = "%3$@: 선언된 수정을 포함해 다음 검사가 실패해서 %2$@은(는) 계속 보류돼요: %1$@. 수정의 선원이 새 버전으로 고쳐요.";
 "feedBatchTrialFailedUnnamed" = "%2$@: 선언된 수정을 포함해 검사가 실패해서 %1$@은(는) 계속 보류돼요. 수정의 선원이 새 버전으로 고쳐요.";
+"feedBatchWaitsForWords" = "%2$@: %1$@은(는) 검사를 통과했고 %3$@을(를) 기다려요. 그 선원이 아직 선장님의 새 말에 답하지 않았어요. 답하면 병합되고, 30분이 지나면 %3$@ 없이 진행돼요.";
 "feedBranchPushed" = "분기를 푸시했어요";
 "feedBuildRowKept" = "“%2$@” 작업을 나중에 하도록 %1$@(으)로 등록했습니다.";
 "feedBuildRowNotFiled" = "“%1$@” 작업은 등록하지 않았습니다.";
@@ -1760,6 +1764,7 @@
 "feedFirstMateSet" = "일등항해사 · %1$@";
 "feedFirstmateStepFiled" = "%1$@ 병합 때 병합 카드에 적힌 대로 일등항해사의 일로 등록함";
 "feedFirstmateStepFiledWhy" = "%1$@ 병합 때 병합 카드에 적힌 대로 일등항해사의 일로 등록함: %2$@";
+"feedGuidanceKeepsPlace" = "\"%1$@\" 병합은 유지되고, 그 변경은 자리를 지켜요. 선원이 선장님의 새 말이 승인한 작업을 바꾸지 않는다고 답하면 병합돼요.";
 "feedHandedToFirstmate" = "일등항해사에게 넘김. 일등항해사가 자기 도구로 해요";
 "feedMerged" = "병합됨";
 "feedMergesOnItsOwn" = "알아서 병합";

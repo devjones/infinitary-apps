@@ -498,6 +498,7 @@
 "batchesPanelStateCombining" = "Combinando as alterações de novo sobre o branch principal mais recente";
 "batchesPanelStateOpening" = "Abrindo a solicitação de pull do lote";
 "batchesPanelStateQueue" = "Passou nas verificações e espera na fila de mesclagem do seu projeto";
+"batchesPanelStateWaitsForWords" = "Verificações aprovadas; esperando desde as %2$@ que o tripulante de %1$@ responda às suas palavras mais recentes";
 "batchesPanelStop" = "Parar";
 "batchesPanelStopAsk" = "Parar o lote #%1$@?";
 "batchesPanelStopConfirm" = "Parar lote";
@@ -514,6 +515,7 @@
 "batchesPanelWaitsFits" = "Encaixa no próximo lote";
 "batchesPanelWaitsFitsAfter" = "Encaixa no próximo lote logo atrás de %1$@";
 "batchesPanelWaitsFix" = "Entra no lote retido como sua correção";
+"batchesPanelWaitsForWords" = "esperando %2$@ há %1$@";
 "batchesPanelWaitsGap" = "Entra no próximo lote às %1$@";
 "batchesPanelWaitsNow" = "Entra no próximo lote";
 "batchesPanelWaitsPaused" = "Entra no próximo lote quando você começar ou retomar novos lotes";
@@ -1689,6 +1691,7 @@
 "feedBatchHeldUnanswered" = "%3$@: %1$@ está retido porque o %2$@ não confirmou a mesclagem e a solicitação de pull continua aberta lá. Nada foi enviado de novo: Tentar de novo envia uma nova mesclagem.";
 "feedBatchHeldUnansweredHost" = "%2$@: %1$@ está retido porque o host do projeto não confirmou a mesclagem e a solicitação de pull continua aberta lá. Nada foi enviado de novo: Tentar de novo envia uma nova mesclagem.";
 "feedBatchHeldUnnamed" = "%2$@: %1$@ está retido porque as verificações falharam. As alterações aprovadas enquanto isso esperam por ele.";
+"feedBatchLeftForWords" = "%2$@: %3$@ saiu de %1$@ porque o tripulante não tinha respondido às suas palavras mais recentes 30 minutos depois que as verificações passaram. As outras alterações seguem sem ela, e %3$@ volta para a fila assim que o tripulante responder.";
 "feedBatchMergeRunning" = "%3$@: o %2$@ aceitou a mesclagem de %1$@ e ainda a mostra como em andamento, então nada é enviado de novo e as alterações aprovadas enquanto isso esperam. Tentar de novo em Ajustes → Projetos fecha essa solicitação de pull e reúne as alterações em uma nova.";
 "feedBatchMergeRunningHost" = "%2$@: o host do projeto aceitou a mesclagem de %1$@ e ainda a mostra como em andamento, então nada é enviado de novo e as alterações aprovadas enquanto isso esperam. Tentar de novo em Ajustes → Projetos fecha essa solicitação de pull e reúne as alterações em uma nova.";
 "feedBatchMergedOne" = "%2$@: %1$@ foi mesclado.";
@@ -1700,6 +1703,7 @@
 "feedBatchTrial" = "%2$@: %1$@ roda as verificações com a correção declarada antes de a correção ser aprovada. Quando a correção for aprovada nesta versão e estas verificações passarem, o lote é mesclado como está.";
 "feedBatchTrialFailed" = "%3$@: %2$@ continua retido porque estas verificações falharam com a correção declarada: %1$@. O tripulante da correção a repara em uma nova versão.";
 "feedBatchTrialFailedUnnamed" = "%2$@: %1$@ continua retido porque as verificações falharam com a correção declarada. O tripulante da correção a repara em uma nova versão.";
+"feedBatchWaitsForWords" = "%2$@: %1$@ passou nas verificações e espera %3$@, cujo tripulante ainda não respondeu às suas palavras mais recentes. Ele é mesclado assim que o tripulante responder, ou segue sem %3$@ depois de 30 minutos.";
 "feedBranchPushed" = "Fez push do branch";
 "feedBuildRowKept" = "“%2$@” registrada como %1$@ para depois.";
 "feedBuildRowNotFiled" = "“%1$@” não foi registrada.";
@@ -1760,6 +1764,7 @@
 "feedFirstMateSet" = "Imediato · %1$@";
 "feedFirstmateStepFiled" = "Registrada para seu imediato quando %1$@ foi mesclada, como o cartão de mesclagem listava";
 "feedFirstmateStepFiledWhy" = "Registrada para seu imediato quando %1$@ foi mesclada, como o cartão de mesclagem listava: %2$@";
+"feedGuidanceKeepsPlace" = "Sua mesclagem de \"%1$@\" continua mantida, e a alteração mantém seu lugar. Ela é mesclada assim que o tripulante disser que suas palavras mais recentes deixam o trabalho aprovado como estava.";
 "feedHandedToFirstmate" = "Entregue ao seu imediato, que a faz com as próprias ferramentas";
 "feedMerged" = "Mesclada";
 "feedMergesOnItsOwn" = "mescla por conta própria";

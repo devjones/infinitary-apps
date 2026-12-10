@@ -22,6 +22,7 @@ import type { KeptApproval } from "./keptApproval";
 import {
   candidateHead,
   coveredNextStep,
+  outstandingGuidance,
   standInFront,
   standingApprovals,
   standingAuthorization,
@@ -136,6 +137,17 @@ export function createOwnBatches(owners: {
       const kept = approval(taskId, head);
       return kept ? approvedWhere(kept, repo) : false;
     },
+    // The captain's words hold the task's kept merge, which its standing approval keeps
+    // whichever of its approvals covers this version (FI3-662).
+    guidanceHolds: (taskId, head) => {
+      const top = standingAuthorization(tasks.get(taskId)?.delivery);
+      return (
+        top !== undefined &&
+        approval(taskId, head) !== undefined &&
+        outstandingGuidance(top) !== undefined
+      );
+    },
+    name: (taskId) => tasks.get(taskId)?.key || undefined,
     stackReplay: (repo, child, parent) => {
       const current = owners.repos.get(repo.id);
       if (!current) return undefined;

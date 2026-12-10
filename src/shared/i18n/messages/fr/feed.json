@@ -26,6 +26,7 @@
   "feedBatchHeldUnanswered": "{project} : {label} est retenu, car {place} n’a pas confirmé la fusion et la demande de tirage y est toujours ouverte. Rien n’a été renvoyé : Réessayer envoie une nouvelle fusion.",
   "feedBatchHeldUnansweredHost": "{project} : {label} est retenu, car l’hébergeur du projet n’a pas confirmé la fusion et la demande de tirage y est toujours ouverte. Rien n’a été renvoyé : Réessayer envoie une nouvelle fusion.",
   "feedBatchHeldUnnamed": "{project} : {label} est retenu, car ses vérifications ont échoué. Les modifications approuvées entre-temps l’attendent.",
+  "feedBatchLeftForWords": "{project} : {task} a quitté {label}, car son équipier n’avait pas répondu à tes nouveaux mots 30 minutes après la réussite des vérifications. Les autres modifications continuent sans elle, et {task} reprend sa place dans la file dès que son équipier répond.",
   "feedBatchMergeRunning": "{project} : {place} a accepté la fusion de {label} et l’indique toujours comme en cours, donc rien n’est renvoyé et les modifications approuvées entre-temps attendent. Réessayer dans Réglages → Projets ferme cette demande de tirage et regroupe les modifications dans une nouvelle.",
   "feedBatchMergeRunningHost": "{project} : l’hébergeur du projet a accepté la fusion de {label} et l’indique toujours comme en cours, donc rien n’est renvoyé et les modifications approuvées entre-temps attendent. Réessayer dans Réglages → Projets ferme cette demande de tirage et regroupe les modifications dans une nouvelle.",
   "feedBatchMergedMany": {
@@ -43,6 +44,7 @@
   "feedBatchTrial": "{project} : {label} exécute ses vérifications avec son correctif déclaré, avant l’approbation du correctif. Une fois le correctif approuvé à cette version et ces vérifications réussies, le lot est fusionné tel quel.",
   "feedBatchTrialFailed": "{project} : {label} reste retenu, car ces vérifications ont échoué avec son correctif déclaré : {checks}. L’équipier du correctif le répare dans une nouvelle version.",
   "feedBatchTrialFailedUnnamed": "{project} : {label} reste retenu, car ses vérifications ont échoué avec son correctif déclaré. L’équipier du correctif le répare dans une nouvelle version.",
+  "feedBatchWaitsForWords": "{project} : {label} a réussi ses vérifications et attend {task}, dont l’équipier n’a pas encore répondu à tes nouveaux mots. Il sera fusionné dès sa réponse, ou continuera sans {task} après 30 minutes.",
   "feedBranchPushed": "Branche poussée",
   "feedBuildRowKept": "« {title} » classée comme {task} pour plus tard.",
   "feedBuildRowNotFiled": "« {title} » n’a pas été classée.",
@@ -109,6 +111,7 @@
   "feedFirstMateSet": "Second · {text}",
   "feedFirstmateStepFiled": "Enregistrée pour votre second quand {change} a été fusionnée, comme sa carte de fusion l’indiquait",
   "feedFirstmateStepFiledWhy": "Enregistrée pour votre second quand {change} a été fusionnée, comme sa carte de fusion l’indiquait : {why}",
+  "feedGuidanceKeepsPlace": "Ta fusion de « {task} » est conservée, et sa modification garde sa place. Elle sera fusionnée dès que son équipier dira que tes nouveaux mots laissent le travail approuvé tel quel.",
   "feedHandedToFirstmate": "Remise à votre second, qui la fait avec ses propres outils",
   "feedMerged": "Fusionnée",
   "feedMergesOnItsOwn": "fusionne seul",

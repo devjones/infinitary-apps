@@ -148,6 +148,8 @@ export function startHomeChangeDelivery({
     // asks the sign-in service to look again; its health read is the proof.
     forgeFor,
     batches: () => batches,
+    guidanceChangedWork: (taskId) =>
+      later.supervisor().settling.approvals.guidanceChangedWork(taskId),
     onNote: (text, taskId) => broadcastEvent({ type: "firstmate_note", text, taskId }),
     steer: (taskId, wake) => {
       if (wake.once === undefined) inbox.enqueue(taskId, wake);
