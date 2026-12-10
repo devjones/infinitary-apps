@@ -74,8 +74,18 @@ export function failedOutOfTime(
 
 export type SummaryGuard = {
   runtime: ModelRuntime;
-  /** The conversation's summary failed at the limit: refuse every later request. */
+  /**
+   * The conversation's summary failed at the limit: refuse every later
+   * request, or only later summaries while `early` runs.
+   */
   stop(): void;
+  /**
+   * Run the summary written before a prompt that already fits. One that
+   * fails at the limit refuses every later summary at once but not the
+   * prompt's own requests, since the prompt fits without it; true when it
+   * did, so its owner stops the conversation before the next prompt.
+   */
+  early(run: () => Promise<unknown>): Promise<boolean>;
 };
 
 /**
@@ -92,9 +102,16 @@ export function guardSummaries(
   timeoutMs: number = SUMMARY_TIMEOUT_MS,
 ): SummaryGuard {
   let stopped = false;
+  let summariesStopped = false;
+  let inEarly = false;
+  const stop = () => {
+    if (inEarly) summariesStopped = true;
+    else stopped = true;
+  };
   const stream: ModelRuntime["streamSimple"] = (model, context, options) => {
     if (stopped) return refused(model);
     if (options?.cacheRetention !== "none") return runtime.streamSimple(model, context, options);
+    if (summariesStopped) return refused(model);
     // The session's model carries the seat's per-reply cap (`boundedModel`); the catalog's does not.
     const own = runtime.getModel(model.provider, model.id)?.maxTokens ?? 0;
     const asked = options.maxTokens ?? model.maxTokens;
@@ -111,7 +128,7 @@ export function guardSummaries(
           failedTooLarge(message) ||
           failedOutOfTime(message, Date.now() - sentAt, sent.timeoutMs)
         )
-          stopped = true;
+          stop();
       },
       () => {},
     );
@@ -128,8 +145,17 @@ export function guardSummaries(
   });
   return {
     runtime: wrapped,
-    stop: () => {
-      stopped = true;
+    stop,
+    early: async (run) => {
+      inEarly = true;
+      try {
+        await run();
+      } catch {
+        // A failed summary before a prompt that fits fails nothing; whether it was at the limit is the answer.
+      } finally {
+        inEarly = false;
+      }
+      return summariesStopped;
     },
   };
 }

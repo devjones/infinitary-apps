@@ -10,7 +10,9 @@
  * compactor would send, as Pi's clamp counts it, would leave the summary less
  * than 16,384 tokens above the clamp's 4,096-token margin. A summary that
  * fails there does not fail a message that fits, and Automatic's points stay
- * where a summary already fits. Real Pi sessions, as the first mate's seat
+ * where a summary already fits. Issue #984's plan, row D, with the choice made
+ * for this early summary: one that fails at the limit lets that message be
+ * answered and ends the conversation at the next one. Real Pi sessions, as the first mate's seat
  * and a crewmate open them, on a loopback stand-in for the Codex service.
  */
 import { join } from "node:path";
@@ -32,6 +34,7 @@ import { summaryCompaction } from "../session/compaction";
 import type { ModelSession, SessionEvent } from "../session/session";
 import { catalogRefreshesSettled } from "./modelRuntime";
 import { createPiSessionFactory, PAST_WINDOW_TEXT } from "./session";
+import { SUMMARY_FAILED_TEXT } from "./summaryLimit";
 
 const PROVIDER = "fm-codex-standin";
 /** The reporter's model family: a 500,000-token window, priced higher past 272,000. */
@@ -209,6 +212,36 @@ it("sends a message that fits when the summary before it fails", async () => {
   ]);
   expect(failures(tried?.events ?? [])).toEqual([]);
   expect(closings(tried?.events ?? [])).toEqual(["Aye."]);
+});
+
+it("ends the conversation at the next message, with nothing sent, once the summary before a fitting one failed at the limit", async () => {
+  // Every summary stops for length on a request Pi's clamp trimmed for room: written at the limit.
+  const fm = await open(
+    (request) =>
+      request.summary
+        ? { text: "## Goal\nKeep", stop: "length", output: request.maxOutputTokens ?? 0 }
+        : honest(request),
+    "seat",
+    500_000,
+  );
+  const prompts: Sent[] = [];
+  while (!prompts.some(summarizedFirst) && prompts.length < 60)
+    prompts.push(...(await grow(fm, 1, STEP)));
+  // That message was answered, and Pi's retry of its summary was never sent.
+  const tried = prompts.at(-1);
+  expect(tried?.requests.map((request) => request.summary)).toEqual([true, false]);
+  expect(closings(tried?.events ?? [])).toEqual(["Aye."]);
+  // The next message is the context limit at once: its conversation's summary cannot be written.
+  const next = await promptOnce(fm, `[fm-op] context (not the user)\n${rows(STEP)}`);
+  expect(next.requests).toEqual([]);
+  expect(failures(next.events)).toEqual([
+    expect.objectContaining({
+      type: "turn_failed",
+      contextOverflow: true,
+      error: SUMMARY_FAILED_TEXT,
+    }),
+  ]);
+  expect(closings(next.events)).toEqual([]);
 });
 
 for (const model of [LARGE, SMALL]) {

@@ -418,6 +418,8 @@ class PiRollingSession implements ModelSession {
   private failure: string | undefined;
   /** The first request of the summary Pi is writing now, while it writes one. */
   private summaryFrom: number | undefined;
+  /** The summary before the last prompt failed at the limit (`SummaryGuard.early`). */
+  private endsNext = false;
   private promptOpen = false;
   /** The prompt's model turns that answered, for the model-turn cap. */
   private modelTurns = 0;
@@ -613,6 +615,8 @@ class PiRollingSession implements ModelSession {
     this.given = [text];
     this.keptSteers = [];
     this.failure = undefined;
+    if (this.endsNext) this.options.summaries?.stop();
+    this.endsNext = false;
     this.modelTurns = 0;
     this.lastAssistant = undefined;
     this.served = [];
@@ -723,7 +727,8 @@ class PiRollingSession implements ModelSession {
    * not measured. A prompt that fits is still preceded by a summary when
    * Pi's next summary would no longer have `reserve` tokens to be
    * written in (`summaryCrowded`); that summary failing fails nothing, since
-   * the prompt fits without it. True when it fits; otherwise the turn's
+   * the prompt fits without it, and one failing at the limit ends the
+   * conversation at the next prompt instead (`SummaryGuard.early`). True when it fits; otherwise the turn's
    * failure: the context limit, also when the summary could not be written
    * at it (`summaryAtLimit`), or the summary request's own error when the
    * provider failed it otherwise, which says nothing about the window.
@@ -746,12 +751,13 @@ class PiRollingSession implements ModelSession {
     const first = await measure();
     if (first.total <= room) {
       if (await summaryCrowded(this.session, reserve)) {
-        try {
-          await this.session.compact();
-        } catch {
-          // The prompt fits as it is. A summary that could not be written is met
-          // again at the window, where a cut one is the context limit.
-        }
+        // The prompt fits as it is, so a summary failing here fails nothing. One that failed
+        // at the limit would only fail again before every later prompt: the next prompt
+        // ends the conversation instead (`summaryAtLimit`).
+        const compact = () => this.session.compact();
+        const summaries = this.options.summaries;
+        if (summaries) this.endsNext = await summaries.early(compact);
+        else await compact().catch(() => {});
       }
       return true;
     }

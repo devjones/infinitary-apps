@@ -6,7 +6,7 @@
  * a real Pi runtime for the Codex service, on its loopback stand-in.
  */
 import { join } from "node:path";
-import { isContextOverflow, type Model } from "@earendil-works/pi-ai";
+import { type AssistantMessage, isContextOverflow, type Model } from "@earendil-works/pi-ai";
 import { afterEach, expect, it } from "vitest";
 import {
   type CodexAnswer,
@@ -119,4 +119,35 @@ it("stops by itself once a summary runs out of time, so Pi's retry of it is neve
   expect(isContextOverflow(first)).toBe(false);
   expect(isContextOverflow(retry)).toBe(true);
   expect(service?.requests.map((request) => request.summary)).toEqual([true]);
+});
+
+it("refuses only later summaries while an early summary that failed at the limit runs, and says so", async () => {
+  // The first request, the summary, is refused as too large; the reply after it is answered.
+  const { runtime: inner, model } = await runtime((request) =>
+    service?.requests[0] === request
+      ? {
+          refused: {
+            status: 400,
+            message: "Your input exceeds the context window of this model.",
+          },
+        }
+      : { text: "Aye.", stop: "complete" },
+  );
+  const guard = guardSummaries(inner);
+  let retry: AssistantMessage | undefined;
+  const atLimit = await guard.early(async () => {
+    await guard.runtime.streamSimple(model, context, { cacheRetention: "none" }).result();
+    retry = await guard.runtime.streamSimple(model, context, { cacheRetention: "none" }).result();
+  });
+  const reply = await guard.runtime.streamSimple(model, context, {}).result();
+  const later = await guard.runtime
+    .streamSimple(model, context, { cacheRetention: "none" })
+    .result();
+
+  expect(atLimit).toBe(true);
+  expect(retry && isContextOverflow(retry)).toBe(true);
+  expect(isContextOverflow(later)).toBe(true);
+  expect([reply.stopReason, reply.errorMessage]).toEqual(["stop", undefined]);
+  // The summary and the reply reached the service; the retry and the later summary did not.
+  expect(service?.requests).toHaveLength(2);
 });
