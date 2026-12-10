@@ -434,6 +434,9 @@ Infinitary on iPhone and iPad draws them on its Panels tab (`docs/ios.md`, "Pane
   A window on another computer on another version asks for the library the same way and serves it to the panel's frame ("Versions" above).
 - **An older first mate.**
   A first mate older than major 16 that does not list `panels-on-the-phone` refuses the library as not a request it answers.
+- **A panel's own changes.**
+  A panel's task moves and pins (`inf:task:run`, `inf:task:pin`) and its granted setting changes (`inf:plugins:settings:change`, the `panel-settings-from-a-view` contract change) reach the first mate from the phone as from a window, as the captain at another computer: the first mate runs a setting that lives with it, refuses a window's own setting from a phone in words saying it belongs to each computer's own window, and refuses one that stays with its own computer (`docs/ui-plugins.md`, "Changing settings").
+  The phone hands a panel only the settings that live with the first mate, and only while the first mate's welcome lists that change and the phone may do more than read (`docs/ios.md`, "Panels").
 
 ### The app's own panels on the phone
 
