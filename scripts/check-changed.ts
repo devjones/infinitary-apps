@@ -1,6 +1,6 @@
 import { execFileSync, spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { matchesGlob, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { batchBase } from "./affected-phone.ts";
 import { checkCommands } from "./check.ts";
@@ -116,6 +116,30 @@ export function changedFiles(base = baseRef()): string[] {
   const tracked = git(["diff", "--name-only", "--diff-filter=ACMR", base]).split("\n");
   const untracked = git(["ls-files", "--others", "--exclude-standard"]).split("\n");
   return [...new Set([...tracked, ...untracked])].filter(Boolean);
+}
+
+/**
+ * The languages Biome formats and lints; any other file Biome skips, as
+ * `--files-ignore-unknown=true` says. Markdown is absent on purpose: Biome
+ * checks 0 of a changed `.md` though its `files.includes` lists `*.md`.
+ */
+const BIOME_EXTENSIONS = /\.(?:[cm]?[jt]sx?|jsonc?|css|html)$/;
+
+/**
+ * The changed files a full check's lint reads: those Biome checks (its
+ * `files.includes` globs, read from biome.json so they cannot drift, and a
+ * language it knows) and the renderer files the adherence lint reads. Only
+ * these size the place: a change of many docs, workflows or images lints a
+ * handful of files (INF-11058's review, fix 2). A `!` glob excludes, as in Biome.
+ */
+export function lintedFiles(files: readonly string[], includes: readonly string[]): string[] {
+  const allowed = includes.filter((glob) => !glob.startsWith("!"));
+  const excluded = includes.filter((glob) => glob.startsWith("!")).map((glob) => glob.slice(1));
+  const read = (file: string) =>
+    BIOME_EXTENSIONS.test(file) &&
+    allowed.some((glob) => matchesGlob(file, glob)) &&
+    !excluded.some((glob) => matchesGlob(file, glob) || matchesGlob(file, `${glob}/**`));
+  return files.filter((file) => read(file) || /^src\/renderer\/.*\.tsx?$/.test(file));
 }
 
 /**
@@ -273,7 +297,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
           }`,
     );
   }
-  const needs = checkChangedNeeds(scope, files.length);
+  const biomeIncludes = JSON.parse(readFileSync("biome.json", "utf8")).files.includes as string[];
+  const needs = checkChangedNeeds(scope, lintedFiles(files, biomeIncludes).length);
   const place = needs ? await takeHeavyRunPlace("check-changed", { needs }) : { close() {} };
   try {
     if (scope !== "none") writeCompiledMessages();
