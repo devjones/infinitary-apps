@@ -114,7 +114,8 @@ fun FocusRow(session: PhoneSession, focus: ProjectFocus, openFilter: () -> Unit)
             Spacer(Modifier.width(PhoneTheme.space2))
             Text(
                 PhoneMessages.`phoneFilterWaitingElsewhere`(`count` = elsewhere), style = PhoneFonts.caption, color = palette.warning,
-                maxLines = 1, modifier = Modifier.clickable(onClick = { focus.choose(null) }).testTag("focus-elsewhere"),
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.clickable(onClick = { focus.choose(null) }).testTag("focus-elsewhere"),
             )
         }
     }

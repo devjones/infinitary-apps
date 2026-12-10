@@ -166,7 +166,8 @@ fun MessageBox(session: PhoneSession, draft: MessageDraft, haze: HazeState, fros
                     ) { Icon(PhoneIcons.image, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(20.dp)) }
                 }
                 Box(Modifier.weight(1f).padding(horizontal = PhoneTheme.space2), contentAlignment = Alignment.CenterStart) {
-                    if (text.isEmpty()) Text(PhoneMessages.`phoneComposerPlaceholder`(), style = PhoneFonts.body, color = palette.muted, maxLines = 1)
+                    if (text.isEmpty()) Text(PhoneMessages.`phoneComposerPlaceholder`(), style = PhoneFonts.body, color = palette.muted, maxLines = 1,
+                        overflow = TextOverflow.Ellipsis)
                     BasicTextField(
                         value = text, onValueChange = { text = it; problem = null },
                         textStyle = PhoneFonts.body.copy(color = palette.text), cursorBrush = SolidColor(palette.accent),

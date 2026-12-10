@@ -38,6 +38,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -206,7 +208,9 @@ private fun TileGrid(choices: List<LookChoice>, look: LookChoice, ownThemes: Lis
     val palette = LocalPalette.current
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val gap = PhoneTheme.space2
-        val columns = maxOf(1, ((maxWidth + gap) / (96.dp + gap)).toInt())
+        // A tile widens with the font scale, so a theme's name keeps whole words at the phone's largest text.
+        val tile = 96.dp * LocalDensity.current.fontScale
+        val columns = maxOf(1, ((maxWidth + gap) / (tile + gap)).toInt())
         val width = (maxWidth - gap * (columns - 1)) / columns
         Column(verticalArrangement = Arrangement.spacedBy(gap)) {
             for (row in choices.chunked(columns)) {
@@ -224,7 +228,8 @@ private fun TileGrid(choices: List<LookChoice>, look: LookChoice, ownThemes: Lis
                             verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
                         ) {
                             Swatch(choice, ownThemes)
-                            Text(words, style = PhoneFonts.caption, color = if (chosen) palette.text else palette.secondary, maxLines = 2)
+                            Text(words, style = PhoneFonts.caption, color = if (chosen) palette.text else palette.secondary,
+                                maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
