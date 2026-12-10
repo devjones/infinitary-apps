@@ -79,6 +79,7 @@ export function gateCardRefusal(
   if (!stopped || !input.allows) return;
   const tooLarge = cardSizeRefusal(
     `${input.body}${yesStrip(input.actions, input.allows, stopped)}`,
+    // i18n-exempt: a refusal served to the crewmate, never shown to a person
     "The app draws the stopped call whole on the card: make the card's own words shorter, or do the same work in shorter calls.",
   );
   if (tooLarge) throw new Error(tooLarge);
@@ -86,7 +87,7 @@ export function gateCardRefusal(
 
 /** What the captain's yes keeps: the exact stopped call it lets run once, or what it covers. */
 export function yesStrip(
-  actions: readonly EmittedAction[],
+  actions: readonly { id: string; label?: string }[],
   allows: { action: string; covers: string },
   stopped: { tool: string; input: string } | undefined,
 ): string {
