@@ -96,7 +96,9 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/crewWatch.ts": [
       stands("link", "a quiet turn on another computer asks that computer first, and its alert goes once that computer answers", 1),
     ],
-    "src/core/orchestrator/doneClose.ts": [merges("copy-shape", 1)],
+    "src/core/orchestrator/doneClose.ts": [
+      stands("owns", "a close reads the working copy on the computer the task's record names, wherever it holds one", 1),
+    ],
     "src/core/orchestrator/homeCrew.ts": [
       stands("link", "a computer's load line is confirmed from that computer over the connection, and this Mac's is keyed by null", 1),
       stands("older", "a computer reads its load line only when its contract has the load reading", 1),
@@ -364,8 +366,11 @@ export const LEDGER: Ledger = {
     "src/core/services.ts": [stands("link", HANDS_IN_ADAPTER, 16)],
     "src/core/storage/askStore.ts": [stands("one record", NULL_IS_HOME, 1)],
     "src/core/storage/settingsStore.ts": [stands("one record", NULL_IS_HOME, 1)],
-    "src/core/tasks/closedTaskFiles.ts": [merges("copy-shape", 8)],
-    "src/core/tasks/homeTaskFiles.ts": [merges("copy-shape", 12)],
+    "src/core/tasks/closedTaskFiles.ts": [stands("owns", FILES_THERE, 8)],
+    "src/core/tasks/homeTaskFiles.ts": [
+      stands("link", HANDS_IN_ADAPTER, 3),
+      stands("link", "files a closed task kept on another computer are swept when that computer is back in reach", 9),
+    ],
     "src/core/tasks/taskStarts.ts": [stands("owns", "a task on a computer that runs work has its working copy there, none here", 1)],
     "src/renderer/src/character/crew/computers.ts": [stands("one record", "the crew drawing places each task at the computer its record names, and the home for none", 6)],
     "src/renderer/src/design/core/TaskResourceUse.tsx": [stands("one record", NULL_IS_HOME, 1)],
