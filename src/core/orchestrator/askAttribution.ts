@@ -53,6 +53,14 @@ const WORK_ASK_IDS = Type.Optional(
   }),
 );
 
+// The other work tools take the same list, said once on spawn_crewmate's.
+// i18n-exempt: a tool description served to the first mate
+const WORK_ASK_IDS_AS_SPAWN = Type.Optional(
+  Type.Union([Type.String(), Type.Array(Type.String(), { minItems: 1 })], {
+    description: "As spawn_crewmate's ask_id.",
+  }),
+);
+
 // i18n-exempt: served to the first mate as a refusal, never shown to a person
 const UNREAD = "ask_id must name a message this turn has read.";
 
@@ -182,9 +190,11 @@ export function withAskAttribution<Tool extends BoundTool>(
       ask_id:
         tool.name === ANSWERING_TOOL
           ? ANSWER_ASK_IDS
-          : WORK_TOOLS.has(tool.name)
+          : tool.name === "spawn_crewmate"
             ? WORK_ASK_IDS
-            : ASK_ID,
+            : WORK_TOOLS.has(tool.name)
+              ? WORK_ASK_IDS_AS_SPAWN
+              : ASK_ID,
       ...(FILING_TOOLS.has(tool.name)
         ? { origin: tool.name === "create_task" ? ORIGIN : ORIGIN_AS_CREATE_TASK }
         : {}),
