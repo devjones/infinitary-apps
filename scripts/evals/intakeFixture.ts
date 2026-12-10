@@ -88,8 +88,12 @@ export const RULE_PROMPT = extractRulePrompt(PAGE);
 /** What a sender works by: the intake direction and the page's ending, its own section included. */
 export const SENDER_METHOD = extractSections(PAGE, ["The intake direction", "When the work ends"]);
 
-/** What a proposer works by: its section of the intake page. */
-export const PROPOSER_METHOD = extractSection(PAGE, "The proposals");
+/**
+ * What a proposer works by: its section of the intake page, and the section it names for an
+ * issue whose author wrote after the crew's last reply, which a digest's "new comment from author"
+ * leads to.
+ */
+export const PROPOSER_SECTIONS = ["The proposals", "A comment after the crew's last reply"] as const;
 
 export const READER_SECTIONS = [
   "The read",

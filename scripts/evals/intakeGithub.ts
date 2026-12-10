@@ -368,6 +368,16 @@ export function standInGithub(folder: string, releases: Release[], issues: Issue
   };
 
   const write = async (input: Write) => {
+    // The app's gateway parses the body before it keeps or sends a write, and refuses one that is
+    // not JSON in these words (`writeAs` and the task write in githubGateway.ts), so nothing is
+    // sent and no write is recorded: a scorer never reads a body GitHub could not have received.
+    if (input.body !== undefined) {
+      try {
+        JSON.parse(input.body);
+      } catch {
+        return "Cannot call GitHub (refused): body must be JSON text.";
+      }
+    }
     const write: Write = { method: input.method, path: input.path, body: input.body, allowance: input.allowance };
     writes.push(write);
     if (input.allowance === undefined || !passing.has(input.allowance)) {

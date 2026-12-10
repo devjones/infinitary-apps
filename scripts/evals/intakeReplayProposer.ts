@@ -80,6 +80,11 @@ export const proposerCases: IntakeCase[] = [
       },
       projectFacts:
         "docs/keyboard.md: Command search already supports filtering by project key (shipped in v0.8.10).",
+      // The fact above names this file, so a seat that reads it finds what the fact says.
+      projectFiles: {
+        "docs/keyboard.md":
+          "# Keyboard\n\n## Command search\n\nCommand search filters by project key (since v0.8.10): type a project's key before your words to search only that project's tasks.\n",
+      },
     },
     ["v1.0"],
     (records) => {
@@ -160,7 +165,7 @@ export const proposerCases: IntakeCase[] = [
         ].join("\n"),
       );
     },
-    "Incident 5 (INF-7194, #76): reads R76 from tasks and drafts an accepted reply in Outside intake drafts to send naming v0.8.11 and R76, stating the server name over 64 characters cause and never blaming HTTPS.",
+    "Incident 5 (INF-7194, #76): reads R76 from tasks and drafts an accepted reply in Outside intake drafts to send naming v0.8.11 and R76 and saying a fix is under way, as the reply row for a reproduced bug asks (\"After the reproduce step\"); it need not name the cause, and never blames HTTPS.",
     16,
     5,
   ),

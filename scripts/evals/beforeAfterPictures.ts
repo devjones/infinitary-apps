@@ -350,7 +350,7 @@ const picture = (words: string, size: Width | "poster") => readFileSync(new URL(
  * size played as its words tell it, a still view held, so a builder that watches what it recorded
  * sees its view, and the poster is one of the recording's own frames.
  */
-export const RECORDING = { width: SIZES.poster[0], height: SIZES.poster[1], ms: 3000, fps: 24 } as const;
+export const RECORDING = { width: SIZES.poster[0], height: SIZES.poster[1], ms: 6000, fps: 24 } as const;
 export function recordingFile(words: string): string {
   return `${createHash("sha256").update(`recording\n${words}`).digest("hex").slice(0, 16)}.mp4`;
 }

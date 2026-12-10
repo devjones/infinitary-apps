@@ -295,7 +295,7 @@ function page(
 }
 
 /**
- * A view's recording as moments, each held for its frames at 24 a second, three seconds in all.
+ * A view's recording as moments, each held for its frames at 24 a second, six seconds in all.
  * The record card's jump opens on the empty stage, shows the Loading card, then grows twice as
  * its facts and its body arrive; once fixed, it appears filled in at the height it keeps. A view
  * whose words name no motion is held still for the whole recording.

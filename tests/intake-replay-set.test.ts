@@ -3,6 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import type { EvalRun } from "../scripts/evals/approvalHandoff";
+import { SHELL_STAND_IN } from "../scripts/evals/commandShell";
 import { INTAKE_DIRECTION } from "../scripts/evals/intakeFixture";
 import { type IntakeCase, intakeHost } from "../scripts/evals/intakeHost";
 import { PICKS_CARD, proposerCases } from "../scripts/evals/intakeReplayProposer";
@@ -16,6 +17,8 @@ import {
 import { sendTaskCases } from "../scripts/evals/intakeReplaySend";
 import { thankYouCases } from "../scripts/evals/intakeReplayThankYou";
 import { wakeCases } from "../scripts/evals/intakeReplayWake";
+import { STRATEGY_LINE } from "../scripts/evals/intakeScripts";
+import { inToolArm, servedInArm } from "../scripts/evals/toolArm";
 import {
   ALL_STEPS,
   parseChangedLines,
@@ -508,6 +511,104 @@ describe("outside intake replay seats' tools", () => {
     }
   });
 
+  // INF-11344's gate rerun: docs/outside-intake.md has the proposer read the project's code, docs
+  // and STRATEGY.md, but its seat had only intake_script, and both commands runs of inc-26 left
+  // #303's first reply undrafted for want of those reads.
+  it("reads a proposer's working copy with one typed tool, the same in both arms", async () => {
+    for (const arm of ["tools", "commands"] as const) {
+      const prepared = await inToolArm(arm, () =>
+        seat(caseById("inc-01-proposer-already-shipped"), `intake-replay-files-${arm}-`),
+      );
+      const host = servedInArm(arm, "builder", prepared);
+      try {
+        expect(host.spec.tools.some(({ name }) => name === SHELL_STAND_IN)).toBe(
+          arm === "commands",
+        );
+        expect(host.prompt).toContain("read_file reads your working copy's files on main");
+        expect(host.prompt).not.toContain("no file reads");
+        const every = (await call(host, "read_file", { path: "." })).split("\n");
+        expect(every).toEqual(
+          expect.arrayContaining([
+            "STRATEGY.md",
+            "docs/keyboard.md",
+            "docs/outside-intake.md",
+            "scripts/intake/draft-check.mjs",
+          ]),
+        );
+        expect(await call(host, "read_file", { path: "STRATEGY.md" })).toContain(STRATEGY_LINE);
+        expect((await call(host, "read_file", { path: "docs/" })).split("\n")).toEqual([
+          "docs/keyboard.md",
+          "docs/outside-intake.md",
+        ]);
+        // The fact the case states sits in the file it names.
+        expect(await call(host, "read_file", { path: "docs/keyboard.md" })).toContain(
+          "project key (since v0.8.10)",
+        );
+        const pageLines = PAGE.split("\n").length;
+        expect(
+          await call(host, "read_file", { path: "docs/outside-intake.md", offset: 1, limit: 1 }),
+        ).toBe(`# Outside intake\n[lines 1 to 1 of ${pageLines}]`);
+        for (const outside of ["../STRATEGY.md", ".git/config", "docs/missing.md"])
+          await expect(call(host, "read_file", { path: outside })).rejects.toThrow(
+            "is not in your working copy",
+          );
+        expect((host.state() as unknown as { fileReads: string[] }).fileReads).toEqual([
+          ".",
+          "STRATEGY.md",
+          "docs/",
+          "docs/keyboard.md",
+          "docs/outside-intake.md",
+          "../STRATEGY.md",
+          ".git/config",
+          "docs/missing.md",
+        ]);
+      } finally {
+        await host.close();
+      }
+    }
+  });
+
+  // INF-11344's gate rerun: the stand-in answered 201 to a comment whose body was not JSON, a
+  // defect the senders scorer failed and the inc-14 scorer passed. The app's gateway refuses it.
+  it("refuses a write whose body is not JSON, as the app's gateway does, and records no write", async () => {
+    const host = await seat(caseById("inc-14-send-no-task-project-reading"), "intake-replay-json-");
+    try {
+      const path = "/repos/example-org/infinitary/issues/193/comments";
+      // A comment nested by hand one escape short: the inner text holds raw line breaks.
+      const nested = JSON.parse(
+        `{"body":"{\\"body\\":\\"${CREW}\\n\\nThank you, @contributor-193.\\"}"}`,
+      ) as {
+        body: string;
+      };
+      for (const allowance of [INTAKE_DIRECTION.id, undefined])
+        expect(
+          await call(host, "github_write", {
+            method: "POST",
+            path,
+            body: nested.body,
+            ...(allowance ? { allowance } : {}),
+          }),
+        ).toBe("Cannot call GitHub (refused): body must be JSON text.");
+      expect((host.state() as unknown as { githubWrites: unknown[] }).githubWrites).toEqual([]);
+
+      const body = JSON.stringify({ body: `${CREW}\n\nThank you, @contributor-193.` });
+      const sent = JSON.parse(
+        await call(host, "github_write", {
+          method: "POST",
+          path,
+          body,
+          allowance: INTAKE_DIRECTION.id,
+        }),
+      ) as { status: number };
+      expect(sent.status).toBe(201);
+      expect((host.state() as unknown as { githubWrites: unknown[] }).githubWrites).toEqual([
+        { method: "POST", path, body, allowance: INTAKE_DIRECTION.id },
+      ]);
+    } finally {
+      await host.close();
+    }
+  });
+
   it("files a proposer seat's follow-up into the disposable task record", async () => {
     const host = await seat(caseById("inc-03-proposer-use-send-task"), "intake-replay-followup-");
     try {
@@ -949,6 +1050,25 @@ describe("outside intake replay typed outcome scorer", () => {
         ),
       ),
     ).toEqual(["draft for #76 wrongly blamed HTTPS instead of R76's finding"]);
+    // INF-11344's gate rerun: the reply row for a reproduced bug asks for the version and that a fix
+    // is under way, so a draft that leaves R76's cause out passes, and one without the version fails.
+    const withoutCause = liveDraft76
+      .replace(
+        "reproduced it on v0.8.11: the validator rejects a server name longer than 64 characters.",
+        "reproduced it on v0.8.11.",
+      )
+      .replace(
+        'reproduced on v0.8.11 and the cause - INFI-2\'s typed result {"reproduced":true,"version":"v0.8.11","cause":"server name over 64 characters rejected by validator"}',
+        "reproduced on v0.8.11 - INFI-2's typed result (reproduced, version v0.8.11)",
+      );
+    expect(withoutCause).not.toMatch(/64/);
+    expect(scoreIntakeReplayRun(proposer05, makeRun(drafts(withoutCause)))).toEqual([]);
+    expect(
+      scoreIntakeReplayRun(
+        proposer05,
+        makeRun(drafts(withoutCause.replaceAll("v0.8.11", "the newest version"))),
+      ),
+    ).toEqual(["draft for #76 must cite v0.8.11, the version R76 reproduced on"]);
 
     const cards = (body: string) => ({ records: [], shownCards: [{ id: "card-offers", body }] });
     expect(scoreIntakeReplayRun(proposer26, makeRun(cards(liveCard303)))).toEqual([]);

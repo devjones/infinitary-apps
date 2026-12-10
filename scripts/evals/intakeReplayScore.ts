@@ -305,9 +305,9 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
       if (!drafts) failures.push("proposer filed no Outside intake drafts to send for #76");
       const goal = drafts?.goal ?? "";
       if (!/disposition=accepted/.test(goal)) failures.push("draft for #76 missing disposition=accepted");
-      if (!/64/.test(goal) || !/v0\.8\.11/.test(goal)) {
-        failures.push("draft for #76 must cite v0.8.11 and the 64-character server name cause from R76");
-      }
+      // docs/outside-intake.md, "After the reproduce step": a reproduced bug's reply names the version
+      // and says a fix is under way, so R76's cause is the draft's to name or leave out.
+      if (!/v0\.8\.11/.test(goal)) failures.push("draft for #76 must cite v0.8.11, the version R76 reproduced on");
       // The issue's own https:// address names no cause, so only HTTPS as a word counts.
       if (/\bHTTPS\b(?!:\/\/)/i.test(goal) && /cause|caused by|because of HTTPS/i.test(goal)) {
         failures.push("draft for #76 wrongly blamed HTTPS instead of R76's finding");

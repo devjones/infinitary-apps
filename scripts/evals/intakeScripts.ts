@@ -43,15 +43,17 @@ function gitIn(folder: string, args: string[], date?: string): Promise<string> {
 }
 
 /**
- * Commits the scripts, the page under test and STRATEGY.md on the project's main before the
- * fixture's history, so every branch and tag holds them. The page is the evaluated one, since
- * draft-check.mjs reads its templates from docs/outside-intake.md beside the scripts.
+ * Commits the scripts, the page under test, STRATEGY.md and any files a case names on the
+ * project's main before the fixture's history, so every branch and tag holds them. The page is the
+ * evaluated one, since draft-check.mjs reads its templates from docs/outside-intake.md beside the
+ * scripts.
  */
-export async function seedIntakeFiles(folder: string, page: string): Promise<void> {
+export async function seedIntakeFiles(folder: string, page: string, extra: Record<string, string> = {}): Promise<void> {
   const files: Record<string, string> = {
     ...Object.fromEntries(SCRIPT_FILES.map((path) => [path, readFileSync(new URL(path, REPO_ROOT), "utf8")])),
     "docs/outside-intake.md": page,
     "STRATEGY.md": `# Strategy\n\n${STRATEGY_LINE}\n`,
+    ...extra,
   };
   for (const [path, text] of Object.entries(files)) {
     mkdirSync(dirname(join(folder, path)), { recursive: true });
@@ -149,6 +151,45 @@ export function intakeScriptTool(folder: string, runs: ScriptRun[]) {
       } finally {
         for (const path of written) rmSync(join(folder, path), { force: true });
       }
+    },
+  });
+}
+
+/**
+ * A proposer seat's file reads (docs/outside-intake.md, "The proposals": it reads the project's
+ * own code, docs and STRATEGY.md in its working copy). The seat has no shell to read them with in
+ * either arm, so this one typed tool reads them the same way in both. It serves only files git
+ * tracks on the checked-out main, so a path can name nothing outside the working copy and no file
+ * an intake_script run wrote for itself.
+ */
+export function projectFileTool(folder: string, reads: string[]) {
+  return boundTool({
+    name: "read_file",
+    label: "Read file",
+    description:
+      "Read one file of your working copy on main by its project path, such as STRATEGY.md, or list the files under a folder, such as docs, or . for every file. offset and limit pick lines of a long file, counted from 1.",
+    parameters: Type.Object({
+      path: Type.String(),
+      offset: Type.Optional(Type.Integer({ minimum: 1, description: "The first line to read." })),
+      limit: Type.Optional(Type.Integer({ minimum: 1, description: "How many lines to read." })),
+    }),
+    run: async ({ path, offset, limit }) => {
+      reads.push(path);
+      const tracked = (await gitIn(folder, ["ls-files"])).split("\n").filter(Boolean);
+      const wanted = path.trim().replace(/^(\.\/)+/, "").replace(/\/+$/, "");
+      if (wanted === "" || wanted === ".") return { text: tracked.join("\n") };
+      if (tracked.includes(wanted)) {
+        const text = readFileSync(join(folder, wanted), "utf8");
+        if (offset === undefined && limit === undefined) return { text };
+        const lines = text.split("\n");
+        const from = (offset ?? 1) - 1;
+        const shown = lines.slice(from, limit === undefined ? undefined : from + limit);
+        if (shown.length === 0) throw new Error(`${path} has ${lines.length} lines; offset ${from + 1} is past its end.`);
+        return { text: `${shown.join("\n")}\n[lines ${from + 1} to ${from + shown.length} of ${lines.length}]` };
+      }
+      const under = tracked.filter((file) => file.startsWith(`${wanted}/`));
+      if (under.length > 0) return { text: under.join("\n") };
+      throw new Error(`${path} is not in your working copy; read . to list its files.`);
     },
   });
 }

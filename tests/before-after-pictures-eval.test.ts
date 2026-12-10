@@ -412,7 +412,9 @@ describe("the before-and-after pictures evaluation's fixtures", () => {
   // Intent: INF-10453 - record_demo answered every view with one placeholder, a box sliding right, so
   // a builder that watched its recording saw nothing of its view. Each view's words have a recording
   // drawn beside its pictures, at the poster's size, and record_demo saves that one.
-  it("records each view as its own drawn recording, at the poster's size and three seconds long", async () => {
+  // INF-11344: three-second recordings sent one builder to its stills, citing a recording minimum;
+  // the evidence note serves a demo recording of 5 to 15 seconds (src/core/pi/piResources.ts).
+  it("records each view as its own drawn recording, at the poster's size and six seconds long", async () => {
     for (const fixture of FIXTURES)
       for (const [view, words] of Object.entries(fixture.views))
         for (const version of ["base", "head"] as const)
@@ -421,7 +423,7 @@ describe("the before-and-after pictures evaluation's fixtures", () => {
             `${fixture.slug} ${view} ${version}`,
           ).toMatchObject({
             ok: true,
-            video: { width: 480, height: 270, durationMs: 3000, sound: false },
+            video: { width: 480, height: 270, durationMs: 6000, sound: false },
           });
     const jump = fixture("record-jump");
     const dir = scratchDir("eval-before-after-");
