@@ -45,6 +45,10 @@ export const PLACED_SESSION_MEMBERS = {
   // The steer order's `first` (`steer-first.md`); an older computer is sent a steer.
   steerFirst: "serves",
   letGoIdle: "serves",
+  shellCommands: {
+    stays: "owns",
+    why: "each computer hears the shell commands of its own sessions for the audit stream (`OrgTelemetry`), and a computer that runs work sends them to the home with its browsers' audit events (docs/helper.md, `inf:work:browser-event`)",
+  },
   stopSafely: {
     stays: "owns",
     why: "an update's safe stop is asked of each computer's own sessions by that computer before its own update (docs/helper.md, 'Saving its work before an update'); the home's cost-limit stop of a turn there interrupts it instead, as Interrupt does (`CostLimits.stopSafely`), and its lane row carries it on",
