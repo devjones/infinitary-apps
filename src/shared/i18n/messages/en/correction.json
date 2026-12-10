@@ -1,0 +1,14 @@
+{
+  "correctionKept": "Kept for {project}: {text}",
+  "correctionKeptHere": "Kept for this project: {text}",
+  "correctionOfferCurrent": "Current wording",
+  "correctionOfferDecline": "Just this time",
+  "correctionOfferFromConversation": "From your correction in the main conversation.",
+  "correctionOfferFromTask": "From your correction on {task}.",
+  "correctionOfferKeep": "Keep for this project",
+  "correctionOfferProposed": "Proposed wording",
+  "correctionOfferQuestion": "Keep this instruction for {project}?",
+  "correctionOfferReword": "Reply to change the wording before keeping it.",
+  "correctionOfferTitle": "Keep this for future work?",
+  "correctionOfferYourCorrection": "Your correction"
+}

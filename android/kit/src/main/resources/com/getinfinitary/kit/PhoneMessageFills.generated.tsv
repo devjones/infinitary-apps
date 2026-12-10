@@ -1306,6 +1306,18 @@ composerTextTooBig	max
 composerTooLargeForHome		
 composerTooLongShorten		
 composerWordsOnly		
+correctionKept	project,text	
+correctionKeptHere	text	
+correctionOfferCurrent		
+correctionOfferDecline		
+correctionOfferFromConversation		
+correctionOfferFromTask	task	
+correctionOfferKeep		
+correctionOfferProposed		
+correctionOfferQuestion	project	
+correctionOfferReword		
+correctionOfferTitle		
+correctionOfferYourCorrection		
 crewAPart		
 crewFirstmateLabel	state	
 crewModelNames		
