@@ -9,6 +9,7 @@ public enum PhoneMessages {
     public static func `accountsAntigravityInstallFirst`() -> String { PhoneWords.format("accountsAntigravityInstallFirst", []) }
     public static func `accountsAntigravityInstallLink`() -> String { PhoneWords.format("accountsAntigravityInstallLink", []) }
     public static func `accountsAntigravityLinkFaq`() -> String { PhoneWords.format("accountsAntigravityLinkFaq", []) }
+    public static func `accountsAntigravityLinkReply`() -> String { PhoneWords.format("accountsAntigravityLinkReply", []) }
     public static func `accountsAntigravityLinkTerms`() -> String { PhoneWords.format("accountsAntigravityLinkTerms", []) }
     public static func `accountsAntigravityLoginChecking`() -> String { PhoneWords.format("accountsAntigravityLoginChecking", []) }
     public static func `accountsAntigravityLoginCode`() -> String { PhoneWords.format("accountsAntigravityLoginCode", []) }
@@ -32,7 +33,6 @@ public enum PhoneMessages {
     public static func `accountsAntigravityNotNow`() -> String { PhoneWords.format("accountsAntigravityNotNow", []) }
     public static func `accountsAntigravityOrchestrator`(`model`: String) -> String { PhoneWords.format("accountsAntigravityOrchestrator", [`model`]) }
     public static func `accountsAntigravityRepositorySkillsOff`(`here`: String) -> String { PhoneWords.format("accountsAntigravityRepositorySkillsOff", [`here`]) }
-    public static func `accountsAntigravitySeatNotIsolated`(`here`: String) -> String { PhoneWords.format("accountsAntigravitySeatNotIsolated", [`here`]) }
     public static func `accountsAntigravitySignInGo`() -> String { PhoneWords.format("accountsAntigravitySignInGo", []) }
     public static func `accountsAntigravitySignedOut`(`here`: String) -> String { PhoneWords.format("accountsAntigravitySignedOut", [`here`]) }
     public static func `accountsAntigravitySpent`() -> String { PhoneWords.format("accountsAntigravitySpent", []) }
@@ -44,6 +44,7 @@ public enum PhoneMessages {
     public static func `accountsAntigravityTurnLimit`(`reason`: String) -> String { PhoneWords.format("accountsAntigravityTurnLimit", [`reason`]) }
     public static func `accountsAntigravityTurnLimitUnknown`() -> String { PhoneWords.format("accountsAntigravityTurnLimitUnknown", []) }
     public static func `accountsAntigravityWarningAllowed`() -> String { PhoneWords.format("accountsAntigravityWarningAllowed", []) }
+    public static func `accountsAntigravityWarningCrewOnly`() -> String { PhoneWords.format("accountsAntigravityWarningCrewOnly", []) }
     public static func `accountsAntigravityWarningFaq`() -> String { PhoneWords.format("accountsAntigravityWarningFaq", []) }
     public static func `accountsAntigravityWarningRuns`(`here`: String) -> String { PhoneWords.format("accountsAntigravityWarningRuns", [`here`]) }
     public static func `accountsAntigravityWarningSignIn`() -> String { PhoneWords.format("accountsAntigravityWarningSignIn", []) }
@@ -792,6 +793,10 @@ public enum PhoneMessages {
     public static func `cardFilesSavedAll`(`folder`: String) -> String { PhoneWords.format("cardFilesSavedAll", [`folder`]) }
     public static func `cardFilesShowAll`() -> String { PhoneWords.format("cardFilesShowAll", []) }
     public static func `cardFilesShowFewer`() -> String { PhoneWords.format("cardFilesShowFewer", []) }
+    public static func `cardFirstmateCrewOnlyBody`(`model`: String, `provider`: String) -> String { PhoneWords.format("cardFirstmateCrewOnlyBody", [`model`, `provider`]) }
+    public static func `cardFirstmateCrewOnlyChoose`() -> String { PhoneWords.format("cardFirstmateCrewOnlyChoose", []) }
+    public static func `cardFirstmateCrewOnlyOpen`() -> String { PhoneWords.format("cardFirstmateCrewOnlyOpen", []) }
+    public static func `cardFirstmateCrewOnlyTitle`(`model`: String) -> String { PhoneWords.format("cardFirstmateCrewOnlyTitle", [`model`]) }
     public static func `cardHeadMoreProjects`(`count`: String) -> String { PhoneWords.format("cardHeadMoreProjects", [`count`]) }
     public static func `cardHeadMoreProjectsLabel`(`count`: Int) -> String { PhoneWords.format("cardHeadMoreProjectsLabel", [`count`]) }
     public static func `cardHeadProject`(`key`: String) -> String { PhoneWords.format("cardHeadProject", [`key`]) }
@@ -6950,6 +6955,7 @@ extension PhoneWords {
         "accountsAntigravityInstallFirst": [],
         "accountsAntigravityInstallLink": [],
         "accountsAntigravityLinkFaq": [],
+        "accountsAntigravityLinkReply": [],
         "accountsAntigravityLinkTerms": [],
         "accountsAntigravityLoginChecking": [],
         "accountsAntigravityLoginCode": [],
@@ -6973,7 +6979,6 @@ extension PhoneWords {
         "accountsAntigravityNotNow": [],
         "accountsAntigravityOrchestrator": ["model"],
         "accountsAntigravityRepositorySkillsOff": ["here"],
-        "accountsAntigravitySeatNotIsolated": ["here"],
         "accountsAntigravitySignInGo": [],
         "accountsAntigravitySignedOut": ["here"],
         "accountsAntigravitySpent": [],
@@ -6985,6 +6990,7 @@ extension PhoneWords {
         "accountsAntigravityTurnLimit": ["reason"],
         "accountsAntigravityTurnLimitUnknown": [],
         "accountsAntigravityWarningAllowed": [],
+        "accountsAntigravityWarningCrewOnly": [],
         "accountsAntigravityWarningFaq": [],
         "accountsAntigravityWarningRuns": ["here"],
         "accountsAntigravityWarningSignIn": [],
@@ -7733,6 +7739,10 @@ extension PhoneWords {
         "cardFilesSavedAll": ["folder"],
         "cardFilesShowAll": [],
         "cardFilesShowFewer": [],
+        "cardFirstmateCrewOnlyBody": ["model", "provider"],
+        "cardFirstmateCrewOnlyChoose": [],
+        "cardFirstmateCrewOnlyOpen": [],
+        "cardFirstmateCrewOnlyTitle": ["model"],
         "cardHeadMoreProjects": ["count"],
         "cardHeadMoreProjectsLabel": ["count"],
         "cardHeadProject": ["key"],

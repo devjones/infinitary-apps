@@ -6889,6 +6889,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Google's FAQ`;
   }
+  function accountsAntigravityLinkReply() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ردّ Google على المشكلة 2065`;
+      case "de":
+        return `Googles Antwort auf Issue 2065`;
+      case "es":
+        return `La respuesta de Google en la incidencia 2065`;
+      case "fr":
+        return `La réponse de Google au ticket 2065`;
+      case "ja":
+        return `課題 2065 への Google の返答`;
+      case "ko":
+        return `이슈 2065에 대한 Google의 답변`;
+      case "pt-BR":
+        return `A resposta do Google no problema 2065`;
+      case "ru":
+        return `Ответ Google в задаче 2065`;
+      case "vi":
+        return `Câu trả lời của Google ở vấn đề 2065`;
+      case "zh-Hans":
+        return `Google 对问题 2065 的回复`;
+      case "zh-Hant":
+        return `Google 對問題 2065 的回覆`;
+      case "en-XA":
+        return `[Ĝööĝļé'š ŕéþļý öñ îššûé 2065 ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Google's reply on issue 2065‬`;
+    }
+    return `Google's reply on issue 2065`;
+  }
   function accountsAntigravityLinkTerms() {
     switch (currentLanguage()) {
       case "ar":
@@ -7391,33 +7422,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function accountsAntigravityNoOneShot() {
     switch (currentLanguage()) {
       case "ar":
-        return `يشغّل Antigravity أفراد الطاقم ونائب القبطان، لا أسئلة التطبيق المنفردة.`;
+        return `يشغّل Antigravity أفراد الطاقم فقط، لا نائب القبطان ولا أسئلة التطبيق المنفردة.`;
       case "de":
-        return `Antigravity führt Crewmitglieder und den ersten Offizier aus, aber nicht die einzelnen Fragen der App.`;
+        return `Antigravity führt nur Crewmitglieder aus, nicht den ersten Offizier und nicht die einzelnen Fragen der App.`;
       case "es":
-        return `Antigravity ejecuta a los tripulantes y al primer oficial, no las preguntas sueltas de la app.`;
+        return `Antigravity solo ejecuta a los tripulantes, no al primer oficial ni las preguntas sueltas de la app.`;
       case "fr":
-        return `Antigravity fait tourner les équipiers et le second, pas les questions ponctuelles de l’app.`;
+        return `Antigravity ne fait tourner que les équipiers, ni le second ni les questions ponctuelles de l’app.`;
       case "ja":
-        return `Antigravity は乗組員と一等航海士を動かしますが、アプリの単発の質問は扱いません。`;
+        return `Antigravity は乗組員だけを動かします。一等航海士やアプリの単発の質問は扱いません。`;
       case "ko":
-        return `Antigravity는 선원과 일등항해사를 실행하지만, 앱의 단발성 질문은 실행하지 않아요.`;
+        return `Antigravity는 선원만 실행하고, 일등항해사나 앱의 단발성 질문은 실행하지 않아요.`;
       case "pt-BR":
-        return `O Antigravity executa os tripulantes e o imediato, não as perguntas avulsas do app.`;
+        return `O Antigravity executa só os tripulantes, não o imediato nem as perguntas avulsas do app.`;
       case "ru":
-        return `Antigravity запускает членов экипажа и старпома, но не разовые вопросы приложения.`;
+        return `Antigravity запускает только членов экипажа, но не старпома и не разовые вопросы приложения.`;
       case "vi":
-        return `Antigravity chạy các thủy thủ và thuyền phó, không chạy các câu hỏi đơn lẻ của ứng dụng.`;
+        return `Antigravity chỉ chạy các thủy thủ, không chạy thuyền phó hay các câu hỏi đơn lẻ của ứng dụng.`;
       case "zh-Hans":
-        return `Antigravity 运行船员和大副，不运行应用的单次提问。`;
+        return `Antigravity 只运行船员，不运行大副，也不运行应用的单次提问。`;
       case "zh-Hant":
-        return `Antigravity 執行船員和大副，不執行 App 的單次提問。`;
+        return `Antigravity 只執行船員，不執行大副，也不執行 App 的單次提問。`;
       case "en-XA":
-        return `[Åñţîĝŕáṽîţý ŕûñš çŕéŵɱáţéš áñð ţĥé ƒîŕšţ ɱáţé, ñöţ ţĥé áþþ'š öñé-öƒƒ ǫûéšţîöñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Åñţîĝŕáṽîţý ŕûñš çŕéŵɱáţéš öñļý, ñöţ ţĥé ƒîŕšţ ɱáţé öŕ ţĥé áþþ'š öñé-öƒƒ ǫûéšţîöñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Antigravity runs crewmates and the first mate, not the app's one-off questions.‬`;
+        return `‮Antigravity runs crewmates only, not the first mate or the app's one-off questions.‬`;
     }
-    return `Antigravity runs crewmates and the first mate, not the app's one-off questions.`;
+    return `Antigravity runs crewmates only, not the first mate or the app's one-off questions.`;
   }
   function accountsAntigravityNoReader() {
     switch (currentLanguage()) {
@@ -7608,38 +7639,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Your organization turned off project skills, and Antigravity loads a project's own skills itself, so it starts no crewmate on ‬${here}‮. Claude models and the other providers' models still run.‬`;
     }
     return `Your organization turned off project skills, and Antigravity loads a project's own skills itself, so it starts no crewmate on ${here}. Claude models and the other providers' models still run.`;
-  }
-  function accountsAntigravitySeatNotIsolated(input2) {
-    const here = input2.here;
-    switch (currentLanguage()) {
-      case "ar":
-        return `قدّم Antigravity على ${here} لنائب القبطان أدوات لم يعطه إياها Infinitary، لذلك أوقف Infinitary الدور. حدّث Antigravity ثم حاول مرة أخرى.`;
-      case "de":
-        return `Antigravity auf ${here} hat deinem ersten Offizier Werkzeuge angeboten, die Infinitary ihm nicht gegeben hat, deshalb hat Infinitary den Durchgang beendet. Aktualisiere Antigravity und versuche es dann erneut.`;
-      case "es":
-        return `El Antigravity de ${here} ofreció a tu primer oficial herramientas que Infinitary no le dio, así que Infinitary detuvo el turno. Actualiza Antigravity y vuelve a intentarlo.`;
-      case "fr":
-        return `L’Antigravity de ${here} a proposé à votre second des outils qu’Infinitary ne lui a pas donnés, alors Infinitary a arrêté le tour. Mettez à jour Antigravity, puis réessayez.`;
-      case "ja":
-        return `${here} の Antigravity が、Infinitary が渡していないツールを一等航海士に提供したため、Infinitary はこのターンを止めました。Antigravity を更新してから、もう一度お試しください。`;
-      case "ko":
-        return `${here}의 Antigravity가 Infinitary가 주지 않은 도구를 일등항해사에게 제공해서 Infinitary가 이번 턴을 멈췄어요. Antigravity를 업데이트한 뒤 다시 시도하세요.`;
-      case "pt-BR":
-        return `O Antigravity em ${here} ofereceu ao seu imediato ferramentas que o Infinitary não deu a ele, então o Infinitary parou o turno. Atualize o Antigravity e tente de novo.`;
-      case "ru":
-        return `Antigravity на ${here} предложил вашему старпому инструменты, которых Infinitary ему не давал, поэтому Infinitary остановил ход. Обновите Antigravity и попробуйте снова.`;
-      case "vi":
-        return `Antigravity trên ${here} đã cấp cho thuyền phó của bạn những công cụ mà Infinitary không cấp, nên Infinitary đã dừng lượt chạy. Hãy cập nhật Antigravity, rồi thử lại.`;
-      case "zh-Hans":
-        return `${here} 上的 Antigravity 向你的大副提供了 Infinitary 没有给它的工具，所以 Infinitary 停止了这一轮。请更新 Antigravity，然后重试。`;
-      case "zh-Hant":
-        return `${here} 上的 Antigravity 向你的大副提供了 Infinitary 沒有給它的工具，所以 Infinitary 停止了這一輪。請更新 Antigravity，然後再試一次。`;
-      case "en-XA":
-        return `[Ţĥé Åñţîĝŕáṽîţý öñ ${here} öƒƒéŕéð ýöûŕ ƒîŕšţ ɱáţé ţööļš Îñƒîñîţáŕý ðîð ñöţ ĝîṽé îţ, šö Îñƒîñîţáŕý šţöþþéð ţĥé ţûŕñ. Ûþðáţé Åñţîĝŕáṽîţý, ţĥéñ ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮The Antigravity on ‬${here}‮ offered your first mate tools Infinitary did not give it, so Infinitary stopped the turn. Update Antigravity, then try again.‬`;
-    }
-    return `The Antigravity on ${here} offered your first mate tools Infinitary did not give it, so Infinitary stopped the turn. Update Antigravity, then try again.`;
   }
   function accountsAntigravitySignInGo() {
     switch (currentLanguage()) {
@@ -7989,6 +7988,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Google's terms allow other apps to run Antigravity unchanged, for example as a subagent, which is how Infinitary uses it.‬`;
     }
     return `Google's terms allow other apps to run Antigravity unchanged, for example as a subagent, which is how Infinitary uses it.`;
+  }
+  function accountsAntigravityWarningCrewOnly() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعمل على Antigravity أفراد الطاقم فقط، ويُسلَّم كل منهم مهمة كاملة، كما يسمح ردّ Google على متتبّع المشكلات الخاص به. يعمل نائب القبطان على اشتراك آخر.`;
+      case "de":
+        return `Auf Antigravity laufen nur Crewmitglieder, jedes mit einer ganzen Aufgabe, wie es Googles Antwort in seinem Issue-Tracker erlaubt. Dein erster Offizier läuft auf einem anderen Abo.`;
+      case "es":
+        return `En Antigravity solo trabajan los tripulantes, cada uno con una tarea completa, como permite la respuesta de Google en su gestor de incidencias. Tu primer oficial trabaja en otra suscripción.`;
+      case "fr":
+        return `Seuls les équipiers tournent sur Antigravity, chacun avec une tâche entière, comme le permet la réponse de Google dans son suivi des tickets. Votre second tourne sur un autre abonnement.`;
+      case "ja":
+        return `Antigravity で動くのは乗組員だけで、それぞれにタスク全体を渡します。これは Google が課題トラッカーでの返答で認めている使い方です。一等航海士は別のサブスクリプションで動きます。`;
+      case "ko":
+        return `Antigravity에서는 선원만 실행되고, 각 선원에게 작업 전체를 맡겨요. Google이 이슈 트래커 답변에서 허용한 방식이에요. 일등항해사는 다른 구독에서 실행돼요.`;
+      case "pt-BR":
+        return `Só os tripulantes rodam no Antigravity, cada um com uma tarefa inteira, como a resposta do Google no rastreador de problemas dele permite. Seu imediato roda em outra assinatura.`;
+      case "ru":
+        return `На Antigravity работают только члены экипажа, каждый получает задачу целиком, как разрешает ответ Google в его трекере задач. Старпом работает на другой подписке.`;
+      case "vi":
+        return `Chỉ các thủy thủ chạy trên Antigravity, mỗi người nhận trọn một nhiệm vụ, đúng như câu trả lời của Google trên trình theo dõi vấn đề của họ cho phép. Thuyền phó của bạn chạy trên một gói đăng ký khác.`;
+      case "zh-Hans":
+        return `Antigravity 上只运行船员，每位船员接手一整项任务，这是 Google 在其问题跟踪器中的回复所允许的。你的大副在另一个订阅上运行。`;
+      case "zh-Hant":
+        return `Antigravity 上只執行船員，每位船員接手一整項任務，這是 Google 在其問題追蹤器中的回覆所允許的。你的大副在另一個訂閱方案上執行。`;
+      case "en-XA":
+        return `[Öñļý çŕéŵɱáţéš ŕûñ öñ Åñţîĝŕáṽîţý, éáçĥ ĥáñðéð á ŵĥöļé ţášķ, áš Ĝööĝļé'š ŕéþļý öñ îţš îššûé ţŕáçķéŕ áļļöŵš. Ýöûŕ ƒîŕšţ ɱáţé ŕûñš öñ áñöţĥéŕ šûƀšçŕîþţîöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Only crewmates run on Antigravity, each handed a whole task, as Google's reply on its issue tracker allows. Your first mate runs on another subscription.‬`;
+    }
+    return `Only crewmates run on Antigravity, each handed a whole task, as Google's reply on its issue tracker allows. Your first mate runs on another subscription.`;
   }
   function accountsAntigravityWarningFaq() {
     switch (currentLanguage()) {
@@ -29040,6 +29070,133 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Show fewer‬`;
     }
     return `Show fewer`;
+  }
+  function cardFirstmateCrewOnlyBody(input2) {
+    const model = input2.model;
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `صار ${provider} يشغّل طاقمك فقط، لذلك نقل Infinitary نائب القبطان إلى ${model} على اشتراك آخر من اشتراكاتك. يكمل من محادثتك الأخيرة.`;
+      case "de":
+        return `${provider} führt jetzt nur noch deine Crew aus, deshalb hat Infinitary deinen ersten Offizier zu ${model} auf einem deiner anderen Abos verlegt. Er macht bei deinem letzten Gespräch weiter.`;
+      case "es":
+        return `${provider} ahora solo ejecuta a tu tripulación, así que Infinitary pasó a tu primer oficial a ${model}, en otra de tus suscripciones. Sigue desde tu conversación reciente.`;
+      case "fr":
+        return `${provider} ne fait plus travailler que votre équipage, alors Infinitary a passé votre second à ${model}, sur un autre de vos abonnements. Il reprend là où votre conversation récente s’est arrêtée.`;
+      case "ja":
+        return `${provider} は乗組員だけを動かすようになったため、Infinitary は一等航海士を別のサブスクリプションの ${model} に移しました。最近の会話の続きから再開します。`;
+      case "ko":
+        return `이제 ${provider}은(는) 선원만 실행해서, Infinitary가 일등항해사를 다른 구독의 ${model}(으)로 옮겼어요. 최근 대화에서 이어서 진행해요.`;
+      case "pt-BR":
+        return `O ${provider} agora roda só a sua tripulação, então o Infinitary passou seu imediato para ${model}, em outra das suas assinaturas. Ele continua de onde parou a sua conversa recente.`;
+      case "ru":
+        return `${provider} теперь запускает только экипаж, поэтому Infinitary перевёл старпома на ${model} в другой вашей подписке. Он продолжит с вашего недавнего разговора.`;
+      case "vi":
+        return `${provider} giờ chỉ chạy thủy thủ đoàn, nên Infinitary đã chuyển thuyền phó của bạn sang ${model} trên một gói đăng ký khác của bạn. Thuyền phó tiếp tục từ cuộc trò chuyện gần đây của bạn.`;
+      case "zh-Hans":
+        return `${provider} 现在只运行船员们，因此 Infinitary 把你的大副换到了你另一个订阅上的 ${model}。它会接着你最近的对话继续。`;
+      case "zh-Hant":
+        return `${provider} 現在只執行船員，因此 Infinitary 把你的大副換到了你另一個訂閱方案上的 ${model}。它會接著你最近的對話繼續。`;
+      case "en-XA":
+        return `[${provider} ñöŵ ŕûñš öñļý ýöûŕ çŕéŵ, šö Îñƒîñîţáŕý ɱöṽéð ýöûŕ ƒîŕšţ ɱáţé ţö ${model}, öñ áñöţĥéŕ öƒ ýöûŕ šûƀšçŕîþţîöñš. Îţ çáŕŕîéš öñ ƒŕöɱ ýöûŕ ŕéçéñţ çöñṽéŕšáţîöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${provider}‮ now runs only your crew, so Infinitary moved your first mate to ‬${model}‮, on another of your subscriptions. It carries on from your recent conversation.‬`;
+    }
+    return `${provider} now runs only your crew, so Infinitary moved your first mate to ${model}, on another of your subscriptions. It carries on from your recent conversation.`;
+  }
+  function cardFirstmateCrewOnlyChoose() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لاختيار نموذج آخر لنائب القبطان، افتح الإعدادات ← الذكاء.`;
+      case "de":
+        return `Um ein anderes Modell für deinen ersten Offizier zu wählen, öffne Einstellungen → Intelligenz.`;
+      case "es":
+        return `Para elegir otro modelo para tu primer oficial, abre Configuración → Inteligencia.`;
+      case "fr":
+        return `Pour choisir un autre modèle pour votre second, ouvrez Réglages → Intelligence.`;
+      case "ja":
+        return `一等航海士の別のモデルを選ぶには、設定 → インテリジェンス を開いてください。`;
+      case "ko":
+        return `일등항해사의 다른 모델을 고르려면 설정 → 지능을 여세요.`;
+      case "pt-BR":
+        return `Para escolher outro modelo para o seu imediato, abra Ajustes → Inteligência.`;
+      case "ru":
+        return `Чтобы выбрать для старпома другую модель, откройте Настройки → Интеллект.`;
+      case "vi":
+        return `Để chọn mô hình khác cho thuyền phó, hãy mở Cài đặt → Trí tuệ.`;
+      case "zh-Hans":
+        return `要为大副选择其他模型，请打开 设置 → 智能。`;
+      case "zh-Hant":
+        return `要為大副選擇其他模型，請打開 設定 → 智慧等級。`;
+      case "en-XA":
+        return `[Ţö çĥööšé áñöţĥéŕ ɱöðéļ ƒöŕ ýöûŕ ƒîŕšţ ɱáţé, öþéñ Šéţţîñĝš → Îñţéļļîĝéñçé. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮To choose another model for your first mate, open Settings → Intelligence.‬`;
+    }
+    return `To choose another model for your first mate, open Settings → Intelligence.`;
+  }
+  function cardFirstmateCrewOnlyOpen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `افتح الإعدادات`;
+      case "de":
+        return `Einstellungen öffnen`;
+      case "es":
+        return `Abrir Configuración`;
+      case "fr":
+        return `Ouvrir les Réglages`;
+      case "ja":
+        return `設定を開く`;
+      case "ko":
+        return `설정 열기`;
+      case "pt-BR":
+        return `Abrir Ajustes`;
+      case "ru":
+        return `Открыть настройки`;
+      case "vi":
+        return `Mở Cài đặt`;
+      case "zh-Hans":
+        return `打开设置`;
+      case "zh-Hant":
+        return `打開設定`;
+      case "en-XA":
+        return `[Öþéñ šéţţîñĝš ~~~~~]`;
+      case "ar-XB":
+        return `‮Open settings‬`;
+    }
+    return `Open settings`;
+  }
+  function cardFirstmateCrewOnlyTitle(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتقل نائب القبطان إلى ${model}`;
+      case "de":
+        return `Dein erster Offizier ist zu ${model} gewechselt`;
+      case "es":
+        return `Tu primer oficial pasó a ${model}`;
+      case "fr":
+        return `Votre second est passé à ${model}`;
+      case "ja":
+        return `一等航海士が ${model} に移りました`;
+      case "ko":
+        return `일등항해사가 ${model}(으)로 옮겼어요`;
+      case "pt-BR":
+        return `Seu imediato passou para ${model}`;
+      case "ru":
+        return `Старпом перешёл на ${model}`;
+      case "vi":
+        return `Thuyền phó của bạn đã chuyển sang ${model}`;
+      case "zh-Hans":
+        return `你的大副已换到 ${model}`;
+      case "zh-Hant":
+        return `你的大副已換到 ${model}`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé ɱöṽéð ţö ${model} ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate moved to ‬${model}`;
+    }
+    return `Your first mate moved to ${model}`;
   }
   function cardHeadMoreProjects(input2) {
     const count = input2.count;
@@ -197341,6 +197498,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsAntigravityInstallFirst,
     accountsAntigravityInstallLink,
     accountsAntigravityLinkFaq,
+    accountsAntigravityLinkReply,
     accountsAntigravityLinkTerms,
     accountsAntigravityLoginChecking,
     accountsAntigravityLoginCode,
@@ -197364,7 +197522,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsAntigravityNotNow,
     accountsAntigravityOrchestrator,
     accountsAntigravityRepositorySkillsOff,
-    accountsAntigravitySeatNotIsolated,
     accountsAntigravitySignInGo,
     accountsAntigravitySignedOut,
     accountsAntigravitySpent,
@@ -197376,6 +197533,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsAntigravityTurnLimit,
     accountsAntigravityTurnLimitUnknown,
     accountsAntigravityWarningAllowed,
+    accountsAntigravityWarningCrewOnly,
     accountsAntigravityWarningFaq,
     accountsAntigravityWarningRuns,
     accountsAntigravityWarningSignIn,
@@ -197980,6 +198138,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardFilesSavedAll,
     cardFilesShowAll,
     cardFilesShowFewer,
+    cardFirstmateCrewOnlyBody,
+    cardFirstmateCrewOnlyChoose,
+    cardFirstmateCrewOnlyOpen,
+    cardFirstmateCrewOnlyTitle,
     cardHeadMoreProjects,
     cardHeadMoreProjectsLabel,
     cardHeadProject,
@@ -202994,6 +203156,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsAntigravityInstallFirst": [],
     "accountsAntigravityInstallLink": [],
     "accountsAntigravityLinkFaq": [],
+    "accountsAntigravityLinkReply": [],
     "accountsAntigravityLinkTerms": [],
     "accountsAntigravityLoginChecking": [],
     "accountsAntigravityLoginCode": [],
@@ -203017,7 +203180,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsAntigravityNotNow": [],
     "accountsAntigravityOrchestrator": ["model"],
     "accountsAntigravityRepositorySkillsOff": ["here"],
-    "accountsAntigravitySeatNotIsolated": ["here"],
     "accountsAntigravitySignInGo": [],
     "accountsAntigravitySignedOut": ["here"],
     "accountsAntigravitySpent": [],
@@ -203029,6 +203191,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsAntigravityTurnLimit": ["reason"],
     "accountsAntigravityTurnLimitUnknown": [],
     "accountsAntigravityWarningAllowed": [],
+    "accountsAntigravityWarningCrewOnly": [],
     "accountsAntigravityWarningFaq": [],
     "accountsAntigravityWarningRuns": ["here"],
     "accountsAntigravityWarningSignIn": [],
@@ -203633,6 +203796,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardFilesSavedAll": ["folder"],
     "cardFilesShowAll": [],
     "cardFilesShowFewer": [],
+    "cardFirstmateCrewOnlyBody": ["model", "provider"],
+    "cardFirstmateCrewOnlyChoose": [],
+    "cardFirstmateCrewOnlyOpen": [],
+    "cardFirstmateCrewOnlyTitle": ["model"],
     "cardHeadMoreProjects": ["count"],
     "cardHeadMoreProjectsLabel": ["count"],
     "cardHeadProject": ["key"],

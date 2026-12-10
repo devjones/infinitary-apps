@@ -109,8 +109,8 @@ export type AuthNotice = z.infer<typeof authNoticeSchema>;
 /**
  * Which backend serves a provider's accounts. `pi` is the default; `claude`
  * and `antigravity` are the two subscriptions Pi cannot reach. Pi and Claude
- * and Antigravity each have a Firstmate seat of their own
- * (`src/core/orchestrator/seat.ts`, docs/antigravity-client.md).
+ * each have a Firstmate seat of their own (`src/core/orchestrator/seat.ts`);
+ * Antigravity runs crewmates only (docs/antigravity-client.md).
  */
 export const backendIdSchema = z.enum(["pi", "claude", "antigravity"]);
 export type BackendId = z.infer<typeof backendIdSchema>;
@@ -264,14 +264,16 @@ export const PROVIDER_CATALOG: ReadonlyArray<ProviderCatalogEntry> = [
   },
   {
     // Google's own installed Antigravity program, in its mode for other
-    // apps, on the person's own sign-in (INF-3776, INF-7957): crewmates and
-    // the first mate's seat, and the sign-in says what Google's terms and
-    // FAQ say before it starts.
+    // apps, on the person's own sign-in (INF-3776): crewmates only, each
+    // handed a whole task on the program as Google ships it, the use Google's
+    // terms and its reply on agy issue #2065 allow. The first mate never
+    // runs on it: as the orchestrator it would be the external agent loop
+    // the terms forbid (docs/antigravity-client.md, "Google's terms").
     id: ANTIGRAVITY_PROVIDER_ID,
     name: "Antigravity", // i18n-exempt: a product's own name
     tier: "subscription",
     backend: "antigravity",
-    roles: ["firstmate", "crewmate"],
+    roles: ["crewmate"],
     accountMode: "one_active",
     signInWarning: ANTIGRAVITY_SIGN_IN_WARNING,
     // The program's own search tool (INF-10079).
@@ -312,13 +314,22 @@ export function isRetiredProvider(id: string): boolean {
 }
 
 /**
- * Providers turned off for now (docs/antigravity-client.md, "Off for now"):
- * the catalog keeps the entry, so its chip stays, greyed out as coming soon,
- * but nothing runs for it - no sign-in, no session, no allowance read, no
+ * Providers turned off for now (docs/architecture.md, "Provider set"): the
+ * catalog keeps the entry, so its chip stays, greyed out as coming soon, but
+ * nothing runs for it - no sign-in, no session, no allowance read, no
  * routing - and a saved sign-in stays on disk, unused, exactly as a retired
- * provider's does. Taking an id off this list turns it back on.
+ * provider's does. Taking an id off this list turns it back on. None is off
+ * now: Antigravity came back for crewmates only.
  */
-export const COMING_SOON_PROVIDER_IDS: readonly string[] = [ANTIGRAVITY_PROVIDER_ID];
+let comingSoonIds: readonly string[] = [];
+
+/**
+ * Names the providers turned off for now. The build names none; a test of
+ * the off state names the provider it turns off, and names none again after.
+ */
+export function setComingSoonProviders(ids: readonly string[]): void {
+  comingSoonIds = ids;
+}
 
 let comingSoonRuns = false;
 
@@ -336,7 +347,7 @@ export function runComingSoonProviders(on: boolean): void {
 
 /** Whether a provider is in the catalog but off for now, greyed out as coming soon. */
 export function isComingSoonProvider(id: string): boolean {
-  return !comingSoonRuns && COMING_SOON_PROVIDER_IDS.includes(id);
+  return !comingSoonRuns && comingSoonIds.includes(id);
 }
 
 /**

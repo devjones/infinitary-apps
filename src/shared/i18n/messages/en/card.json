@@ -270,6 +270,10 @@
   "cardFilesSavedAll": "saved in Downloads in the folder {folder}",
   "cardFilesShowAll": "Show all",
   "cardFilesShowFewer": "Show fewer",
+  "cardFirstmateCrewOnlyBody": "{provider} now runs only your crew, so Infinitary moved your first mate to {model}, on another of your subscriptions. It carries on from your recent conversation.",
+  "cardFirstmateCrewOnlyChoose": "To choose another model for your first mate, open Settings → Intelligence.",
+  "cardFirstmateCrewOnlyOpen": "Open settings",
+  "cardFirstmateCrewOnlyTitle": "Your first mate moved to {model}",
   "cardHeadMoreProjects": "+{count}",
   "cardHeadMoreProjectsLabel": {
     "plural": "count",

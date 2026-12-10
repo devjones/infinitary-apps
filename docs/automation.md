@@ -263,7 +263,7 @@ The first mate hears of it once, in an `automation-looks-failing` wake naming th
 The wake's `once` names the rule's revision and place, so a restart, which starts the count again, tells nothing new about a rule that has neither changed nor moved.
 Pausing, editing, deleting or signing out ends the row.
 
-A look refused because the first mate's model cannot read its integration is a fixed fact, not an outage that may pass: a first mate on Antigravity reads no kind kept for a while, such as Google ([Antigravity](antigravity-client.md)).
+A look refused because the first mate's model cannot read its integration is a fixed fact, not an outage that may pass: a first mate whose conversation no delete reaches reads no kind kept for a while, such as Google (`IntegrationsService.withholdFromFirstmateWhile`, [task retention](task-retention.md)); no first mate model is such a one now, since Antigravity runs crewmates only ([Antigravity](antigravity-client.md)).
 The integrations mark such an event `withheldFromFirstmate` when they list it, and a rule whose looks reach the first mate (not a hold's rule, whose task reads them) shows as failing at its first refused look, and the first mate is told at once.
 That wake says no wait mends it and asks the first mate to offer the captain another model or a clock rule that starts a crewmate on a model that can read it.
 When the first mate moves, the first message after the move (`seat-moved`) names each turned-on rule its new model cannot serve (`Scheduler.unservedByFirstmate`), with the same offer; a session renewed on the same model names none.

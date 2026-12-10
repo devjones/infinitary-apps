@@ -753,6 +753,7 @@
         "!tests/compile-cache.test.ts",
         "!tests/frame-lib.test.ts",
         "!tests/dev-starter.test.ts",
+        "!tests/antigravity-crew-eval.test.ts",
         "!src/core/update/sourceUpdates.test.ts",
         "!src/core/tasks/firstTag.integration.test.ts",
         "!tests/app-store-checkout.test.ts",

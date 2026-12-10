@@ -237,6 +237,8 @@ describe("an Antigravity crewmate", () => {
     await session.prompt("Carry on.");
     const [first, second] = run.prompts();
     expect(first?.[0]).toContain("You are a crewmate on the print shop project.");
+    // The block reads as the task's instructions, naming no identity of the app's own.
+    expect(first?.[0]).toMatch(/^The task's instructions follow\. /);
     expect(first?.[1]).toBe("Run the tests and note the result.");
     expect(second).toEqual(["Carry on."]);
 
@@ -812,11 +814,17 @@ describe("an Antigravity crewmate", () => {
     expect(run.launches).toEqual([]);
   });
 
-  it("refuses the one-shot roles, and a session of another backend", async () => {
+  it("refuses the one-shot roles, the first mate's seat, and a session of another backend", async () => {
     const run = setUp({ turns: [] });
     await expect(run.factory.open({ ...run.spec, shape: { turns: "one" } })).rejects.toThrow(
       ANTIGRAVITY_WORDS.noOneShot,
     );
+    // The ask: Antigravity runs crewmates only; a spec with only the app's
+    // tools is the first mate's, refused before the program starts.
+    await expect(run.factory.open({ ...run.spec, builtins: "none" })).rejects.toThrow(
+      ANTIGRAVITY_WORDS.noOneShot,
+    );
+    expect(run.launches).toEqual([]);
     await expect(
       run.factory.open({ ...run.spec, binding: { backend: "claude", accountId: "a" } }),
     ).rejects.toThrow("cannot open a claude session");

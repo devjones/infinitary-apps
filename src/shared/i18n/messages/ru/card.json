@@ -304,6 +304,10 @@
   "cardFilesSavedAll": "сохранены в «Загрузках», в папке {folder}",
   "cardFilesShowAll": "Показать все",
   "cardFilesShowFewer": "Показать меньше",
+  "cardFirstmateCrewOnlyBody": "{provider} теперь запускает только экипаж, поэтому Infinitary перевёл старпома на {model} в другой вашей подписке. Он продолжит с вашего недавнего разговора.",
+  "cardFirstmateCrewOnlyChoose": "Чтобы выбрать для старпома другую модель, откройте Настройки → Интеллект.",
+  "cardFirstmateCrewOnlyOpen": "Открыть настройки",
+  "cardFirstmateCrewOnlyTitle": "Старпом перешёл на {model}",
   "cardHeadMoreProjects": "+{count}",
   "cardHeadMoreProjectsLabel": {
     "plural": "count",

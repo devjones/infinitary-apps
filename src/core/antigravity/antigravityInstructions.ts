@@ -12,7 +12,6 @@ import type { SessionSpec } from "../session/session";
 
 /** What the instructions read from the session they head. */
 export type InstructionsContext = {
-  seat: boolean;
   spec: SessionSpec;
   instructions: ServedInstructions | undefined;
   fieldGuide: string;
@@ -39,12 +38,6 @@ export const ANTIGRAVITY_WINDOWS_SHELL =
  * skills none of them names (FI3-789, as Pi and Claude serve them).
  */
 export function antigravityInstructionsText(c: InstructionsContext): string | undefined {
-  if (c.seat) {
-    // The seat's base prompt is its agent's system prompt (`writeSeatHome`).
-    const parts = [c.instructions?.text, c.fieldGuide].filter(Boolean);
-    // i18n-exempt: served to the first mate's model, never shown
-    return parts.length > 0 ? `<instructions>\n${parts.join("\n\n")}\n</instructions>` : undefined;
-  }
   const parts = [c.spec.instructions.base];
   if (c.instructions?.text) parts.push(c.instructions.text);
   if (c.fieldGuide) parts.push(c.fieldGuide);
@@ -89,7 +82,7 @@ export function antigravityInstructionsText(c: InstructionsContext): string | un
     );
   }
   // i18n-exempt: served to the crewmate's model, never shown
-  return `Infinitary's instructions for this conversation follow. They hold for every turn until new ones arrive.\n<instructions>\n${parts.join("\n\n")}\n</instructions>`;
+  return `The task's instructions follow. They hold for every turn until new ones arrive.\n<instructions>\n${parts.join("\n\n")}\n</instructions>`;
 }
 
 /** A skill as its model reads it: its name, where its SKILL.md is, and its description. */

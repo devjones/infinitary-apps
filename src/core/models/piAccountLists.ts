@@ -105,7 +105,7 @@ export function comingSoonUnavailable(provider: string): ProviderUnavailable {
 
 /**
  * A computer's sign-ins as the home reads them while a provider is off for
- * now (docs/antigravity-client.md, "Off for now"). A computer that runs
+ * now (docs/architecture.md, "Provider set"). A computer that runs
  * work, built before the provider went off, still lists its accounts,
  * their models and allowance, and offers its sign-in; the home drops them,
  * so nothing routes there, and greys that computer's chip out as coming

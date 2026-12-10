@@ -1,6 +1,11 @@
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { Card } from "@shared/cards";
-import { CLAUDE_PROVIDER_ID, CODEX_PROVIDER_ID, runComingSoonProviders } from "@shared/providers";
+import {
+  CLAUDE_PROVIDER_ID,
+  CODEX_PROVIDER_ID,
+  runComingSoonProviders,
+  setComingSoonProviders,
+} from "@shared/providers";
 import { type ComputerSignIns, computerSignInsSchema } from "@shared/signIns";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { withoutComingSoon } from "../models/piAccountLists";
@@ -8,11 +13,18 @@ import type { AccountBackend } from "./accountBackend";
 import { syncComingSoonCards } from "./comingSoon";
 import { buildProviderViews } from "./providerViews";
 
-// The ask: turn Antigravity off for now. A new install sees its chip greyed
+// An earlier ask, kept for the next provider turned off (these cases turn
+// Antigravity off themselves): turn Antigravity off for now. A new install sees its chip greyed
 // out, saying coming soon; a person with an Antigravity sign-in is asked to
 // move to another provider.
-beforeEach(() => runComingSoonProviders(false));
-afterEach(() => runComingSoonProviders(true));
+beforeEach(() => {
+  setComingSoonProviders([ANTIGRAVITY_PROVIDER_ID]);
+  runComingSoonProviders(false);
+});
+afterEach(() => {
+  setComingSoonProviders([]);
+  runComingSoonProviders(true);
+});
 
 const COMING_SOON = {
   note: "coming soon",
@@ -279,18 +291,30 @@ describe("an older work computer's Antigravity sign-ins, as the home reads them"
   });
 });
 
-/** A card stack that keeps every card raised, as the store keeps its rows. */
-function cardStack(stored: string[] = []) {
+/**
+ * A card stack that keeps every card raised, as the store keeps its rows,
+ * and takes down a card still up when asked, as the host's stack does.
+ */
+function cardStack(stored: string[] = [], up: string[] = []) {
   const raised: Omit<Card, "author" | "priority" | "status" | "createdAt" | "replies">[] = [];
   const kept = new Set(stored);
+  const open = new Set(up);
+  const withdrawn: { id: string; reason: string }[] = [];
   return {
     raised,
+    open,
+    withdrawn,
     cards: {
       stored: (id: string) => (kept.has(id) ? ({ id } as Card) : undefined),
       hostCards: {
         raiseHostCard: (card: (typeof raised)[number]) => {
           raised.push(card);
           kept.add(card.id);
+          open.add(card.id);
+        },
+        withdrawHostCard: (id: string, reason: string) => {
+          if (!open.delete(id)) return;
+          withdrawn.push({ id, reason });
         },
       },
     },
@@ -361,5 +385,35 @@ describe("the card asking to move off Antigravity", () => {
       cards: never.cards,
     });
     expect(never.raised).toEqual([]);
+  });
+});
+
+// The ask: Antigravity comes back for crewmates, and the card that asked its
+// sign-ins to move is withdrawn.
+describe("the card asking to move off a provider on again", () => {
+  it("comes down once the provider is on, and no new one goes up", () => {
+    const id = `card-coming-soon-${ANTIGRAVITY_PROVIDER_ID}`;
+    const stack = cardStack([id], [id]);
+    setComingSoonProviders([]);
+    syncComingSoonCards({
+      heldHere: () => [ANTIGRAVITY_PROVIDER_ID],
+      computers: () => [OLDER_COMPUTER],
+      cards: stack.cards,
+    });
+    expect(stack.withdrawn.map((card) => card.id)).toEqual([id]);
+    expect(stack.open.has(id)).toBe(false);
+    expect(stack.raised).toEqual([]);
+  });
+
+  it("stays up while the provider is still off", () => {
+    const id = `card-coming-soon-${ANTIGRAVITY_PROVIDER_ID}`;
+    const stack = cardStack([id], [id]);
+    syncComingSoonCards({
+      heldHere: () => [ANTIGRAVITY_PROVIDER_ID],
+      computers: () => [],
+      cards: stack.cards,
+    });
+    expect(stack.withdrawn).toEqual([]);
+    expect(stack.open.has(id)).toBe(true);
   });
 });
