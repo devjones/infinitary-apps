@@ -66,6 +66,8 @@ export {
   pinnedPastWeek,
   UNPIN_LABEL,
 } from "@shared/taskPin";
+// Which closed tasks list in no Done lane: closed before the board's week.
+export { closedPastWeek } from "@shared/tasks";
 export {
   type TaskStatus,
   type TaskStatusReading,

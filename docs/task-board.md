@@ -47,7 +47,7 @@ Each ordinary task appears once, under its own shared group (`nowGroupOf`, `src/
 - Backlog, Queued, Working and Done · 7d; Backlog also counts crew filings the captain has not opened (`· N new`) and tasks that could not start (`· N could not start`).
 - Dropped · 7d: work dropped in the board's seven days, read-only.
 
-Pinned work closed before the seven days is on the board only for the Tasks panel's Pinned (`pinnedPastWeek`, `src/shared/taskPin.ts`): it is in no lane, list or count here, and it brings no old closed parent with it.
+Work closed before the seven days is on the board only as the parent of live work, such as a plan whose parts are still open, or for the Tasks panel's Pinned (`closedPastWeek`, `src/shared/tasks.ts`): it is in no lane, list or count here, nor in the Tasks panel's done · 7d group, and its parts' tiles still read part of its key. Pinned work of this kind brings no old closed parent with it (`pinnedPastWeek`, `src/shared/taskPin.ts`).
 Find still reaches it: done work of this kind lists under Earlier matches like any older done work (`boardEarlierOf`).
 
 Answered questions, decisions and operations stay off the board, as they stay off the panel.
