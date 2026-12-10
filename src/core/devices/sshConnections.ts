@@ -333,7 +333,10 @@ export class SshConnections {
    * With `keepUp` the connection stays as it is until the operation calls
    * `cut`: an update saves the crew's work there over that connection first
    * (docs/devices.md, "Saving work before an update"), which a connection
-   * already ended could not ask.
+   * already ended could not ask. It ends after the operation if the operation
+   * never called `cut`, so an update refused early still starts its
+   * connection again, and a computer that stopped answering reads so until
+   * it answers.
    */
   async hold<T>(
     deviceId: string,
@@ -365,6 +368,7 @@ export class SshConnections {
       if (!how.keepUp) await cut();
       return await operation(cut);
     } finally {
+      await cut();
       // The line it held, or one the operation made - a computer found again
       // that reaches this Mac over its SSH from now on.
       const after = this.lines.get(deviceId);

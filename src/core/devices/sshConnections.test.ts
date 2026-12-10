@@ -595,6 +595,25 @@ describe.runIf(SSH_SERVER_AVAILABLE)(
       expect(ended).toBeLessThan(record.lastIndexOf("started: work update"));
     });
 
+    // An update refused while the other computer did not answer left its row
+    // saying connected beside the could-not-reach words, because the line it
+    // kept up was never ended and started again (devices-reach-after-drop).
+    it("ends and starts again a connection kept up for an operation that never cut it", async () => {
+      const sshd = await server();
+      const them = otherUser();
+      const at = await home(sshd.ssh({ remote: them.env }));
+      at.start();
+      const device = await addChecked(at.remote, sshd.address);
+      await vi.waitFor(() => expect(at.up()).toBe(true), { timeout: 10_000 });
+
+      const before = at.record();
+      await at.connections.hold(device.id, async () => {}, { keepUp: true });
+      await vi.waitFor(() => expect(at.record().slice(before.length)).toContain("connect ended"), {
+        timeout: 10_000,
+      });
+      await vi.waitFor(() => expect(at.up()).toBe(true), { timeout: 10_000 });
+    });
+
     it("after an operation, a computer that cannot be reached reads reconnecting, not connecting for good", async () => {
       const sshd = await server();
       const them = otherUser();
