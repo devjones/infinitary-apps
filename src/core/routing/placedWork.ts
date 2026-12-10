@@ -7,7 +7,7 @@ import {
   type SpendBand,
   spendBand,
 } from "@shared/quotaSignals";
-import { accountOnKey } from "../placed/placedAccounts";
+import { accountOnKey } from "../placed/accountKeys";
 import {
   allowanceRowProviderOf,
   effectiveFromProvider,
