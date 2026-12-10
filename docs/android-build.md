@@ -54,7 +54,8 @@ The kit cannot see the app's resources, so it reads words through `PhoneWords.so
 `android/benchmark` holds the app's Macrobenchmark journeys and the generator of its Baseline Profile.
 Each journey joins a disposable test home, so it needs a computer: `node scripts/phone-test-home.ts <output-json-outside-the-project>` starts one (`docs/ios.md`, "Disposable verification"), its control address answers `link` with an `infinitary://join` link, and `adb reverse` gives the emulator that link's port and the control address's port at 127.0.0.1.
 The journeys read both as instrumentation arguments, `joinLink` and `control`, and skip themselves without them.
-A link joins once and `revised-scroll-card` raises its cards once, so each Gradle run takes a fresh test home and a fresh link:
+A link joins once and `revised-scroll-card` raises its cards once, so each Gradle run takes a fresh test home and a fresh link.
+It also starts with the app uninstalled (`adb uninstall com.getinfinitary.app`): an app still joined to an earlier test home opens that home out of reach without asking to join, so the first join of a run fails unless the app asks:
 
 ```sh
 ./gradlew :benchmark:connectedBenchmarkReleaseAndroidTest \

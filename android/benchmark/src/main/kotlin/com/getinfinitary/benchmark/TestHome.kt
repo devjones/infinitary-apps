@@ -39,6 +39,8 @@ object TestHome {
      */
     fun postOnce(name: String) { if (posted.add(name)) post(name) }
 
+    private var joined = false
+
     /**
      * Opens the join link and accepts the app's question, which joins the test home; a joined app shows Home at once.
      * The link's key joins once, so later iterations find the app already joined. Fails when Home never shows: a
@@ -50,7 +52,12 @@ object TestHome {
         // No shell reads the command: it splits on spaces, so the link goes unquoted, `&` and all.
         device.executeShellCommand("am start -W -a android.intent.action.VIEW -d $joinLink $PACKAGE")
         // The question's title is "Join <host>?"; its button reads "Join <host>", a label inside the clickable button.
-        device.wait(Until.findObject(By.text(Pattern.compile("Join [^?]+"))), 5_000)?.click()
+        val question = device.wait(Until.findObject(By.text(Pattern.compile("Join [^?]+"))), 5_000)
+        // An app still joined to an earlier test home opens that home's Home without asking, out of reach, and every
+        // journey would then time an empty scene and a card row that never comes.
+        check(joined || question != null) { "The app never asked to join this test home: uninstall it before the run" }
+        question?.click()
+        joined = true
         check(device.wait(Until.hasObject(By.res("settings-button")), 15_000)) { "Home never showed after joining" }
     }
 
