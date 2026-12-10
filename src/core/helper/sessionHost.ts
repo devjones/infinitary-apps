@@ -148,6 +148,14 @@ export type { SessionHostOptions } from "./sessionHostOptions";
 /** The crewmate tools a conversation here serves by asking its home: those declared in `WORK_TOOL_REQUESTS`. */
 const FORWARDED_TOOLS = new Set<string>(Object.keys(APP_TOOL_REQUESTS));
 const JOINED_CREW_PROMPT = contractChange("joined-crew-prompt");
+/** The home answers what a bare task command shows (`task-command-facts.md`). */
+const TASK_COMMAND_FACTS = contractChange("task-command-facts");
+/**
+ * How long a bare task command waits for the home's facts before it shows
+ * its verbs alone: well inside the 60-second process bound and any shell's
+ * cap, which would otherwise park the command and answer it busy.
+ */
+const TASK_COMMAND_FACTS_MS = 5_000;
 /** A home that draws an ask's how-to (`secret-ask-how.md`). */
 const SECRET_ASK_HOW = contractChange("secret-ask-how");
 /** A home that answers a status read of an ask (`secret-ask-status.md`). */
@@ -317,7 +325,7 @@ export class SessionHost {
         this.interruptNumberedTurn(held, options.lastRunEndedUnexpectedly);
         this.writeOut(held);
       }
-      this.interruptContinuation(held);
+      this.interruptContinuation(held, options.lastRunEndedUnexpectedly);
     }
     // No conversation is open yet, so no job of this run is: each row is a
     // job the last run's end cut off, or an end the home had not answered.
@@ -570,7 +578,10 @@ export class SessionHost {
         // crewmate carries on by itself takes them too (INF-2603).
         if (!held.state.running && !session.isStreaming()) answer = { delivered: false };
         else {
-          await session.steer(steer.text, steer.images, steer.orderId);
+          // The app's own input goes ahead of the steers still queued
+          // (`steer-first.md`), where this session can put it there.
+          if (steer.first && session.steerFirst) await session.steerFirst(steer.text, steer.images);
+          else await session.steer(steer.text, steer.images, steer.orderId);
           answer = { delivered: true };
         }
         break;
@@ -805,8 +816,11 @@ export class SessionHost {
       // Its own browser, here beside its shell, when the home says it has
       // one, and its integrations and the files on the captain's other
       // computers, asked of the home, when it says it reaches them.
+      // An unsafe data reader has no shell, so none of the commands that ride
+      // it are granted (docs/agents-reach.md, "An unsafe data reader").
       const granted =
-        spec.browser || spec.integrations || spec.load || spec.files || spec.secrets || spec.stops
+        !spec.fenced &&
+        (spec.browser || spec.integrations || spec.load || spec.files || spec.secrets || spec.stops)
           ? this.options.commands?.grant(held.task, {
               browser: spec.browser === true,
               ...(spec.load ? { load: true } : {}),
@@ -826,7 +840,9 @@ export class SessionHost {
       // descriptions their help reads and the grant its command processes
       // render in (docs/axi-commands.md, "The switch").
       const commands =
-        spec.appCommands === true && this.options.commands?.grantAppTools !== undefined;
+        spec.appCommands === true &&
+        !spec.fenced &&
+        this.options.commands?.grantAppTools !== undefined;
       const words = appToolWordsFor(commands);
       const search = conversationWebSearch({
         here: this.options.webSearch,
@@ -865,11 +881,21 @@ export class SessionHost {
       const tools = split ? split.kept : bound;
       // Grant the forwarded bound app tools to this computer's AxiChannel so
       // the bridged task commands work here too (panel tools stay home-only).
-      const bridged = split ? split.commands : bound.filter((tool) => isBridgedAppTool(tool.name));
+      const bridged = spec.fenced
+        ? []
+        : split
+          ? split.commands
+          : bound.filter((tool) => isBridgedAppTool(tool.name));
       const appShell =
         bridged.length > 0
           ? withAppToolWords(words, () =>
-              this.options.commands?.grantAppTools?.(held.task, bridged),
+              this.options.commands?.grantAppTools?.(
+                held.task,
+                bridged,
+                listsChange(this.options.homeChanges?.(), TASK_COMMAND_FACTS)
+                  ? (command) => this.taskCommandFacts(held, command)
+                  : undefined,
+              ),
             )
           : undefined;
       const baseShell = appShell ?? granted?.shell;
@@ -911,6 +937,8 @@ export class SessionHost {
         ...(noClaudePluginSkills ? { noClaudePluginSkills: true as const } : {}),
         ...(noRepositorySkills ? { noRepositorySkills: true as const } : {}),
         builtins: "coding",
+        // The fence this computer's own factories build, as the home's (`fenced-reader.md`).
+        ...(spec.fenced ? { fenced: true as const } : {}),
         tools,
         ...(search.providerSearch !== undefined ? { providerSearch: search.providerSearch } : {}),
         ...(commitName
@@ -1252,6 +1280,27 @@ export class SessionHost {
     this.writeOut(held);
   }
 
+  /**
+   * What a bare task command shows of its task, read from the home's record
+   * (`task-command-facts.md`); with the home out of reach, the command shows
+   * its command and verbs alone.
+   */
+  private async taskCommandFacts(held: Held, command: string): Promise<Record<string, unknown>> {
+    try {
+      const answer = (await this.call(
+        held,
+        "inf:work:task-command-facts",
+        { callId: randomUUID(), command },
+        AbortSignal.timeout(TASK_COMMAND_FACTS_MS),
+      )) as { facts: Record<string, unknown> };
+      return answer.facts;
+    } catch (error) {
+      // i18n-exempt: a line in this computer's own log, read in English like its others
+      this.log(`task command facts could not be read: ${messageOf(error)}`);
+      return {};
+    }
+  }
+
   /** Its home asked something (`UpdateSaves.homeAsked`). */
   homeAsked(): void {
     this.updates.homeAsked();
@@ -1557,11 +1606,12 @@ export class SessionHost {
    * the session go. A home on this contract also reads the roster's live
    * answer and ends such a turn itself; an older home reads only this end.
    */
-  private interruptContinuation(held: Held): void {
+  private interruptContinuation(held: Held, unexpected?: true): void {
     if (held.state.closed || !held.state.continuing) return;
     this.record(held, {
       type: "continuation_ended",
       interrupted: true,
+      ...(unexpected ? { unexpected } : {}),
       // Older homes can still read a plain error when they ignore the new marker.
       error: "Work stopped before the turn finished.",
     });

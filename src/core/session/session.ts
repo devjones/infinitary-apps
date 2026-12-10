@@ -412,6 +412,13 @@ export type SessionEvent =
       promptUnread?: true;
       /** Its account there leaves the task's project out of its Use on (`UseOnRefusal`). */
       leftOut?: true;
+      /**
+       * The computer that ran it stopped or crashed before it ended, as the
+       * home's own quit cuts one: no provider failed it (`continuation-cut.md`).
+       */
+      cut?: true;
+      /** Beside `cut`: that computer ended without its stop, a crash, a kill or a power loss. */
+      unexpected?: true;
     }
   /**
    * The model answering for the conversation, as the backend reports it:

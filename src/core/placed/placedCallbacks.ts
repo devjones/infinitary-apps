@@ -80,6 +80,12 @@ async function answerInWords(
       );
     case "inf:work:typeface":
       return typeface(reach.paths, placed.task, request as InvokeRequest<"inf:work:typeface">[0]);
+    // The task's record is the home's; a task closed or not yet known shows its command alone.
+    case "inf:work:task-command-facts": {
+      const { command } = request as InvokeRequest<"inf:work:task-command-facts">[0];
+      // Still starting, it has no task record to read: the bare command there shows its verbs.
+      return { facts: reach.host()?.taskCommandFacts?.(placed.task, command) ?? {} };
+    }
     case "inf:work:job-exit": {
       const { exit } = request as InvokeRequest<"inf:work:job-exit">[0];
       const host = reach.host();

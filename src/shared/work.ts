@@ -289,6 +289,13 @@ export const placedSpecSchema = z.object({
    * computer that lists `app-tool-commands` and supports a task channel.
    */
   appCommands: z.boolean().optional(),
+  /**
+   * An unsafe data reader's fence (`SessionSpec.fenced`, docs/agents-reach.md):
+   * only the coding set's reads, each confined to the working copy, and no
+   * shell, file change, web or subagent. The home sends it only to a computer
+   * that lists `fenced-reader.md`, and keeps a reader at the home otherwise.
+   */
+  fenced: z.literal(true).optional(),
   /** The conversation to reopen, as the computer named it in an earlier state. */
   resume: z.string().min(1).max(4096).optional(),
   /** The provider's retries before a turn fails. */
@@ -408,6 +415,11 @@ export const placedEventSchema = z.union([
       type: z.literal("continuation_ended"),
       /** The helper ended this work on shutdown/recovery; the home supplies its computer's name. */
       interrupted: z.literal(true).optional(),
+      /**
+       * Beside `interrupted`: the computer's last run ended without its stop,
+       * a crash, a kill or a power loss, while the work ran (`continuation-cut.md`).
+       */
+      unexpected: z.literal(true).optional(),
       error: z.string().optional(),
       cutOff: cutOffSchema.optional(),
     }),
@@ -508,6 +520,16 @@ export const workRequests = {
     effect: "read",
     request: asked({ model: modelRefSchema }),
     response: crewSpeedSchema,
+  },
+  /**
+   * What a bare task command shows of its task (`task-command-facts.md`;
+   * docs/axi-commands.md): the home reads its own record for the command
+   * named, as it does for a crewmate of its own.
+   */
+  "inf:work:task-command-facts": {
+    effect: "read",
+    request: asked({ command: z.string().min(1).max(128) }),
+    response: z.object({ facts: z.record(z.string(), z.unknown()) }),
   },
   /**
    * The home's Web search list as it stands, and the model each plan row
@@ -1061,6 +1083,13 @@ export const workOrders = {
     request: ordered({
       text: z.string(),
       images: z.array(sessionImageSchema).max(SESSION_IMAGES_MAX).optional(),
+      /**
+       * The app's own input, ahead of the steers still queued, as
+       * `ModelSession.steerFirst` (`steer-first.md`); sent only to a computer
+       * that lists the change, and one whose session cannot put it first
+       * takes it as a steer.
+       */
+      first: z.literal(true).optional(),
     }),
     response: z.object({ delivered: z.boolean() }),
   },
