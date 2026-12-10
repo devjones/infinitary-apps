@@ -104,6 +104,8 @@ export { StatusDot, type StatusDotProps, type StatusDotTone } from "./core/Statu
 export { Switch, type SwitchProps } from "./core/Switch";
 export { TaskPriorityMark } from "./core/TaskPriorityMark";
 export { TaskStatusMark } from "./core/TaskStatusMark";
+// The many-line field a panel sends from with ⌘Enter, Input's sibling (#429).
+export { TextArea, type TextAreaProps } from "./core/TextArea";
 export { useMinute } from "./core/useMinute";
 export { focusWithRing } from "./focus";
 export { usePopoverPresence } from "./motion";

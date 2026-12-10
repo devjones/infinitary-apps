@@ -11,7 +11,7 @@ source:
   "#use-the-keyboard":
     "8f105bc859d03d84"
   "#panels-your-first-mate-builds-for-you":
-    "9364095e5ee5a5d7"
+    "ff78e25c6348225f"
   "#files-a-panel-shows":
     "6168c3b263e83377"
   "#turn-your-panels-off":
@@ -106,6 +106,11 @@ Infinitary は先に確認します。**削除** を押すと保存されたデ�
 ほかのパネルと同じように移動できます。
 変更するには、どう変えたいかを一等航海士に伝えます。
 なくすには、[パネルを削除する](#remove-a-panel)のとおりに削除するか、一等航海士に削除を頼みます。
+
+頼んだパネルの入力欄は、キーボードから送信できます。
+1 行の入力欄では Enter を押します。
+複数行の入力欄では Enter で改行し、⌘Enter（Linux と Windows では Ctrl+Enter）で送信します。
+以前に作ったパネルがこの方法で送信できない場合は、一等航海士に更新を頼みます。
 
 ## パネルが表示するファイル {#files-a-panel-shows}
 

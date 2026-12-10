@@ -11,7 +11,7 @@ source:
   "#use-the-keyboard":
     "8f105bc859d03d84"
   "#panels-your-first-mate-builds-for-you":
-    "9364095e5ee5a5d7"
+    "ff78e25c6348225f"
   "#files-a-panel-shows":
     "6168c3b263e83377"
   "#turn-your-panels-off":
@@ -106,6 +106,11 @@ Infinitary 會先問你：**移除** 會把面板連同它儲存的資料一起�
 你可以像移動其他面板一樣移動它。
 想修改它，就告訴大副你想要哪裡不一樣。
 想拿掉它，就照[移除面板](#remove-a-panel)說的移除它，或請大副移除它。
+
+你要的面板裡的輸入欄可以用鍵盤送出。
+在單行輸入欄裡，按 Enter。
+在多行輸入欄裡，Enter 會換行，⌘Enter（在 Linux 和 Windows 上是 Ctrl+Enter）會送出。
+如果之前做的面板不能這樣送出，就請大副更新它。
 
 ## 面板顯示的檔案 {#files-a-panel-shows}
 

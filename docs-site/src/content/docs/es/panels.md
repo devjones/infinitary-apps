@@ -11,7 +11,7 @@ source:
   "#use-the-keyboard":
     "8f105bc859d03d84"
   "#panels-your-first-mate-builds-for-you":
-    "9364095e5ee5a5d7"
+    "ff78e25c6348225f"
   "#files-a-panel-shows":
     "6168c3b263e83377"
   "#turn-your-panels-off":
@@ -106,6 +106,11 @@ Un panel que pediste aparece en la parte superior de la barra izquierda a menos 
 Lo mueves como cualquier otro panel.
 Para cambiarlo, dile a tu primer oficial lo que quieres distinto.
 Para retirarlo, quítalo como dice [Quitar un panel](#remove-a-panel), o pide a tu primer oficial que lo quite.
+
+Un campo de un panel que pediste envía desde el teclado.
+En un campo de una línea, presiona Enter.
+En un cuadro de varias líneas, Enter añade una línea, y ⌘Enter (Ctrl+Enter en Linux y Windows) envía.
+Si un panel creado antes no envía así, pide a tu primer oficial que lo actualice.
 
 ## Archivos que muestra un panel {#files-a-panel-shows}
 
