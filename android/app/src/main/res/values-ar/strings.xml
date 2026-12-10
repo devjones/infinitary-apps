@@ -4536,6 +4536,7 @@
     <string name="placeOther">الحاسوب الآخر</string>
     <string name="placePremiumModelWait">في الانتظار: %1$s، النموذج المسمّى لهذه المهمة، صار الآن في مستوى ممتاز، ولم يُطلب ممتاز. يبقى العمل الحالي حيث بدأ.</string>
     <string name="placeRunningAs">التشغيل باسم %1$s</string>
+    <string name="placeSignInWait">في الانتظار: تسجيل الدخول إلى %1$s على هذا الحاسوب لم يعد يعمل. تبدأ تلقائيًا عندما يعمل مجددًا.</string>
     <string name="placeSourceHomeWait">في الانتظار: يعود عمل %2$s من %1$s. تبدأ من تلقاء نفسها بعد حفظ ذلك العمل.</string>
     <string name="placeTaskWait">«%1$s»: %2$s</string>
     <string name="placeThisComputer">هذا الحاسوب</string>

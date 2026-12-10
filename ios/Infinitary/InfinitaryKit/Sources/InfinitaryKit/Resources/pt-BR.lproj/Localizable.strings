@@ -3446,6 +3446,7 @@
 "placeOther" = "O outro computador";
 "placePremiumModelWait" = "Aguardando: %1$@, o modelo indicado para esta tarefa, agora está em Premium, e Premium não foi pedido. O trabalho existente fica onde começou.";
 "placeRunningAs" = "Rodando como %1$@";
+"placeSignInWait" = "Aguardando o login do %1$@ neste computador, que não funciona mais. Ela começa sozinha assim que o login voltar a funcionar.";
 "placeSourceHomeWait" = "Aguardando o trabalho de %2$@ voltar de %1$@. Ela começa sozinha assim que esse trabalho for salvo.";
 "placeTaskWait" = "“%1$@”: %2$@";
 "placeThisComputer" = "este computador";

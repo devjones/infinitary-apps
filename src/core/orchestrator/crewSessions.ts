@@ -867,10 +867,18 @@ export class CrewSessions {
     const previousProvider = this.core.options.router?.servedProvider(taskId);
     const custom = previousProvider && isCustomApiProvider(previousProvider);
     const machine = this.core.facts.machineOf(record.id);
+    // A custom connection lives on the computer the task runs on: one that
+    // computer no longer lists is gone there, as one removed here is here.
+    // There, only a binding it names can be gone: a move clears it before
+    // the task resumes on the account the move chose.
+    const here = machine === LOCAL_MACHINE_ID;
+    const customThere = here ? undefined : this.accountThere(machine, record.id);
+    const accounts = this.core.options.accounts;
     if (
-      machine === LOCAL_MACHINE_ID &&
       custom &&
-      (!record.accountId || !this.core.options.accounts?.labelOf(record.accountId))
+      (here
+        ? !record.accountId || !accounts?.labelOf(record.accountId, null)
+        : customThere !== undefined && !accounts?.labelOf(customThere, machine))
     )
       throw new Error(
         "This task’s custom connection was disconnected. It cannot resume on another server automatically.",

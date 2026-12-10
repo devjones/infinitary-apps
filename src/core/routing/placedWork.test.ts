@@ -429,6 +429,43 @@ describe("INF-443 learned placed-work ranking", () => {
     },
   );
 
+  // INF-11370 (INF-11366's plan, part 1, gap 7): the home's one record gives
+  // every computer's selector the work running on each of its accounts.
+  it("charges a computer's own reading with the work running there, never with another computer's", () => {
+    const w = world();
+    w.learn();
+    w.scores.observe("studio", snapshot(AT, [row("grok", "studio-grok")]));
+    const charged = (source: string, accountId: string) =>
+      w.scores.score(row("grok", accountId), AT, undefined, w.scores.data(AT), source).charge
+        ?.windows[0]?.points;
+    expect(charged("mini", "mini-grok")).toBe(0);
+    expect(charged("studio", "studio-grok")).toBe(0);
+
+    // A task on the Mac mini, bound to its account there by id with the computer beside it.
+    w.seed("there", "mini");
+    w.route("there");
+    w.tasks.starts.dispatch("there", {
+      workspace: { repoDir: "", worktreeDir: "", branch: "" },
+      accountId: "mini-grok",
+      assignee: "crewmate",
+    });
+    const mini = charged("mini", "mini-grok");
+    expect(mini).toBeGreaterThan(0);
+    expect(charged("studio", "studio-grok")).toBe(0);
+
+    // The same work on the studio's account charges the studio's reading alike.
+    w.seed("elsewhere", "studio");
+    w.route("elsewhere");
+    w.tasks.starts.dispatch("elsewhere", {
+      workspace: { repoDir: "", worktreeDir: "", branch: "" },
+      accountId: "studio-grok",
+      assignee: "crewmate",
+    });
+    expect(charged("studio", "studio-grok")).toBeCloseTo(mini ?? 0);
+    expect(charged("mini", "mini-grok")).toBeCloseTo(mini ?? 0);
+    w.db.close();
+  });
+
   it("keeps Claude logins separate and learns each window independently", () => {
     const w = world(FINISHED, { ...GROK, provider: "anthropic-claude", id: "claude-fable-5-1" });
     const claude = (accountId: string, account: string, remaining: number): QuotaProviderView => ({

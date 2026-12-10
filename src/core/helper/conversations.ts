@@ -40,7 +40,6 @@ import { computerForgesDir, computerKnownHosts } from "./forges";
 import type { OwnAccounts } from "./ownAccounts";
 import { PersonalCopy } from "./personalCopy";
 import type { PlacedTasks } from "./placedTasks";
-import { readOnRefusal } from "./readOnRefusal";
 import { SessionHost } from "./sessionHost";
 import { PLACED_TOOL_WAIT_MS } from "./toolWait";
 import { WorkingCopies } from "./workingCopies";
@@ -421,9 +420,11 @@ export async function startConversations(options: {
               log(`a served login on ${accountId} was not recorded: ${messageOf(error)}`),
             );
         },
-        onRateLimit: readOnRefusal((reason) => {
-          void options.signedIn?.()?.then((accounts) => accounts.readAllowance(reason));
-        }),
+        onRateLimit: (accountId, reading) => {
+          void options
+            .signedIn?.()
+            ?.then((accounts) => accounts.recordClaudeRateLimit(accountId, reading));
+        },
         // A 429 on Claude Code access asks this computer's allowance reader for the account.
         onLimitRefused: (accountId) => {
           void options.signedIn?.()?.then((accounts) => accounts.limitRefused?.(accountId));

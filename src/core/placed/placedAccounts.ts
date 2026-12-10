@@ -4,7 +4,7 @@ import type { ClaudeAccessSource } from "@shared/claudeAccess";
 import { catalogEntry } from "@shared/providers";
 import type { ComputerSignIns, signInPlace } from "@shared/signIns";
 import type { AccountSelectors } from "../computers/accountChoice";
-import { choiceThere, heldThere } from "../computers/accountChoice";
+import { choiceThere, heldBySignIn } from "../computers/accountChoice";
 import type { QuotaCatalogModel } from "../quota/auth";
 import {
   actualComputerPool,
@@ -191,7 +191,7 @@ export class PlacedAccounts
     machine: string,
   ): { account: string; provider: string; class: CutOffClass; resetsAt?: number } | undefined {
     const now = this.options.now();
-    const held = heldThere(this.options.saidSignIns?.(machine), now);
+    const held = heldBySignIn(this.options.saidSignIns?.(machine), now);
     const cutOff = held ? standingCutOff(held, now) : undefined;
     return held && cutOff
       ? {
@@ -242,6 +242,7 @@ export function accountOnKey(key: string): { deviceId: string | null; accountId:
   return parseAccountKey(key) ?? { deviceId: null, accountId: key };
 }
 
-function providerWord(providerId: string | undefined): string {
+/** A provider's name as wait words say it, its id when the catalog has none. */
+export function providerWord(providerId: string | undefined): string {
   return (providerId && catalogEntry(providerId)?.name) || providerId || "its subscription";
 }

@@ -39,16 +39,10 @@ import {
   heldReadingNote,
   limitingResetOf,
 } from "./catalog";
-import { stampSnapshot, stampSwitch } from "./creditsSwitch";
+import { stampSnapshot } from "./creditsSwitch";
 import { createFixtureRefresh } from "./fixture";
 import { createQuotaHttp } from "./http";
-import {
-  PushedQuotaStore,
-  pushedCredits,
-  pushedProviderViews,
-  withPushedCredits,
-  withRejectedReadings,
-} from "./pushedQuota";
+import { PushedQuotaStore, pushedProviderViews } from "./pushedQuota";
 import { type QuotaRefresh, QuotaService } from "./quotaService";
 
 /**
@@ -326,16 +320,10 @@ export function startHomeQuota(options: {
       ...readerCustomModels().filter((model) => !listed.has(`${model.provider}/${model.id}`)),
     ];
   };
-  const endRefusedReadings = (accountId: string) => {
-    for (const window of pushedQuota.windowsFor(accountId)) {
-      if (window.status === "rejected") {
-        // Ending the refusal is not a new word from the session: whether it
-        // was answering on extra usage is not carried to the new time.
-        const { usingOverage: _using, ...rest } = window;
-        pushedQuota.record(accountId, { ...rest, status: "allowed", at: Date.now() });
-      }
-    }
-  };
+  // What sessions here said of each account's windows, laid over its
+  // readings by the rule every computer keeps (`OwnAllowance.pushedWords`).
+  const words = allowance.pushedWords(pushedQuota);
+  const endRefusedReadings = words.refusalEnded;
   // Dev/e2e can point the quota sensor at fixture files instead of live APIs.
   const fixtureDir = options.standIns.quotaFixtureDir;
   const quotaRefresh: QuotaRefresh = fixtureDir
@@ -351,14 +339,7 @@ export function startHomeQuota(options: {
         // A session's refusal is a zero window until its reset, even on a
         // sensed row: the vendor said no, and the sensor lags behind it.
         refusalEnded: endRefusedReadings,
-        overlay: (view, now) => {
-          if (!view.accountId) return view;
-          const readings = pushedQuota.windowsFor(view.accountId);
-          return stampSwitch(
-            withPushedCredits(withRejectedReadings(view, readings, now), readings, now),
-            keepsGoing,
-          );
-        },
+        overlay: words.overlay,
         // Session-pushed readings still merge for any provider the HTTP
         // sensor does not cover.
         pushed: (now) => {
@@ -467,56 +448,15 @@ export function startHomeQuota(options: {
     quota,
     pushed: pushedQuota,
     catalogModels,
-    recordClaudeRateLimit: (accountId, pushed) => {
-      if (!pushed.windowId) return;
-      // The client reports a model that needs usage credits as `rejected`
-      // against a plan window the API said still allows: the refusal is the
-      // model's (held on it, `noteCutOff`), and the window is not laid at 0%.
-      const reading: ClaudeRateLimit =
-        pushed.errorCode === "credits_required" && pushed.status === "rejected"
-          ? { ...pushed, status: "allowed" }
-          : pushed;
-      const windowId = pushed.windowId;
-      const now = Date.now();
-      const before = pushedQuota.windowsFor(accountId);
-      const refusedBefore = before.some(
-        (window) => window.windowId === windowId && window.status === "rejected",
-      );
-      const creditsBefore = pushedCredits(before, now)?.credits;
-      pushedQuota.record(accountId, {
-        windowId,
-        status: reading.status,
-        ...(reading.utilization !== undefined ? { utilization: reading.utilization } : {}),
-        ...(reading.resetsAt !== undefined ? { resetsAt: reading.resetsAt } : {}),
-        ...(reading.overageStatus !== undefined ? { overageStatus: reading.overageStatus } : {}),
-        ...(reading.overageDisabledReason !== undefined
-          ? { overageReason: reading.overageDisabledReason }
-          : {}),
-        ...(reading.usingOverage !== undefined ? { usingOverage: reading.usingOverage } : {}),
-        at: now,
-      });
-      const creditsAfter = pushedCredits(pushedQuota.windowsFor(accountId), now)?.credits;
-      // A window that just said no, or just stopped saying it, moves the
-      // account's headroom now rather than at the next sensor pass; so does
-      // a change in what extra usage can do.
-      if (
-        (reading.status === "rejected") !== refusedBefore ||
-        creditsBefore?.state !== creditsAfter?.state ||
-        Boolean(creditsBefore?.inUse) !== Boolean(creditsAfter?.inUse)
-      )
-        void quota.refresh("pushed");
-    },
+    recordClaudeRateLimit: (accountId, pushed) =>
+      words.rateLimit(accountId, pushed, () => void quota.refresh("pushed")),
     noteCutOff: (accountId, cutOff) =>
-      allowance.noteCutOff(accountId, cutOff, quota.latest(), {
-        refuse: (id, refused) =>
-          pushedQuota.record(id, {
-            windowId: refused.windowId,
-            status: "rejected",
-            resetsAt: refused.resetsAt,
-            at: refused.at,
-          }),
-        refresh: () => void quota.refresh("pushed"),
-      }),
+      allowance.noteCutOff(
+        accountId,
+        cutOff,
+        quota.latest(),
+        words.refusal(() => void quota.refresh("pushed")),
+      ),
     limitRefused: (accountId) => {
       limitRefusedAt.set(accountId, Date.now());
       void allowance.limitRefused(accountId, () => quota.latest(), {

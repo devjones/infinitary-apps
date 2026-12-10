@@ -5,9 +5,13 @@ import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { ComputerSignIns } from "@shared/signIns";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type AccountBackend, statusFromHealth } from "../../src/core/accounts/accountBackend";
+import { CUT_OFF_REFUSED } from "../../src/core/accounts/credentialHealth";
+import { heldBySignIn, withheldModelsOf } from "../../src/core/computers/accountChoice";
 import type { Computer } from "../../src/core/computers/computers";
 import { createAccountStore } from "../../src/core/models/accountStore";
 import type { AccountVault } from "../../src/core/pi/accountVault";
+import { accountLimits } from "../../src/core/placed/accountLimits";
+import { accountKey } from "../../src/core/placed/placedAccounts";
 import { git } from "../../src/core/workspace/git";
 import { NO_POLICY } from "../../src/shared/managedPolicy";
 import { scratchDir } from "./scratchDirs";
@@ -360,6 +364,41 @@ export function computerContract(
       const served = (await w.computer.signIns.fresh())?.signIns.served ?? [];
       expect(served.length).toBeGreaterThan(0);
       expect(served.filter((row) => row.accountList)).toEqual([]);
+    });
+
+    // INF-11370 (INF-11366's plan, part 1): what the account rules read of
+    // a computer is one shape on every computer, so each adapter says the
+    // same facts the rules decide by.
+    it("says a lost sign-in or a refusal alone holding it, and never a spent allowance, so a start waits only for a sign-in", async () => {
+      const { world: w, accounts } = await world();
+      const now = Date.now();
+      w.vault.noteCutOff(accounts.claude, { class: "signed_out" });
+      w.vault.noteCutOff(accounts.second, { class: "no_headroom", resetsAt: now + 3_600_000 });
+      expect(heldBySignIn((await w.computer.signIns.fresh())?.signIns, now)).toBeUndefined();
+
+      // A refusal outlives the spent allowance (`AccountVault.noteCutOff`).
+      w.vault.noteCutOff(accounts.second, { class: "refused" });
+      const held = (await w.computer.signIns.fresh())?.signIns;
+      expect(heldBySignIn(held, now)?.id).toBe(accounts.claude);
+      // The refused account's models give the downgrade words naming its refusal.
+      expect(
+        withheldModelsOf(held, now, () => [{ provider: CLAUDE_PROVIDER_ID, id: "claude-listed" }]),
+      ).toContainEqual({
+        provider: CLAUDE_PROVIDER_ID,
+        id: "claude-listed",
+        reason: CUT_OFF_REFUSED,
+      });
+    });
+
+    it("says no row for an account it no longer holds, so that account allows no project", async () => {
+      const { world: w, accounts } = await world();
+      await w.computer.signIns.fresh();
+      await w.computer.signIns.set({ kind: "remove", accountId: accounts.second });
+      const rows = (await w.computer.signIns.said())?.signIns.accounts ?? [];
+      const limits = accountLimits({ home: () => rows, there: () => rows });
+      expect(limits.allows(accounts.claude, "acme-api")).toBe(true);
+      expect(limits.allows(accounts.second, "acme-api")).toBe(false);
+      expect(limits.allows(accountKey("mac-mini", accounts.second), "acme-api")).toBe(false);
     });
 
     it("refuses a change to an account it does not hold, and says nothing new", async () => {

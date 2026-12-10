@@ -4,6 +4,8 @@ import { isCustomApiProvider } from "@shared/customApi";
 import type { ReasoningCapabilities } from "@shared/modelSlots";
 import { type QuotaProviderView, type QuotaWindowView, servedModelKey } from "@shared/quota";
 import { type ComputerSignIns, type DeviceSignIns, signInPlace } from "@shared/signIns";
+import { withheldModelsOf } from "../computers/accountChoice";
+import { readingNow } from "../computers/accountFacts";
 import type { QuotaCatalogModel } from "../quota/auth";
 import { allowanceRowProviderOf, buildModelsCatalog } from "../quota/catalog";
 import type { RoutingPool } from "./router";
@@ -222,7 +224,7 @@ export function computerPool(
     }
   }
   const offered = [...listed.filter((model) => accounts.has(model.provider)), ...extra];
-  const quota = signIns?.quota;
+  const quota = readingNow(signIns?.quota, nowMs);
   const readings = heldReadings(
     quota?.providers ?? [],
     serving.filter((account) => !choice.serves(account)),
@@ -244,6 +246,9 @@ export function computerPool(
     accounts,
     place: who,
     note: `${who}'s own sign-ins (${providers.length > 0 ? providers.join(", ") : "none"}): ${count}`,
+    withheld: withheldModelsOf(signIns, nowMs, (account) =>
+      listed.filter((model) => model.provider === account.providerId),
+    ),
     // Only a model the pool's catalog gives no row: Gemini 4 Neon added above
     // is ranked by this computer's Antigravity reading, OpenRouter's is not.
     unowned: extra

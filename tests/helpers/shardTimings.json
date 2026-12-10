@@ -296,7 +296,6 @@
   "src/core/helper/place.test.ts": 0.1,
   "src/core/helper/placedTasks.test.ts": 0.4,
   "src/core/helper/policyReport.test.ts": 2.7,
-  "src/core/helper/readOnRefusal.test.ts": 0.1,
   "src/core/helper/route.test.ts": 0.1,
   "src/core/helper/runAgent.test.ts": 2.4,
   "src/core/helper/runsSystemPackage.test.ts": 0.1,
