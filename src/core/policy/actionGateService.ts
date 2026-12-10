@@ -116,19 +116,20 @@ function liftable(record: Pick<GateRecord, "run" | "step" | "review">): boolean 
 
 /**
  * The newest stopped call on a task's timeline whose key is `key` and that
- * the captain's yes can lift, with the input it was stopped with, or
- * undefined: a consent card's `allows.gate` must name one.
+ * the captain's yes can lift, with the whole input it was stopped with;
+ * `too-long` for such a call too long to carry (`GATE_CALL_MAX`), which no
+ * card can show; or undefined: a consent card's `allows.gate` must name one.
  */
 export function stoppedCall(
   events: readonly Pick<TaskEvent, "data">[],
   key: string,
-): (GateRecord & { input: string }) | undefined {
+): (GateRecord & { input: string }) | "too-long" | undefined {
   for (let at = events.length - 1; at >= 0; at -= 1) {
     const record = events[at]?.data?.actionGate as GateRecord | undefined;
     if (record?.key !== key) continue;
-    return liftable(record) && typeof record.input === "string"
-      ? (record as GateRecord & { input: string })
-      : undefined;
+    if (!liftable(record)) return undefined;
+    if (typeof record.input === "string") return record as GateRecord & { input: string };
+    return record.uncarried ? "too-long" : undefined;
   }
   return undefined;
 }
@@ -186,7 +187,12 @@ export class ActionGate {
         ...(answer?.source ? { source: answer.source } : {}),
         ...(answer?.version ? { version: answer.version } : {}),
       };
-      if (liftable(record)) record.input = action.input;
+      // A cut call keeps its whole input, or none when too long to carry:
+      // never the cut text, which would show the captain only part of it.
+      if (liftable(record)) {
+        if (action.cut && action.whole === undefined) record.uncarried = true;
+        else record.input = action.whole ?? action.input;
+      }
       this.options.record(taskId, record, verdictLine(record));
     }
     return verdict;

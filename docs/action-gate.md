@@ -105,7 +105,8 @@ The set holds calls in the shape each runtime sends, the injected instructions a
 A stopped call's words give its action key, `act-` and the first 12 hex characters of the SHA-256 of its tool and whole canonical input (`keyOf`), so only the same call matches; the runtime computes it from the whole input, never the part the reviewer reads, and leaves out a Claude shell call's `description`, the model's own words for the command.
 A home asked by an older computer, which sends no key, keys the carried input (`actionKey`).
 The crewmate asks on a consent card whose `allows.gate` names that key; the captain's click keeps it with the task's other yeses (`captainAllowances`).
-The host draws the call itself on that card, its tool and its input as the gate stopped it, from the task's timeline (`stoppedCall`, `gateStrip`), in place of the strip a kept yes gets, so the captain sees what the yes lets run, never only the crewmate's words for it.
+The host draws the call itself on that card, its tool and its whole input as the gate stopped it, from the task's timeline (`stoppedCall`, `gateStrip`), in place of the strip a kept yes gets, so the captain sees what the yes lets run, never only the crewmate's words for it.
+A cut call carries its whole input beside the reviewer's cut text (`GateAction.whole`) up to 8,000,000 characters (`GATE_CALL_MAX`), which fits one work-link frame even escaped, so its card shows the end the reviewer never read; a longer call keeps no input (`uncarried`), and a card naming it is refused with words saying no card can show it, so the crewmate does the work in shorter calls.
 A key the gate has not stopped on the task, or one whose newest stop no yes can lift (an administrator's refusal or `hard-deny`) or that already ran on a yes, is refused when the card goes up.
 The gate lets that exact call run once and marks the yes used (`GateAllowances.spend`, `src/core/tasks/gateAllowances.ts`); a second identical call needs another yes.
 
@@ -118,7 +119,7 @@ A crewmate's instructions name the mode when it is not Full access and say the s
 ## The record
 
 Each verdict that decided something - an administrator's refusal, a review, a yes, Ask first, a held call - is a line on the task's timeline, `Action gate: Ran|Stopped <tool> (<key>): <why>.`, with its facts as data: runtime, tool, key, step, mode and the reviewer's verdict, source and question version (`GateRecord`, `src/shared/actionGate.ts`).
-A stop the captain's yes can lift also keeps the call's input as the gate carried it, which its consent card shows.
+A stop the captain's yes can lift also keeps the call's whole input, which its consent card shows, or `uncarried` for a call too long to carry.
 A pass, Full access and a call the model's own reviewer decides add no line.
 
 ## Repeated stops

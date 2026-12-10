@@ -113,6 +113,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     GATE_INPUT_MAX: physical(
       "100,000 characters fits beside the rest of the review question in a 64,000-token window, the smallest among the default decision models; a longer call is marked cut, the reviewer is not asked and it runs only on the captain's yes",
     ),
+    GATE_CALL_MAX: physical(
+      "8,000,000 characters escaped as JSON at up to six bytes a character fits one 64 MiB work-link frame beside the rest of the request; a longer call is stopped, and a consent card naming it is refused with words saying why",
+    ),
   },
   "src/shared/approvalMode.ts": {
     AUTO_REVIEW_RULES_MAX: physical(

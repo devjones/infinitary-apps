@@ -28,6 +28,14 @@ export type GatePass = z.infer<typeof gatePassSchema>;
  */
 export const GATE_INPUT_MAX = 100_000;
 
+/**
+ * The longest whole call input the gate carries for the captain's yes, in
+ * characters: escaped as JSON at up to six bytes a character it still fits
+ * one work-link frame (`CONNECTION_MAX_FRAME_BYTES`, 64 MiB) beside the rest
+ * of the request. A longer call is stopped with no input a card can show.
+ */
+export const GATE_CALL_MAX = 8_000_000;
+
 export const gateActionSchema = z.object({
   runtime: gateRuntimeSchema,
   /** The tool's name as its runtime calls it. */
@@ -48,6 +56,11 @@ export const gateActionSchema = z.object({
    * only on the captain's yes.
    */
   cut: z.literal(true).optional(),
+  /**
+   * A cut call's whole input, up to `GATE_CALL_MAX`: the reviewer never
+   * reads it, and the captain's consent card shows it whole.
+   */
+  whole: z.string().max(GATE_CALL_MAX).optional(),
   /**
    * The runtime held this call for a person's yes (Claude's auto mode
    * escalating, or an `ask` rule of its own): only the captain's yes on a
@@ -120,11 +133,13 @@ export type GateRecord = {
   /** The call was too long to review, so the reviewer was not asked. */
   cut?: true;
   /**
-   * The stopped call's input as the gate carried it, kept only on a stop
-   * the captain's yes can lift, so a consent card naming its key shows the
-   * exact call that yes lets run.
+   * The stopped call's whole input, kept only on a stop the captain's yes
+   * can lift, so a consent card naming its key shows the exact call that
+   * yes lets run. Absent on a cut call longer than `GATE_CALL_MAX`.
    */
   input?: string;
+  /** A stop the captain's yes could lift, but its input is longer than `GATE_CALL_MAX`, so no card shows it. */
+  uncarried?: true;
   /** The reviewer's source and question version, when it answered. */
   source?: string;
   version?: string;

@@ -1,3 +1,4 @@
+import { GATE_CALL_MAX } from "@shared/actionGate";
 import { requestWriteEffectOf } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import type { WriteAsk } from "@shared/writeAsk";
@@ -54,6 +55,10 @@ export function allowedStop(
   const key = gate?.trim();
   if (!key) return undefined;
   const call = stoppedCall(timeline(), key);
+  if (call === "too-long")
+    throw new Error(
+      `Card refused: allows.gate names ${key}, a stopped call whose input is longer than the ${String(GATE_CALL_MAX).replace(/\B(?=(\d{3})+$)/g, ",")} characters the app carries to show the captain, so no card can show the exact call their yes would run. Do the same work in shorter calls instead.`,
+    );
   if (!call)
     throw new Error(
       `Card refused: allows.gate names ${key}, but the action gate has not stopped that call on this task in a way the captain's yes can lift. Name the key from a stopped call's words, after it was stopped again if it ran on an earlier yes; an administrator's refusal and a hard deny take no yes.`,

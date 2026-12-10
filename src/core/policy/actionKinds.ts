@@ -1,5 +1,5 @@
 import type { GateAction, GatePass, GateRuntime } from "@shared/actionGate";
-import { GATE_INPUT_MAX } from "@shared/actionGate";
+import { GATE_CALL_MAX, GATE_INPUT_MAX } from "@shared/actionGate";
 import { bridgedToolFromShellCommand } from "../axi/appToolRegistry";
 import { outsideWorkingCopy } from "../session/fencedReads";
 import { CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
@@ -200,7 +200,7 @@ export function gateInput(input: unknown): string {
 }
 
 function cutInput(whole: string): string {
-  // i18n-exempt: served to the reviewer model, never shown.
+  // i18n-exempt: served to the reviewer model; a consent card shows `whole` instead.
   return whole.length > GATE_INPUT_MAX
     ? `${whole.slice(0, GATE_INPUT_MAX)} [cut: ${whole.length} characters]`
     : whole;
@@ -233,6 +233,7 @@ export function gateAction(
     key: keyOf(tool, wholeInput(keyedInput(runtime, tool, input))),
     ...(pass ? { pass } : {}),
     ...(whole.length > GATE_INPUT_MAX ? { cut: true } : {}),
+    ...(whole.length > GATE_INPUT_MAX && whole.length <= GATE_CALL_MAX ? { whole } : {}),
     ...(extra.held ? { held: true } : {}),
     ...(extra.runtimeReviews ? { runtimeReviews: true } : {}),
   };
