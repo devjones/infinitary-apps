@@ -132,8 +132,13 @@ function repoView(
         (entry) => entry.taskId === change.taskId && entry.head === change.head,
       );
       const activeRebuild = !practiced ? activePracticeRebuild(change) : undefined;
-      const state = practiced?.state ?? (activeRebuild ? "rebuilding" : undefined);
-      const aheadKey = practiced?.ahead ? keyOf(practiced.ahead) : null;
+      const waitsKey =
+        practiced?.state === "waiting-base" && practiced.ahead ? keyOf(practiced.ahead) : null;
+      const state =
+        practiced?.state === "waiting-base"
+          ? undefined
+          : (practiced?.state ?? (activeRebuild ? "rebuilding" : undefined));
+      const aheadKey = state && practiced?.ahead ? keyOf(practiced.ahead) : null;
       return {
         ...taskOf(change.taskId, change.title),
         at: change.at,
@@ -141,6 +146,7 @@ function repoView(
         fix: declarationsOf(record, change).length > 0,
         ...(state ? { practice: state } : {}),
         ...(aheadKey ? { practiceAheadKey: aheadKey } : {}),
+        ...(waitsKey ? { practiceWaitsKey: waitsKey } : {}),
       };
     }),
     open: open

@@ -13911,6 +13911,9 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "practiceWaitsKey": {
+                        "type": "string"
                       }
                     },
                     "required": [

@@ -133,6 +133,12 @@
     "many": "{count} attendent une réparation",
     "other": "{count} attendent une réparation"
   },
+  "batchesPanelPracticeWaitsFor": {
+    "plural": "count",
+    "one": "{count} attend {key}",
+    "many": "{count} attendent {key}",
+    "other": "{count} attendent {key}"
+  },
   "batchesPanelRepairing": "en réparation depuis {duration}",
   "batchesPanelRerunPassed": "relance réussie",
   "batchesPanelResume": "Reprendre",
@@ -170,7 +176,8 @@
     "other": "{count} en attente"
   },
   "batchesPanelWaitingHeading": "en attente",
-  "batchesPanelWaitsAfter": "Attend d’abord la fusion de {key}",
+  "batchesPanelWaitsAfter": "Passe juste derrière {key}, sur lequel il est construit",
+  "batchesPanelWaitsBase": "Attend {key} avant d’être vérifié pour le prochain lot",
   "batchesPanelWaitsBatch": "Rejoint le lot après #{number}",
   "batchesPanelWaitsFits": "Prêt pour le prochain lot",
   "batchesPanelWaitsFitsAfter": "Prêt pour le prochain lot juste derrière {key}",

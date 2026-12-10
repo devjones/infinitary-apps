@@ -507,7 +507,8 @@
 "batchesPanelTryAgain" = "再試一次";
 "batchesPanelTryAgainEffect" = "再試一次會重新組合這個批次，並將所有檢查重跑一遍。";
 "batchesPanelWaitingHeading" = "等待中";
-"batchesPanelWaitsAfter" = "等 %1$@ 先合併";
+"batchesPanelWaitsAfter" = "緊跟在它所基於的 %1$@ 之後";
+"batchesPanelWaitsBase" = "等待 %1$@，之後才會為下一批次檢查";
 "batchesPanelWaitsBatch" = "加入 #%1$@ 之後的批次";
 "batchesPanelWaitsFits" = "可直接進入下一批次";
 "batchesPanelWaitsFitsAfter" = "緊隨 %1$@ 之後進入下一批次";

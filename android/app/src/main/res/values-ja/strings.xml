@@ -550,6 +550,9 @@
     <plurals name="batchesPanelPracticeWaitingRepair">
         <item quantity="other">%1$s 件修復待ち</item>
     </plurals>
+    <plurals name="batchesPanelPracticeWaitsFor">
+        <item quantity="other">%1$s 件が %2$s を待機中</item>
+    </plurals>
     <string name="batchesPanelRepairing">修復中 %1$s</string>
     <string name="batchesPanelRerunPassed">再実行で合格</string>
     <string name="batchesPanelResume">再開</string>
@@ -578,7 +581,8 @@
         <item quantity="other">%1$s件待機中</item>
     </plurals>
     <string name="batchesPanelWaitingHeading">待機中</string>
-    <string name="batchesPanelWaitsAfter">%1$s が先にマージされるのを待っています</string>
+    <string name="batchesPanelWaitsAfter">土台の %1$s のすぐ後ろに入ります</string>
+    <string name="batchesPanelWaitsBase">次の一括プルリクエスト向けに確認される前に %1$s を待っています</string>
     <string name="batchesPanelWaitsBatch">#%1$s の次の一括プルリクエストに入ります</string>
     <string name="batchesPanelWaitsFits">次のバッチに適合します</string>
     <string name="batchesPanelWaitsFitsAfter">%1$s の直後で次のバッチに適合します</string>

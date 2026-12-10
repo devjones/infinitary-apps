@@ -507,7 +507,8 @@
 "batchesPanelTryAgain" = "다시 시도";
 "batchesPanelTryAgainEffect" = "다시 시도하면 배치를 다시 묶고 모든 검사를 처음부터 다시 실행합니다.";
 "batchesPanelWaitingHeading" = "대기 중";
-"batchesPanelWaitsAfter" = "%1$@의 병합을 먼저 기다려요";
+"batchesPanelWaitsAfter" = "기반인 %1$@ 바로 뒤에 들어가요";
+"batchesPanelWaitsBase" = "다음 일괄 끌어오기 요청용으로 확인하기 전에 %1$@을(를) 기다려요";
 "batchesPanelWaitsBatch" = "#%1$@ 다음 일괄 끌어오기 요청에 들어가요";
 "batchesPanelWaitsFits" = "다음 배치에 적합합니다";
 "batchesPanelWaitsFitsAfter" = "%1$@ 바로 뒤에서 다음 배치에 적합합니다";

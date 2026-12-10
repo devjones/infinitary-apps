@@ -507,6 +507,7 @@ batchesPanelPracticeOnHeld
 batchesPanelPracticeRebuilding	count	count
 batchesPanelPracticeUnchecked	count	count
 batchesPanelPracticeWaitingRepair	count	count
+batchesPanelPracticeWaitsFor	count,key	count
 batchesPanelRepairing	duration	
 batchesPanelRerunPassed		
 batchesPanelResume		
@@ -530,6 +531,7 @@ batchesPanelWaiting	count	count
 batchesPanelWaitingCount	count	count
 batchesPanelWaitingHeading		
 batchesPanelWaitsAfter	key	
+batchesPanelWaitsBase	key	
 batchesPanelWaitsBatch	number	
 batchesPanelWaitsFits		
 batchesPanelWaitsFitsAfter	key	

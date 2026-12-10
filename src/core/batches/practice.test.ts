@@ -480,6 +480,58 @@ describe("a practice combine of the changes waiting in line", () => {
     expect(told).toMatchObject({ taskId: "task-part", on: main, branch: "main", members: [] });
   });
 
+  // Intent: the captain's ask "why there's "1 not checked yet" for a long time? why is that one
+  // not checked?". The change was a part built on another approved change that was sent back
+  // from its batch, then back in line at a new version the part was not yet built on; practice
+  // recorded nothing for it either time. It now records which change the part waits for.
+  it("records a part it skips because of the change it is built on as waiting for that change", async () => {
+    const at = host();
+    const base = report(at, "task-base", "'date', 'total', 'tax'", 1_000);
+    /** The part's own work, on a version of its base: it touches no file the base does. */
+    const own = (from: string): BatchChange => ({
+      ...change(at, {
+        taskId: "task-part",
+        title: "feat(audit): log each command",
+        files: { "src/audit.ts": "export const audited = true;\n" },
+        approvedAt: 2_000,
+        from,
+      }),
+      after: base.taskId,
+      base: base.branch,
+    });
+    const part = own(base.head);
+    const waiting = {
+      taskId: "task-part",
+      head: part.head,
+      state: "waiting-base",
+      ahead: "task-base",
+    };
+
+    // Its base was sent back from its batch and is out of line while it is rebuilt.
+    const outOfLine = practiceAt(at, { line: [part] });
+    await outOfLine.run();
+    expect(outOfLine.snapshot()?.entries).toEqual([waiting]);
+
+    // Its base is back in line at a new version, which the part is not built on yet.
+    const rebuilt = report(at, "task-base", "'date', 'total', 'tax', 'fee'", 1_000, base.head);
+    const behind = practiceAt(at, { line: [rebuilt, part] });
+    await behind.run();
+    expect(behind.snapshot()?.entries).toEqual([
+      { taskId: "task-base", head: rebuilt.head, state: "fits" },
+      waiting,
+    ]);
+    expect(behind.told).toEqual([]);
+
+    // Brought onto that version, it fits right behind it.
+    const onto = own(rebuilt.head);
+    const fits = practiceAt(at, { line: [rebuilt, onto] });
+    await fits.run();
+    expect(fits.snapshot()?.entries).toEqual([
+      { taskId: "task-base", head: rebuilt.head, state: "fits" },
+      { taskId: "task-part", head: onto.head, state: "fits" },
+    ]);
+  });
+
   // Intent: INF-10344: a rebuild instruction names one base. A version rebuilt on a batch that
   // closed without merging, whose change is back in line ahead of it, is told onto a practice
   // version on the default branch and is not also asked to rebuild on the batch's version.

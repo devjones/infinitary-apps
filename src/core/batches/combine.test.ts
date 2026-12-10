@@ -364,7 +364,7 @@ describe("a change built on another change's approved version", () => {
     });
     expect(onSecond.members.map((member) => member.taskId)).toEqual([PARSER.taskId]);
     expect(onSecond.leftOut).toEqual([
-      { change: panel, reason: LEFT_OUT_WORDS.behindBase(second.head) },
+      { change: panel, reason: LEFT_OUT_WORDS.behindBase(second.head), behind: true },
     ]);
   });
 
@@ -428,7 +428,7 @@ describe("a change built on another change's approved version", () => {
     const behind = await combine({ ...input, merged: mergedAt(second.head) });
     expect(behind.members).toEqual([]);
     expect(behind.leftOut).toEqual([
-      { change: panel, reason: LEFT_OUT_WORDS.behindBase(second.head) },
+      { change: panel, reason: LEFT_OUT_WORDS.behindBase(second.head), behind: true },
     ]);
   });
 
@@ -590,14 +590,14 @@ describe("a change built on another change's version once that change merged", (
     const behind = await combine({ ...input, changes: [panel] });
     expect(behind.members).toEqual([]);
     expect(behind.leftOut).toEqual([
-      { change: panel, reason: LEFT_OUT_WORDS.behindBase(second.head) },
+      { change: panel, reason: LEFT_OUT_WORDS.behindBase(second.head), behind: true },
     ]);
     // Holding no version of the parser change is not enough: a branch that never held the commit
     // that landed it was not brought up to date, and may carry a copy of that work of its own.
     const neverBased = panelOn(at, before);
     const stale = await combine({ ...input, changes: [neverBased] });
     expect(stale.leftOut).toEqual([
-      { change: neverBased, reason: LEFT_OUT_WORDS.behindBase(second.head) },
+      { change: neverBased, reason: LEFT_OUT_WORDS.behindBase(second.head), behind: true },
     ]);
 
     // Its crewmate replays only its own commit onto the default branch, as a rebuild asks.
@@ -615,7 +615,7 @@ describe("a change built on another change's version once that change merged", (
         changes: [onMain],
       });
       expect(unproven.leftOut).toEqual([
-        { change: onMain, reason: LEFT_OUT_WORDS.baseUnread(second.head) },
+        { change: onMain, reason: LEFT_OUT_WORDS.baseUnread(second.head), behind: true },
       ]);
     }
   });
@@ -680,7 +680,7 @@ describe("a change built on another change's version once that change merged", (
     });
     expect(result.members.map((member) => member.taskId)).toEqual([report.taskId, PARSER.taskId]);
     expect(result.leftOut).toEqual([
-      { change: rebuilt, reason: LEFT_OUT_WORDS.behindBase(parser.head) },
+      { change: rebuilt, reason: LEFT_OUT_WORDS.behindBase(parser.head), behind: true },
     ]);
   });
 });
@@ -1016,7 +1016,7 @@ describe("a change rebuilt on an open batch's version", () => {
 
     expect(result.members.map((member) => member.taskId)).toEqual([PARSER.taskId]);
     expect(result.leftOut).toEqual([
-      { change: panel, reason: LEFT_OUT_WORDS.behindBase(newer.head) },
+      { change: panel, reason: LEFT_OUT_WORDS.behindBase(newer.head), behind: true },
     ]);
   });
 
