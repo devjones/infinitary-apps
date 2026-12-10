@@ -1204,7 +1204,9 @@ describe("the first mate's Settings actions, driven through the whole core", () 
 
   // The approved plan's part 1 (panel setting changes from another computer's window): a
   // window's own setting pressed in a panel there changes that window and, as the first
-  // mate's change there does, its Activity line names the computer, each press its own line.
+  // mate's change there does, its Activity line names the computer. A run of presses there
+  // settles as one line (docs/orchestrator-contract.md, "Settled runs"), apart from this
+  // computer's own run on the same setting.
   it("changes the look of the Mac whose panel was pressed, naming that Mac on Activity", async () => {
     const devices = vi
       .spyOn(core.services.computers, "list")
@@ -1213,29 +1215,37 @@ describe("the first mate's Settings actions, driven through the whole core", () 
       appearance: { ...(await appearance()), usageUnit: "tokens" },
     };
     const window = playWindow("studio", theirs);
+    const was = await appearance();
     try {
+      await core.dispatch("inf:settings:appearance:set", [{ ...was, usageUnit: "usd" }]);
       const here = await appearance();
       const before = operations().length;
-      const press = (unit: string) =>
+      const titles = () =>
+        operations()
+          .slice(before)
+          .map((task) => task.title);
+      const press = (unit: string, where?: { view: string }) =>
         panelChange(
           core.dispatch,
           () => "Look",
           "look",
           "usage-unit",
           { unit },
-          { view: "studio" },
+          where,
           async (view) => (view === "studio" ? { deviceId: "studio", name: "Studio" } : null),
         );
-      expect(await press("usd")).toEqual({ ok: true });
-      expect(await press("tokens")).toEqual({ ok: true });
-      expect(theirs.appearance.usageUnit).toBe("tokens");
+      expect(await press("usd", { view: "studio" })).toEqual({ ok: true });
+      expect(theirs.appearance.usageUnit).toBe("usd");
       expect(await appearance()).toEqual(here);
-      expect(
-        operations()
-          .slice(before)
-          .map((task) => task.title),
-      ).toEqual(["usage shown in usd on Studio", "usage shown in tokens on Studio"]);
+      expect(titles()).toEqual(["usage shown in usd on Studio"]);
+      expect(await press("tokens", { view: "studio" })).toEqual({ ok: true });
+      expect(theirs.appearance.usageUnit).toBe("tokens");
+      expect(titles()).toEqual([]);
+      expect(await press("tokens")).toEqual({ ok: true });
+      expect(await press("usd", { view: "studio" })).toEqual({ ok: true });
+      expect(titles()).toEqual(["usage shown in tokens", "usage shown in usd on Studio"]);
     } finally {
+      await core.dispatch("inf:settings:appearance:set", [was]);
       window.mockRestore();
       devices.mockRestore();
     }
