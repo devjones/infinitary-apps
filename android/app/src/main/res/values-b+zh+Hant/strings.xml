@@ -2661,6 +2661,9 @@
     <string name="mergeHeldUnpushed">這個任務的分支有尚未推送的較新提交。船員推送它們並重新顯示這張卡片後，合併按鈕會回來。</string>
     <string name="mergeRefusedEarlier">這張卡片是由較早版本的 Infinitary 顯示的，所以我沒有合併。卡片重新顯示後，合併按鈕會回來。</string>
     <string name="mergeRefusedUnpushed">這個任務的分支有尚未推送的較新提交，所以我沒有合併。船員需要推送它們並重新顯示卡片。</string>
+    <string name="mergeRepairValidationEarlier">先前的驗證：%1$s</string>
+    <string name="mergeRepairValidationLabel">修復驗證</string>
+    <string name="mergeRepairValidationLine">船員檢查了 %2$s；獨立審查針對 %3$s，先前的驗證記錄對應 %1$s。</string>
     <string name="mergeReviewChangesRunbook">%1$s 要求修改這個 pull request。你的船員會等你的指示。若要讓它自行回應審查留言，請在設定的作業手冊中開啟「pull request 留言」。</string>
     <string name="mergeReviewChangesRunbookUnnamed">一位審查者要求修改這個 pull request。你的船員會等你的指示。若要讓它自行回應審查留言，請在設定的作業手冊中開啟「pull request 留言」。</string>
     <string name="mergeSentForReview">已將 %1$s 送交審查；%2$s 請 %3$s 審查。</string>

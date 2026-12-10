@@ -2849,6 +2849,9 @@
     <string name="mergeHeldUnpushed">La rama de esta tarea tiene commits más recientes que no se insertaron. Fusionar vuelve cuando el tripulante los inserte y muestre esta tarjeta de nuevo.</string>
     <string name="mergeRefusedEarlier">Una versión anterior de Infinitary mostró esta tarjeta, así que no fusioné. Fusionar vuelve cuando la tarjeta se muestre de nuevo.</string>
     <string name="mergeRefusedUnpushed">La rama de esta tarea tiene commits más recientes que no se insertaron, así que no fusioné. El tripulante debe insertarlos y mostrar la tarjeta de nuevo.</string>
+    <string name="mergeRepairValidationEarlier">Prueba anterior: %1$s</string>
+    <string name="mergeRepairValidationLabel">Validación de la reparación</string>
+    <string name="mergeRepairValidationLine">El miembro de la tripulación comprobó %2$s; la revisión independiente examinó %3$s y el registro anterior de validación corresponde a %1$s.</string>
     <string name="mergeReviewChangesRunbook">%1$s pidió cambios en la solicitud de incorporación de cambios. Tu tripulación espera tu indicación. Para que responda sola a los comentarios de revisión, activa Comentarios de solicitudes de incorporación de cambios en Configuración, Manuales.</string>
     <string name="mergeReviewChangesRunbookUnnamed">Un revisor pidió cambios en la solicitud de incorporación de cambios. Tu tripulación espera tu indicación. Para que responda sola a los comentarios de revisión, activa Comentarios de solicitudes de incorporación de cambios en Configuración, Manuales.</string>
     <string name="mergeSentForReview">Se envió %1$s a revisión; %2$s pidió revisión a %3$s.</string>

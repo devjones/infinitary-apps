@@ -1481,6 +1481,10 @@ Evidence: `src/core/batches/line.test.ts`, `combine.test.ts` and `combine.held.t
 The merge card measures a change rebuilt on a batch from the batch version it builds on, using the same recorded rebuild versions and Git ancestry as the batch.
 The count is the net diff from that version, not a sum of each commit's edits or of the batch's changes.
 
+A repair of a captain-approved Careful change goes through builder validation and lineage, without a routine reread of code or proof.
+A separately commissioned fix for a held batch is a new change.
+Neither route changes the batch's check gate or merge consent ([delivery rigor](delivery-rigor.md#repairs-after-approval)).
+
 ### Credit on a batch's commit
 
 The commit the combine writes for a change names everyone who wrote that change's own commits, so a batch never leaves the default branch with only the name of whoever made the branch's last commit (`changeCredit`, `src/core/batches/combine.ts`).
@@ -2345,6 +2349,7 @@ The attestation names the story's version, which is the pull request's commit, a
 The host writes it only when the records cover that version, read when the region is written (`attestsAt`, `src/core/orchestrator/changeContext.ts`): a review that passed there gives review and document, since the reviewer's brief also judges the documents, and live validation a review there accepted gives test, including an earlier run that review confirmed its version's difference does not reach (INF-2672); Careful's guidance is what asks for both, and the host holds nothing on them.
 A captain's override completes neither step, and a story with no such records, a project whose checks do not read the record, GitLab and older descriptions carry neither line.
 A push moves the pull request past the attested version, so the check fails until the story is published again at the new version once a review of the update passed; the refresh before a kept merge of an accepted repair reads the records the same way.
+A repair of a Careful change the captain approved for merge needs this record at its own version only when the story's `pipelineRecord` says a check asked for it (`check_change` conflictRepair, `requireRepairAttestation`); a project whose check files only name the record publishes the repaired story without it, and its own check judges that version.
 Every live attestation prefix outside the region, in project text or a person's words, is made inert the way no-mistakes does, so the check reads only the app's.
 
 `stageChangePresentation` reuses the card media reader and retains exact validated files in the task's card-media folder, outside its working copy and temporary folder.

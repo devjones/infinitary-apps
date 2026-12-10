@@ -2470,6 +2470,9 @@ mergeHeldPushed
 mergeHeldUnpushed		
 mergeRefusedEarlier		
 mergeRefusedUnpushed		
+mergeRepairValidationEarlier	result	
+mergeRepairValidationLabel		
+mergeRepairValidationLine	proof,repair,review	
 mergeReviewChangesRunbook	who	
 mergeReviewChangesRunbookUnnamed		
 mergeSentForReview	change,place,who	

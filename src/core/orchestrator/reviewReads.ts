@@ -7,6 +7,7 @@ import {
 import { renderKeptAppToolMentions } from "../axi/appToolWords";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
+import { currentCarefulApproval, routineRepairReviewDeferred } from "./carefulRepair";
 import type { CrewFacts } from "./crewFacts";
 import type { PlacementRecord, TaskRuntime } from "./crewRuntime";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
@@ -51,11 +52,19 @@ export class ReviewReads {
    * review - was findings or blocked, while no cap holds its re-reviews:
    * the builder's next report may bring the head it re-reviews.
    */
-  reviewToReread(builder: TaskRecord): WakeOpenReview | undefined {
+  reviewToReread(builder: TaskRecord, currentHead?: string): WakeOpenReview | undefined {
     const verdict = builder.delivery?.reviewVerdict;
     if (verdict !== "findings" && verdict !== "blocked") return undefined;
     const open = this.openReviewOf(builder.id);
     if (!open || this.host.options.tasks.graph.verdictReviewOf(builder)?.id !== open.id)
+      return undefined;
+    const approval = currentCarefulApproval(builder);
+    if (
+      currentHead &&
+      approval &&
+      open.createdAt <= approval.at &&
+      routineRepairReviewDeferred(builder, currentHead)
+    )
       return undefined;
     const head = builder.delivery?.reviewSha;
     return {
@@ -114,6 +123,14 @@ export class ReviewReads {
     if (!facts)
       return restarted ? renderKeptAppToolMentions(review.prompt) || undefined : undefined;
     if (firstAssignment && !restarted && facts.headSha === review.delivery?.headSha)
+      return undefined;
+    const approval = currentCarefulApproval(builder);
+    if (
+      approval &&
+      review.createdAt <= approval.at &&
+      rows.some((id) => this.host.options.inbox.get(id)?.facts?.kind === "review-handoff") &&
+      routineRepairReviewDeferred(builder, facts.headSha)
+    )
       return undefined;
     this.host.options.tasks.delivery.recordChangeEvidence(review.id, {
       validationAssignment: validationAssignment(builder.delivery?.liveValidation, facts.headSha),

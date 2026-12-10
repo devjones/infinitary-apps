@@ -2377,6 +2377,9 @@
 "mergeHeldUnpushed" = "Nhánh của tác vụ này có các commit mới hơn chưa được đẩy lên. Nút Gộp sẽ trở lại khi thủy thủ đẩy chúng lên và hiển thị lại thẻ này.";
 "mergeRefusedEarlier" = "Một phiên bản Infinitary cũ hơn đã hiển thị thẻ này, nên tôi chưa gộp. Nút Gộp sẽ trở lại khi thẻ được hiển thị lại.";
 "mergeRefusedUnpushed" = "Nhánh của tác vụ này có các commit mới hơn chưa được đẩy lên, nên tôi chưa gộp. Thủy thủ phải đẩy chúng lên và hiển thị lại thẻ.";
+"mergeRepairValidationEarlier" = "Kiểm chứng trước đó: %1$@";
+"mergeRepairValidationLabel" = "Xác thực bản sửa";
+"mergeRepairValidationLine" = "Thành viên phi hành đoàn đã kiểm tra %2$@; đánh giá độc lập xem xét %3$@ và hồ sơ kiểm chứng trước đó thuộc về %1$@.";
 "mergeReviewChangesRunbook" = "%1$@ đã yêu cầu chỉnh sửa trên pull request. Thủy thủ đoàn của bạn đang chờ lệnh của bạn. Để thủy thủ đoàn tự trả lời bình luận rà soát, hãy bật Bình luận pull request trong Cài đặt, Quy trình.";
 "mergeReviewChangesRunbookUnnamed" = "Một người rà soát đã yêu cầu chỉnh sửa trên pull request. Thủy thủ đoàn của bạn đang chờ lệnh của bạn. Để thủy thủ đoàn tự trả lời bình luận rà soát, hãy bật Bình luận pull request trong Cài đặt, Quy trình.";
 "mergeSentForReview" = "Đã gửi %1$@ đi rà soát; %2$@ đã mời %3$@.";

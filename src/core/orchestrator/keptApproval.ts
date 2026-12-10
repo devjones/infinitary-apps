@@ -14,6 +14,7 @@ import type {
 } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import type { RepoRegistry } from "../workspace/repoRegistry";
+import { currentCarefulApproval, endCarefulApproval, recordCarefulApproval } from "./carefulRepair";
 import type { MergeGuard, PrOutcome } from "./changeMerge";
 import {
   approvableOffer,
@@ -279,6 +280,12 @@ export class KeptApproval {
       reviewId,
       declared,
     );
+    if (minted && declared.fromWords && !reviewId) {
+      const offer = record.delivery?.completionOffers?.find(
+        (item) => item.cardId === approval.cardId && item.offerId === approval.offerId,
+      );
+      if (offer) recordCarefulApproval(this.host.tasks, record, offer, now);
+    }
     const approvedBy = (authorization: MergeAuthorization) =>
       authorization.issuer === "autonomy"
         ? `The app approved merging ${changeName(record, authorization.target.prNumber)} at ${authorization.approvedHead}, because this task merges on its own.`
@@ -665,7 +672,9 @@ export class KeptApproval {
   ): boolean {
     const record = this.host.tasks.get(taskId);
     const authorization = standingAuthorization(record?.delivery);
-    if (!record || !authorization) return false;
+    if (!record) return false;
+    if (status === "revoked" && options.holds) endCarefulApproval(this.host.tasks, record);
+    if (!authorization) return false;
     const ended = endedAuthorization(authorization, {
       status,
       reason: why,
@@ -711,7 +720,12 @@ export class KeptApproval {
   holdForGuidance(taskId: string, vacates?: { mark: number; scope?: string }): number | undefined {
     const record = this.host.tasks.get(taskId);
     const authorization = standingAuthorization(record?.delivery);
-    if (!record || !authorization || TaskService.isClosed(record)) return undefined;
+    if (!record || TaskService.isClosed(record)) return undefined;
+    if (!authorization) {
+      const approval = currentCarefulApproval(record);
+      if (approval) endCarefulApproval(this.host.tasks, record, approval.offerId);
+      return undefined;
+    }
     const now = this.host.now();
     const before = authorization.guidance ?? {
       latest: 0,

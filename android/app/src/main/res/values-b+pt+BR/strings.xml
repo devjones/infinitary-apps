@@ -2849,6 +2849,9 @@
     <string name="mergeHeldUnpushed">O branch desta tarefa tem commits mais recentes que não receberam push. Mesclar volta quando o tripulante fizer push deles e mostrar este cartão de novo.</string>
     <string name="mergeRefusedEarlier">Uma versão anterior do Infinitary mostrou este cartão, então não mesclei. Mesclar volta quando o cartão for mostrado de novo.</string>
     <string name="mergeRefusedUnpushed">O branch desta tarefa tem commits mais recentes que não receberam push, então não mesclei. O tripulante precisa fazer push deles e mostrar o cartão de novo.</string>
+    <string name="mergeRepairValidationEarlier">Prova anterior: %1$s</string>
+    <string name="mergeRepairValidationLabel">Validação do reparo</string>
+    <string name="mergeRepairValidationLine">O tripulante verificou %2$s; a revisão independente analisou %3$s e o registro de validação anterior corresponde a %1$s.</string>
     <string name="mergeReviewChangesRunbook">%1$s pediu mudanças na solicitação de pull. Sua tripulação espera sua palavra. Para que ela responda sozinha aos comentários de revisão, ative Comentários de solicitações de pull em Ajustes, Manuais.</string>
     <string name="mergeReviewChangesRunbookUnnamed">Um revisor pediu mudanças na solicitação de pull. Sua tripulação espera sua palavra. Para que ela responda sozinha aos comentários de revisão, ative Comentários de solicitações de pull em Ajustes, Manuais.</string>
     <string name="mergeSentForReview">%1$s enviada para revisão; %2$s pediu revisão a %3$s.</string>

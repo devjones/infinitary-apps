@@ -77419,6 +77419,103 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `This task's branch has newer commits that were not pushed, so I did not merge. The crewmate must push them and show the card again.`;
   }
+  function mergeRepairValidationEarlier(input2) {
+    const result = input2.result;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الدليل السابق: ${result}`;
+      case "de":
+        return `Früherer Nachweis: ${result}`;
+      case "es":
+        return `Prueba anterior: ${result}`;
+      case "fr":
+        return `Preuve antérieure : ${result}`;
+      case "ja":
+        return `以前の検証結果：${result}`;
+      case "ko":
+        return `이전 검증: ${result}`;
+      case "pt-BR":
+        return `Prova anterior: ${result}`;
+      case "ru":
+        return `Предыдущая проверка: ${result}`;
+      case "vi":
+        return `Kiểm chứng trước đó: ${result}`;
+      case "zh-Hans":
+        return `先前的验证：${result}`;
+      case "zh-Hant":
+        return `先前的驗證：${result}`;
+      case "en-XA":
+        return `[Éáŕļîéŕ þŕööƒ: ${result} ~~~~~]`;
+      case "ar-XB":
+        return `‮Earlier proof: ‬${result}`;
+    }
+    return `Earlier proof: ${result}`;
+  }
+  function mergeRepairValidationLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التحقق من الإصلاح`;
+      case "de":
+        return `Validierung der Korrektur`;
+      case "es":
+        return `Validación de la reparación`;
+      case "fr":
+        return `Validation de la réparation`;
+      case "ja":
+        return `修復の検証`;
+      case "ko":
+        return `수정 검증`;
+      case "pt-BR":
+        return `Validação do reparo`;
+      case "ru":
+        return `Проверка исправления`;
+      case "vi":
+        return `Xác thực bản sửa`;
+      case "zh-Hans":
+        return `修复验证`;
+      case "zh-Hant":
+        return `修復驗證`;
+      case "en-XA":
+        return `[Ŕéþáîŕ ṽáļîðáţîöñ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Repair validation‬`;
+    }
+    return `Repair validation`;
+  }
+  function mergeRepairValidationLine(input2) {
+    const proof = input2.proof;
+    const repair = input2.repair;
+    const review = input2.review;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحقّق عضو الطاقم من ${repair}؛ وراجعت جهة مستقلة ${review}، وسجل التحقق السابق يخص ${proof}.`;
+      case "de":
+        return `Das Crewmitglied prüfte ${repair}; die unabhängige Prüfung betraf ${review}, der frühere Validierungsnachweis ${proof}.`;
+      case "es":
+        return `El miembro de la tripulación comprobó ${repair}; la revisión independiente examinó ${review} y el registro anterior de validación corresponde a ${proof}.`;
+      case "fr":
+        return `Le membre d’équipage a vérifié ${repair} ; la revue indépendante a examiné ${review} et le relevé de validation précédent concerne ${proof}.`;
+      case "ja":
+        return `クルーは ${repair} を確認しました。独立レビューの対象は ${review}、以前の検証記録の対象は ${proof} です。`;
+      case "ko":
+        return `크루가 ${repair}을(를) 확인했습니다. 독립 검토는 ${review}에, 이전 검증 기록은 ${proof}에 해당합니다.`;
+      case "pt-BR":
+        return `O tripulante verificou ${repair}; a revisão independente analisou ${review} e o registro de validação anterior corresponde a ${proof}.`;
+      case "ru":
+        return `Участник команды проверил ${repair}; независимое ревью относится к ${review}, а прежняя запись о проверке — к ${proof}.`;
+      case "vi":
+        return `Thành viên phi hành đoàn đã kiểm tra ${repair}; đánh giá độc lập xem xét ${review} và hồ sơ kiểm chứng trước đó thuộc về ${proof}.`;
+      case "zh-Hans":
+        return `船员检查了 ${repair}；独立审查针对 ${review}，先前的验证记录对应 ${proof}。`;
+      case "zh-Hant":
+        return `船員檢查了 ${repair}；獨立審查針對 ${review}，先前的驗證記錄對應 ${proof}。`;
+      case "en-XA":
+        return `[Ţĥé ƀûîļðéŕ çĥéçķéð ${repair}; îñðéþéñðéñţ ŕéṽîéŵ ŕéáð ${review}, áñð ţĥé éáŕļîéŕ ṽáļîðáţîöñ ŕéçöŕð îš ƒöŕ ${proof}. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The builder checked ‬${repair}‮; independent review read ‬${review}‮, and the earlier validation record is for ‬${proof}‮.‬`;
+    }
+    return `The builder checked ${repair}; independent review read ${review}, and the earlier validation record is for ${proof}.`;
+  }
   function mergeReviewChangesRunbook(input2) {
     const who = input2.who;
     switch (currentLanguage()) {
@@ -200848,6 +200945,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     mergeHeldUnpushed,
     mergeRefusedEarlier,
     mergeRefusedUnpushed,
+    mergeRepairValidationEarlier,
+    mergeRepairValidationLabel,
+    mergeRepairValidationLine,
     mergeReviewChangesRunbook,
     mergeReviewChangesRunbookUnnamed,
     mergeSentForReview,
@@ -206541,6 +206641,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "mergeHeldUnpushed": [],
     "mergeRefusedEarlier": [],
     "mergeRefusedUnpushed": [],
+    "mergeRepairValidationEarlier": ["result"],
+    "mergeRepairValidationLabel": [],
+    "mergeRepairValidationLine": ["proof", "repair", "review"],
     "mergeReviewChangesRunbook": ["who"],
     "mergeReviewChangesRunbookUnnamed": [],
     "mergeSentForReview": ["change", "place", "who"],

@@ -2377,6 +2377,9 @@
 "mergeHeldUnpushed" = "這個任務的分支有尚未推送的較新提交。船員推送它們並重新顯示這張卡片後，合併按鈕會回來。";
 "mergeRefusedEarlier" = "這張卡片是由較早版本的 Infinitary 顯示的，所以我沒有合併。卡片重新顯示後，合併按鈕會回來。";
 "mergeRefusedUnpushed" = "這個任務的分支有尚未推送的較新提交，所以我沒有合併。船員需要推送它們並重新顯示卡片。";
+"mergeRepairValidationEarlier" = "先前的驗證：%1$@";
+"mergeRepairValidationLabel" = "修復驗證";
+"mergeRepairValidationLine" = "船員檢查了 %2$@；獨立審查針對 %3$@，先前的驗證記錄對應 %1$@。";
 "mergeReviewChangesRunbook" = "%1$@ 要求修改這個 pull request。你的船員會等你的指示。若要讓它自行回應審查留言，請在設定的作業手冊中開啟「pull request 留言」。";
 "mergeReviewChangesRunbookUnnamed" = "一位審查者要求修改這個 pull request。你的船員會等你的指示。若要讓它自行回應審查留言，請在設定的作業手冊中開啟「pull request 留言」。";
 "mergeSentForReview" = "已將 %1$@ 送交審查；%2$@ 請 %3$@ 審查。";

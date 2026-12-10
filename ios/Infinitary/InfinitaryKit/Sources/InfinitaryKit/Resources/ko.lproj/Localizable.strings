@@ -2377,6 +2377,9 @@
 "mergeHeldUnpushed" = "이 작업의 브랜치에 푸시되지 않은 새 커밋이 있어요. 선원이 그 커밋을 푸시하고 이 카드를 다시 보여 주면 병합이 다시 생겨요.";
 "mergeRefusedEarlier" = "이전 버전의 Infinitary가 이 카드를 보여 줘서 병합하지 않았어요. 카드가 다시 표시되면 병합이 다시 생겨요.";
 "mergeRefusedUnpushed" = "이 작업의 브랜치에 푸시되지 않은 새 커밋이 있어서 병합하지 않았어요. 선원이 그 커밋을 푸시하고 카드를 다시 보여 줘야 해요.";
+"mergeRepairValidationEarlier" = "이전 검증: %1$@";
+"mergeRepairValidationLabel" = "수정 검증";
+"mergeRepairValidationLine" = "크루가 %2$@을(를) 확인했습니다. 독립 검토는 %3$@에, 이전 검증 기록은 %1$@에 해당합니다.";
 "mergeReviewChangesRunbook" = "%1$@님이 끌어오기 요청에 변경을 요청했어요. 크루는 지시를 기다려요. 검토 댓글에 크루가 직접 대응하게 하려면 설정의 런북에서 '끌어오기 요청 댓글'을 켜세요.";
 "mergeReviewChangesRunbookUnnamed" = "검토자가 끌어오기 요청에 변경을 요청했어요. 크루는 지시를 기다려요. 검토 댓글에 크루가 직접 대응하게 하려면 설정의 런북에서 '끌어오기 요청 댓글'을 켜세요.";
 "mergeSentForReview" = "%1$@의 검토를 요청했어요. %2$@에서 %3$@님에게 요청했어요.";

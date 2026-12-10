@@ -72,6 +72,7 @@ import {
   withoutCarried,
 } from "./cardSubmissionValue";
 import { CardWriteAsks, type TakenCard } from "./cardWriteAsks";
+import { recordMergeClick } from "./carefulRepair";
 import type { CrewCore } from "./crewCore";
 import { SUPERVISOR_STEER } from "./crewRuntime";
 import type { WriteAskSent } from "./githubGateway";
@@ -737,11 +738,7 @@ export class CardActions {
             // Which card's after-merge steps the captain saw, for a merge
             // with no kept approval to say it (INF-4574).
             if (!merge.review && card.offerId)
-              this.core.options.tasks.delivery.recordMergeClick(
-                card.taskId as string,
-                card.id,
-                card.offerId,
-              );
+              recordMergeClick(this.core.options.tasks, associated, card, this.core.now());
             approve?.();
           }
         : approve;

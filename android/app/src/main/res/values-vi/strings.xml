@@ -2661,6 +2661,9 @@
     <string name="mergeHeldUnpushed">Nhánh của tác vụ này có các commit mới hơn chưa được đẩy lên. Nút Gộp sẽ trở lại khi thủy thủ đẩy chúng lên và hiển thị lại thẻ này.</string>
     <string name="mergeRefusedEarlier">Một phiên bản Infinitary cũ hơn đã hiển thị thẻ này, nên tôi chưa gộp. Nút Gộp sẽ trở lại khi thẻ được hiển thị lại.</string>
     <string name="mergeRefusedUnpushed">Nhánh của tác vụ này có các commit mới hơn chưa được đẩy lên, nên tôi chưa gộp. Thủy thủ phải đẩy chúng lên và hiển thị lại thẻ.</string>
+    <string name="mergeRepairValidationEarlier">Kiểm chứng trước đó: %1$s</string>
+    <string name="mergeRepairValidationLabel">Xác thực bản sửa</string>
+    <string name="mergeRepairValidationLine">Thành viên phi hành đoàn đã kiểm tra %2$s; đánh giá độc lập xem xét %3$s và hồ sơ kiểm chứng trước đó thuộc về %1$s.</string>
     <string name="mergeReviewChangesRunbook">%1$s đã yêu cầu chỉnh sửa trên pull request. Thủy thủ đoàn của bạn đang chờ lệnh của bạn. Để thủy thủ đoàn tự trả lời bình luận rà soát, hãy bật Bình luận pull request trong Cài đặt, Quy trình.</string>
     <string name="mergeReviewChangesRunbookUnnamed">Một người rà soát đã yêu cầu chỉnh sửa trên pull request. Thủy thủ đoàn của bạn đang chờ lệnh của bạn. Để thủy thủ đoàn tự trả lời bình luận rà soát, hãy bật Bình luận pull request trong Cài đặt, Quy trình.</string>
     <string name="mergeSentForReview">Đã gửi %1$s đi rà soát; %2$s đã mời %3$s.</string>

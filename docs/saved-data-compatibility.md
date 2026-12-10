@@ -1026,6 +1026,14 @@ A project's `repos.batch_json` now keeps a held batch's state in one `repairSet`
 Records saved by earlier builds with the scattered fields (`fixes`, `fixHeads`, `fixBases`, `held`, `open.awaits`, `open.trial`, `open.passed` and `line[].fix`) map into `repairSet` on read (`normalizeBatchRecord` in `src/shared/batches.ts`, called by `RepoRegistry` on read and write) and strip those legacy fields on the next save.
 An older build's schema strips `repairSet`, and this build no longer writes the legacy fields, so an older build that opens a held batch still reads its `hold` and `members` but drops its declared fixes, bound commits, verified bases, early run, awaited fix and declared pass on its next save; no database migration or format revision change is needed, so the format revision stays at 1.
 
+## Careful merge decisions
+
+A task's delivery evidence keeps `carefulApprovals`: the captain's merge decision on a Careful change, tied to the exact change, the reviewed version and the accepted initial proof, and each repair declared under it.
+It lives apart from the merge authorization and reads the same after a restart.
+A captain approval an older build kept with no such entry is read once at each app start (`adoptCarefulHistory` in `src/core/orchestrator/carefulRepair.ts`): it gets an entry only when its clicked offer's version is the one a passed review covered before the click, with proof accepted there.
+Any other task, including one whose approval came from the app or whose review was read after the click, follows the ordinary review path.
+No database migration or format revision change is needed.
+
 ## The home's saved browser engine key
 
 The work folder's optional `home-browser-engine.json` holds a version, the grant's device id and the home's last `disableBuiltInBrowserEngine` answer.

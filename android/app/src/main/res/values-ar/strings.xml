@@ -3131,6 +3131,9 @@
     <string name="mergeHeldUnpushed">يحتوي فرع هذه المهمة على إيداعات أحدث لم تُدفع. يعود الدمج عندما يدفعها فرد الطاقم ويعرض هذه البطاقة من جديد.</string>
     <string name="mergeRefusedEarlier">عرضت نسخة سابقة من Infinitary هذه البطاقة، لذلك لم أدمج. يعود الدمج عندما تُعرض البطاقة من جديد.</string>
     <string name="mergeRefusedUnpushed">يحتوي فرع هذه المهمة على إيداعات أحدث لم تُدفع، لذلك لم أدمج. على فرد الطاقم أن يدفعها ويعرض البطاقة من جديد.</string>
+    <string name="mergeRepairValidationEarlier">الدليل السابق: %1$s</string>
+    <string name="mergeRepairValidationLabel">التحقق من الإصلاح</string>
+    <string name="mergeRepairValidationLine">تحقّق عضو الطاقم من %2$s؛ وراجعت جهة مستقلة %3$s، وسجل التحقق السابق يخص %1$s.</string>
     <string name="mergeReviewChangesRunbook">طلب %1$s تغييرات على طلب السحب. ينتظر طاقمك كلمتك. لكي يرد بنفسه على تعليقات المراجعة، شغّل «تعليقات طلبات السحب» من الإعدادات، أدلة التشغيل.</string>
     <string name="mergeReviewChangesRunbookUnnamed">طلب أحد المراجعين تغييرات على طلب السحب. ينتظر طاقمك كلمتك. لكي يرد بنفسه على تعليقات المراجعة، شغّل «تعليقات طلبات السحب» من الإعدادات، أدلة التشغيل.</string>
     <string name="mergeSentForReview">أُرسل %1$s للمراجعة؛ وطلب %2$s المراجعة من %3$s.</string>

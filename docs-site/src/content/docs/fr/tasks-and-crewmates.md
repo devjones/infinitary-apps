@@ -19,7 +19,7 @@ source:
   "#rigor":
     "ef3bd6c097ab587b"
   "#when-a-new-review-runs":
-    "0ad2ae4274e9d1ad"
+    "c6e58ed8c011407d"
   "#which-model-reviews":
     "aafa49e9940f1417"
   "#asking-before-merging":
@@ -208,7 +208,9 @@ Un envoi ultérieur garde les deux quand ses fichiers sont les mêmes, par exemp
 L'information **Revue** de la tâche indique alors « mêmes fichiers que cette version ».
 Un envoi qui met la tâche à jour avec sa branche principale garde la revue du code quand le changement lui-même se lit de la même façon, et le relecteur juge si la preuve tient toujours.
 Un envoi qui reconstruit le changement sur d'autres changements approuvés fusionnés avec lui garde la revue du code de la même façon : seules comptent les lignes propres au changement, et les fichiers que le projet marque comme générés sont laissés de côté.
-Un envoi qui modifie des fichiers reçoit une revue de ce qui a changé, et le membre d'équipage relance les vérifications que ce changement touche.
+Avant que vous approuviez la fusion, un envoi qui modifie le travail peut demander une revue des différences et de nouvelles preuves pour les scénarios touchés.
+Après votre approbation de la fusion de ce changement, le membre d’équipage vérifie les rebasages et réparations suivants sans nouvelle revue systématique.
+Une réparation qui modifie le travail approuvé met fin à cette approbation ; les contrôles obligatoires, les revues demandées et les règles du projet restent applicables.
 Chaque étape entre la revue et l’équipier se lit dans l’**Activité** de la tâche en une ligne, comme « Le tour de revue 2 sur 7551832 a trouvé 8 points à corriger ; l’app les a envoyés à l’équipier. », et les mots envoyés à l’équipier restent dans son onglet **Équipier**.
 Une ligne issue d’un tour de revue dit aussi la taille de la modification à cette version, comme « La modification à 7551832 compte +4 621 −0 lignes. », les fichiers que le projet marque comme générés étant comptés à part, pour que vous voyiez une modification grandir d’un tour à l’autre.
 Quand une modification dépasse largement son plan approuvé au fil des tours de revue, le relecteur, ou l’équipier si aucune revue n’est ouverte, cesse d’ajouter à la même conception et vous pose la question sur une carte : une étape plus petite qui fonctionne déjà, une conception plus simple qui garde chaque garantie, ou continuer tel quel. Votre réponse vaut jusqu’à ce que la modification dépasse ce que vous avez accepté.

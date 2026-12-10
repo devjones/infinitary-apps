@@ -2377,6 +2377,9 @@
 "mergeHeldUnpushed" = "Der Branch dieser Aufgabe hat neuere Commits, die nicht gepusht wurden. Zusammenführen ist wieder verfügbar, sobald das Crewmitglied sie pusht und diese Karte erneut zeigt.";
 "mergeRefusedEarlier" = "Eine frühere Version von Infinitary hat diese Karte gezeigt, deshalb habe ich nicht zusammengeführt. Zusammenführen ist wieder verfügbar, sobald die Karte erneut gezeigt wird.";
 "mergeRefusedUnpushed" = "Der Branch dieser Aufgabe hat neuere Commits, die nicht gepusht wurden, deshalb habe ich nicht zusammengeführt. Das Crewmitglied muss sie pushen und die Karte erneut zeigen.";
+"mergeRepairValidationEarlier" = "Früherer Nachweis: %1$@";
+"mergeRepairValidationLabel" = "Validierung der Korrektur";
+"mergeRepairValidationLine" = "Das Crewmitglied prüfte %2$@; die unabhängige Prüfung betraf %3$@, der frühere Validierungsnachweis %1$@.";
 "mergeReviewChangesRunbook" = "%1$@ hat Änderungen am Pull Request angefordert. Deine Crew wartet auf dein Wort. Damit sie selbst auf Review-Kommentare eingeht, schalte Pull-Request-Kommentare unter Einstellungen, Leitfäden ein.";
 "mergeReviewChangesRunbookUnnamed" = "Jemand hat im Review Änderungen am Pull Request angefordert. Deine Crew wartet auf dein Wort. Damit sie selbst auf Review-Kommentare eingeht, schalte Pull-Request-Kommentare unter Einstellungen, Leitfäden ein.";
 "mergeSentForReview" = "%1$@ zum Review gesendet; %2$@ hat %3$@ gefragt.";

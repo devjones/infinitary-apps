@@ -2661,6 +2661,9 @@
     <string name="mergeHeldUnpushed">このタスクのブランチに、プッシュされていない新しいコミットがあります。乗組員がそれをプッシュしてこのカードをもう一度表示すると、マージが戻ります。</string>
     <string name="mergeRefusedEarlier">以前のバージョンの Infinitary がこのカードを表示したため、マージしませんでした。カードがもう一度表示されると、マージが戻ります。</string>
     <string name="mergeRefusedUnpushed">このタスクのブランチに、プッシュされていない新しいコミットがあるため、マージしませんでした。乗組員がそれをプッシュして、カードをもう一度表示する必要があります。</string>
+    <string name="mergeRepairValidationEarlier">以前の検証結果：%1$s</string>
+    <string name="mergeRepairValidationLabel">修復の検証</string>
+    <string name="mergeRepairValidationLine">クルーは %2$s を確認しました。独立レビューの対象は %3$s、以前の検証記録の対象は %1$s です。</string>
     <string name="mergeReviewChangesRunbook">%1$s がプルリクエストに変更を求めました。クルーはあなたの指示を待ちます。レビューのコメントにクルーが自分で対応するようにするには、設定のランブックで「プルリクエストのコメント」をオンにしてください。</string>
     <string name="mergeReviewChangesRunbookUnnamed">レビュアーがプルリクエストに変更を求めました。クルーはあなたの指示を待ちます。レビューのコメントにクルーが自分で対応するようにするには、設定のランブックで「プルリクエストのコメント」をオンにしてください。</string>
     <string name="mergeSentForReview">%1$s をレビューに送りました。%2$s が %3$s にレビューを依頼しました。</string>

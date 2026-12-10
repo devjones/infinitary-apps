@@ -2755,6 +2755,9 @@
     <string name="mergeHeldUnpushed">Der Branch dieser Aufgabe hat neuere Commits, die nicht gepusht wurden. Zusammenführen ist wieder verfügbar, sobald das Crewmitglied sie pusht und diese Karte erneut zeigt.</string>
     <string name="mergeRefusedEarlier">Eine frühere Version von Infinitary hat diese Karte gezeigt, deshalb habe ich nicht zusammengeführt. Zusammenführen ist wieder verfügbar, sobald die Karte erneut gezeigt wird.</string>
     <string name="mergeRefusedUnpushed">Der Branch dieser Aufgabe hat neuere Commits, die nicht gepusht wurden, deshalb habe ich nicht zusammengeführt. Das Crewmitglied muss sie pushen und die Karte erneut zeigen.</string>
+    <string name="mergeRepairValidationEarlier">Früherer Nachweis: %1$s</string>
+    <string name="mergeRepairValidationLabel">Validierung der Korrektur</string>
+    <string name="mergeRepairValidationLine">Das Crewmitglied prüfte %2$s; die unabhängige Prüfung betraf %3$s, der frühere Validierungsnachweis %1$s.</string>
     <string name="mergeReviewChangesRunbook">%1$s hat Änderungen am Pull Request angefordert. Deine Crew wartet auf dein Wort. Damit sie selbst auf Review-Kommentare eingeht, schalte Pull-Request-Kommentare unter Einstellungen, Leitfäden ein.</string>
     <string name="mergeReviewChangesRunbookUnnamed">Jemand hat im Review Änderungen am Pull Request angefordert. Deine Crew wartet auf dein Wort. Damit sie selbst auf Review-Kommentare eingeht, schalte Pull-Request-Kommentare unter Einstellungen, Leitfäden ein.</string>
     <string name="mergeSentForReview">%1$s zum Review gesendet; %2$s hat %3$s gefragt.</string>

@@ -27,16 +27,18 @@ import { tierFor } from "../routing/policy";
 import type { RouteResult } from "../routing/router";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import { storyLedgerOf } from "../storage/changeProjection";
-import type {
-  MergeAuthorization,
-  MergeRepairAssessment,
-  MergeRepairStep,
-  TaskRecord,
-} from "../storage/taskRecords";
+import type { MergeRepairAssessment, MergeRepairStep, TaskRecord } from "../storage/taskRecords";
 import { alreadyAllowed } from "../tasks/alreadyAllowed";
 import { TaskService } from "../tasks/taskService";
 import { approvedBaseCandidates, approvedChangeBase, followBase } from "./baseFollow";
 import type { CardService } from "./cardService";
+import {
+  currentCarefulApproval,
+  detachedRepairAssessment,
+  endCarefulApproval,
+  recordCarefulRepair,
+  routineRepairReviewDeferred,
+} from "./carefulRepair";
 import { checkedOutHead } from "./checkedOutHead";
 import { briefCarriesPictures } from "./crewBrief";
 import type { TaskRuntime } from "./crewRuntime";
@@ -356,8 +358,9 @@ export class Reviews {
   assessRepair(builderId: string): void {
     const builder = this.options.tasks.get(builderId);
     const authorization = standingAuthorization(builder?.delivery);
-    const undecided = authorization?.undecided;
-    if (!builder || !authorization || !undecided || TaskService.isClosed(builder)) return;
+    const detached = authorization ? undefined : detachedRepairAssessment(builder);
+    const undecided = authorization?.undecided ?? detached?.repair;
+    if (!builder || !undecided || TaskService.isClosed(builder)) return;
     const open = undecided.assessment;
     if (open?.review) {
       // The Careful review of the repaired version settles it (INF-8988 part 2):
@@ -383,7 +386,7 @@ export class Reviews {
       this.repairDecided(builderId, open.taskId, "failed");
       if (live) void this.retireAssessments(builderId, "it ran past its time");
       return;
-    } else if (this.reviewWillSettle(builder, undecided)) return;
+    } else if (authorization && this.reviewWillSettle(builder, undecided)) return;
     // One still reading a repair the crewmate has since replaced answers nothing.
     void this.retireAssessments(builderId, "a newer repair replaced the one it read");
     const assessorId = randomUUID().slice(0, 8);
@@ -396,14 +399,18 @@ export class Reviews {
       try {
         // Recorded before it exists, so a second read finds it and starts none,
         // and one that cannot be made ends the approval like one that cannot finish.
-        this.options.tasks.delivery.recordPermissionRecords(builder.id, {
-          mergeAuthorization: {
-            ...authorization,
-            undecided: { ...undecided, assessment: { taskId: assessorId, at: this.host.now() } },
-          },
-        });
-
-        const facts = await this.repairFacts(builder, authorization, undecided);
+        const reading = { ...undecided, assessment: { taskId: assessorId, at: this.host.now() } };
+        if (authorization) {
+          this.options.tasks.delivery.recordPermissionRecords(builder.id, {
+            mergeAuthorization: { ...authorization, undecided: reading },
+          });
+        } else if (detached) {
+          recordCarefulRepair(this.options.tasks, builder, detached.approval, reading, true);
+        } else return;
+        const approved = authorization
+          ? { head: authorization.approvedHead, number: authorization.target.prNumber }
+          : { head: detached!.approval.head, number: detached!.approval.target.prNumber };
+        const facts = await this.repairFacts(builder, approved, undecided);
         // Kept for its reader, whose words are known only once it opens.
         brief = keepAppToolMentions(() => renderRepairAssessmentBrief(facts));
         // The host establishes the kind, the way it does a review's: never
@@ -451,7 +458,8 @@ export class Reviews {
           if (
             !current ||
             TaskService.isClosed(current) ||
-            standingAuthorization(current.delivery)?.undecided?.assessment?.taskId !== assessorId
+            (standingAuthorization(current.delivery)?.undecided?.assessment?.taskId ??
+              detachedRepairAssessment(current)?.repair.assessment?.taskId) !== assessorId
           )
             return;
           routed =
@@ -531,6 +539,7 @@ export class Reviews {
    */
   private reviewWillSettle(builder: TaskRecord, undecided: MergeRepairStep): boolean {
     if (this.options.tasks.policiesOf(builder)?.rigor.value !== "reviewed") return false;
+    if (routineRepairReviewDeferred(builder, undecided.toHead)) return false;
     if (reviewCoversHead(builder.delivery, undecided.toHead)) return false;
     return this.host.now() - undecided.at <= ASSESSMENT_BOUND_MS;
   }
@@ -542,7 +551,7 @@ export class Reviews {
    */
   private async repairFacts(
     builder: TaskRecord,
-    authorization: MergeAuthorization,
+    approved: { head: string; number?: number },
     undecided: MergeRepairStep,
   ): Promise<RepairAssessmentFacts> {
     const delivery = builder.delivery;
@@ -551,18 +560,18 @@ export class Reviews {
       (builder.repoDir
         ? await approvedChangeBase(
             builder.repoDir,
-            authorization.approvedHead,
+            approved.head,
             undecided.newBase,
             approvedBaseCandidates(this.options.tasks, builder, this.options.repos),
           ).catch(() => undefined)
         : undefined);
     return {
       builderTitle: builder.title,
-      change: `${delivery?.changeLabel ?? `#${authorization.target.prNumber}`}${
+      change: `${delivery?.changeLabel ?? (approved.number === undefined ? builder.branch : `#${approved.number}`)}${
         delivery?.prUrl ? ` ${delivery.prUrl}` : ""
       }`,
       ...(builder.intent?.userWords ? { userWords: builder.intent.userWords } : {}),
-      approvedHead: authorization.approvedHead,
+      approvedHead: approved.head,
       fromHead: undecided.fromHead,
       toHead: undecided.toHead,
       newBase: undecided.newBase,
@@ -584,10 +593,15 @@ export class Reviews {
   ): Promise<RepairAssessmentFacts | undefined> {
     const authorization = standingAuthorization(builder.delivery);
     const undecided = authorization?.undecided;
-    if (!authorization || undecided?.toHead !== head) return undefined;
+    if (!authorization || undecided?.toHead !== head || routineRepairReviewDeferred(builder, head))
+      return undefined;
     if (undecided.assessment && (!undecided.assessment.review || undecided.assessment.verdict))
       return undefined;
-    return this.repairFacts(builder, authorization, undecided);
+    return this.repairFacts(
+      builder,
+      { head: authorization.approvedHead, number: authorization.target.prNumber },
+      undecided,
+    );
   }
 
   /**
@@ -660,6 +674,28 @@ export class Reviews {
     verdict: NonNullable<MergeRepairAssessment["verdict"]>,
     excerpt?: string,
   ): void {
+    const record = this.options.tasks.get(builderId);
+    const detached = detachedRepairAssessment(record);
+    if (record && detached?.repair.assessment?.taskId === assessorId) {
+      if (verdict === "none" || verdict === "changed-work")
+        recordCarefulRepair(
+          this.options.tasks,
+          record,
+          detached.approval,
+          { ...detached.repair, impact: verdict },
+          true,
+        );
+      else endCarefulApproval(this.options.tasks, record, detached.approval.offerId);
+      void this.host
+        .steer(builderId, {
+          facts: { kind: "repair-assessed", head: detached.repair.toHead, verdict, detached: true },
+          once: `repair-assessed:${assessorId}`,
+        })
+        .catch((caught: unknown) => {
+          console.warn("[crew] the repair assessment's steer was not delivered:", caught);
+        });
+      return;
+    }
     const decided = decideMergeRepair(
       this.options.tasks,
       builderId,
@@ -723,7 +759,7 @@ export class Reviews {
    * its verdict, and its first report is its only one - the host records
    * the verdict on the builder's approval, then closes the assessment.
    */
-  async settleRepairAssessment(task: TaskRuntime, report: string): Promise<void> {
+  async settleRepairAssessment(task: Pick<TaskRuntime, "id">, report: string): Promise<void> {
     const builderId = this.options.tasks.get(task.id)?.parentId;
     const verdict = parseRepairAssessment(report);
     if (builderId) {
@@ -1213,6 +1249,13 @@ export class Reviews {
     if (builder.status === "active" && builder.backlogSince != null) return "backlog";
     const facts = await this.reviewFacts(builder);
     this.lostReturns.delete(builder.id);
+    const approval = currentCarefulApproval(builder);
+    if (
+      approval &&
+      review.createdAt <= approval.at &&
+      routineRepairReviewDeferred(builder, facts.headSha)
+    )
+      return "none";
     const validation = builder.delivery?.liveValidation;
     const revision = validationRevision(validation);
     const state = validationStateRevision(validation);

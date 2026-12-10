@@ -2636,6 +2636,68 @@
       ]
     },
     {
+      "name": "Careful review of an approved change",
+      "in": "orchestrator",
+      "about": "Keeps the initial review and proof separate from permission to merge a repair",
+      "states": [
+        "initial review",
+        "approved change",
+        "impact assessment",
+        "identified repair",
+        "history only"
+      ],
+      "moves": [
+        {
+          "from": "initial review",
+          "to": "approved change",
+          "why": "the captain approves merging this change after review and proof",
+          "by": "orchestrator"
+        },
+        {
+          "from": "approved change",
+          "to": "impact assessment",
+          "why": "the builder cannot tell whether the repair changed the work",
+          "by": "orchestrator"
+        },
+        {
+          "from": "identified repair",
+          "to": "impact assessment",
+          "why": "a later repair leaves the builder unsure",
+          "by": "orchestrator"
+        },
+        {
+          "from": "approved change",
+          "to": "identified repair",
+          "why": "the host verifies the repair belongs to the approved change",
+          "by": "orchestrator"
+        },
+        {
+          "from": "impact assessment",
+          "to": "identified repair",
+          "why": "the independent assessor determines the impact",
+          "by": "orchestrator"
+        },
+        {
+          "from": "impact assessment",
+          "to": "history only",
+          "why": "the assessment does not settle the impact within its bound",
+          "by": "orchestrator"
+        },
+        {
+          "from": "approved change",
+          "to": "history only",
+          "why": "approval is withdrawn or the scope or destination changes",
+          "by": "orchestrator"
+        },
+        {
+          "from": "identified repair",
+          "to": "history only",
+          "why": "the captain withdraws approval or changes the scope",
+          "by": "orchestrator"
+        }
+      ]
+    },
+    {
       "name": "a secret use",
       "in": "secrets",
       "about": "One approved use of a secret, from asking to its outcome",

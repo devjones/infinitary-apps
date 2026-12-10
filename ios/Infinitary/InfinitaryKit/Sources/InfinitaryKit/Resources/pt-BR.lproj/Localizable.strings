@@ -2377,6 +2377,9 @@
 "mergeHeldUnpushed" = "O branch desta tarefa tem commits mais recentes que não receberam push. Mesclar volta quando o tripulante fizer push deles e mostrar este cartão de novo.";
 "mergeRefusedEarlier" = "Uma versão anterior do Infinitary mostrou este cartão, então não mesclei. Mesclar volta quando o cartão for mostrado de novo.";
 "mergeRefusedUnpushed" = "O branch desta tarefa tem commits mais recentes que não receberam push, então não mesclei. O tripulante precisa fazer push deles e mostrar o cartão de novo.";
+"mergeRepairValidationEarlier" = "Prova anterior: %1$@";
+"mergeRepairValidationLabel" = "Validação do reparo";
+"mergeRepairValidationLine" = "O tripulante verificou %2$@; a revisão independente analisou %3$@ e o registro de validação anterior corresponde a %1$@.";
 "mergeReviewChangesRunbook" = "%1$@ pediu mudanças na solicitação de pull. Sua tripulação espera sua palavra. Para que ela responda sozinha aos comentários de revisão, ative Comentários de solicitações de pull em Ajustes, Manuais.";
 "mergeReviewChangesRunbookUnnamed" = "Um revisor pediu mudanças na solicitação de pull. Sua tripulação espera sua palavra. Para que ela responda sozinha aos comentários de revisão, ative Comentários de solicitações de pull em Ajustes, Manuais.";
 "mergeSentForReview" = "%1$@ enviada para revisão; %2$@ pediu revisão a %3$@.";
