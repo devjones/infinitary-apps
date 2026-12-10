@@ -397,6 +397,7 @@ export function RecordCard({
       chrome={
         <RecordPaneChrome
           reading={facts?.status ?? null}
+          startInFlight={start?.inFlight ?? false}
           pillTone={shown ? recordPillToneOf(shown) : "neutral"}
           taskKey={meta || null}
           keyLink={shown?.key ? <RecordTaskKey task={shown} /> : undefined}
