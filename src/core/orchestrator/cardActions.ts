@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { attachmentWords } from "@shared/attachments";
 import { replyWithSettings } from "@shared/cardAnswerLines";
-import { type CardNote, cardNotesSchema, noteTexts } from "@shared/cardNotes";
+import { type CardNote, noteTexts } from "@shared/cardNotes";
 import {
   anythingElseOf,
   CARD_ANSWERS_MAX_BYTES,
@@ -68,6 +68,7 @@ import {
   keepCarried,
   keptPictures,
   type NotePress,
+  placedNotes,
   withoutCarried,
 } from "./cardSubmissionValue";
 import { CardWriteAsks, type TakenCard } from "./cardWriteAsks";
@@ -207,7 +208,7 @@ export class CardActions {
     submission?: unknown,
     answers?: CardAnswer[],
     files?: { text: string; name?: string }[],
-    notes?: CardNote[],
+    sentNotes?: CardNote[],
     /**
      * The note whose own button these words rode, which that press just
      * closed (`replyWithNotePress`); the first mate takes them when the press
@@ -242,7 +243,7 @@ export class CardActions {
     }
     const typed = rawText.trim();
     const hasImages = Boolean(images?.length);
-    if (notes) cardNotesSchema.parse(notes);
+    const notes = sentNotes && placedNotes(this.core.cards.shown(id) ?? card, sentNotes);
     const bare = !typed && !hasImages && !files?.length && !attachedFiles?.length;
     // Answers alone are a reply: the send key from a card's question sends them.
     if (bare && !notes?.length && !answers?.length) throw new Error("A reply needs some words.");
@@ -897,7 +898,7 @@ export class CardActions {
       carriedKeptCount + (stepCard && !declinesStep ? (chrome?.carried?.files?.length ?? 0) : 0),
     );
     const kept = chrome?.carried
-      ? keepCarried(chrome.carried, this.core.options.captainPlaces?.sourceComputer?.())
+      ? keepCarried(chrome.carried, this.core.options.captainPlaces?.sourceComputer?.(), card)
       : undefined;
     if (kept) evidence.carried = kept.record;
     let closedAnswer: ReturnType<CardService["resolve"]>;

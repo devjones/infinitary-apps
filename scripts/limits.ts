@@ -885,6 +885,14 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     NOTE_LINE_POINTS_MAX: physical("a longer line is thinned evenly as it is drawn; its start and end are kept"),
     NOTE_PLACE_LINES_MAX: physical("refused as an invalid note; the window writes one line to a note"),
   },
+  "src/shared/cardNoteWhere.ts": {
+    NOTE_WHERE_PHRASE_MAX: record(
+      "the approved plan bounds each place phrase near 120 characters; a longer one is cut with an ellipsis, around the picked words for a line",
+    ),
+    EXCERPT_MAX: physical(
+      "the frame keeps only a pick's first 240 characters as its excerpt, so only those are compared",
+    ),
+  },
   "src/shared/cardAnswers.ts": {
     CARD_MAX_ANSWERS: physical("none yet: the reading is dropped; a click sends an older one or none"),
     CARD_MAX_ANSWER_VALUES: physical("none yet: the reading is dropped; a click sends an older one or none"),

@@ -211459,6 +211459,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     title: string().max(240),
     under: object({ role: string().max(64), name: string().max(240) }).optional()
   });
+  const wherePhrase = string().min(1).max(160);
+  const noteWhereSchema = discriminatedUnion("found", [
+    object({
+      found: literal(true),
+      line: wherePhrase.optional(),
+      question: wherePhrase.optional(),
+      heading: wherePhrase.optional(),
+      row: object({ task: wherePhrase, title: wherePhrase, card: wherePhrase }).optional()
+    }),
+    object({ found: literal(false), why: _enum(["gone", "moved"]) })
+  ]);
   const cardNoteSchema = object({
     start: number().int().nonnegative(),
     key: string().max(65536),
@@ -211476,7 +211487,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** Where in the part's picture the note points (`card-note-places.md`). */
     place: notePlaceSchema.optional(),
     /** The running page the note marks, in place of a part of a card. */
-    page: notePageSchema.optional()
+    page: notePageSchema.optional(),
+    /** Where the note sits in words, stamped by the host when it is sent (`noteWhereSchema`). */
+    where: noteWhereSchema.optional()
   });
   const cardNotesSchema = array(cardNoteSchema);
   const cardReadsSchema = array(string().min(1).max(64)).max(64);

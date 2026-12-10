@@ -17,7 +17,7 @@ source:
   "#the-reply-field-and-the-thread":
     "f631f5ce0887530a"
   "#pointing-at-part-of-a-card":
-    "e8a0fea915178768"
+    "259ddacbdc15f2fd"
   "#pointing-at-a-picture":
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
@@ -169,7 +169,8 @@ Une bande en bas de la fenêtre liste les touches actives de chaque mode.
 Chaque note attend dans le fil, marquée **Non envoyée**, avec **Modifier** et **Retirer**.
 **Désigner** se désactive après chaque note : appuyez de nouveau dessus pour la partie suivante.
 Avec deux notes en attente, **Discuter** indique **Envoyer 2 notes**, et les envoie ensemble en une seule réponse.
-L’auteur de la carte lit chaque note avec la partie qu’elle désigne.
+L’auteur de la carte lit chaque note avec la partie qu’elle désigne, et avec son emplacement en mots : l’option ou la ligne qui contient les mots choisis, la question ou le titre au-dessus, et sur la carte d’une automatisation la tâche dont la ligne les contient.
+Ainsi, une note sur un mot que la carte répète souvent atteint quand même la seule question que vous visiez.
 
 ### Désigner un endroit sur une image {#pointing-at-a-picture}
 
