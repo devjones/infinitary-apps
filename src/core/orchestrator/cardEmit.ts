@@ -510,11 +510,13 @@ export class CardEmits {
       // card on the stage redraws at once. One the captain put aside stays
       // aside while its reply leaves their question waiting (INF-1623), and
       // through a revision that asks what the stage last showed, with no
-      // answer (INF-11335).
+      // answer (INF-11335). A write that changes nothing is its author
+      // showing the card again, so it brings it back.
       const stillAsked =
         waiting &&
         named.facts.answersMessage !== this.host.cardStore.newestCaptainMessage(resolved)?.id;
       const quiet =
+        changed &&
         !answer &&
         existing.lifecycleId !== undefined &&
         this.host.cardStore.quiet.next(resolved, existing.lifecycleId, withAppDecline(revised));
