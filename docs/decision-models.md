@@ -410,9 +410,7 @@ The Pi 1.8.0 catalog lists 48 decision models there from 18 makers, LiquidAI's d
 
 OpenCode Go serves decision models at `https://opencode.ai/inference/go/systemone/v1` under the same Go key as its chat models, and each call counts against the Go allowance at list price.
 Pi 1.8.0's opencode-go provider lists Jev 1.14 ($0.042 per million input tokens), GPT-6 Luna Decision and Gemini Decision 1 (each $0.10) and makes the System One call itself.
-`src/core/pi/openCodeGoDecisions.ts` wraps that provider the way Amazon Bedrock's is wrapped, adding the same three models and the call, but only for a provider that cannot classify; Pi 1.8.0's can, so the wrap returns it unchanged until the wrap is deleted.
-A decision model Pi lists for opencode-go, from its bundled list or the pi.dev catalog, replaces the wrap's entry of the same id.
-Pi 1.8.0 names them without their maker, so Decisions takes each one's maker from the wrap's name of the same id (`TypeSafe: Jev 1.14`).
+Pi 1.8.0 names them without their maker, so Decisions takes each one's maker from a table of the three ids (`TypeSafe` for Jev 1.14).
 Decisions offers all three.
 `INFINITARY_OPENCODE_GO_DECISIONS_BASE_URL` redirects Go's decision address in unpackaged dev/e2e runs, and the e2e launcher points it at a closed port so no journey reaches OpenCode.
 
