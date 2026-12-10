@@ -38,7 +38,8 @@ A Claude crewmate's session adds two entry points (`claudeActionGate`, `src/core
 
 - A `PreToolUse` hook, which the client asks before every call in every permission mode, bypass included.
   It refuses a call the gate stops, with the gate's words, and otherwise passes it on to the client's own permission check, so a company's managed rules still hold.
-- `canUseTool`, which the client asks when its own check holds a call.
+- `canUseTool`, which the client asks when its own check holds a call, in auto and ask-first mode.
+  In bypass the session passes none, since the SDK then approves a call a managed `ask` rule holds; with none the client refuses that call itself, and the captain's yes cannot lift it.
   Such a call is held: in auto mode the client's reviewer escalated it, or a managed `ask` rule matched it.
   In ask-first mode, where the client runs only when a Claude Code policy turns off both bypass and auto mode, the client asks about every call no rule allows: a read or an inside edit runs, and any other call is held for the captain's yes.
 

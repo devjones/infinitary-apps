@@ -467,7 +467,8 @@ Crewmates keep their own path above: they have file tools.
 
 A Claude Code policy can refuse permission bypass: managed settings with `permissions.disableBypassPermissionsMode: "disable"`, put on the computer by an administrator or sent from the Claude organization's server-managed settings.
 Before each client starts, the session reads that policy and asks only for a mode it allows: bypass, else auto mode for a crewmate, else ask-first mode ([harness policies](harness-policies.md#claude-codes-policy)).
-A crewmate's session asks for the same mode whatever the crew's approval mode is, since Infinitary's action gate decides each of its calls through a `PreToolUse` hook and `canUseTool` in every client mode ([action gate](action-gate.md), "Claude"); in auto mode the policy's review rules go to the client as its `autoMode` settings and Infinitary's reviewer stands aside.
+A crewmate's session asks for the same mode whatever the crew's approval mode is, since Infinitary's action gate decides each of its calls through a `PreToolUse` hook in every client mode, and through `canUseTool` in auto and ask-first mode ([action gate](action-gate.md), "Claude"); in auto mode the policy's review rules go to the client as its `autoMode` settings and Infinitary's reviewer stands aside.
+In bypass the session passes no `canUseTool`, since the SDK then approves a call a managed `ask` rule holds; with none the client refuses that call itself.
 The client starts in whatever mode it accepts without an error and says so only in its init message's `permissionMode`; in ask-first mode every tool without an allow rule is refused with "Claude requested permissions to use ..., but you haven't granted it yet.", unless the session answers the client's prompts itself, as a crewmate's action gate does.
 
 - A crewmate under a policy that allows auto mode runs in it: the client's own reviewer decides each command and edit under the company's rules, and an action it holds for a person's yes goes to the action gate as a held call, which runs only on the captain's yes on a consent card naming it.
@@ -483,7 +484,7 @@ The client starts in whatever mode it accepts without an error and says so only 
 - Settings, General names a policy on the first mate's computer that sets the crew's mode ([harness policies](harness-policies.md#in-settings)).
 
 `claudeBypassPolicy.integration.test.ts` holds this on the client the product would run, boxed with a local provider stub that also answers the auto mode reviewer, through a wrapper that hands the client the policy with its own `--managed-settings` flag: in each mode the policy's `deny` and `ask` rules, the reviewer's block and, on a Mac, its sandbox keep holding, and its MCP server lists leave the app's tools and a crewmate's commands running; a control run without the policy reports nothing.
-The journey `claude-bypass-policy.spec.ts` seats the first mate on that client in the hermetic app under a policy that turns bypass and auto mode off: its answer card arrives, the note is up once, and once put away it does not come back for the next turn.
+The journey `claude-bypass-policy.spec.ts` seats the first mate on that client in the hermetic app under a policy that turns bypass and auto mode off: its answer card arrives with no note, and Settings names ask-first mode for the crew.
 
 ## Access a company set up
 

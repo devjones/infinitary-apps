@@ -256,8 +256,10 @@ function autoModeSettings(rules: AutoReviewRules): { autoMode: Partial<AutoRevie
 
 /**
  * The mode a session asks for, and what goes with it: bypass needs the
- * SDK's own acknowledgement. A crewmate's prompts, in any mode its client
- * ends up in, are answered by its action gate (`gate`). A session of the
+ * SDK's own acknowledgement and takes no prompt answerer: the SDK approves
+ * a call a managed `ask` rule holds whenever bypass has one, so with none
+ * the client refuses that call itself. A crewmate's prompts in auto and
+ * ask-first mode are answered by its action gate (`gate`). A session of the
  * app's own tools in auto mode answers every prompt with a refusal that
  * says why (`claudeAutoAskRefusal`); in ask-first mode it passes nothing
  * more, and the client refuses a call no allow rule covers on its own.
@@ -266,12 +268,10 @@ function permissionOptions(
   mode: ClaudeRequestedMode,
   gate: CanUseTool | undefined,
 ): Pick<Options, "permissionMode" | "allowDangerouslySkipPermissions" | "canUseTool"> {
+  if (mode === "bypassPermissions")
+    return { permissionMode: mode, allowDangerouslySkipPermissions: true };
   const answer = gate ?? (mode === "auto" ? claudeAutoAskRefusal() : undefined);
-  return {
-    permissionMode: mode,
-    ...(mode === "bypassPermissions" ? { allowDangerouslySkipPermissions: true } : {}),
-    ...(answer ? { canUseTool: answer } : {}),
-  };
+  return { permissionMode: mode, ...(answer ? { canUseTool: answer } : {}) };
 }
 
 /**

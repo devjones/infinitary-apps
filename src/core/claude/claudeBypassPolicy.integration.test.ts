@@ -305,14 +305,16 @@ describe("a Claude Code policy that turns permission bypass off and leaves auto 
 });
 
 describe("a Claude Code policy that turns permission bypass and auto mode off", () => {
+  // INF-10461's approved plan, part action-gate: "retire the bypass note (no bypass
+  // and no auto runs ask)": a crewmate on this account works in ask-first mode.
   it.each(Object.entries(BOTH_OFF))(
-    "leaves the first mate's own tools running, and reports the policy once (auto mode off %s)",
+    "leaves the first mate's own tools running, and reports nothing (auto mode off %s)",
     async (_where, policy) => {
       const b = claudeSeatBox(api, undefined, policy);
       const result = await seatCallsCrewStatus(b);
       expect(result).toContain("No crew right now.");
       expect(result).not.toContain(REFUSED);
-      expect(b.withheld).toEqual([ACCOUNT]);
+      expect(b.withheld).toEqual([]);
     },
   );
 
@@ -380,13 +382,13 @@ describe("a Claude Code policy that leaves permission bypass on", () => {
     expect(b.withheld).toEqual([]);
   });
 
-  // The client asks the action gate about the held command, which runs only on
-  // the captain's yes; the turn goes on.
+  // In bypass the app passes no permission prompt, so the client itself
+  // refuses the held command; the turn goes on.
   it("keeps the policy's ask rule: the command does not run", async () => {
     const b = claudeSeatBox(api, undefined, { permissions: { ask: ["Bash(touch:*)"] } });
     const run = await crewRuns(b, "touch MARKER");
     expect(run).toMatchObject({ failed: [], ran: false, reviewed: 0 });
-    expect(run.result).toContain(HELD);
+    expect(run.result).toContain(REFUSED);
     expect(b.withheld).toEqual([]);
   });
 });

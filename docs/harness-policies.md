@@ -57,16 +57,16 @@ A crewmate asks for the same mode whatever Crew actions is, since the action gat
 `claudePermissionMode.bounded.test.ts` checks every managed tier over the four places those keys live, each absent or set to one of five values, for both roles: a session never asks for a mode its policy forbids, and asks for the one the table names.
 
 The client says which mode it runs in only in its init message; the rolling session compares that with the mode it asked for (`notePermissionMode`, `claudeRollingSession.ts`).
-Bypass and auto mode work; ask-first mode works only for a session of the app's own tools whose allow rule counts.
-A client that runs in any other mode, including one that falls back to ask-first because its model or provider does not run auto mode, is treated as the policy refusing the crew: a crewmate's turn stops and the note goes up ("A policy that turns bypass off", `docs/claude-client.md`).
+Bypass and auto mode work; ask-first mode works for a crewmate, whose action gate answers each prompt, and for a session of the app's own tools whose allow rule counts.
+A client that runs in any other mode is treated as the policy refusing the session: a crewmate's turn stops and the note goes up ("A policy that turns bypass off", `docs/claude-client.md`).
 
 In auto mode the client's own reviewer decides each action under the company's rules.
-An action it holds for a person's yes reaches the session's permission prompt (`canUseTool`), which no person answers: the session refuses it with `CLAUDE_AUTO_ASK_REFUSED_TEXT`, which tells the crewmate to ask the captain on a consent card and never to work around the policy, since the client holds the same action again even after a yes.
-The refusal never interrupts the turn, so the crewmate reads why and goes on.
+An action it holds for a person's yes reaches the session's permission prompt (`canUseTool`): a crewmate's action gate holds it for the captain's yes on a consent card ([action gate](action-gate.md), "Claude"), and a session of the app's own tools refuses it with `CLAUDE_AUTO_ASK_REFUSED_APP_TEXT`.
+Neither answer interrupts the turn, so the model reads why and goes on.
 
 ## In Settings
 
-Settings, General shows a Claude Code policy section when a policy on the first mate's computer turns permission bypass off (`ClaudePolicySection.tsx`): one read-only row says whether Claude crewmates there work in auto mode or are stopped, and a second appears when the first mate's own tools are refused.
+Settings, General shows a Claude Code policy section when a policy on the first mate's computer turns permission bypass off (`ClaudePolicySection.tsx`): one read-only row says whether Claude crewmates there work in auto mode or in ask-first mode, and a second appears when the first mate's own tools are refused.
 The window reads it over `inf:claude-policy:get` each time Settings opens; nothing in the app changes it.
 A computer that runs work reads its own Claude Code policy for the crew it runs, and a crewmate stopped there puts up that computer's own note (`docs/claude-client.md`, "A policy that turns bypass off").
 

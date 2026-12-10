@@ -4,16 +4,15 @@ import { expect, type Page, test } from "@playwright/test";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchClaudeSeat, say } from "./claudeSeat";
-import { cardBody } from "./frames";
 import type { LaunchedApp } from "./launch";
 import { sdkBundledClaudeClient } from "./mockClaudeClient";
 import { ANSWER_PROMPT_MARKER, MOCK_ANSWER_TITLE, startMockProvider } from "./mockProvider";
 import { settingRow, settingsSection } from "./settings";
-import { closeOpenCards, showCard } from "./stack";
+import { closeOpenCards } from "./stack";
 import { pressWindowKey } from "./windowKeys";
 
 /** INF-7967, started by the captain from INF-7962's answer: under a Claude Code policy that turns
- * permission bypass off, the first mate's own tools still run and one note names the policy.
+ * permission bypass off, the first mate's own tools still run.
  * INF-10461's approved part claude-policy-unblock: a crewmate then asks for Claude Code's auto
  * mode, so the note goes up only when the policy turns auto mode off too, and Settings > General
  * says when a Claude Code policy sets the Claude crew's mode.
@@ -22,9 +21,9 @@ import { pressWindowKey } from "./windowKeys";
  * handed the same policy as the organization's server-managed settings
  * (`INFINITARY_CLAUDE_POLICY_FIXTURE`); dummy subscription, isolated HOME/userData and loopback
  * provider.
- * Completion: under both modes off, the first mate's answer card arrives, the note is up once, and
- * after it is put away the next answer brings no second note; under bypass off alone, the answer
- * arrives with no note and Settings names auto mode for the crew.
+ * Completion: under both modes off, the first mate's answer card arrives with no note and Settings
+ * names ask-first mode for the crew; under bypass off alone, the answer arrives with no note and
+ * Settings names auto mode for the crew.
  * Prerequisites: Electron and the SDK's client on macOS/Linux; no shared resources or real sign-in.
  */
 
@@ -53,27 +52,29 @@ function openCount(page: Page, title: string): Promise<number> {
     .then((cards) => cards.filter((card) => card.title === title).length);
 }
 
-test("a Claude first mate under a policy without permission bypass or auto mode answers, and the note goes up once", async () => {
+// INF-10461's approved plan, part action-gate: "retire the bypass note (no bypass and no
+// auto runs ask)": Claude crewmates work in ask-first mode there, so no note goes up.
+test("a Claude first mate under a policy without permission bypass or auto mode answers with no note, and Settings names ask-first mode for the crew", async () => {
   const mockProvider = await startMockProvider();
   let launched: LaunchedApp | undefined;
   try {
     launched = await launchClaudeSeat({ mockProvider, ...underPolicy(BYPASS_AND_AUTO_OFF) });
     const { page } = launched;
-    const open = (title: string) => openCount(page, title);
-    const note = m.cardClaudeBypassTitle();
 
     await say(page, `hello ${ANSWER_PROMPT_MARKER}`);
     // The answer card is the first mate's own tool call: it ran without a yes.
-    await expect.poll(() => open(MOCK_ANSWER_TITLE), { timeout: 45_000 }).toBe(1);
-    await expect.poll(() => open(note)).toBe(1);
-    await showCard(page, note);
-    await expect(cardBody(page, note).getByText("mcp__infinitary", { exact: true })).toBeVisible();
+    await expect.poll(() => openCount(page, MOCK_ANSWER_TITLE), { timeout: 45_000 }).toBe(1);
+    expect(await openCount(page, m.cardClaudeBypassTitle())).toBe(0);
 
     await closeOpenCards(page);
-    await expect.poll(() => open(note)).toBe(0);
-    await say(page, `hello again ${ANSWER_PROMPT_MARKER}`);
-    await expect.poll(() => open(MOCK_ANSWER_TITLE), { timeout: 45_000 }).toBe(1);
-    expect(await open(note)).toBe(0);
+    await pressWindowKey(launched.app, ",", ["meta"]);
+    const crew = settingRow(page, "claude-policy-crew");
+    await expect(crew.locator("[data-claude-policy-value]")).toHaveAttribute(
+      "data-claude-policy-value",
+      "stopped",
+    );
+    await expect(crew).toContainText(m.settingsClaudePolicyCrewAskFirst());
+    await expect(crew).toContainText(m.settingsClaudePolicyAskFirstMode());
   } finally {
     await launched?.close();
     await mockProvider.close();
