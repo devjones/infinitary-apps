@@ -15,7 +15,7 @@ source:
   "#stable-or-alpha":
     "0f0cd436ad84740e"
   "#your-other-computers-and-your-phone":
-    "f2fb39e7bda5cea6"
+    "9872b605e6ea966b"
   "#remove-infinitary":
     "6e29f8f528dc984c"
   "#what-deletes-your-saved-work":
@@ -110,6 +110,7 @@ Một máy tính bạn đã thêm sẽ cập nhật từ máy tính nơi thuyề
 Khi kết nối với phiên bản cũ hơn, máy tính đó tự nhận phiên bản của máy tính kia.
 Công việc đang chạy trên máy được lưu trước và tiếp tục sau đó.
 Khi máy không thể tự cập nhật, chẳng hạn khi bản cập nhật hỏi mật khẩu tại máy đó, một thẻ sẽ hỏi bạn.
+Cho đến khi máy được cập nhật, một tác vụ cần phiên bản mới hơn ở đó sẽ chờ: tác vụ vẫn mở, Hoạt động báo một lần rằng nó chờ máy tính đó cập nhật, và nó tự tiếp tục khi máy đã cập nhật.
 Trong Cài đặt → **Thiết bị**, một máy tính đang ở phiên bản khác sẽ hiển thị **Khớp** trên hàng của nó.
 Hãy nhấn nút đó để đưa máy tính kia về phiên bản của máy tính này, dù phiên bản đó mới hơn hay cũ hơn.
 
