@@ -11,6 +11,8 @@ import { writeTailscaleStandIn } from "../../../tests/helpers/tailscaleStandIn";
 import { createKeyIdentity } from "../devices/identity";
 import { type ClientTailscaleDialer, createClientTailscaleDialer } from "../tailscale/clientDialer";
 import {
+  answerDial,
+  answerReachAsk,
   dialReach,
   pinnedReach,
   pinnedReachThrough,
@@ -162,7 +164,7 @@ describe("the reach check before a move", () => {
     expect((await listener.answer()).firewall).toEqual({ name: "ufw", port: own });
   });
 
-  it("with built-in Tailscale on, listens there too and offers its Tailscale address after its own, which the old home reaches through its own built-in Tailscale", async () => {
+  it("with built-in Tailscale on, listens there too and offers its Tailscale address after its own, which the old home and your devices reach through their own built-in Tailscale", async () => {
     const [own, tailnetPort] = await Promise.all([claimedPort(), claimedPort()]);
     const tailscaleAt = `100.64.0.42:${CONNECTION_PORT}`;
     const dnsAt = `infinitary-mac-mini.tail1234.ts.net:${CONNECTION_PORT}`;
@@ -213,6 +215,29 @@ describe("the reach check before a move", () => {
     expect(await dialReach(tailnetOnly, another.pin, unrouted, 1_000, throughTailscale)).toEqual({
       answered: [],
       tried: [{ address: tailscaleAt, why: { kind: "other-key" } }],
+    });
+
+    // A device answering your devices' check tries it the same way, through its own built-in Tailscale.
+    const tailnetAsk = { addresses: [tailscaleAt], pin: mini.pin };
+    expect(await answerDial(tailnetAsk, unrouted, 1_000)).toEqual({
+      addresses: [{ address: tailscaleAt, why: "refused" }],
+    });
+    expect(await answerDial(tailnetAsk, unrouted, 1_000, throughTailscale)).toEqual({
+      addresses: [{ address: tailscaleAt }],
+    });
+    expect(
+      await answerDial({ ...tailnetAsk, pin: another.pin }, unrouted, 1_000, throughTailscale),
+    ).toEqual({ addresses: [{ address: tailscaleAt, why: "other-key" }] });
+
+    // Both ways run side by side within one dial's time, the home's wait for a device:
+    // a Tailscale way still starting at the end leaves the direct way's reason, and a
+    // direct way that never answers does not hold back the Tailscale way's answer.
+    const starting: ReachDial = () => new Promise(() => {});
+    expect(await answerDial(tailnetAsk, unrouted, 1_000, starting)).toEqual({
+      addresses: [{ address: tailscaleAt, why: "refused" }],
+    });
+    expect(await answerDial(tailnetAsk, starting, 1_000, throughTailscale)).toEqual({
+      addresses: [{ address: tailscaleAt }],
     });
 
     // Its helper restarting ends the listen there; the next check listens again.
@@ -267,5 +292,33 @@ describe("the reach check before a move", () => {
       ...own.slice(0, PAIRING_LINK_ALSO_MAX - 1),
       ...tailnet,
     ]);
+  });
+});
+
+describe("a device's own dial for your devices' check", () => {
+  it("answers each address with why where the pinned key did not answer, as a window answers the home's ask", async () => {
+    const [own, silent, closed] = await Promise.all([claimedPort(), claimedPort(), claimedPort()]);
+    await silentAt(silent);
+    const { mini, listener } = listenerAt([`127.0.0.1:${own}`]);
+    await listener.answer();
+    const addresses = [`127.0.0.1:${own}`, `127.0.0.1:${silent}`, `127.0.0.1:${closed}`];
+
+    expect(await answerDial({ addresses, pin: mini.pin }, pinnedReach, 1_000)).toEqual({
+      addresses: [
+        { address: `127.0.0.1:${own}` },
+        { address: `127.0.0.1:${silent}`, why: "no-answer" },
+        { address: `127.0.0.1:${closed}`, why: "refused" },
+      ],
+    });
+    // Another computer's key at the address Mac mini listens: not reached.
+    const another = createKeyIdentity("Mac mini");
+    expect(
+      await answerDial({ addresses: [`127.0.0.1:${own}`], pin: another.pin }, pinnedReach, 1_000),
+    ).toEqual({ addresses: [{ address: `127.0.0.1:${own}`, why: "other-key" }] });
+    // The window's ask arrives as the home sent it; one that is not an ask is refused before any dial.
+    expect(await answerReachAsk([{ addresses: [`127.0.0.1:${own}`], pin: mini.pin }])).toEqual({
+      addresses: [{ address: `127.0.0.1:${own}` }],
+    });
+    await expect(answerReachAsk([{ addresses: [], pin: mini.pin }])).rejects.toThrow();
   });
 });

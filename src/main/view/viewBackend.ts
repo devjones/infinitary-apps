@@ -18,6 +18,12 @@ import { computerName } from "@core/devices/computerName";
 import { dialHome } from "@core/devices/dial";
 import { HomeLink, type HomeLinkOptions, type HomeLinkState } from "@core/devices/homeLink";
 import type { Joined, JoinedHome } from "@core/devices/joinedHome";
+import {
+  answerReachAsk,
+  pinnedReach,
+  pinnedReachThrough,
+  type ReachDial,
+} from "@core/homeMove/reach";
 import type { HostNotifications } from "@core/host";
 import { hostPlatform } from "@core/platform";
 import type { FreshAuthentication } from "@core/secrets/approvals";
@@ -332,6 +338,12 @@ export type ViewBackendOptions = {
   find?: () => Promise<readonly string[]>;
   /** Dials a Tailscale target through this computer's built-in Tailscale device when saved addresses fail. */
   dialTailscale?: (target: string, timeoutMs: number) => Promise<Socket>;
+  /**
+   * How this window dials directly for your devices' check before a move
+   * (`inf:devices:reach`); `pinnedReach` unless a test stands in a network
+   * that does not route there.
+   */
+  reachDial?: ReachDial;
   /** This computer's built-in Tailscale controller, answered remotely when another controlling app toggles it. */
   localTailscale?: Pick<ClientTailscaleDialer, "status" | "setEnabled" | "logout" | "subscribe">;
   /**
@@ -660,9 +672,15 @@ export class ViewBackend {
             (asked, args) =>
               isLocalTailscaleWindowChannel(asked)
                 ? answerLocalTailscale(options.localTailscale, asked, args)
-                : WINDOW_ONLY_CHANNELS.has(asked)
-                  ? Promise.resolve(answerKeyReminders(options.keyReminders?.(), asked, args))
-                  : this.dispatch(asked as CoreInvokeChannel, [...args]),
+                : asked === "inf:devices:reach"
+                  ? answerReachAsk(
+                      args,
+                      options.reachDial ?? pinnedReach,
+                      options.dialTailscale ? pinnedReachThrough(options.dialTailscale) : null,
+                    )
+                  : WINDOW_ONLY_CHANNELS.has(asked)
+                    ? Promise.resolve(answerKeyReminders(options.keyReminders?.(), asked, args))
+                    : this.dispatch(asked as CoreInvokeChannel, [...args]),
             (id, answer) => this.link.invoke("inf:view:answer", [id, answer]),
           );
         // A streamed reply piece or a tool's start or end, outside the numbering.

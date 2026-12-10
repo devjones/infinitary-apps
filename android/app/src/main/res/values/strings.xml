@@ -1749,6 +1749,8 @@
     <string name="devicesMoveLookRoom">%1$s has room for the move now.</string>
     <string name="devicesMoveLookStarted">Your first mate is starting a look on %1$s. Its card will list what can go.</string>
     <string name="devicesMoveReachAt">At %1$s: %2$s.</string>
+    <string name="devicesMoveReachDeviceNone">%2$s could not reach %1$s at any address it would give your devices, so it may not reach your first mate there after the move. Move now still goes.</string>
+    <string name="devicesMoveReachDevices">%2$s reached %1$s, so they can reach your first mate there after the move.</string>
     <string name="devicesMoveReachFailed">%1$s could not listen there</string>
     <string name="devicesMoveReachInUse">%1$s could not listen there, since another program uses that port</string>
     <string name="devicesMoveReachLocalNetwork">macOS has not let Infinitary use your local network on this Mac, so it could not reach %1$s there. Allow it in System Settings › Privacy &amp; Security › Local Network, then try again.</string>
@@ -1757,6 +1759,7 @@
     <string name="devicesMoveReachNotHere">%1$s could not listen there, since the address is not its own now</string>
     <string name="devicesMoveReachOtherKey">another computer answered there</string>
     <string name="devicesMoveReachRefused">the connection was refused or dropped</string>
+    <string name="devicesMoveReachUnchecked">Not checked: %2$s. Each is not connected now, or runs an Infinitary that cannot check whether it reaches %1$s.</string>
     <string name="devicesMoveReached">%2$s answered at %1$s, where your devices try it first after the move.</string>
     <string name="devicesMoveReachedTailscale">%2$s answered over Tailscale at %1$s, where your devices try it first after the move.</string>
     <string name="devicesMoveSpace">%1$s has %2$s free and the move needs about %3$s. Free about %4$s there first.</string>

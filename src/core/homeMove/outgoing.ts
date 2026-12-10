@@ -25,12 +25,14 @@ import {
   HOME_PACK_ORDER,
   HOME_REACH_ORDER,
   HOME_READY_ORDER,
+  type HomeDialAsk,
   type HomeMoved,
   type HomeMoveFacts,
   type HomeMoveGap,
   type HomeMoveManifestHead,
   type HomeMoveProgress,
   type HomeMoveReady,
+  type HomeReachAnswer,
   homeMoveFactsSchema,
   homeMoveOrders,
   homeMoveText,
@@ -45,6 +47,7 @@ import { writePrivate } from "../devices/identity";
 import { DATABASES } from "../folderMove/rewrite";
 import { isHalfKey, isLockKey } from "../standby/sealedSecrets";
 import { git } from "../workspace/git";
+import { type DialFound, devicesDialAt, devicesLines } from "./devicesReach";
 import { Inflight, type ListedFile, MoveList, PACK_BYTES, packBytes, sha256Of } from "./packs";
 import {
   answeredFirst,
@@ -174,6 +177,11 @@ export type OutgoingHost = {
    * runs (`pinnedReachThrough`), null while it is off; absent where it has none.
    */
   dialTailscale?: () => ReachDial | null;
+  /**
+   * Asks your other devices to dial the destination's addresses pinned to
+   * its key (`devicesReach`), for the Ready list; absent where none can be asked.
+   */
+  devicesReach?: (to: string, ask: HomeDialAsk) => Promise<DialFound[]>;
   /**
    * Whether macOS keeps this app off the local network (`localNetworkRefused`
    * in `../devices/nearby.ts`); absent on a computer that cannot tell.
@@ -378,21 +386,31 @@ export class OutgoingHomeMove {
     return this.running !== null;
   }
 
-  /** The Ready list for `deviceId`: each gap the captain should know before moving there. */
+  /**
+   * The Ready list for `deviceId`: each gap the captain should know before
+   * moving there. `devices` asks your other devices to check that computer
+   * too, which only the move's own Ready list shows (`inf:home-move:ready`).
+   */
   async ready(
     deviceId: string,
     leave: MoveLeave = KEEP_BOTH,
     address?: string,
+    options: { devices?: boolean } = {},
   ): Promise<HomeMoveReady> {
-    return (await this.check(deviceId, leave, address)).ready;
+    return (await this.check(deviceId, leave, address, options)).ready;
   }
 
+  /**
+   * `devices` asks your other devices to check that computer too; Move now's
+   * own read leaves them out, since nothing they find blocks the move.
+   */
   private async check(
     deviceId: string,
     leave: MoveLeave,
     address?: string,
+    options: { devices?: boolean } = {},
   ): Promise<{ ready: HomeMoveReady; secrets: SecretsRoute; stay?: StayReason; left: number }> {
-    const { left, ...ready } = await this.readyList(deviceId, leave, address);
+    const { left, ...ready } = await this.readyList(deviceId, leave, address, options);
     return {
       ready: { ...ready, gaps: ready.gaps.slice(0, 64) },
       secrets: ready.secrets,
@@ -404,7 +422,8 @@ export class OutgoingHomeMove {
   private async readyList(
     deviceId: string,
     leave: MoveLeave,
-    address?: string,
+    address: string | undefined,
+    options: { devices?: boolean },
   ): Promise<HomeMoveReady & { secrets: SecretsRoute; stay?: StayReason; left?: number }> {
     let secrets: SecretsRoute = "stay";
     let stay: StayReason | undefined;
@@ -444,15 +463,17 @@ export class OutgoingHomeMove {
     if (facts.addresses.length === 0)
       gaps.push({ id: "addresses", level: "blocks", text: words.noAddresses(name) });
     let reached: string | undefined;
+    let devices: DialFound[] | undefined;
     if (facts.addresses.length) {
       // Only an address that answers with that computer's own key keeps the devices with the first mate after the move.
       let reach: ReachResult;
       try {
-        reach = await this.reach(
+        ({ reach, devices } = await this.reach(
           deviceId,
           (channel, args) => this.host.ask(deviceId, channel, args),
           given,
-        );
+          { devices: options.devices },
+        ));
         if (given) addressCheck = checkedAddress(reach, given);
       } catch {
         gaps.push({ id: "out-of-reach", level: "blocks", text: words.outOfReach(name) });
@@ -503,6 +524,8 @@ export class OutgoingHomeMove {
     // Where the devices go first is the first note, after every line that blocks.
     if (reached && addressCheck !== "reached")
       gaps.push({ id: "reached", level: "notes", text: words.reached(name, reached) });
+    // What your other devices found follows and never blocks: the captain's answer was to warn.
+    if (devices) gaps.push(...devicesLines(name, devices));
     const moving = tasks.filter((task) => task.movable);
     if (moving.length)
       gaps.push({ id: "tasks", level: "notes", text: words.tasksMoveFirst(moving.length, name) });
@@ -595,8 +618,27 @@ export class OutgoingHomeMove {
     deviceId: string,
     ask: (channel: string, args: unknown) => Promise<unknown>,
     given?: string,
-  ): Promise<ReachResult> {
+    options: { devices?: boolean } = {},
+  ): Promise<{ reach: ReachResult; devices?: DialFound[] }> {
     const answer = homeReachAnswerSchema.parse(await ask(HOME_REACH_ORDER, []));
+    const pin = this.host.pinOf(deviceId);
+    // Your devices dial only while that computer listens, so beside this dial.
+    const listening = devicesDialAt(answer, given);
+    const askDevices = options.devices ? this.host.devicesReach : undefined;
+    const [reach, devices] = await Promise.all([
+      this.dialHere(answer, pin, given),
+      askDevices && pin !== undefined && listening.length
+        ? askDevices(deviceId, { addresses: listening, pin }).catch(() => undefined)
+        : undefined,
+    ]);
+    return { reach, ...(devices ? { devices } : {}) };
+  }
+
+  private async dialHere(
+    answer: HomeReachAnswer,
+    pin: string | undefined,
+    given: string | undefined,
+  ): Promise<ReachResult> {
     const reach = await dialReach(
       given
         ? {
@@ -607,7 +649,7 @@ export class OutgoingHomeMove {
             ],
           }
         : answer,
-      this.host.pinOf(deviceId),
+      pin,
       this.host.dial,
       REACH_DIAL_MS,
       this.host.dialTailscale?.(),
@@ -827,7 +869,7 @@ export class OutgoingHomeMove {
       if (facts.appVersion !== this.host.appVersion)
         throw new Error(words.version(running.name, facts.appVersion, this.host.appVersion));
       // So is the reach check: an address may have gone while the copy crossed.
-      const reach = await this.reach(
+      const { reach } = await this.reach(
         running.to,
         (channel, args) => this.ask(running, channel, args),
         running.givenAddress,

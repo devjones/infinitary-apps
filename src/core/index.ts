@@ -18,6 +18,7 @@ import { SIGN_IN_RETURN, SIGN_IN_RETURN_WORDS, SignInReturns } from "./signInRet
 import { type Standbys, standbyCopies } from "./standby/wiring";
 import { schedulePendingQueryIndexes } from "./storage/queryIndexes";
 import { recordStartAtLogin } from "./storage/startAtLoginRecord";
+import { homeViewWindows } from "./viewWindows";
 
 /**
  * The application core, entire (daemon study D1,
@@ -134,8 +135,17 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
     ...(options.accepted ? { accepted: options.accepted } : {}),
   });
   let standbys: Standbys | undefined;
+  // One set of window asks, so a window's answer reaches the move's asks and the first mate's alike.
+  const viewWindows = homeViewWindows(services.workDevices);
   const homeMove = options.onHomeMoved
-    ? outgoingHomeMove(services, host, events.emit, options.onHomeMoved, () => standbys?.dispose())
+    ? outgoingHomeMove(
+        services,
+        host,
+        events.emit,
+        options.onHomeMoved,
+        () => standbys?.dispose(),
+        viewWindows,
+      )
     : undefined;
   // The live copies on other computers follow a home that runs (docs/devices.md,
   // "Keeping a copy on another computer").
@@ -183,6 +193,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
     ...(homeMove ? { homeMove } : {}),
     ...(standbys ? { standbys } : {}),
     ...(ownWindow ? { ownWindow } : {}),
+    viewWindows,
     emit: events.emit,
     onActionRecorded: (id, action, value) =>
       services.firstmate.appActionRecorded(id, action, value),

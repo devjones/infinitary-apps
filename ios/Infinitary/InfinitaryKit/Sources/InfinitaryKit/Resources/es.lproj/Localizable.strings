@@ -1487,6 +1487,8 @@
 "devicesMoveLookRoom" = "%1$@ ya tiene espacio para la mudanza.";
 "devicesMoveLookStarted" = "Tu primer oficial está empezando una revisión en %1$@. Su tarjeta listará lo que se puede quitar.";
 "devicesMoveReachAt" = "En %1$@: %2$@.";
+"devicesMoveReachDeviceNone" = "%2$@ no pudo llegar a %1$@ en ninguna de las direcciones que daría a tus dispositivos, así que quizá no llegue a tu primer oficial allí después de la mudanza. Mudar ahora sigue disponible.";
+"devicesMoveReachDevices" = "%2$@ llegaron a %1$@, así que podrán llegar a tu primer oficial allí después de la mudanza.";
 "devicesMoveReachFailed" = "%1$@ no pudo escuchar allí";
 "devicesMoveReachInUse" = "%1$@ no pudo escuchar allí, porque otro programa usa ese puerto";
 "devicesMoveReachLocalNetwork" = "macOS no ha dejado que Infinitary use tu red local en este Mac, así que no pudo llegar a %1$@ allí. Permítelo en Configuración del Sistema › Privacidad y seguridad › Red local y vuelve a intentarlo.";
@@ -1495,6 +1497,7 @@
 "devicesMoveReachNotHere" = "%1$@ no pudo escuchar allí, porque la dirección ya no es suya";
 "devicesMoveReachOtherKey" = "respondió otra computadora";
 "devicesMoveReachRefused" = "la conexión se rechazó o se cortó";
+"devicesMoveReachUnchecked" = "Sin comprobar: %2$@. Cada uno no está conectado ahora, o tiene un Infinitary que no puede comprobar si llega a %1$@.";
 "devicesMoveReached" = "%2$@ respondió en %1$@, donde tus dispositivos lo intentan primero después de la mudanza.";
 "devicesMoveReachedTailscale" = "%2$@ respondió por Tailscale en %1$@, donde tus dispositivos lo intentan primero después de la mudanza.";
 "devicesMoveSpace" = "%1$@ tiene %2$@ libres y la mudanza necesita unos %3$@. Libera primero unos %4$@ allí.";

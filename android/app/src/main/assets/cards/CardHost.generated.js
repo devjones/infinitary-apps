@@ -54642,6 +54642,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `At ${address}: ${why}.`;
   }
+  function devicesMoveReachDeviceNone(input2) {
+    const computer = input2.computer;
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يصل ${device} إلى ${computer} على أي من العناوين التي سيعطيها لأجهزتك، لذا قد لا يصل إلى نائب القبطان هناك بعد النقل. يبقى «النقل الآن» متاحًا.`;
+      case "de":
+        return `${device} hat ${computer} unter keiner der Adressen erreicht, die er deinen Geräten geben würde, und erreicht deinen ersten Offizier dort nach dem Umzug vielleicht nicht. Jetzt umziehen geht trotzdem.`;
+      case "es":
+        return `${device} no pudo llegar a ${computer} en ninguna de las direcciones que daría a tus dispositivos, así que quizá no llegue a tu primer oficial allí después de la mudanza. Mudar ahora sigue disponible.`;
+      case "fr":
+        return `${device} n’a pu joindre ${computer} à aucune des adresses qu’il donnerait à vos appareils, et risque de ne pas joindre votre second là-bas après le déplacement. Déplacer maintenant reste possible.`;
+      case "ja":
+        return `${device} は、デバイスに渡すどのアドレスでも ${computer} に接続できませんでした。そのため、移動後にそこで一等航海士に接続できないかもしれません。今すぐ移すはそのまま使えます。`;
+      case "ko":
+        return `${device}이(가) 기기에 알려 줄 주소 중 어디에서도 ${computer}에 연결하지 못해, 옮긴 뒤 그곳의 일등항해사에 연결하지 못할 수 있어요. 지금 옮기기는 그대로 쓸 수 있어요.`;
+      case "pt-BR":
+        return `${device} não alcançou ${computer} em nenhum dos endereços que daria aos seus dispositivos, então talvez não alcance seu imediato lá depois da mudança. Mudar agora continua disponível.`;
+      case "ru":
+        return `Устройство ${device} не смогло связаться с компьютером ${computer} ни по одному из адресов, которые он дал бы вашим устройствам, поэтому после переноса оно может не связаться там со старпомом. «Перенести сейчас» всё равно работает.`;
+      case "vi":
+        return `${device} không kết nối được tới ${computer} ở địa chỉ nào nó sẽ đưa cho thiết bị của bạn, nên sau khi chuyển có thể không kết nối được tới thuyền phó ở đó. Chuyển ngay vẫn dùng được.`;
+      case "zh-Hans":
+        return `${device} 在它会提供给你设备的所有地址上都没能连接到 ${computer}，所以搬移后可能无法在那里连接到你的大副。立即搬移仍然可用。`;
+      case "zh-Hant":
+        return `${device} 在它會提供給你裝置的所有位址上都沒能連線到 ${computer}，所以搬移後可能無法在那裡連線到你的大副。立即搬移仍然可用。`;
+      case "en-XA":
+        return `[${device} çöûļð ñöţ ŕéáçĥ ${computer} áţ áñý áððŕéšš îţ ŵöûļð ĝîṽé ýöûŕ ðéṽîçéš, šö îţ ɱáý ñöţ ŕéáçĥ ýöûŕ ƒîŕšţ ɱáţé ţĥéŕé áƒţéŕ ţĥé ɱöṽé. Ṁöṽé ñöŵ šţîļļ ĝöéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ could not reach ‬${computer}‮ at any address it would give your devices, so it may not reach your first mate there after the move. Move now still goes.‬`;
+    }
+    return `${device} could not reach ${computer} at any address it would give your devices, so it may not reach your first mate there after the move. Move now still goes.`;
+  }
+  function devicesMoveReachDevices(input2) {
+    const computer = input2.computer;
+    const devices = input2.devices;
+    switch (currentLanguage()) {
+      case "ar":
+        return `وصل ${devices} إلى ${computer}، لذا يمكنها الوصول إلى نائب القبطان هناك بعد النقل.`;
+      case "de":
+        return `${devices} haben ${computer} erreicht und erreichen deinen ersten Offizier dort nach dem Umzug.`;
+      case "es":
+        return `${devices} llegaron a ${computer}, así que podrán llegar a tu primer oficial allí después de la mudanza.`;
+      case "fr":
+        return `${devices} ont joint ${computer}, et pourront joindre votre second là-bas après le déplacement.`;
+      case "ja":
+        return `${devices} は ${computer} に接続できました。移動後もそこで一等航海士に接続できます。`;
+      case "ko":
+        return `${devices}이(가) ${computer}에 연결했어요. 옮긴 뒤에도 그곳의 일등항해사에 연결할 수 있어요.`;
+      case "pt-BR":
+        return `${devices} alcançaram ${computer}, então alcançarão seu imediato lá depois da mudança.`;
+      case "ru":
+        return `Связались с компьютером ${computer}: ${devices}. После переноса они смогут связаться там со старпомом.`;
+      case "vi":
+        return `${devices} đã kết nối được tới ${computer}, nên sau khi chuyển vẫn kết nối được tới thuyền phó ở đó.`;
+      case "zh-Hans":
+        return `${devices} 已连接到 ${computer}，搬移后也能在那里连接到你的大副。`;
+      case "zh-Hant":
+        return `${devices} 已連線到 ${computer}，搬移後也能在那裡連線到你的大副。`;
+      case "en-XA":
+        return `[${devices} ŕéáçĥéð ${computer}, šö ţĥéý çáñ ŕéáçĥ ýöûŕ ƒîŕšţ ɱáţé ţĥéŕé áƒţéŕ ţĥé ɱöṽé. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${devices}‮ reached ‬${computer}‮, so they can reach your first mate there after the move.‬`;
+    }
+    return `${devices} reached ${computer}, so they can reach your first mate there after the move.`;
+  }
   function devicesMoveReachFailed(input2) {
     const computer = input2.computer;
     switch (currentLanguage()) {
@@ -54894,6 +54960,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮the connection was refused or dropped‬`;
     }
     return `the connection was refused or dropped`;
+  }
+  function devicesMoveReachUnchecked(input2) {
+    const computer = input2.computer;
+    const devices = input2.devices;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُتحقَّق منها: ${devices}. كلٌّ منها غير متصل الآن، أو يشغّل Infinitary لا يستطيع التحقق من وصوله إلى ${computer}.`;
+      case "de":
+        return `Nicht geprüft: ${devices}. Jedes ist gerade nicht verbunden oder hat ein Infinitary, das nicht prüfen kann, ob es ${computer} erreicht.`;
+      case "es":
+        return `Sin comprobar: ${devices}. Cada uno no está conectado ahora, o tiene un Infinitary que no puede comprobar si llega a ${computer}.`;
+      case "fr":
+        return `Non vérifiés : ${devices}. Chacun n’est pas connecté maintenant, ou a un Infinitary qui ne peut pas vérifier s’il joint ${computer}.`;
+      case "ja":
+        return `未確認: ${devices}。どれも今は接続していないか、${computer} に接続できるかを確認できない Infinitary を使っています。`;
+      case "ko":
+        return `확인하지 못함: ${devices}. 지금 연결되어 있지 않거나, ${computer}에 연결되는지 확인할 수 없는 Infinitary를 쓰고 있어요.`;
+      case "pt-BR":
+        return `Não verificados: ${devices}. Cada um não está conectado agora, ou tem um Infinitary que não consegue verificar se alcança ${computer}.`;
+      case "ru":
+        return `Не проверены: ${devices}. Каждое сейчас не подключено или работает на Infinitary, который не может проверить, связывается ли оно с компьютером ${computer}.`;
+      case "vi":
+        return `Chưa kiểm tra: ${devices}. Mỗi thiết bị hiện không kết nối, hoặc chạy Infinitary chưa kiểm tra được việc kết nối tới ${computer}.`;
+      case "zh-Hans":
+        return `未检查：${devices}。它们现在没有连接，或运行的 Infinitary 无法检查能否连接到 ${computer}。`;
+      case "zh-Hant":
+        return `未檢查：${devices}。它們現在沒有連線，或執行的 Infinitary 無法檢查能否連線到 ${computer}。`;
+      case "en-XA":
+        return `[Ñöţ çĥéçķéð: ${devices}. Éáçĥ îš ñöţ çöññéçţéð ñöŵ, öŕ ŕûñš áñ Îñƒîñîţáŕý ţĥáţ çáññöţ çĥéçķ ŵĥéţĥéŕ îţ ŕéáçĥéš ${computer}. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Not checked: ‬${devices}‮. Each is not connected now, or runs an Infinitary that cannot check whether it reaches ‬${computer}‮.‬`;
+    }
+    return `Not checked: ${devices}. Each is not connected now, or runs an Infinitary that cannot check whether it reaches ${computer}.`;
   }
   function devicesMoveReached(input2) {
     const address = input2.address;
@@ -197262,6 +197361,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesMoveLookRoom,
     devicesMoveLookStarted,
     devicesMoveReachAt,
+    devicesMoveReachDeviceNone,
+    devicesMoveReachDevices,
     devicesMoveReachFailed,
     devicesMoveReachInUse,
     devicesMoveReachLocalNetwork,
@@ -197270,6 +197371,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesMoveReachNotHere,
     devicesMoveReachOtherKey,
     devicesMoveReachRefused,
+    devicesMoveReachUnchecked,
     devicesMoveReached,
     devicesMoveReachedTailscale,
     devicesMoveSpace,
@@ -202878,6 +202980,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesMoveLookRoom": ["computer"],
     "devicesMoveLookStarted": ["computer"],
     "devicesMoveReachAt": ["address", "why"],
+    "devicesMoveReachDeviceNone": ["computer", "device"],
+    "devicesMoveReachDevices": ["computer", "devices"],
     "devicesMoveReachFailed": ["computer"],
     "devicesMoveReachInUse": ["computer"],
     "devicesMoveReachLocalNetwork": ["computer"],
@@ -202886,6 +202990,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesMoveReachNotHere": ["computer"],
     "devicesMoveReachOtherKey": [],
     "devicesMoveReachRefused": [],
+    "devicesMoveReachUnchecked": ["computer", "devices"],
     "devicesMoveReached": ["address", "computer"],
     "devicesMoveReachedTailscale": ["address", "computer"],
     "devicesMoveSpace": ["computer", "free", "needs", "short"],

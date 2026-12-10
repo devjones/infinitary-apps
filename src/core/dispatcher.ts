@@ -88,7 +88,7 @@ import { recentFeed } from "./tasks/taskFeed";
 import { taskRowChannels } from "./tasks/taskRowChannels";
 import { dispatcherHomeUpdates } from "./update/homeUpdateWiring";
 import { createUpdateHold } from "./update/updateHold";
-import { ViewWindows } from "./viewWindows";
+import { homeViewWindows, type ViewWindows } from "./viewWindows";
 import { projectPageFile } from "./workspace/projectPage";
 
 /**
@@ -220,12 +220,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     return options.customApiFile;
   };
   /** The windows the first mate asks their own Settings (`./viewWindows.ts`). */
-  const viewWindows =
-    options.viewWindows ??
-    new ViewWindows({
-      liveToView: (deviceId, channel, payload, change) =>
-        services.workDevices.liveToView(deviceId, channel, payload, change, true),
-    });
+  const viewWindows = options.viewWindows ?? homeViewWindows(services.workDevices);
   /** Built-in Tailscale controls across the home and every connected desktop computer. */
   const deviceTailscale = new DeviceTailscaleHub({
     devices: () => services.devices.list(),

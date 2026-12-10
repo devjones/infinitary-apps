@@ -15,7 +15,7 @@ export function homeMoveHandlers(move: OutgoingHomeMove | undefined): HomeMoveHa
   return {
     "inf:home-move:ready": (deviceId, leave, address) => {
       if (!move) throw new Error(NO_MOVE);
-      return move.ready(deviceId, leave, address);
+      return move.ready(deviceId, leave, address, { devices: true });
     },
     "inf:home-move:start": (deviceId, leave, address) =>
       move ? move.start(deviceId, leave, address) : { ok: false, text: NO_MOVE },

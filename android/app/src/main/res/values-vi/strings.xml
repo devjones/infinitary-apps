@@ -1684,6 +1684,8 @@
     <string name="devicesMoveLookRoom">%1$s hiện đã đủ chỗ cho việc chuyển sang.</string>
     <string name="devicesMoveLookStarted">Thuyền phó của bạn đang bắt đầu kiểm tra trên %1$s. Thẻ của thuyền phó sẽ liệt kê những gì có thể dọn bớt.</string>
     <string name="devicesMoveReachAt">Tại %1$s: %2$s.</string>
+    <string name="devicesMoveReachDeviceNone">%2$s không kết nối được tới %1$s ở địa chỉ nào nó sẽ đưa cho thiết bị của bạn, nên sau khi chuyển có thể không kết nối được tới thuyền phó ở đó. Chuyển ngay vẫn dùng được.</string>
+    <string name="devicesMoveReachDevices">%2$s đã kết nối được tới %1$s, nên sau khi chuyển vẫn kết nối được tới thuyền phó ở đó.</string>
     <string name="devicesMoveReachFailed">%1$s không thể lắng nghe ở đó</string>
     <string name="devicesMoveReachInUse">%1$s không thể lắng nghe ở đó vì một chương trình khác đang dùng cổng đó</string>
     <string name="devicesMoveReachLocalNetwork">macOS chưa cho phép Infinitary dùng mạng cục bộ của bạn trên máy Mac này, nên nó không liên lạc được với %1$s ở đó. Hãy cho phép trong Cài đặt hệ thống › Quyền riêng tư &amp; Bảo mật › Mạng cục bộ, rồi thử lại.</string>
@@ -1692,6 +1694,7 @@
     <string name="devicesMoveReachNotHere">%1$s không thể lắng nghe ở đó vì địa chỉ này giờ không còn là của nó</string>
     <string name="devicesMoveReachOtherKey">một máy tính khác đã phản hồi</string>
     <string name="devicesMoveReachRefused">kết nối bị từ chối hoặc bị ngắt</string>
+    <string name="devicesMoveReachUnchecked">Chưa kiểm tra: %2$s. Mỗi thiết bị hiện không kết nối, hoặc chạy Infinitary chưa kiểm tra được việc kết nối tới %1$s.</string>
     <string name="devicesMoveReached">%2$s đã phản hồi tại %1$s, nơi thiết bị của bạn thử kết nối trước tiên sau khi chuyển.</string>
     <string name="devicesMoveReachedTailscale">%2$s đã phản hồi qua Tailscale tại %1$s, nơi thiết bị của bạn thử kết nối trước tiên sau khi chuyển.</string>
     <string name="devicesMoveSpace">%1$s còn trống %2$s trong khi việc chuyển cần khoảng %3$s. Hãy giải phóng thêm khoảng %4$s ở đó trước.</string>

@@ -17807,6 +17807,10 @@
                   "minLength": 1,
                   "maxLength": 2000
                 },
+                "tone": {
+                  "type": "string",
+                  "const": "warn"
+                },
                 "space": {
                   "type": "object",
                   "properties": {
@@ -18301,6 +18305,10 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 2000
+                },
+                "tone": {
+                  "type": "string",
+                  "const": "warn"
                 },
                 "space": {
                   "type": "object",
@@ -177824,6 +177832,70 @@
                   "additionalProperties": false
                 }
               ]
+            }
+          },
+          "required": [
+            "addresses"
+          ]
+        }
+      },
+      "inf:home:dial": {
+        "effect": "read",
+        "request": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "object",
+              "properties": {
+                "addresses": {
+                  "minItems": 1,
+                  "maxItems": 9,
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "pin": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "addresses",
+                "pin"
+              ]
+            }
+          ],
+          "items": false,
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "response": {
+          "type": "object",
+          "properties": {
+            "addresses": {
+              "maxItems": 9,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "address": {
+                    "type": "string"
+                  },
+                  "why": {
+                    "type": "string",
+                    "enum": [
+                      "no-answer",
+                      "refused",
+                      "other-key"
+                    ]
+                  }
+                },
+                "required": [
+                  "address"
+                ]
+              }
             }
           },
           "required": [
