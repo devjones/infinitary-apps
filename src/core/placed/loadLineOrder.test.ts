@@ -439,8 +439,8 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
   });
 
   // INF-11418, the captain's "P90 of all memory usage reads so far": a run's holding is the
-  // larger of its declaration and the 90th percentile of its readings, so one high reading
-  // moves no run in line.
+  // larger of its declaration and the 90th percentile of its readings, so once a run has
+  // ten readings one high reading moves no run in line.
   it("ranks a task by the 90th percentile of its runs' memory readings, not the latest or highest", async () => {
     const sized = (pid: number, kb: number) =>
       table(`  ${pid - 1}  4210  4210 0:00.02  2800 Tue Nov  3 21:25:10 2026

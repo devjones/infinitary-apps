@@ -16,9 +16,10 @@ export function compareInLine(a: InLine, b: InLine): number {
  * The memory each task's running runs hold: for each, the larger of its
  * declaration and the 90th percentile of the resident memory readings taken
  * since it started (INF-11418, the captain's "P90 of all memory usage reads so
- * far"), so one high or low reading, or one with no process table, moves no
- * run in line. A run whose program exited counts nothing, as admission
- * reserves nothing for it.
+ * far"). A reading with no process table adds nothing. Once a run has ten
+ * readings no single high reading sets its holding; before its tenth, the
+ * nearest rank is its highest reading. A run whose program exited counts
+ * nothing, as admission reserves nothing for it.
  */
 export function taskHoldings(
   held: readonly { id: string; taskId: string; state: string; demand: LoadDemand }[],
