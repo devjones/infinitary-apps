@@ -5530,6 +5530,7 @@
 "settingsSharingDiagnosticsSent" = "%2$@ Sent to %1$@. Never a conversation, code or a card.";
 "settingsSharingDiagnosticsSentTitle" = "Diagnostics sent";
 "settingsSharingDiagnosticsWaiting" = "Diagnostics waiting to send";
+"settingsSharingEventIosSceneLevel" = "Android phone: the quality level the crew scene settled at.";
 "settingsSharingHeading" = "Sharing";
 "settingsSharingInstallId" = "Anonymous install ID";
 "settingsSharingInstallIdNote" = "The install ID is random, tied to nothing about you or %1$@, and replaced with a new one whenever Diagnostics is turned off and back on.";

@@ -23,7 +23,7 @@ source:
   "#dictation":
     "50cb335e9e7c664b"
   "#diagnostics-the-one-switch-that-sends-to-us":
-    "f428f27ace54b452"
+    "725af5d6bf7195e8"
   "#feedback-you-send":
     "76ea584a5bb6d80a"
   "#secrets":
@@ -148,6 +148,7 @@ Diagnostics envoie des événements d’utilisation anonymes :
 - l’avancement de la première configuration,
 - et, depuis un iPhone, un iPad ou un téléphone Android que vous avez ajouté, l’ouverture de l’app, sa configuration, un message envoyé et une carte répondue.
 
+Un téléphone Android envoie aussi le niveau de qualité auquel la scène de l’équipage s’est stabilisée : complet, léger ou sobre.
 Chaque événement transporte la version de l’app et un identifiant d’installation aléatoire.
 L’identifiant n’est lié à rien qui vous concerne ni à votre ordinateur, et il est remplacé chaque fois que Diagnostics est désactivé puis réactivé.
 Aucun texte que vous avez écrit, aucun nom et aucun chemin ne sont envoyés : jamais une conversation, du code ou une carte.

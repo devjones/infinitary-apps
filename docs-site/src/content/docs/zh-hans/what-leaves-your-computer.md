@@ -23,7 +23,7 @@ source:
   "#dictation":
     "50cb335e9e7c664b"
   "#diagnostics-the-one-switch-that-sends-to-us":
-    "f428f27ace54b452"
+    "725af5d6bf7195e8"
   "#feedback-you-send":
     "76ea584a5bb6d80a"
   "#secrets":
@@ -148,6 +148,7 @@ Infinitary 每隔几个小时会从发布版本的地方检查是否有新版本
 - 首次设置进行到了哪一步，
 - 以及，来自你添加的 iPhone、iPad 或 Android 手机：应用打开、完成设置、发送了一条消息，以及回答了一张卡片。
 
+Android 手机还会发送船员场景稳定下来的画质级别：完整、轻量或精简。
 每个事件都带有应用版本和一个随机的安装 ID。
 这个 ID 与你或你的电脑的任何信息都无关，并且每次关闭再重新打开“诊断”时都会换成新的。
 不会发送你写的任何文字、任何名称或任何路径：绝不会发送对话、代码或卡片。

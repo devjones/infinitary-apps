@@ -23,7 +23,7 @@ source:
   "#dictation":
     "50cb335e9e7c664b"
   "#diagnostics-the-one-switch-that-sends-to-us":
-    "f428f27ace54b452"
+    "725af5d6bf7195e8"
   "#feedback-you-send":
     "76ea584a5bb6d80a"
   "#secrets":
@@ -148,6 +148,7 @@ O Diagnóstico envia eventos de uso anônimos:
 - até onde chegou a configuração da primeira vez,
 - e, de um iPhone, iPad ou celular Android que você adicionou, o app sendo aberto, sendo configurado, uma mensagem enviada e um cartão respondido.
 
+Um celular Android também envia o nível de qualidade em que a cena da tripulação se estabilizou: completo, leve ou econômico.
 Cada evento leva a versão do app e um ID de instalação aleatório.
 O ID não está ligado a nada sobre você nem sobre seu computador, e é trocado sempre que o Diagnóstico é desligado e ligado de novo.
 Nenhum texto que você escreveu, nenhum nome e nenhum caminho são enviados: nunca uma conversa, código ou cartão.

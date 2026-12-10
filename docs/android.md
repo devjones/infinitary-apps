@@ -14,7 +14,7 @@ The written rules, the Android lane in CI and the Play release workflow are repo
 The captain's phone principles hold on both phone apps (`docs/principles.md`):
 
 - The phone apps add no feature the desktop app lacks unless the captain approves it first; the approved exceptions below hold on both.
-- The center crew animation changes on the desktop app, the iOS app and the Android app in the same change, once the Android crew scene exists.
+- The center crew animation changes on the desktop app, the iOS app and the Android app in the same change.
 - VoiceOver, TalkBack and other accessibility work waits until the captain asks for it.
 - From the Phase 3 gate, every phone change edits both phone apps in the same change ("The two phone apps stay equal").
 
@@ -93,7 +93,11 @@ Home says Out of reach and Catching up as the iPhone does, and gives one soft ha
 The crew scene draws on its own `SurfaceView` with its own render thread and `Choreographer` clock, so a slow scene frame never stalls a swipe or a tap on the Compose screens.
 Its painters port the iPhone's (`PhoneCharacter`, `PhoneCrewPainter`, `Character*`, `PhoneScene*`) and keep replaying the desktop's traces from `generate-phone-scene.ts`.
 A GLES 3.0 pen ports the iPhone's GPU pen and its shaders, and an `android.graphics.Canvas` pen is its reference; the two agree on at least 99.5% of pixels within 4/255, as on the iPhone.
-The scene asks for its frame rate with `Surface.setFrameRate`, reports its work to an ADPF performance hint session on Android 12 and later, and reads the thermal headroom on Android 11 and later.
+The scene asks for its frame rate with `Surface.setFrameRate`, reports its work to an ADPF performance hint session on Android 12 and later, and reads the thermal headroom on Android 11 and later, or the thermal status on Android 10 and on a phone that gives no headroom forecast.
+Home shows the scene under the whole window while no card is on its stage, as the iPhone does; `SceneRenderer` owns the thread, `CrewSceneHost` keeps it for as long as Home lives, and `SceneRendererThreadTest` holds that a stalled main thread never stops it.
+The first second after the surface arrives is never judged late, while the pen builds its programs, and neither is the first frame after the scene rested.
+As on the iPhone, the first character a person sees after joining greets them, the scene a person's own presses uncover by emptying the stage fidgets once, and every shown character plays the emotes the computer's first mate plays.
+The level it settles at is kept in the app's preferences for the next start and handed to the computer's diagnostics where sharing is on (`docs/sharing.md`).
 
 The scene steps through four quality levels by measured frame time and heat, never by a list of phone models.
 A level changes softness and smoothness, never the crew's formation, paths or state colors.
@@ -107,12 +111,15 @@ A level changes softness and smoothness, never the crew's formation, paths or st
 
 It steps down after 3 late frames in 2 seconds, or when the thermal headroom passes 0.75.
 It steps up after 20 seconds with no late frame and headroom under 0.5, and each phone starts at the last level it held steady.
+A level that held 20 seconds is settled before that moment's step up can move it, so a phone that drops back from each try at the level above still settles at its own.
+A frame is late against the level's interval or the display's own current one, whichever is longer, so a fast display held at 60 Hz does not step Full down.
 These thresholds are starting values that the emulator tiers tune.
 
 ### Floating surfaces
 
 The iPhone draws Liquid Glass on four surfaces: the top strip, the floating message box, the change notice and sheets.
 On Android those four are frosted, blurred and tinted, on Android 12 and later while the scene holds Full or Light; everywhere else, and whenever Android turns window blur off, they draw the solid panel the iPhone draws before iOS 26 (the captain's glass answer on INF-10335).
+A view cannot blur a `SurfaceView`'s pixels, so over the crew scene the scene's own pen blurs and tints the region under each floating surface, which then draws only its border.
 Home also draws the solid panel while it keeps a card body taller than the GPU's largest texture (`PhoneGpu`): the frost draws the screen under it in an offscreen layer, where Android cannot fit such a WebView and ends the app.
 Both looks are pictured in the checks.
 The app keeps Infinitary's own tokens, fonts and color themes and does not use Dynamic Color; the design skill's `components/devices/PhoneView.prompt.md` gains an Android section before the first screen is built.

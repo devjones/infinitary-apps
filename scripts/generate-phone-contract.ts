@@ -185,6 +185,11 @@ try {
   // The phone lists it because it leaves out its own steps lead for a body holding the host's, so its home sends that body whole.
   const planStepsInBodyChange = "plan-steps-in-body";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${planStepsInBodyChange}.md`))) throw new Error(`No contract change ${planStepsInBodyChange}`);
+  // The Android phone hands its scene's settled level only to a home that lists both: the Android device kinds and the event.
+  const androidSystemChange = "android-system";
+  if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${androidSystemChange}.md`))) throw new Error(`No contract change ${androidSystemChange}`);
+  const phoneSceneLevelChange = "phone-scene-level";
+  if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${phoneSceneLevelChange}.md`))) throw new Error(`No contract change ${phoneSceneLevelChange}`);
   // The phone asks the own themes' read only of a home that lists this change, and keeps the last list it read.
   const ownThemesChange = "own-themes-worked";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${ownThemesChange}.md`))) throw new Error(`No contract change ${ownThemesChange}`);
@@ -423,6 +428,7 @@ try {
       crewmateTranscriptHeld: crewmateTranscriptHeldChange, crewmateTranscriptTails: crewmateTranscriptTailsChange,
       pastCardFiles: pastCardFilesChange,
       planStepsInBody: planStepsInBodyChange,
+      androidSystem: androidSystemChange, phoneSceneLevel: phoneSceneLevelChange,
     }).map(([name, value]) => ktConst(name, value)),
     `    const val takeBackWindowMs: Double = ${ktDouble(TAKE_BACK_WINDOW_MS)}`,
     ktConst("cards", reads.cards),

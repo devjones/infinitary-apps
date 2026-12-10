@@ -105,6 +105,15 @@ class PhoneSession(
     val changeNotice: StateFlow<PhoneChangeNotice?> = _changeNotice.asStateFlow()
     private val _firstmateBusy = MutableStateFlow(false)
     val firstmateBusy: StateFlow<Boolean> = _firstmateBusy.asStateFlow()
+    private val _computers = MutableStateFlow<List<PhoneComputerPresence>>(emptyList())
+    /** The joined home's computers and whether each is in reach, read where the home offers scene observations. */
+    val computers: StateFlow<List<PhoneComputerPresence>> = _computers.asStateFlow()
+    private val _sceneSignals = MutableSharedFlow<PhoneSceneSignal>(extraBufferCapacity = 64)
+    /** Effects the crew scene plays, heard live while in reach; a replay while reconnecting sends none. */
+    val sceneSignals: SharedFlow<PhoneSceneSignal> = _sceneSignals.asSharedFlow()
+    private val _emotes = MutableSharedFlow<String>(extraBufferCapacity = 16)
+    /** The emotes the computer's first mate plays (a `firstmate_emote`), heard live; a replay is not a reaction now. */
+    val emotes: SharedFlow<String> = _emotes.asSharedFlow()
     private val _board = MutableStateFlow<JsonElement?>(null)
     val board: StateFlow<JsonElement?> = _board.asStateFlow()
     private val _feed = MutableStateFlow<JsonElement?>(null)
@@ -135,6 +144,9 @@ class PhoneSession(
     private var homeHearsShown = false
     private var homeLeavesClosed = false
     private var sceneObservations = false
+    /** The computer takes the scene's settled level: it lists the Android device kinds and the event's change. */
+    private var homeTakesSceneLevel = false
+    private val usageWaiting = PhoneDiagnosticsQueue()
 
     val canChange: Boolean get() = contact == PhoneReach.InReach && _access.value == "full"
 
@@ -197,6 +209,7 @@ class PhoneSession(
         var cardsChanged = false
         var busy: Boolean? = null
         var board: JsonElement? = null
+        var computers: List<PhoneComputerPresence>? = null
     }
 
     private val reachReads: List<String>
@@ -505,7 +518,9 @@ class PhoneSession(
             val refreshed = PhoneAddresses.preferred(alternatives + _mac.value.addresses).take(25)
             if (refreshed.isNotEmpty() && refreshed != _mac.value.addresses) updateMac(_mac.value.copy(addresses = refreshed))
         }
-        val changes = frame["changes"].list.mapNotNull { it.text }.toSet()
+        // A home lists the names an older build may know in `changes` and every later one in `laterChanges`
+        // (docs/contract.md, "Two lists of names"); a feature waiting for a name finds it in either.
+        val changes = (frame["changes"].list + frame["laterChanges"].list).mapNotNull { it.text }.toSet()
         val major = frame["protocolVersion"].text?.substringBefore('.')?.toIntOrNull() ?: 0
         olderComputer = major in 1 until (PhoneContract.version.substringBefore('.').toIntOrNull() ?: 0)
         refreshChangesOff()
@@ -516,6 +531,7 @@ class PhoneSession(
         homeReadsSkips = PhoneContract.cardAnswerSkipped in changes
         homeKeepsDrafts = PhoneContract.cardDrafts in changes
         homeHearsShown = PhoneContract.catchUpShown in changes
+        homeTakesSceneLevel = PhoneContract.androidSystem in changes && PhoneContract.phoneSceneLevel in changes
         setContact(PhoneReach.Reaching)
         // A replay brings every push the phone missed, so what it holds is current once the replay is read; only reads a
         // cut left unanswered go again, unawaited. A change whose result was lost still waits on the full reads.
@@ -574,6 +590,10 @@ class PhoneSession(
                     saw(PhoneSnapshot.Thread(id, payload), show = !holding)
                 }
                 channel == "inf:event" && payload != null -> event(payload, replayed, holding, socket)
+                channel == "inf:computers:presence" && sceneObservations -> PhoneComputerPresence.list(payload)?.let { list ->
+                    if (holding) held?.computers = list else _computers.value = list
+                    if (!replayed && !holding) supersede(PhoneRequest.`computers`.raw)
+                }
             }
         } finally {
             if (seq >= welcomeSeq) { showHeld(); settleCatchUp() }
@@ -585,6 +605,10 @@ class PhoneSession(
         if (type == "firstmate_state") event["busy"].bool?.let { busy ->
             if (holding) held?.busy = busy else _firstmateBusy.value = busy
             if (sceneObservations) supersede(PhoneRequest.`conversationState`.raw)
+        }
+        if (contact == PhoneReach.InReach && !replayed) {
+            PhoneSceneSignal.read(event)?.let { _sceneSignals.tryEmit(it) }
+            if (type == "firstmate_emote") event["emote"].text?.let { _emotes.tryEmit(it) }
         }
         if (type == "user_turn" || type == "firstmate_reply") refresh(PhoneRequest.`lastTurn`.raw, socket)
         if (type == "open_card_shown" && !replayed) event["cardId"].text?.let { _shownCard.value = it }
@@ -619,6 +643,7 @@ class PhoneSession(
             PhoneContract.feed -> _feed.value = value
             PhoneRequest.`board`.raw -> { _board.value = value; saw(PhoneSnapshot.Board(value)) }
             PhoneRequest.`conversationState`.raw -> value["busy"].bool?.let { _firstmateBusy.value = it }
+            PhoneRequest.`computers`.raw -> PhoneComputerPresence.list(value)?.let { _computers.value = it }
             PhoneRequest.`lastTurn`.raw -> { _lastTurn.value = value.takeUnless { it is JsonNull }; saw(PhoneSnapshot.Turn(_lastTurn.value)) }
         }
         markReady(channel)
@@ -641,6 +666,7 @@ class PhoneSession(
             reaches += 1
             wakeReachWaiters()
             readDrafts()
+            handUsage()
             serving?.let { address ->
                 val preferred = PhoneAddresses.preferred(_mac.value.addresses + address).take(25)
                 if (preferred != _mac.value.addresses) updateMac(_mac.value.copy(addresses = preferred))
@@ -671,6 +697,7 @@ class PhoneSession(
         val catchUp = held ?: return
         held = null
         catchUp.busy?.let { _firstmateBusy.value = it }
+        catchUp.computers?.let { _computers.value = it }
         catchUp.board?.let { _board.value = it; saw(PhoneSnapshot.Board(it), show = false) }
         if (catchUp.cardsChanged && drafts.cards(syncedCards)) readDrafts()
         refold()
@@ -821,6 +848,30 @@ class PhoneSession(
         if (error == null) done.complete(Unit) else done.completeExceptionally(error)
     }
 
+    /**
+     * Notes the level the crew scene settled at, `full`, `light` or `lean`, as one usage event from a phone of kind
+     * `device`: it waits in memory until the computer is in reach, then is handed over once (docs/sharing.md).
+     */
+    fun noteSceneLevel(level: String, device: PhoneDiagnosticDevice) {
+        val version = appVersion ?: return
+        if (removed || version.isEmpty()) return
+        usageWaiting.note(PhoneDiagnosticEvent.`sceneLevel`, device, level, wall())
+        handUsage()
+    }
+
+    /**
+     * Hands every waiting event to a computer in reach. One that does not take them, or that this phone may only read
+     * from, is sent nothing and keeps nothing. A lost answer is never sent again.
+     */
+    private fun handUsage() {
+        val version = appVersion ?: return
+        if (contact != PhoneReach.InReach || socket == null) return
+        if (!homeTakesSceneLevel || _access.value != "full") { usageWaiting.drop(); return }
+        for (argument in usageWaiting.handOver(version)) {
+            scope.launch { runCatching { invoke(PhoneDiagnosticEvent.request, changes = true, args = listOf(argument)) } }
+        }
+    }
+
     private suspend fun invoke(channel: String, changes: Boolean, args: List<JsonElement>): JsonElement {
         val socket = socket
         if (contact != PhoneReach.InReach || socket == null || removed) throw PhoneError.Unavailable
@@ -852,7 +903,7 @@ class PhoneSession(
     private fun clearContent() {
         wakeReachWaiters()
         syncedCards = emptyList(); syncedThreads = emptyMap(); ledger.clear()
-        _cards.value = emptyList(); _threads.value = emptyMap(); _board.value = null; _feed.value = null; _lastTurn.value = null
+        _cards.value = emptyList(); _threads.value = emptyMap(); _board.value = null; _computers.value = emptyList(); _feed.value = null; _lastTurn.value = null
     }
 
     private fun readDrafts() {

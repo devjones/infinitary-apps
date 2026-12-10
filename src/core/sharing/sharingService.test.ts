@@ -497,6 +497,40 @@ describe("SharingService - a phone's events", () => {
     ).toBe(false);
   });
 
+  // The Android crew scene's goal (INF-10376): "The settled level goes to anonymous diagnostics where diagnostics are on".
+  it("the Android scene's settled level goes out with only its kind, level and version", async () => {
+    const { service, raw } = setup();
+    service.start();
+    service.markViewed("diagnostics");
+    await drain();
+    const computerSent = raw.sent.length;
+    const settled = {
+      name: "ios_scene_level",
+      data: { device: "android_phone", level: "light" },
+    } as const;
+    expect(phoneDiagnosticSchema.parse({ ...settled, version: "0.1.0", at: 1 })).toMatchObject(
+      settled,
+    );
+    service.recordPhone("device-pixel", settled, "0.1.0", 10_000);
+    await drain();
+    expect(raw.sent.slice(computerSent).map(payloadOf)).toEqual([
+      expect.objectContaining({
+        url: "app://infinitary-ios/ios_scene_level",
+        data: { device: "android_phone", level: "light", version: "0.1.0" },
+      }),
+    ]);
+    const refused = [
+      { name: "ios_scene_level", data: { device: "android_phone" } },
+      { name: "ios_scene_level", data: { device: "android_phone", level: "still" } },
+      { name: "ios_launch", data: { device: "android_phone", level: "full" } },
+    ];
+    for (const event of refused) {
+      expect(phoneDiagnosticSchema.safeParse({ ...event, version: "0.1.0", at: 1 }).success).toBe(
+        false,
+      );
+    }
+  });
+
   it("off, untold or with nowhere to send, a phone's event is not built or kept, nor its ID", async () => {
     const untold = setup();
     untold.service.start();

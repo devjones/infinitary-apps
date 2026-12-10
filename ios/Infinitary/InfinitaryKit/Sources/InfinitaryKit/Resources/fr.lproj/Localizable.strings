@@ -5530,6 +5530,7 @@
 "settingsSharingDiagnosticsSent" = "%2$@ Envoyés à %1$@. Jamais une conversation, du code ou une carte.";
 "settingsSharingDiagnosticsSentTitle" = "Diagnostics envoyés";
 "settingsSharingDiagnosticsWaiting" = "Diagnostics en attente d’envoi";
+"settingsSharingEventIosSceneLevel" = "Téléphone Android : le niveau de qualité auquel la scène de l’équipage s’est stabilisée.";
 "settingsSharingHeading" = "Partage";
 "settingsSharingInstallId" = "Identifiant d’installation anonyme";
 "settingsSharingInstallIdNote" = "L’identifiant d’installation est aléatoire, n’est lié à rien qui vous concerne ni à %1$@, et il est remplacé par un nouveau chaque fois que Diagnostics est désactivé puis réactivé.";

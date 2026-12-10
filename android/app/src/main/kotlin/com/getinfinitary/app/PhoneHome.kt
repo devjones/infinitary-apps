@@ -3,6 +3,7 @@ package com.getinfinitary.app
 import android.content.Context
 import android.os.Build
 import android.provider.Settings
+import com.getinfinitary.app.scene.CharacterReactions
 import com.getinfinitary.kit.JoinLink
 import com.getinfinitary.kit.JoinedMac
 import com.getinfinitary.kit.PhoneError
@@ -96,6 +97,8 @@ class PhoneHome(private val context: Context, private val scope: CoroutineScope,
                 }
                 withContext(Dispatchers.IO) { store.write(mac) }
                 nearby.stop()
+                // The first character a person sees after joining greets them, as on the iPhone.
+                CharacterReactions.greetOnNextSight()
                 open(mac)
             } catch (error: CancellationException) {
                 throw error

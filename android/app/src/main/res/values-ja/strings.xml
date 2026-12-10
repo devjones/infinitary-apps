@@ -6159,6 +6159,7 @@
     <string name="settingsSharingDiagnosticsSent">%2$s 送信先は %1$s です。会話、コード、カードは決して送信されません。</string>
     <string name="settingsSharingDiagnosticsSentTitle">送信済みの診断</string>
     <string name="settingsSharingDiagnosticsWaiting">送信待ちの診断</string>
+    <string name="settingsSharingEventIosSceneLevel">Android スマートフォン：乗組員のシーンが落ち着いた画質レベル。</string>
     <string name="settingsSharingHeading">共有</string>
     <string name="settingsSharingInstallId">匿名のインストール ID</string>
     <string name="settingsSharingInstallIdNote">インストール ID はランダムで、あなたや %1$s に関する情報とは結び付いていません。診断をオフにしてからオンに戻すたびに、新しい ID に置き換わります。</string>

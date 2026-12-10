@@ -48,3 +48,30 @@ Every message reaches Android as a string resource, compiled and checked by Andr
 
 The kit cannot see the app's resources, so it reads words through `PhoneWords.source`, which the app sets to `ResourceWords`; `PhoneMessageFills.generated.tsv` gives each message's fills and count in the order the format numbers them, kept out of Kotlin because a table of every message passes the JVM's limit on one method's size.
 `android/app/src/test/kotlin/com/getinfinitary/app/PhoneMessagesTest.kt` words every message in every language from the compiled resources and holds it to the catalog, and words every saved fact of the desktop's fixture as the desktop does.
+
+## Frame timing
+
+`android/benchmark` holds the app's Macrobenchmark journeys and the generator of its Baseline Profile.
+Each journey joins a disposable test home, so it needs a computer: `node scripts/phone-test-home.ts <output-json-outside-the-project>` starts one (`docs/ios.md`, "Disposable verification"), its control address answers `link` with an `infinitary://join` link, and `adb reverse` gives the emulator that link's port and the control address's port at 127.0.0.1.
+The journeys read both as instrumentation arguments, `joinLink` and `control`, and skip themselves without them.
+A link joins once and `revised-scroll-card` raises its cards once, so each Gradle run takes a fresh test home and a fresh link.
+It also starts with the app uninstalled (`adb uninstall com.getinfinitary.app`): an app still joined to an earlier test home opens that home out of reach without asking to join, so the first join of a run fails unless the app asks:
+
+```sh
+./gradlew :benchmark:connectedBenchmarkReleaseAndroidTest \
+  -Pandroid.testInstrumentationRunnerArguments.joinLink='infinitary://join?...' \
+  -Pandroid.testInstrumentationRunnerArguments.control=http://127.0.0.1:<port>
+```
+
+- `idleCrewScene` seeds 24 crewmates through the test home's `scene-drift-card` control, answers the card and measures the scene at rest.
+  The scene draws on its own render thread, outside Compose's frames, which `FrameTimingMetric` never sees, so the renderer marks each frame with a `CrewScene#frame` trace section and the journey reads their average, longest and count with `TraceSectionMetric`.
+  It starts the app cold each pass: an app process already running when the trace starts records those sections only some of the time.
+- `cardSwipe` raises three cards through `revised-scroll-card` and flings the card row, tagged `card-row`, with `FrameTimingMetric`.
+- A Tasks scroll joins them once the Tasks screen is on Android.
+
+Macrobenchmark refuses emulators unless told otherwise, so the module passes `androidx.benchmark.suppressErrors=EMULATOR`.
+
+`./gradlew :app:generateBaselineProfile` with the same two arguments runs `BaselineProfileGenerator` on the connected emulator and writes `android/app/src/main/generated/baselineProfiles/baseline-prof.txt`, which the release build compiles in through `profileinstaller`.
+The app merges the profile into `src/main`, since the repository ignores every `release/` folder.
+Commit the regenerated file after a change to the paths it walks: the app's start, joining, Home's cards and the crew scene.
+An emulator's timings catch regressions between two runs on the same emulator, never a real phone's frame budget (`docs/android.md`, "Quality without a phone of our own").

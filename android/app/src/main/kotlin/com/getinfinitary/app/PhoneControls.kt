@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.getinfinitary.app.scene.sceneFrost
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.HazeBlurStyle
@@ -104,16 +105,22 @@ fun PhoneField(
     )
 }
 
+/** A floating surface over the crew scene, which the scene frosts itself: its key among the scene's and its corner radius. */
+class OverScene(val host: com.getinfinitary.app.scene.CrewSceneHost, val key: String, val radius: androidx.compose.ui.unit.Dp)
+
 /**
  * A floating surface: frosted on Android 12 and later, where the content under it is blurred behind the panel's tint;
- * the solid panel elsewhere, as the iPhone draws before iOS 26. Both keep the same size, radius and words.
+ * the solid panel elsewhere, as the iPhone draws before iOS 26. Both keep the same size, radius and words. Over the crew
+ * scene the scene draws the same blur and tint under it, since a view cannot blur a SurfaceView's pixels.
  */
-fun Modifier.floating(haze: HazeState, shape: Shape, palette: PhonePalette, frosted: Boolean): Modifier {
-    val base = if (frosted && Build.VERSION.SDK_INT >= 31) {
+fun Modifier.floating(haze: HazeState, shape: Shape, palette: PhonePalette, frosted: Boolean, over: OverScene? = null): Modifier {
+    val base = if (frosted && Build.VERSION.SDK_INT >= 31 && over != null) {
+        this.clip(shape).sceneFrost(over.host, over.key, over.radius, palette.panel.copy(alpha = 0.72f), palette.background, FROST_BLUR)
+    } else if (frosted && Build.VERSION.SDK_INT >= 31) {
         this.clip(shape).hazeBlur(
             input = HazeInput.Backdrop(haze),
             style = HazeBlurStyle {
-                blurRadius(24.dp)
+                blurRadius(FROST_BLUR)
                 backgroundColor(palette.background)
                 colorEffects(listOf(HazeColorEffect.tint(palette.panel.copy(alpha = 0.72f))))
                 fallbackColorEffect(HazeColorEffect.tint(palette.panel))
@@ -124,3 +131,5 @@ fun Modifier.floating(haze: HazeState, shape: Shape, palette: PhonePalette, fros
     }
     return base.border(1.dp, palette.line, shape)
 }
+
+private val FROST_BLUR = 24.dp

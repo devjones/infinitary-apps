@@ -33,10 +33,11 @@ class StandInComputer : PhoneSocket {
 
     val invokes: List<JsonObject> get() = synchronized(sent) { sent.filter { it["t"].text == "invoke" } }
 
-    fun welcome(seq: Int, catchUp: String, access: String = "full", name: String = "Studio") = frame(
+    fun welcome(seq: Int, catchUp: String, access: String = "full", name: String = "Studio", changes: List<String> = emptyList(), laterChanges: List<String> = emptyList()) = frame(
         "t" to "welcome", "epoch" to "e1", "seq" to seq, "catchUp" to catchUp, "access" to access,
         "name" to name, "protocolVersion" to PhoneContract.version,
-        "changes" to listOf(PhoneContract.catchUpShown),
+        "changes" to listOf(PhoneContract.catchUpShown) + changes,
+        "laterChanges" to laterChanges,
     )
 
     /** Answers every read the phone has out, as a computer holding `cards` does. */

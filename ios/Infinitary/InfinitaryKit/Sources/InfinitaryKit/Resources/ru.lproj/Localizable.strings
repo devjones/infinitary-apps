@@ -5530,6 +5530,7 @@
 "settingsSharingDiagnosticsSent" = "%2$@ Отправляются на %1$@. Разговоры, код и карточки — никогда.";
 "settingsSharingDiagnosticsSentTitle" = "Отправленные диагностические данные";
 "settingsSharingDiagnosticsWaiting" = "Диагностические данные, ожидающие отправки";
+"settingsSharingEventIosSceneLevel" = "Телефон Android: уровень качества, на котором остановилась сцена экипажа.";
 "settingsSharingHeading" = "Общий доступ";
 "settingsSharingInstallId" = "Анонимный идентификатор установки";
 "settingsSharingInstallIdNote" = "Идентификатор установки случайный: ни вы, ни %1$@ с ним никак не связаны. Он заменяется новым всякий раз, когда «Диагностику» выключают и снова включают.";

@@ -3,6 +3,7 @@ import {
   DIAGNOSTIC_VERSION_PATTERN,
   PHONE_DEVICES,
   PHONE_DIAGNOSTIC_EVENT_NAMES,
+  PHONE_SCENE_LEVELS,
   type PhoneDiagnosticEventName,
 } from "./diagnostics";
 
@@ -47,14 +48,22 @@ export const DATA_TERMS = {
  * version and when it happened on the phone. The computer keeps it only
  * while its own Diagnostics would send.
  */
-export const phoneDiagnosticSchema = z.strictObject({
-  name: z.enum(
-    PHONE_DIAGNOSTIC_EVENT_NAMES as [PhoneDiagnosticEventName, ...PhoneDiagnosticEventName[]],
-  ),
-  data: z.strictObject({ device: z.enum(PHONE_DEVICES) }),
-  version: z.string().regex(DIAGNOSTIC_VERSION_PATTERN),
-  at: z.number().int().nonnegative(),
-});
+export const phoneDiagnosticSchema = z
+  .strictObject({
+    name: z.enum(
+      PHONE_DIAGNOSTIC_EVENT_NAMES as [PhoneDiagnosticEventName, ...PhoneDiagnosticEventName[]],
+    ),
+    data: z.strictObject({
+      device: z.enum(PHONE_DEVICES),
+      // Only `ios_scene_level` carries it, and it always does (`contract-changes/phone-scene-level.md`).
+      level: z.enum(PHONE_SCENE_LEVELS).optional(),
+    }),
+    version: z.string().regex(DIAGNOSTIC_VERSION_PATTERN),
+    at: z.number().int().nonnegative(),
+  })
+  .refine((event) => (event.name === "ios_scene_level") === (event.data.level !== undefined), {
+    path: ["data", "level"],
+  });
 export type PhoneDiagnostic = z.infer<typeof phoneDiagnosticSchema>;
 
 export const sharingChannelSchema = z.enum(["diagnostics", "contribution"]);
@@ -212,7 +221,7 @@ export type SharingPreview = z.infer<typeof sharingPreviewSchema>;
  * notice and the alpha notice use (`docs/sharing.md`).
  */
 export const DIAGNOSTICS_SUMMARY =
-  "Anonymous events - the app opening, your first mate finishing or failing a turn, how far first-time setup has come, and on an iPhone, iPad or Android phone you pair the app opening, being set up, a message sent and a card answered - with the app version and a random install ID that resets when Diagnostics is turned off and back on.";
+  "Anonymous events - the app opening, your first mate finishing or failing a turn, how far first-time setup has come, and on an iPhone, iPad or Android phone you pair the app opening, being set up, a message sent and a card answered, and on an Android phone how smoothly its crew scene draws - with the app version and a random install ID that resets when Diagnostics is turned off and back on.";
 
 /** The first-launch notice's words, under the input. */
 export const DIAGNOSTICS_NOTICE_TEXT =

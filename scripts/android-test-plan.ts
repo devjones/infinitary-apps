@@ -18,6 +18,12 @@ export type AndroidPartRow = {
 export const ANDROID_PARTS = [
   // The words a count is told in on Android's own ICU, and Arabic's direction: an Android-only device check.
   { name: "words", test: "com.getinfinitary.app.journeys.WordsOnDeviceJourney", owns: ["android/app/src/main/res/values"] },
+  // The scene's graphics-chip pen against its Canvas reference: an Android-only device check, as the emulator's
+  // OpenGL ES driver is the boundary it proves.
+  { name: "scene-pen", test: "com.getinfinitary.app.scene.ScenePenAgreementTest", owns: ["android/app/src/main/kotlin/com/getinfinitary/app/scene/"] },
+  // The scene's renderer keeps drawing on its own thread through a stalled main thread: the device's Choreographer and
+  // EGL are what it proves.
+  { name: "scene-thread", test: "com.getinfinitary.app.scene.SceneRendererThreadTest", owns: ["android/app/src/main/kotlin/com/getinfinitary/app/scene/"] },
 ] as const satisfies readonly AndroidPartRow[];
 
 export type AndroidPart = (typeof ANDROID_PARTS)[number]["name"];

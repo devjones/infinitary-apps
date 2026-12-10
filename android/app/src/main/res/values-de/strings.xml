@@ -6368,6 +6368,7 @@
     <string name="settingsSharingDiagnosticsSent">%2$s Gesendet an %1$s. Nie eine Unterhaltung, Code oder eine Karte.</string>
     <string name="settingsSharingDiagnosticsSentTitle">Gesendete Diagnosedaten</string>
     <string name="settingsSharingDiagnosticsWaiting">Diagnosedaten, die auf das Senden warten</string>
+    <string name="settingsSharingEventIosSceneLevel">Android-Telefon: die Qualitätsstufe, auf der sich die Crew-Szene eingependelt hat.</string>
     <string name="settingsSharingHeading">Teilen</string>
     <string name="settingsSharingInstallId">Anonyme Installations-ID</string>
     <string name="settingsSharingInstallIdNote">Die Installations-ID ist zufällig, mit nichts über dich oder %1$s verknüpft und wird jedes Mal durch eine neue ersetzt, wenn Diagnose aus- und wieder eingeschaltet wird.</string>

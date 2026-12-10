@@ -23,7 +23,7 @@ source:
   "#dictation":
     "50cb335e9e7c664b"
   "#diagnostics-the-one-switch-that-sends-to-us":
-    "f428f27ace54b452"
+    "725af5d6bf7195e8"
   "#feedback-you-send":
     "76ea584a5bb6d80a"
   "#secrets":
@@ -148,6 +148,7 @@ Infinitary 每隔幾小時，會從發布版本的地方檢查有沒有更新的
 - 第一次設定進行到哪裡，
 - 以及從你加入的 iPhone、iPad 或 Android 手機：程式開啟、完成設定、傳送訊息和回答卡片。
 
+Android 手機還會傳送船員場景穩定下來的畫質等級：完整、輕量或精簡。
 每個事件都會附上程式版本和一個隨機的安裝識別碼。
 這個識別碼和你或你的電腦沒有任何關聯，而且每次關閉再重新開啟診斷時都會換新。
 不會傳送任何你寫的文字、名稱或路徑：絕不會傳送對話、程式碼或卡片。

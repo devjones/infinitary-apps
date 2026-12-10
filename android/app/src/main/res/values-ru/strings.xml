@@ -6786,6 +6786,7 @@
     <string name="settingsSharingDiagnosticsSent">%2$s Отправляются на %1$s. Разговоры, код и карточки — никогда.</string>
     <string name="settingsSharingDiagnosticsSentTitle">Отправленные диагностические данные</string>
     <string name="settingsSharingDiagnosticsWaiting">Диагностические данные, ожидающие отправки</string>
+    <string name="settingsSharingEventIosSceneLevel">Телефон Android: уровень качества, на котором остановилась сцена экипажа.</string>
     <string name="settingsSharingHeading">Общий доступ</string>
     <string name="settingsSharingInstallId">Анонимный идентификатор установки</string>
     <string name="settingsSharingInstallIdNote">Идентификатор установки случайный: ни вы, ни %1$s с ним никак не связаны. Он заменяется новым всякий раз, когда «Диагностику» выключают и снова включают.</string>

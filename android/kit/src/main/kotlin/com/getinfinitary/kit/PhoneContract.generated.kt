@@ -50,6 +50,8 @@ object PhoneContract {
     const val crewmateTranscriptTails = "crewmate-transcript-tails"
     const val pastCardFiles = "past-card-files"
     const val planStepsInBody = "plan-steps-in-body"
+    const val androidSystem = "android-system"
+    const val phoneSceneLevel = "phone-scene-level"
     const val takeBackWindowMs: Double = 60000.0
     const val cards = "inf:cards:list"
     const val feed = "inf:feed:recent"
@@ -542,6 +544,7 @@ enum class PhoneDiagnosticEvent(val raw: String) {
     `ftueFirstMessage`("ios_ftue_first_message"),
     `messageSent`("ios_message_sent"),
     `cardAnswered`("ios_card_answered"),
+    `sceneLevel`("ios_scene_level"),
     ;
 
     companion object {

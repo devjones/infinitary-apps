@@ -6159,6 +6159,7 @@
     <string name="settingsSharingDiagnosticsSent">%2$s 會傳送到 %1$s。絕不包含對話、程式碼或卡片。</string>
     <string name="settingsSharingDiagnosticsSentTitle">已傳送的診斷</string>
     <string name="settingsSharingDiagnosticsWaiting">等待傳送的診斷</string>
+    <string name="settingsSharingEventIosSceneLevel">Android 手機：船員場景穩定下來的畫質等級。</string>
     <string name="settingsSharingHeading">分享</string>
     <string name="settingsSharingInstallId">匿名安裝 ID</string>
     <string name="settingsSharingInstallIdNote">安裝 ID 是隨機產生的，和你或 %1$s 的任何資訊都無關，而且每次關閉再開啟診斷時，都會換成新的 ID。</string>

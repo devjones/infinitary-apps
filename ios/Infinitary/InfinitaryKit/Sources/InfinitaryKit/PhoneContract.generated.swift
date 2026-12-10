@@ -444,6 +444,7 @@ public enum PhoneDiagnosticEvent: String, Sendable, CaseIterable {
     case `ftueFirstMessage` = "ios_ftue_first_message"
     case `messageSent` = "ios_message_sent"
     case `cardAnswered` = "ios_card_answered"
+    case `sceneLevel` = "ios_scene_level"
     public static let request = "inf:settings:sharing:phone"
     public static let change = "phone-diagnostics"
 }

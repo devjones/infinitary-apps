@@ -23,7 +23,7 @@ source:
   "#dictation":
     "50cb335e9e7c664b"
   "#diagnostics-the-one-switch-that-sends-to-us":
-    "f428f27ace54b452"
+    "725af5d6bf7195e8"
   "#feedback-you-send":
     "76ea584a5bb6d80a"
   "#secrets":
@@ -148,6 +148,7 @@ Chẩn đoán gửi các sự kiện sử dụng ẩn danh:
 - tiến độ của lần thiết lập đầu tiên,
 - và, từ iPhone, iPad hoặc điện thoại Android bạn đã thêm, việc mở ứng dụng, việc thiết lập, một tin nhắn được gửi và một thẻ được trả lời.
 
+Điện thoại Android còn gửi mức chất lượng mà cảnh thủy thủ đoàn đã ổn định: đầy đủ, nhẹ hoặc tiết kiệm.
 Mỗi sự kiện mang phiên bản ứng dụng và một ID cài đặt ngẫu nhiên.
 ID này không gắn với bất cứ điều gì về bạn hay máy tính của bạn, và được thay mới mỗi khi Chẩn đoán được tắt rồi bật lại.
 Không có chữ nào bạn viết, không có tên và không có đường dẫn nào được gửi: không bao giờ có cuộc trò chuyện, mã nguồn hay thẻ.

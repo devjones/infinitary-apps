@@ -1822,6 +1822,7 @@
   "settingsSharingDiagnosticsSent": "{summary} Enviados para {destination}. Nunca uma conversa, código ou cartão.",
   "settingsSharingDiagnosticsSentTitle": "Diagnósticos enviados",
   "settingsSharingDiagnosticsWaiting": "Diagnósticos aguardando envio",
+  "settingsSharingEventIosSceneLevel": "Celular Android: o nível de qualidade em que a cena da tripulação se estabilizou.",
   "settingsSharingHeading": "Compartilhamento",
   "settingsSharingInstallId": "ID de instalação anônimo",
   "settingsSharingInstallIdNote": "O ID de instalação é aleatório, não está ligado a nada sobre você nem sobre {place} e é trocado por um novo sempre que Diagnóstico é desligado e ligado de novo.",

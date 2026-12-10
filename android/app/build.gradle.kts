@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.roborazzi)
     alias(libs.plugins.play.publisher)
+    alias(libs.plugins.baselineprofile)
 }
 
 // android-release.yml hands the release build its version and Play's upload key (docs/android.md, "Releases on
@@ -48,7 +49,7 @@ android {
     buildTypes {
         release {
             // R8 runs in full mode, AGP's default since 8.0. The bundle also carries the Baseline Profiles the
-            // libraries ship, such as Compose's, and src/main/baseline-prof.txt once the app writes its own.
+            // libraries ship, such as Compose's, and the app's own under src/main/generated/baselineProfiles.
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
@@ -89,6 +90,11 @@ play {
     defaultToAppBundles.set(true)
 }
 
+// One profile for every build type, kept under src/main where git tracks it: the repository ignores every release/ folder.
+baselineProfile {
+    mergeIntoMain = true
+}
+
 dependencies {
     implementation(project(":kit"))
     implementation(platform(libs.compose.bom))
@@ -105,6 +111,9 @@ dependencies {
     implementation(libs.zxing.core)
     implementation(libs.haze)
     implementation(libs.haze.blur)
+    // Installs the Baseline Profile on phones whose store did not, so the scene and Home start compiled.
+    implementation(libs.profileinstaller)
+    baselineProfile(project(":benchmark"))
     testImplementation(testFixtures(project(":kit")))
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

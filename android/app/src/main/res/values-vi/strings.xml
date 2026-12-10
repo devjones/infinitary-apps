@@ -6159,6 +6159,7 @@
     <string name="settingsSharingDiagnosticsSent">%2$s Đã gửi đến %1$s. Không bao giờ gửi cuộc trò chuyện, mã nguồn hay thẻ.</string>
     <string name="settingsSharingDiagnosticsSentTitle">Chẩn đoán đã gửi</string>
     <string name="settingsSharingDiagnosticsWaiting">Chẩn đoán đang chờ gửi</string>
+    <string name="settingsSharingEventIosSceneLevel">Điện thoại Android: mức chất lượng mà cảnh thủy thủ đoàn đã ổn định.</string>
     <string name="settingsSharingHeading">Chia sẻ</string>
     <string name="settingsSharingInstallId">Mã cài đặt ẩn danh</string>
     <string name="settingsSharingInstallIdNote">Mã cài đặt là ngẫu nhiên, không gắn với bất kỳ thông tin nào về bạn hay %1$s, và sẽ được thay bằng mã mới mỗi khi Chẩn đoán tắt rồi bật lại.</string>

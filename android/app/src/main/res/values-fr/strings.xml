@@ -6577,6 +6577,7 @@
     <string name="settingsSharingDiagnosticsSent">%2$s Envoyés à %1$s. Jamais une conversation, du code ou une carte.</string>
     <string name="settingsSharingDiagnosticsSentTitle">Diagnostics envoyés</string>
     <string name="settingsSharingDiagnosticsWaiting">Diagnostics en attente d’envoi</string>
+    <string name="settingsSharingEventIosSceneLevel">Téléphone Android : le niveau de qualité auquel la scène de l’équipage s’est stabilisée.</string>
     <string name="settingsSharingHeading">Partage</string>
     <string name="settingsSharingInstallId">Identifiant d’installation anonyme</string>
     <string name="settingsSharingInstallIdNote">L’identifiant d’installation est aléatoire, n’est lié à rien qui vous concerne ni à %1$s, et il est remplacé par un nouveau chaque fois que Diagnostics est désactivé puis réactivé.</string>

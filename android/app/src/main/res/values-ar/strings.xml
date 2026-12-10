@@ -7204,6 +7204,7 @@
     <string name="settingsSharingDiagnosticsSent">%2$s تُرسل إلى %1$s. لا تُرسل أبدًا محادثة أو شيفرة أو بطاقة.</string>
     <string name="settingsSharingDiagnosticsSentTitle">التشخيصات المُرسلة</string>
     <string name="settingsSharingDiagnosticsWaiting">تشخيصات بانتظار الإرسال</string>
+    <string name="settingsSharingEventIosSceneLevel">هاتف Android: مستوى الجودة الذي استقر عليه مشهد الطاقم.</string>
     <string name="settingsSharingHeading">المشاركة</string>
     <string name="settingsSharingInstallId">معرّف تثبيت مجهول الهوية</string>
     <string name="settingsSharingInstallIdNote">معرّف التثبيت عشوائي، لا يرتبط بأي شيء عنك أو عن %1$s، ويُستبدل بمعرّف جديد كلما أُوقف التشخيص ثم شُغّل من جديد.</string>

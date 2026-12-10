@@ -5530,6 +5530,7 @@
 "settingsSharingDiagnosticsSent" = "%2$@ Gesendet an %1$@. Nie eine Unterhaltung, Code oder eine Karte.";
 "settingsSharingDiagnosticsSentTitle" = "Gesendete Diagnosedaten";
 "settingsSharingDiagnosticsWaiting" = "Diagnosedaten, die auf das Senden warten";
+"settingsSharingEventIosSceneLevel" = "Android-Telefon: die Qualitätsstufe, auf der sich die Crew-Szene eingependelt hat.";
 "settingsSharingHeading" = "Teilen";
 "settingsSharingInstallId" = "Anonyme Installations-ID";
 "settingsSharingInstallIdNote" = "Die Installations-ID ist zufällig, mit nichts über dich oder %1$@ verknüpft und wird jedes Mal durch eine neue ersetzt, wenn Diagnose aus- und wieder eingeschaltet wird.";

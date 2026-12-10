@@ -83,6 +83,7 @@ Every event also carries `version` (the app version) and the install ID.
 | `ios_ftue_first_message` | `device` | The phone's first message to the first mate (the computer derives it from the first `ios_message_sent`) |
 | `ios_message_sent` | `device` | The phone sent the first mate a message |
 | `ios_card_answered` | `device` | The phone chose an action on a card |
+| `ios_scene_level` | `device`; `level`: `full` \| `light` \| `lean` | An Android phone's crew scene settled at a quality level |
 
 The `ftue_*` events are the first-run funnel: each goes at most once per install, the first time it happens.
 The milestone is kept on the row even while Diagnostics is off - a local fact - so turning it on later never reports an old step as new.
@@ -96,7 +97,9 @@ Nothing about this shows on the phone.
 - The connection names the asking phone (`view` on the captain actor), and only a paired phone may hand one; `SharingService.recordPhone` keeps it only while Diagnostics is on, the notice was answered and the build has a destination - otherwise it is dropped, never held for later.
 - Each phone gets its own random install ID on its first event, kept on the row under `phones` by device; turning Diagnostics off drops every phone's ID, and removing a phone, or a phone leaving, drops its ID and what of it waits.
 - The phone's events are members of the event set named `ios_*` in `src/shared/diagnostics.ts`: `ios_launch` (the app started), `ios_opened` (it came to the front), `ios_ftue_joined`, `ios_ftue_first_message`, `ios_message_sent` and `ios_card_answered`; each carries only the device kind (`device`) and the app version, never the message, card or task.
-- An Android phone hands the same events, named `ios_*` as well, with the kind `android_phone` or `android_tablet` (`PHONE_DEVICES`), and only to a computer that lists `android-system` (`src/shared/contract-changes/android-system.md`); the kind is all that tells the two phone apps apart.
+- An Android phone's events are named `ios_*` as well, with the kind `android_phone` or `android_tablet` (`PHONE_DEVICES`), and go only to a computer that lists `android-system` (`src/shared/contract-changes/android-system.md`); the kind is all that tells the two phone apps apart.
+- So far the Android app hands one event, `ios_scene_level`: the quality level its crew scene settled at (`level`: `full`, `light` or `lean`, `PHONE_SCENE_LEVELS`), once the level has held for twenty seconds, and only to a computer that also lists `phone-scene-level` (`src/shared/contract-changes/phone-scene-level.md`).
+  It is the one phone event with a field besides the kind; it carries nothing about the crew, the cards or the work.
 - A phone event goes out with hostname `ios`, title `Infinitary`, the url `app://infinitary-ios/<event>`, the phone app's version and the phone's install ID; the `ios_ftue_*` steps go once per phone ID.
 
 ### The administrator's policy

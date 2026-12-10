@@ -1754,6 +1754,7 @@
   "settingsSharingDiagnosticsSent": "{summary} 會傳送到 {destination}。絕不包含對話、程式碼或卡片。",
   "settingsSharingDiagnosticsSentTitle": "已傳送的診斷",
   "settingsSharingDiagnosticsWaiting": "等待傳送的診斷",
+  "settingsSharingEventIosSceneLevel": "Android 手機：船員場景穩定下來的畫質等級。",
   "settingsSharingHeading": "分享",
   "settingsSharingInstallId": "匿名安裝 ID",
   "settingsSharingInstallIdNote": "安裝 ID 是隨機產生的，和你或 {place} 的任何資訊都無關，而且每次關閉再開啟診斷時，都會換成新的 ID。",

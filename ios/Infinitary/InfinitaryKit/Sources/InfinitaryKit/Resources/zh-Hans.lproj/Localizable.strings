@@ -5530,6 +5530,7 @@
 "settingsSharingDiagnosticsSent" = "%2$@ 发送至 %1$@。绝不包含对话、代码或卡片。";
 "settingsSharingDiagnosticsSentTitle" = "已发送的诊断";
 "settingsSharingDiagnosticsWaiting" = "等待发送的诊断";
+"settingsSharingEventIosSceneLevel" = "Android 手机：船员场景稳定下来的画质级别。";
 "settingsSharingHeading" = "共享";
 "settingsSharingInstallId" = "匿名安装 ID";
 "settingsSharingInstallIdNote" = "安装 ID 是随机生成的，与你或 %1$@ 的任何信息都无关，并且每次关闭再打开诊断时都会换成新的。";
