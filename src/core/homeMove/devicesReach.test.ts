@@ -6,6 +6,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { describe, expect, it, vi } from "vitest";
 import {
   destination,
+  finished,
   MINI_PIN,
   move,
   oldHome,
@@ -41,9 +42,9 @@ describe("your devices check the computer the first mate moves to", () => {
     { id: "slow", kind: "work", name: "Office PC" },
   ] as const;
 
-  // Real git and a copy across both sides; five times its fastest measured run (1.1 s), rounded up (docs/test-cohorts.md).
+  // Real git and the move's copy across both sides to its end; five times its fastest measured run (1.5 s), rounded up to a whole 5 s (docs/test-cohorts.md).
   it("names who reached it, warns of each device that reached none of its addresses, names who was not checked, and Move now still goes", {
-    timeout: 6_000,
+    timeout: 10_000,
   }, async () => {
     const old = oldHome();
     const to = destination();
@@ -99,7 +100,7 @@ describe("your devices check the computer the first mate moves to", () => {
         ask: (id, _name, ask) => answer(id === "studio" ? "studio:window" : id, ask),
       },
     };
-    const { outgoing } = move(old, to, {
+    const { outgoing, progress } = move(old, to, {
       devicesReach: (deviceId, ask) => devicesReach(host, deviceId, ask, 200),
       // Mac mini can keep an address given on the Ready list.
       speaksAddedAddress: () => true,
@@ -163,6 +164,9 @@ describe("your devices check the computer the first mate moves to", () => {
     // Move now goes, and asks no device again.
     asked.length = 0;
     expect((await outgoing.start("mini")).ok).toBe(true);
+    // start answers before the move ends; its copy would otherwise write into
+    // both homes' scratch folders after the file's cleanup removed them.
+    expect(await finished(progress)).toMatchObject({ stage: "moved" });
     expect(asked).toEqual([]);
   });
 
