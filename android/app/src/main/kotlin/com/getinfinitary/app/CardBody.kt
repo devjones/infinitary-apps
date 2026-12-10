@@ -102,6 +102,8 @@ class CardBody(
         settings.builtInZoomControls = false
         settings.setGeolocationEnabled(false)
         settings.mediaPlaybackRequiresUserGesture = true
+        // The page sizes its text from textScale alone; WebView would otherwise multiply it by the font scale again.
+        settings.textZoom = 100
         setBackgroundColor(android.graphics.Color.TRANSPARENT)
         // The card's own scroller is the only one: the view is always as tall as its body, or a cover's frame fills it.
         isVerticalScrollBarEnabled = false
