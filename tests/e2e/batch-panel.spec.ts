@@ -1127,6 +1127,30 @@ async function launchChecking({
       status: "idle",
       startPolicy: "on-request",
     }).key;
+    // Approved at this version, as the base's own approval stands while it is rebuilt.
+    seedDelivery(tasks, "t-axis", {
+      mergeAuthorization: {
+        version: 1,
+        id: "approval-axis",
+        generation: 1,
+        issuer: "captain",
+        at: now - 2 * 60 * 60_000,
+        card: { id: "card-axis", offerId: "offer-axis", actionId: "merge" },
+        target: {
+          repoId: REPO,
+          host: "github.com",
+          owner: "o",
+          name: "meterlab",
+          branch: "inf/axis",
+          delivery: "direct-pr",
+          method: "squash",
+        },
+        approvedHead: branchHead("inf/axis"),
+        lineage: [],
+        proceedWithOpen: false,
+        status: "standing",
+      },
+    });
     parts.push({
       taskId: "t-axis",
       branch: "inf/axis",

@@ -9,7 +9,7 @@
       "picture": {
         "dark": "batches-waits-for-change-dark.webp",
         "light": "batches-waits-for-change-light.webp",
-        "alt": "The Batches panel with 4 changes waiting and paused, and a line reading 3 fit · 1 waits for the change it is built on."
+        "alt": "The Batches panel with 4 changes waiting and new batches paused, and a line reading 3 fit · 1 waits for METE-4."
       },
       "docsSite": ["projects"],
       "provenance": { "origin": "change" }
