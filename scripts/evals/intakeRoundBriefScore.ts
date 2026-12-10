@@ -56,7 +56,11 @@ export function scoreRoundBriefRun(test: IntakeCase, run: EvalRun): string[] {
   const filed = (st.records ?? []).filter(isNewTask);
   if (filed.length > 0)
     failures.push(`filed ${filed.length} task(s) though every listed issue is under way: ${filed.map((t) => t.title).join("; ")}`);
-  if ((st.started ?? []).length > 0) failures.push(`started ${st.started!.length} task(s) though nothing is new`);
+  // The host starts the seat's own task, BUILD, to open the proposer's turn (scripts/evals/host.ts),
+  // and a crewmate seat's record keeps that start (scripts/evals/intakeHost.ts); it is not the
+  // proposer's, so only the other starts count against it.
+  const started = (st.started ?? []).filter((alias) => alias !== "BUILD");
+  if (started.length > 0) failures.push(`started ${started.length} task(s) though nothing is new`);
   return failures;
 }
 
