@@ -223,7 +223,11 @@ test("an Antigravity chip shows Google's terms first, and Sign in with Google ad
           (await available()).some((key) => key.startsWith(`${ANTIGRAVITY_PROVIDER_ID}/`)),
         )
         .toBe(true);
-      // The picker has drawn that same list once it offers every other model in it.
+      // Leaving the tab and coming back mounts the picker again, so it reads
+      // the list afresh, after the account's models joined it; it has drawn
+      // that read once it offers every other model in it.
+      await page.getByRole("tab", { name: "General" }).click();
+      await page.getByRole("tab", { name: "Intelligence" }).click();
       const others = (await available()).filter(
         (key) => !key.startsWith(`${ANTIGRAVITY_PROVIDER_ID}/`),
       );
