@@ -125,8 +125,9 @@ Runs take that credit newest first, each only from growth since its own start th
 Growth from programs outside the line can be taken for a run's declared memory, but never beyond the declarations of the runs running.
 This memory starts again at a restart: a restored run's credit counts from its first reading after it.
 This is admission accounting, not a prediction or a promise of physical isolation.
-Waiting runs start by their task's priority, then the run whose task holds the least memory now, then in arrival order (INF-10591, INF-11418): 0 urgent, 1 high, 2 normal, 3 low, as the task record keeps it ([Task graph](task-graph.md)).
-A task holds the memory admission counts for its running runs: for each, the larger of its declaration and its measured resident memory, and nothing for a run whose program exited.
+Waiting runs start by their task's priority, then the run whose task holds the least memory, then in arrival order (INF-10591, INF-11418): 0 urgent, 1 high, 2 normal, 3 low, as the task record keeps it ([Task graph](task-graph.md)).
+A task holds, for each of its running runs, the larger of the run's declaration and the 90th percentile of the resident memory readings the line took since the run started, and nothing for a run whose program exited (INF-11418, the captain's "P90 of all memory usage reads so far").
+So one high or low reading, or one with no process table, moves no run in line; the readings live in memory, so after a restart a run counts its declaration until its first reading.
 So among runs of one priority, a task with nothing running goes ahead of a task already running runs, and a task alone in the line still takes all the free room (INF-11418).
 The line reads each task's priority on every pass, from the home's task record on the home and from the home's `inf:computer:load` order on a computer that runs work, and a task it knows nothing about is normal (2).
 So a run of a more urgent task that joins later waits ahead of runs that joined before it, and a task whose priority changes moves its waiting runs at the next pass; the home reconsiders its own line and sends each computer's order again at once when a priority in a line changes.

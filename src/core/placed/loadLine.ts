@@ -27,7 +27,7 @@ import {
 import { z } from "zod";
 import { type StepRunner, unstepped } from "../freeze/passSteps";
 import { hostPlatform } from "../platform";
-import { compareInLine, type InLine, taskHoldings } from "./loadOrder";
+import { addReading, compareInLine, type InLine, taskHoldings } from "./loadOrder";
 import { memoryUsedBytes } from "./memoryUsed";
 import { type ProcessReading, readProcesses, readReceiptProcess } from "./processResources";
 import { processRoots } from "./processRoots";
@@ -301,10 +301,10 @@ export class LoadLine {
   private exited = new Set<string>();
   private readonly journaledExits = new Set<string>();
   /**
-   * Each running hold's highest summed resident memory and how many readings
-   * measured it. In memory only: after a restart a run counts from its first reading.
+   * Each running hold's highest summed resident memory, how many readings measured it,
+   * and those readings sorted. In memory only: after a restart a run counts from its first reading.
    */
-  private readonly peaks = new Map<string, { bytes: number; readings: number }>();
+  private readonly peaks = new Map<string, { bytes: number; readings: number; reads: number[] }>();
   /** Each running hold's quiet stretch; in memory only, so a restart starts each again. */
   private readonly quiet = new Map<string, QuietStretch>();
   /** Running holds that left the line, kept until `until` so their wrapper can read their peak. */
@@ -592,11 +592,11 @@ export class LoadLine {
           const bytes = this.measuredMemory.get(held.id);
           if (held.state !== "running" || this.uncollected.has(held.id) || bytes === undefined)
             continue;
-          const peak = this.peaks.get(held.id);
-          this.peaks.set(held.id, {
-            bytes: Math.max(peak?.bytes ?? 0, bytes),
-            readings: (peak?.readings ?? 0) + 1,
-          });
+          const peak = this.peaks.get(held.id) ?? { bytes: 0, readings: 0, reads: [] };
+          peak.bytes = Math.max(peak.bytes, bytes);
+          peak.readings++;
+          addReading(peak.reads, bytes);
+          this.peaks.set(held.id, peak);
         }
       }
       for (const held of this.held) {
@@ -1524,9 +1524,9 @@ export class LoadLine {
     this.used.delete(first.id);
   }
 
-  /** What each task's running runs hold now (`taskHoldings`). */
+  /** What each task's running runs hold (`taskHoldings`). */
   private holdings(): Map<string, number> {
-    return taskHoldings(this.held, this.exited, this.measuredMemory);
+    return taskHoldings(this.held, this.exited, this.peaks);
   }
 
   /** Each held task's priority, read once for one pass. */

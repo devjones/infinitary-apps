@@ -438,6 +438,58 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
     ).toMatchObject({ state: "waiting", reason: "line" });
   });
 
+  // INF-11418, the captain's "P90 of all memory usage reads so far": a run's holding is the
+  // larger of its declaration and the 90th percentile of its readings, so one high reading
+  // moves no run in line.
+  it("ranks a task by the 90th percentile of its runs' memory readings, not the latest or highest", async () => {
+    const sized = (pid: number, kb: number) =>
+      table(`  ${pid - 1}  4210  4210 0:00.02  2800 Tue Nov  3 21:25:10 2026
+ ${pid}  ${pid - 1}  ${pid} 0:00.03  ${kb} Tue Nov  3 21:25:10 2026
+`);
+    const gibKb = 1024 ** 2;
+    let rows = [
+      ...sized(4302, 2 * gibKb),
+      ...sized(4403, 1.5 * gibKb),
+      ...leader(4503),
+      ...leader(4603),
+    ];
+    const f = line(
+      () => rows,
+      undefined,
+      () => 0,
+    );
+    f.line.observe(busy, rows);
+    // 7.6 processors to give: X1 and Y1 take 2 each, so the 6 X2 and Y2 ask for do not fit.
+    await f.line.forTask("X").claim({ pid: 4302, demand: { cpu: 2, memoryBytes: gib } });
+    await f.line.forTask("Y").claim({ pid: 4403, demand: { cpu: 2, memoryBytes: gib } });
+    await f.line.forTask("X").claim({ pid: 4503, demand: { cpu: 6, memoryBytes: gib } });
+    await f.line.forTask("Y").claim({ pid: 4603, demand: { cpu: 6, memoryBytes: gib } });
+    const waiting = () =>
+      f.line
+        .snapshot()
+        .runs.filter((run) => run.state === "waiting")
+        .map((run) => [run.taskId, run.ahead]);
+    // Nineteen readings: X holds 2 GiB and Y 1.5 GiB, so Y2 goes ahead of X2, which joined first.
+    for (let reading = 0; reading < 19; reading++) f.line.observe(busy, rows);
+    expect(waiting()).toEqual([
+      ["X", 1],
+      ["Y", 0],
+    ]);
+    // One reading of 8 GiB is Y's latest and highest, but not its 90th percentile of 20.
+    rows = [...without(rows, 4403), ...sized(4403, 8 * gibKb)];
+    f.line.observe(busy, rows);
+    expect(waiting()).toEqual([
+      ["X", 1],
+      ["Y", 0],
+    ]);
+    // A reading with no process table measures nothing and moves nothing.
+    f.line.observe(busy, null);
+    expect(waiting()).toEqual([
+      ["X", 1],
+      ["Y", 0],
+    ]);
+  });
+
   it("keeps a first run's used window when a more urgent run puts it back, and never moves a running run", async () => {
     let rows = [
       ...leader(4302),
@@ -914,18 +966,20 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  ${kb} Tue Nov  3 21:25:10 2026
       const reading = () => ({ ...busy, cpu: { ...busy.cpu, idleFraction: pick(idleChoices) } });
       const pidOf = new Map<string, number>();
       const kbOf = new Map<number, number>();
-      // What the line measured at its last reading: each held group's resident memory.
-      let measured = new Map<string, number>();
+      // The resident memory each running run's group showed at each reading the line took.
+      const reads = new Map<string, number[]>();
       const observe = () => {
+        const running = f.line.snapshot().runs.filter((run) => run.state === "running");
         f.line.observe(reading(), rows);
-        measured = new Map(
-          f.line.snapshot().runs.flatMap((run) => {
-            const pid = pidOf.get(run.id);
-            const kb = pid === undefined ? undefined : kbOf.get(pid);
-            return kb === undefined ? [] : [[run.id, kb * 1024] as const];
-          }),
-        );
+        for (const run of running) {
+          const pid = pidOf.get(run.id);
+          const kb = pid === undefined ? undefined : kbOf.get(pid);
+          if (kb !== undefined) reads.set(run.id, [...(reads.get(run.id) ?? []), kb * 1024]);
+        }
       };
+      // Nearest rank: the least reading at or above nine in ten of them.
+      const p90 = (values: number[]) =>
+        [...values].sort((a, b) => a - b)[Math.ceil(values.length * 0.9) - 1] ?? 0;
       observe();
       // No journal line yet is no file yet.
       const journal = (): LoadJournalEntry[] => {
@@ -960,7 +1014,17 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  ${kb} Tue Nov  3 21:25:10 2026
           const pid = pidOf.get(ending.id);
           if (pid !== undefined) rows = without(rows, pid);
           observe();
-        } else observe();
+        } else {
+          // A running group's memory moves, as a run's does between readings.
+          const moving = running.length > 0 && next() < 0.5 ? pick(running) : undefined;
+          const pid = moving ? pidOf.get(moving.id) : undefined;
+          if (pid !== undefined) {
+            const kb = pick(residentKbChoices);
+            kbOf.set(pid, kb);
+            rows = [...without(rows, pid), ...group(pid, kb)];
+          }
+          observe();
+        }
 
         const after = f.line.snapshot().runs;
         const entries = journal().slice(before);
@@ -975,7 +1039,7 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  ${kb} Tue Nov  3 21:25:10 2026
         const holding = new Map<string, number>();
         for (const run of atPass) {
           if (run.state !== "running") continue;
-          const bytes = Math.max(run.demand.memoryBytes, measured.get(run.id) ?? 0);
+          const bytes = Math.max(run.demand.memoryBytes, p90(reads.get(run.id) ?? []));
           holding.set(run.taskId, (holding.get(run.taskId) ?? 0) + bytes);
         }
         const order = atPass
