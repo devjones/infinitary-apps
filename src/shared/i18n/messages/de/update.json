@@ -34,6 +34,8 @@
     "other": "{branch} hat noch {count} neuere Commits, bis {commit}."
   },
   "updateSourceUpToDate": "Auf dem Stand von {branch}.",
+  "updateStartReturned": "zurück in die Warteschlange - Infinitary auf {name} muss aktualisiert werden, bevor sie starten kann; sie startet von selbst, sobald es aktualisiert ist",
+  "updateStartWaits": "{handle} wartet darauf, dass Infinitary auf {name} aktualisiert wird. Sie startet von selbst, sobald es aktualisiert ist, und läuft nie stattdessen auf {here}.",
   "updateWindowsChannelNotPutBack": "Infinitary konnte den zuvor verwendeten Update-Kanal nicht wiederherstellen. Prüfe den Kanal unter Einstellungen → Allgemein.",
   "updateWindowsInstallFailed": "Das Installationsprogramm hielt vor dem Ende an, daher blieb diese Kopie erhalten.",
   "updateWindowsNoCopy": "Infinitary konnte nach dem Update nicht wieder öffnen. Lade das Installationsprogramm von {page} herunter und führe es aus; deine Aufgaben und Einstellungen bleiben erhalten.",

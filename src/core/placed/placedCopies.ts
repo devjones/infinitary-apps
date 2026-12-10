@@ -199,8 +199,10 @@ export class PlacedCopies {
       ? `${orderId}:origin:${createHash("sha256").update(project.origin).digest("hex")}`
       : orderId;
     if (moved && !this.followsProjectAddress(deviceId))
-      throw new PreparationFailed(
+      throw new ComputerBehindError(
         `${name} must be updated before this task can follow the project's new address.`,
+        deviceId,
+        FOLLOWS_PROJECT_ADDRESS,
       );
     // A separate push address goes only to a computer on this home's major.
     if (project?.pushOrigin && !this.options.devices.takesCurrentWork(deviceId))
@@ -216,7 +218,13 @@ export class PlacedCopies {
     const branch = this.options.tasks.get(taskId)?.branch || named || undefined;
     const from = repoId && !base ? this.options.workingBranch?.(repoId, taskId)?.trim() : undefined;
     if (from && !this.takesWorkingBranch(deviceId))
-      throw new PreparationFailed(m.projectsWorkingBranchUpdate({ name, branch: from }));
+      throw new ComputerBehindError(
+        m.projectsWorkingBranchUpdate({ name, branch: from }),
+        deviceId,
+        WORKING_BRANCH_PREPARE,
+        // A working branch cleared meanwhile ends the wait: the start needs no update.
+        () => !!(repoId && this.options.workingBranch?.(repoId, taskId)?.trim()),
+      );
     let answer: WorkOrderResponse<"inf:working-copy:prepare">;
     try {
       answer = await this.ask(deviceId, "inf:working-copy:prepare", [

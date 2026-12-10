@@ -15,7 +15,7 @@ source:
   "#stable-or-alpha":
     "0f0cd436ad84740e"
   "#your-other-computers-and-your-phone":
-    "f2fb39e7bda5cea6"
+    "9872b605e6ea966b"
   "#remove-infinitary":
     "6e29f8f528dc984c"
   "#what-deletes-your-saved-work":
@@ -110,6 +110,7 @@ Um computador que você adicionou é atualizado a partir do computador onde fica
 Quando ele se conecta em uma versão mais antiga, recebe sozinho a versão desse computador.
 O trabalho em andamento dele é salvo primeiro e continua depois.
 Quando ele não consegue se atualizar sozinho, por exemplo porque a atualização pede uma senha lá, um cartão pergunta a você.
+Até ele ser atualizado, uma tarefa que precisa da versão mais nova lá espera: ela continua aberta, a Atividade diz uma vez que ela espera a atualização desse computador, e ela continua sozinha assim que ele for atualizado.
 Em Ajustes → **Dispositivos**, um computador em outra versão mostra **Igualar** na linha dele.
 Aperte para levar esse computador à versão deste computador, seja ela mais nova ou mais antiga.
 
