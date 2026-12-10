@@ -3262,6 +3262,7 @@ phoneSecretsAskPlaceholder
 phoneSecretsAskReplaces	version	
 phoneSecretsGiveOnce	recipient,secrets	
 phoneSecretsGiveRows	count	count
+phoneSecretsGiveTask	count	count
 phoneSecretsRefusedDenied		
 phoneSecretsRefusedExpired		
 phoneSecretsRefusedGone		
@@ -4033,7 +4034,9 @@ secretsKeySaveMessage
 secretsKeySaveTitle		
 secretsMacConfirmBring	home	
 secretsMacConfirmRows	count,home	count
+secretsMacConfirmTask	count,home	count
 secretsMacHomeCannotConfirm	devices,home	
+secretsMacSaveOnHomeTask	home	
 secretsMoveReasonApprovers	device	
 secretsMoveReplaceReason		
 secretsMoveWaitingBody		
@@ -4044,6 +4047,7 @@ secretsPcNoHello	home
 secretsPcNotConfirmed		
 secretsPcNotSetUp	home	
 secretsPcSaveOnHome	home	
+secretsPcSaveOnHomeTask	home	
 secretsRowsAllow		
 secretsRowsAlways		
 secretsRowsAskedBy	task	

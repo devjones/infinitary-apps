@@ -53,16 +53,17 @@ export type SecretAsk = { task: string | null; run: SecretRun; runner?: string }
 /** The use's own secrets as prepared, then every other saved one, so the card names each as Settings does (`secretNames.secretName`). */
 /**
  * Where a use card's allows can be carried out: `here` with this computer's
- * own confirmation; `elsewhere` only as Only this time, signed by an enrolled
- * phone, Mac or Windows PC, because this computer cannot confirm the person; `nowhere`
- * when neither can.
+ * own confirmation; `elsewhere` only as Only this time or Allow for this
+ * task, signed by an enrolled phone, Mac or Windows PC, because this computer
+ * cannot confirm the person; `nowhere` when neither can.
  */
 export type SecretAllowsWhere = "here" | "elsewhere" | "nowhere";
 
 /**
- * Only this computer's own confirmation makes a lasting allow; an enrolled
- * phone, Mac or Windows PC signs Only this time from the card's own actions, so that one
- * stays while any device could sign it.
+ * Only this computer's own confirmation saves a decision or a short read
+ * allowance; an enrolled phone, Mac or Windows PC signs Only this time and
+ * Allow for this task from the card's own actions, so those stay while any
+ * device could sign them.
  */
 export async function secretAllowsWhere(
   owner: Pick<ProtectedSecrets, "canConfirm" | "approvers">,
@@ -217,15 +218,18 @@ export function brokerCheckedFacts(
 
 /**
  * The rule a window adds to a use card to leave out the lines for allows it
- * does not offer: the lasting ones where it allows one use, every one where
- * it allows none. Each outranks the card's own `dl.inf-asks-buttons` rules
+ * does not offer: the lasting ones but Allow for this task where it signs
+ * that too, every lasting one where it allows one use, every one where it
+ * allows none. Each outranks the card's own `dl.inf-asks-buttons` rules
  * (0,2,1 and 0,2,2), whatever order the window adds it in.
  */
-export function secretAllowLinesHidden(offers: "once" | "none"): string {
+export function secretAllowLinesHidden(offers: "task" | "once" | "none"): string {
   const hidden =
-    offers === "once"
-      ? '.secret-request dl.inf-asks-buttons > [data-secret-allow="lasting"]'
-      : ".secret-request dl.inf-asks-buttons[aria-label]";
+    offers === "task"
+      ? '.secret-request dl.inf-asks-buttons > [data-secret-allow="lasting"]:not([data-secret-task])'
+      : offers === "once"
+        ? '.secret-request dl.inf-asks-buttons > [data-secret-allow="lasting"]'
+        : ".secret-request dl.inf-asks-buttons[aria-label]";
   return `${hidden} { display:none; }`;
 }
 
@@ -239,7 +243,7 @@ export function secretAllowLinesHidden(offers: "once" | "none"): string {
  * The controller still owns the exact offer and every approval. Where only an
  * enrolled phone, Mac or Windows PC can allow, the line names each by its `approvers`
  * label, since this computer cannot. `forTask` adds Allow for this task's
- * line, which only this computer's window offers.
+ * line, which this computer's window and an approving device offer.
  */
 export function secretApprovalBody(
   use: Use,
@@ -258,8 +262,10 @@ export function secretApprovalBody(
     `<div${allow ? ` data-secret-allow="${allow}"` : ""}><dt>${text(name)}</dt><dd${quiet ? ' class="secret-request-quiet"' : ""}>${value}</dd></div>`;
   // Each button line says which kind of allow it explains, so a window that
   // offers fewer (a phone, another Mac) can leave the lasting ones out.
-  const choice = (label: string, line: string, allow: "once" | "lasting") =>
-    `<div data-secret-allow="${allow}"><dt>${text(label)}</dt><dd>${text(line)}</dd></div>`;
+  // Allow for this task's line is lasting, which an older window leaves out
+  // with the rest, and marked as the one lasting allow a device signs.
+  const choice = (label: string, line: string, allow: "once" | "lasting" | "task") =>
+    `<div data-secret-allow="${allow === "once" ? "once" : "lasting"}"${allow === "task" ? " data-secret-task" : ""}><dt>${text(label)}</dt><dd>${text(line)}</dd></div>`;
   const variables = (ref: string) =>
     run.kind === "program"
       ? Object.entries(run.env)
@@ -292,11 +298,11 @@ export function secretApprovalBody(
   const lasting = confirms === "here";
   const choices = [
     choice(SECRETS_WORDS.once, words.once, "once"),
-    lasting && forTask && run.kind === "program"
+    forTask && run.kind === "program"
       ? choice(
           SECRETS_WORDS.task,
           run.computer ? words.taskOn(runner, many, run.computer) : words.task(runner, many),
-          "lasting",
+          "task",
         )
       : "",
     !lasting
@@ -470,12 +476,12 @@ export function secretRowsBody(
     ].join("");
   });
   const many = rows.some(({ use }) => use.secrets.length > 1) || rows.length > 1;
-  const line = (label: string, value: string, allow: "once" | "lasting" | "deny") =>
-    `<div${allow === "deny" ? "" : ` data-secret-allow="${allow}"`}><dt>${text(label)}</dt><dd>${text(value)}</dd></div>`;
+  const line = (label: string, value: string, allow: "once" | "lasting" | "task" | "deny") =>
+    `<div${allow === "deny" ? "" : ` data-secret-allow="${allow === "once" ? "once" : "lasting"}"`}${allow === "task" ? " data-secret-task" : ""}><dt>${text(label)}</dt><dd>${text(value)}</dd></div>`;
   const lasting = confirms === "here";
   const legend = [
     line(SECRETS_WORDS.once, words.once, "once"),
-    lasting && buttons.task ? line(SECRETS_WORDS.eachTask, words.task, "lasting") : "",
+    buttons.task ? line(SECRETS_WORDS.eachTask, words.task, "task") : "",
     lasting && buttons.always ? line(SECRETS_WORDS.always, words.always, "lasting") : "",
     line(SECRETS_WORDS.deny, words.deny, "deny"),
   ].join("");

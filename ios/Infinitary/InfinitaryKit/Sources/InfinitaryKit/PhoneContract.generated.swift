@@ -469,9 +469,13 @@ public enum PhoneDecision {
     }
     /// The first line of one signature over a shared card's ticked rows.
     public static let rowsFormat = "infinitary-secrets-decision/2"
-    /// The exact bytes the home's verifier checks for several uses: the head's lines, their count, then each use's lines in order.
-    public static func rowsMessage(home: String, device: String, generation: Int, uses: [(request: String, digest: String, nonce: String, expires: Int64)]) -> String {
-        ([rowsFormat, "home:\(home)", "device:\(device)", "generation:\(generation)", "uses:\(uses.count)"] + uses.flatMap { ["request:\($0.request)", "digest:\($0.digest)", "nonce:\($0.nonce)", "expires:\($0.expires)"] } + [allow]).joined(separator: "\n")
+    /// What the computer lists beside `rowsFormat` when it reads the same list signed as Allow for this task.
+    public static let taskFormat = "infinitary-secrets-decision/2:allow-task"
+    /// The last line of a list signed as Allow for this task: each use runs and its task holds the allowance.
+    public static let allowTask = "decision:allow-task"
+    /// The exact bytes the home's verifier checks for several uses: the head's lines, their count, then each use's lines in order, then `allow`, or `allowTask` with `task`.
+    public static func rowsMessage(home: String, device: String, generation: Int, uses: [(request: String, digest: String, nonce: String, expires: Int64)], task: Bool = false) -> String {
+        ([rowsFormat, "home:\(home)", "device:\(device)", "generation:\(generation)", "uses:\(uses.count)"] + uses.flatMap { ["request:\($0.request)", "digest:\($0.digest)", "nonce:\($0.nonce)", "expires:\($0.expires)"] } + [task ? allowTask : allow]).joined(separator: "\n")
     }
 }
 

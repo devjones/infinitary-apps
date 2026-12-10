@@ -3515,6 +3515,9 @@
     <plurals name="phoneSecretsGiveRows">
         <item quantity="other">%1$s 個のプログラムにシークレットを一度だけ渡す</item>
     </plurals>
+    <plurals name="phoneSecretsGiveTask">
+        <item quantity="other">%1$s 個のプログラムにそれぞれのタスクでシークレットを渡す</item>
+    </plurals>
     <string name="phoneSecretsRefusedDenied">このリクエストは拒否されました。何も許可されていません。</string>
     <string name="phoneSecretsRefusedExpired">このリクエストは期限切れです。判断は受け付けられませんでした。</string>
     <string name="phoneSecretsRefusedGone">このリクエストはもう利用できません。判断は受け付けられませんでした。</string>
@@ -4257,7 +4260,7 @@
     <string name="secretsApprovalComputer">コンピューター</string>
     <string name="secretsApprovalConfirm">どの許可も、指紋かパスワードを求めます。</string>
     <string name="secretsApprovalConfirmAlways">Infinitary に表示されたシークレットの使い方を、今回と、今後同じ依頼が来るたびに許可します。</string>
-    <string name="secretsApprovalConfirmElsewhere">このコンピュータではご本人の確認ができません。%1$s で、今回だけ許可してください。</string>
+    <string name="secretsApprovalConfirmElsewhere">このコンピュータではご本人の確認ができません。%1$s で許可してください。</string>
     <string name="secretsApprovalConfirmOnce">Infinitary に表示されたシークレットの使い方を、そのまま1回だけ許可します。</string>
     <plurals name="secretsApprovalConfirmRead">
         <item quantity="other">この読み取りを、%1$s 分間または %2$s 回のうち、先に終わるほうまで許可します。</item>
@@ -4374,7 +4377,11 @@
     <plurals name="secretsMacConfirmRows">
         <item quantity="other">%2$s でシークレットの使用 %1$s 件を1回だけ許可する</item>
     </plurals>
+    <plurals name="secretsMacConfirmTask">
+        <item quantity="other">%2$s でシークレットの使用 %1$s 件をそれぞれのタスクで許可する</item>
+    </plurals>
     <string name="secretsMacHomeCannotConfirm">%2$s ではご本人の確認ができません。%1$s でこの使用を許可してください。</string>
+    <string name="secretsMacSaveOnHomeTask">%1$sで決定を保存してください。この Mac で許可できるのは今回のみか、このタスクでの許可です。</string>
     <string name="secretsMoveReasonApprovers">一等航海士のシークレットと承認するデバイスを %1$s へ移し、%1$s だけが開けるように封をします。</string>
     <string name="secretsMoveReplaceReason">一等航海士が以前のコンピューターから持ってきたシークレットを使い、このコンピューターに保存された値を置き換え、保存されたすべての許可をリセットし、持ってきた承認するデバイスを残します。</string>
     <string name="secretsMoveWaitingBody">シークレットは、このコンピューターだけが開けるように封をして一等航海士と一緒に届きました。キーチェーンがロック中か使用中だったため、まだ開いていません。このコンピューターでロックを解除してから「もう一度試す」を押してください。</string>
@@ -4385,6 +4392,7 @@
     <string name="secretsPcNotConfirmed">何も許可されませんでした。Windows Hello でご本人を確認できませんでした。</string>
     <string name="secretsPcNotSetUp">この PC はシークレットの使用を承認しません。設定するには、設定、デバイスでこの PC の行にある「シークレットの使用を承認」をオンにし、%1$sで確認してください。</string>
     <string name="secretsPcSaveOnHome">%1$sで決定を保存してください。この PC で許可できるのは今回のみです。</string>
+    <string name="secretsPcSaveOnHomeTask">%1$sで決定を保存してください。この PC で許可できるのは今回のみか、このタスクでの許可です。</string>
     <string name="secretsRowsAllow">許可</string>
     <string name="secretsRowsAlways">チェックした各実行そのもの。どのタスクからでも、設定で削除するまで</string>
     <string name="secretsRowsAskedBy">タスク: %1$s</string>
@@ -4392,7 +4400,7 @@
     <plurals name="secretsRowsConfirmAlways">
         <item quantity="other">Infinitary に表示された %1$s 件のシークレットの使い方を、今回も、次に尋ねられたときも許可します。</item>
     </plurals>
-    <string name="secretsRowsConfirmElsewhere">このコンピュータではご本人の確認ができません。%1$s で許可してください。そこで「今回のみ」を1回押すと、チェックしたすべての行を許可します。</string>
+    <string name="secretsRowsConfirmElsewhere">このコンピュータではご本人の確認ができません。%1$s で許可してください。そこで1回押すと、チェックしたすべての行を許可します。</string>
     <plurals name="secretsRowsConfirmOnce">
         <item quantity="other">Infinitary に表示された %1$s 件のシークレットの使い方を、そのまま1回だけ許可します。</item>
     </plurals>

@@ -145,6 +145,14 @@ export const DECISION_BINDINGS = [
 ] as const satisfies readonly (keyof DecisionFields)[];
 /** The last line: a signed decision only ever allows. A refusal needs no key. */
 export const DECISION_ALLOW = "decision:allow";
+/**
+ * The last line of a rows decision that allows its uses for their tasks
+ * (docs/secrets.md, "Allow for this task"; INF-10968's plan, part 3): each
+ * use runs, and its task holds the allowance the computer's own Allow for
+ * this task grants. Its own line, so a signature for one use never reads as
+ * a lasting yes, nor the reverse.
+ */
+export const DECISION_ALLOW_TASK = "decision:allow-task";
 
 /** The exact bytes a device signs: every binding on its own line, so none can be confused for another. */
 export function decisionMessage(fields: DecisionFields): string {
@@ -174,15 +182,28 @@ export const ROWS_DECISION_USE = [
   "expires",
 ] as const satisfies readonly (keyof DecisionFields)[];
 
+/**
+ * What a home lists in `formats` beside `ROWS_DECISION_FORMAT` when it reads
+ * a rows decision ending `DECISION_ALLOW_TASK`; a device sends that kind only
+ * to such a home.
+ */
+export const ROWS_DECISION_TASK = `${ROWS_DECISION_FORMAT}:allow-task`;
+
+/** What one rows decision allows: each use once, or each use and its task's allowance. */
+export type RowsDecisionKind = "once" | "task";
+
 export type RowsDecisionFields = Pick<DecisionFields, (typeof ROWS_DECISION_HEAD)[number]> & {
   uses: readonly Pick<DecisionFields, (typeof ROWS_DECISION_USE)[number]>[];
+  /** Absent for `once`, whose bytes are those every format 2 device signs. */
+  kind?: RowsDecisionKind;
 };
 
 /**
  * The exact bytes a device signs for several uses at once: the format line,
  * the head's lines, a `uses:` line with their count, each use's four lines in
- * the signed order, then `decision:allow`. The count and the fixed group of
- * lines keep one list from reading as another.
+ * the signed order, then `decision:allow`, or `decision:allow-task` for a
+ * task's allowance. The count and the fixed group of lines keep one list
+ * from reading as another.
  */
 export function rowsDecisionMessage(fields: RowsDecisionFields): string {
   return [
@@ -192,7 +213,7 @@ export function rowsDecisionMessage(fields: RowsDecisionFields): string {
     ...fields.uses.flatMap((use) =>
       ROWS_DECISION_USE.map((binding) => `${binding}:${use[binding]}`),
     ),
-    DECISION_ALLOW,
+    fields.kind === "task" ? DECISION_ALLOW_TASK : DECISION_ALLOW,
   ].join("\n");
 }
 
@@ -295,8 +316,18 @@ export function approvalCode(publicKey: string): string {
 
 type Challenge = { nonce: string; digest: string; expires: number; used: boolean };
 
-/** One use a rows decision allowed: bound to its request and digest, spent once, dead at its challenge's expiry. */
-type RowProof = { request: string; digest: string; expires: number; device: string; used: boolean };
+/**
+ * One use a rows decision allowed: bound to its request and digest and to the
+ * kind the device signed, spent once, dead at its challenge's expiry.
+ */
+type RowProof = {
+  request: string;
+  digest: string;
+  expires: number;
+  device: string;
+  kind: RowsDecisionKind;
+  used: boolean;
+};
 
 /** One signature over several uses, as a device sends it (`allow-rows`). */
 export type RowsDecision = {
@@ -304,6 +335,8 @@ export type RowsDecision = {
   generation: number;
   signature: string;
   uses: readonly { request: string; nonce: string }[];
+  /** Absent for `once`. */
+  kind?: RowsDecisionKind;
 };
 
 /**
@@ -378,9 +411,11 @@ export class RemoteApprovals {
    * One signature over several uses (`ROWS_DECISION_FORMAT`): it passes only
    * when the device, at its current generation, signed this home and exactly
    * `fields.uses` in their order, each with its kept, unspent, unexpired
-   * nonce and its expiry. Then every nonce is spent at once and each use
-   * gets its own proof, which `spend` passes once for that use and digest
-   * before its challenge's expiry; otherwise no nonce is spent and no proof
+   * nonce and its expiry, under the last line of the decision's kind. Then
+   * every nonce is spent at once and each use gets its own proof, which
+   * `spend` (Only this time) or `spendTask` (Allow for this task), as the
+   * kind signed, passes once for that use and digest before its challenge's
+   * expiry; otherwise no nonce is spent and no proof
    * is made. Nothing here awaits, so no other decision runs between the
    * check and the spend.
    */
@@ -423,6 +458,7 @@ export class RemoteApprovals {
         home: fields.home,
         device: device.device,
         generation: device.generation,
+        kind: decision.kind ?? "once",
         uses: uses.map(({ request, digest }, i) => ({
           request,
           digest,
@@ -441,6 +477,7 @@ export class RemoteApprovals {
         digest,
         expires: kept[i]?.expires ?? 0,
         device: device.device,
+        kind: decision.kind ?? "once",
         used: false,
       });
       return proof;
@@ -448,13 +485,31 @@ export class RemoteApprovals {
     return { device: device.device, proofs };
   }
 
-  /** The device whose rows decision allowed this use, once, or nothing for any other proof. */
+  /** The device whose rows decision allowed this use once, once, or nothing for any other proof. */
   spend(proof: unknown, request: string, digest: string): string | undefined {
+    return this.spendKind(proof, request, digest, "once");
+  }
+
+  /**
+   * The device whose rows decision allowed this use for its task, once, or
+   * nothing for any other proof: the caller grants the task's allowance.
+   */
+  spendTask(proof: unknown, request: string, digest: string): string | undefined {
+    return this.spendKind(proof, request, digest, "task");
+  }
+
+  private spendKind(
+    proof: unknown,
+    request: string,
+    digest: string,
+    kind: RowsDecisionKind,
+  ): string | undefined {
     if (!proof || typeof proof !== "object") return undefined;
     const held = this.rowProofs.get(proof);
     if (
       !held ||
       held.used ||
+      held.kind !== kind ||
       held.request !== request ||
       held.digest !== digest ||
       this.now() >= held.expires

@@ -1753,6 +1753,20 @@
       <string>Cấp bí mật cho %1$ld chương trình một lần</string>
     </dict>
   </dict>
+  <key>phoneSecretsGiveTask</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>Cấp bí mật cho %1$ld chương trình trong tác vụ của chúng</string>
+    </dict>
+  </dict>
   <key>phoneShortcutMoreCards</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -2367,6 +2381,20 @@
       <string>ld</string>
       <key>other</key>
       <string>cho phép %1$ld lần dùng Bí mật một lần trên %2$@</string>
+    </dict>
+  </dict>
+  <key>secretsMacConfirmTask</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>cho phép %1$ld lần dùng Bí mật trong tác vụ của từng lần trên %2$@</string>
     </dict>
   </dict>
   <key>secretsRowsConfirmAlways</key>

@@ -4140,6 +4140,14 @@
         <item quantity="many">إعطاء أسرار إلى %1$s برنامجًا مرة واحدة</item>
         <item quantity="other">إعطاء أسرار إلى %1$s برنامج مرة واحدة</item>
     </plurals>
+    <plurals name="phoneSecretsGiveTask">
+        <item quantity="zero">إعطاء أسرار إلى %1$s برنامج لمهامها</item>
+        <item quantity="one">إعطاء أسرار إلى برنامج واحد لمهمته</item>
+        <item quantity="two">إعطاء أسرار إلى برنامجين لمهمتيهما</item>
+        <item quantity="few">إعطاء أسرار إلى %1$s برامج لمهامها</item>
+        <item quantity="many">إعطاء أسرار إلى %1$s برنامجًا لمهامها</item>
+        <item quantity="other">إعطاء أسرار إلى %1$s برنامج لمهامها</item>
+    </plurals>
     <string name="phoneSecretsRefusedDenied">رُفض هذا الطلب. لم يُسمح بشيء.</string>
     <string name="phoneSecretsRefusedExpired">انتهت صلاحية هذا الطلب. لم يُقبل قرارك.</string>
     <string name="phoneSecretsRefusedGone">لم يعد هذا الطلب متاحًا. لم يُقبل قرارك.</string>
@@ -5072,7 +5080,7 @@
     <string name="secretsApprovalComputer">على الحاسوب</string>
     <string name="secretsApprovalConfirm">كل موافقة تطلب بصمتك أو كلمة السر.</string>
     <string name="secretsApprovalConfirmAlways">السماح باستخدام الأسرار نفسه المعروض في Infinitary الآن وفي كل مرة يُطلب فيها مجددًا.</string>
-    <string name="secretsApprovalConfirmElsewhere">لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا اسمح بهذا مرة واحدة من %1$s.</string>
+    <string name="secretsApprovalConfirmElsewhere">لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا اسمح من %1$s.</string>
     <string name="secretsApprovalConfirmOnce">السماح مرة واحدة باستخدام الأسرار نفسه المعروض في Infinitary.</string>
     <plurals name="secretsApprovalConfirmRead">
         <item quantity="zero">السماح بهذه القراءة نفسها لمدة %1$s دقائق أو %2$s استخدام، أيهما ينتهي أولًا.</item>
@@ -5219,7 +5227,16 @@
         <item quantity="many">السماح مرة واحدة بـ %1$s استخدامًا للأسرار على %2$s</item>
         <item quantity="other">السماح مرة واحدة بـ %1$s استخدام للأسرار على %2$s</item>
     </plurals>
+    <plurals name="secretsMacConfirmTask">
+        <item quantity="zero">السماح بـ %1$s استخدام للأسرار لمهامها على %2$s</item>
+        <item quantity="one">السماح باستخدام واحد للأسرار لمهمته على %2$s</item>
+        <item quantity="two">السماح باستخدامين للأسرار لمهمتيهما على %2$s</item>
+        <item quantity="few">السماح بـ %1$s استخدامات للأسرار لمهامها على %2$s</item>
+        <item quantity="many">السماح بـ %1$s استخدامًا للأسرار لمهامها على %2$s</item>
+        <item quantity="other">السماح بـ %1$s استخدام للأسرار لمهامها على %2$s</item>
+    </plurals>
     <string name="secretsMacHomeCannotConfirm">لا يستطيع %2$s التأكد من أنك أنت، لذا اسمح بهذا الاستخدام على %1$s.</string>
+    <string name="secretsMacSaveOnHomeTask">احفظ قرارًا على %1$s. يستطيع جهاز Mac هذا السماح لهذه المرة فقط أو لهذه المهمة.</string>
     <string name="secretsMoveReasonApprovers">نقل أسرار نائب القبطان والأجهزة التي توافق إلى %1$s، مختومة بحيث لا يفتحها إلا %1$s.</string>
     <string name="secretsMoveReplaceReason">استخدام الأسرار التي أحضرها نائب القبطان من حاسوبه السابق، واستبدال القيم المخزنة على هذا الحاسوب، وإعادة ضبط كل الأذونات المحفوظة، والاحتفاظ بالأجهزة التي توافق التي أحضرها.</string>
     <string name="secretsMoveWaitingBody">وصلت أسرارك مع نائب القبطان مختومة بحيث لا يفتحها إلا هذا الحاسوب. كانت سلسلة مفاتيحه مقفلة أو مشغولة، لذا لم تُفتح بعد. افتحها على هذا الحاسوب، ثم اضغط «إعادة المحاولة».</string>
@@ -5230,6 +5247,7 @@
     <string name="secretsPcNotConfirmed">لم يُسمح بشيء. لم يؤكد Windows Hello أنك أنت.</string>
     <string name="secretsPcNotSetUp">لا يوافق هذا الحاسوب على استخدام الأسرار. لإعداده، شغّل يوافق على استخدام الأسرار في صفّه ضمن الإعدادات، الأجهزة، ثم أكّد ذلك على %1$s.</string>
     <string name="secretsPcSaveOnHome">احفظ قرارًا على %1$s. يستطيع هذا الحاسوب السماح لهذه المرة فقط.</string>
+    <string name="secretsPcSaveOnHomeTask">احفظ قرارًا على %1$s. يستطيع هذا الحاسوب السماح لهذه المرة فقط أو لهذه المهمة.</string>
     <string name="secretsRowsAllow">السماح</string>
     <string name="secretsRowsAlways">كل تشغيل محدد بعينه، من أي مهمة، حتى تزيله من الإعدادات</string>
     <string name="secretsRowsAskedBy">المهمة: %1$s</string>
@@ -5242,7 +5260,7 @@
         <item quantity="many">السماح بـ %1$s استخدامًا للأسرار كما يعرضها Infinitary الآن وفي كل مرة يُطلب فيها أي منها مجددًا.</item>
         <item quantity="other">السماح بـ %1$s استخدام للأسرار كما يعرضها Infinitary الآن وفي كل مرة يُطلب فيها أي منها مجددًا.</item>
     </plurals>
-    <string name="secretsRowsConfirmElsewhere">لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا اسمح من %1$s: ضغطة واحدة على «هذه المرة فقط» هناك تسمح بكل الصفوف المحددة.</string>
+    <string name="secretsRowsConfirmElsewhere">لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا اسمح من %1$s: ضغطة واحدة هناك تسمح بكل الصفوف المحددة.</string>
     <plurals name="secretsRowsConfirmOnce">
         <item quantity="zero">السماح مرة واحدة بـ %1$s استخدام للأسرار كما يعرضها Infinitary.</item>
         <item quantity="one">السماح مرة واحدة باستخدام واحد للأسرار كما يعرضه Infinitary.</item>

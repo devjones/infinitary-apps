@@ -3515,6 +3515,9 @@
     <plurals name="phoneSecretsGiveRows">
         <item quantity="other">向 %1$s 个程序提供一次机密</item>
     </plurals>
+    <plurals name="phoneSecretsGiveTask">
+        <item quantity="other">在各自任务中向 %1$s 个程序提供机密</item>
+    </plurals>
     <string name="phoneSecretsRefusedDenied">这个请求已被拒绝。没有允许任何操作。</string>
     <string name="phoneSecretsRefusedExpired">这个请求已过期。你的决定没有被接受。</string>
     <string name="phoneSecretsRefusedGone">这个请求已不再可用。你的决定没有被接受。</string>
@@ -4257,7 +4260,7 @@
     <string name="secretsApprovalComputer">所在电脑</string>
     <string name="secretsApprovalConfirm">每次允许都会要求你的指纹或密码。</string>
     <string name="secretsApprovalConfirmAlways">允许 Infinitary 中显示的这次机密使用，现在以及之后每次再被请求时。</string>
-    <string name="secretsApprovalConfirmElsewhere">这台电脑无法确认是你本人，请在 %1$s 上允许这一次。</string>
+    <string name="secretsApprovalConfirmElsewhere">这台电脑无法确认是你本人，请在 %1$s 上允许。</string>
     <string name="secretsApprovalConfirmOnce">允许一次 Infinitary 中显示的这次机密使用。</string>
     <plurals name="secretsApprovalConfirmRead">
         <item quantity="other">允许这次完全相同的读取，持续 %1$s 分钟或 %2$s 次，以先到者为准。</item>
@@ -4374,7 +4377,11 @@
     <plurals name="secretsMacConfirmRows">
         <item quantity="other">在 %2$s 上允许一次 %1$s 次机密使用</item>
     </plurals>
+    <plurals name="secretsMacConfirmTask">
+        <item quantity="other">在 %2$s 上于各自任务中允许 %1$s 次机密使用</item>
+    </plurals>
     <string name="secretsMacHomeCannotConfirm">%2$s 无法确认是你本人，请在 %1$s 上允许这次使用。</string>
+    <string name="secretsMacSaveOnHomeTask">请在 %1$s 上保存决定。这台 Mac 只能允许仅此一次或在此任务中允许。</string>
     <string name="secretsMoveReasonApprovers">把你的大副的机密和批准设备搬到 %1$s，密封后只有 %1$s 能打开。</string>
     <string name="secretsMoveReplaceReason">使用大副从之前的电脑带来的机密，替换这台电脑上存储的值，重置所有已保存的权限，并保留它带来的批准设备。</string>
     <string name="secretsMoveWaitingBody">你的机密随大副一起到达，已密封，只有这台电脑能打开。它的钥匙串当时已锁定或正忙，所以还没有打开。请在这台电脑上解锁，然后按“重试”。</string>
@@ -4385,6 +4392,7 @@
     <string name="secretsPcNotConfirmed">没有允许任何内容。Windows Hello 未能确认你本人。</string>
     <string name="secretsPcNotSetUp">这台电脑不批准机密使用。要设置，请在设置、设备中这台电脑的那一行打开“批准机密使用”，然后在 %1$s 上确认。</string>
     <string name="secretsPcSaveOnHome">请在 %1$s 上保存决定。这台电脑只能允许仅此一次。</string>
+    <string name="secretsPcSaveOnHomeTask">请在 %1$s 上保存决定。这台电脑只能允许仅此一次或在此任务中允许。</string>
     <string name="secretsRowsAllow">允许</string>
     <string name="secretsRowsAlways">完全相同的每个已勾选运行，来自任何任务，直到在设置中移除</string>
     <string name="secretsRowsAskedBy">任务：%1$s</string>
@@ -4392,7 +4400,7 @@
     <plurals name="secretsRowsConfirmAlways">
         <item quantity="other">现在以及每次再次请求时，都允许 Infinitary 中显示的这 %1$s 次机密使用。</item>
     </plurals>
-    <string name="secretsRowsConfirmElsewhere">这台电脑无法确认是你本人，请在 %1$s 上允许：在那里按一次“仅此一次”，允许所有已勾选的行。</string>
+    <string name="secretsRowsConfirmElsewhere">这台电脑无法确认是你本人，请在 %1$s 上允许：在那里按一次，允许所有已勾选的行。</string>
     <plurals name="secretsRowsConfirmOnce">
         <item quantity="other">允许一次 Infinitary 中显示的这 %1$s 次机密使用。</item>
     </plurals>

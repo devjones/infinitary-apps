@@ -110436,6 +110436,10 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 512
+                  },
+                  "allows": {
+                    "type": "string",
+                    "const": "task"
                   }
                 },
                 "required": [

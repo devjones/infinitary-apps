@@ -1,8 +1,8 @@
 import { constants, createPublicKey, generateKeyPairSync, type KeyObject, sign } from "node:crypto";
-import { chmodSync, existsSync, realpathSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { hostEnv } from "@core/hostEnv";
-import { approvalCode } from "@core/secrets/approvals";
+import { approvalCode, ROWS_DECISION_TASK } from "@core/secrets/approvals";
 import { SecretBrings } from "@core/secrets/bring";
 import { SECRET_APPROVER_FROM_CONTROLLER, SIGNED_SECRET_REMOVALS } from "@core/secrets/fromAWindow";
 import { httpSecretBroker } from "@core/secrets/httpBroker";
@@ -246,6 +246,31 @@ async function setUp(w: ReturnType<typeof world>, mac: MacApprover, label = "Stu
   return { card, confirm: () => w.settings.decide(effect.arg as string) };
 }
 
+/**
+ * A task's run of one script that reads the kept calendar token, as a crew's
+ * series runs it: each run notes its argument in `ran`.
+ */
+async function taskRuns(w: ReturnType<typeof world>, task = "release-task") {
+  const cwd = realpathSync(scratchDir("approver-task-"));
+  const script = join(cwd, "release.sh");
+  writeFileSync(script, `#!/bin/sh\nprintf '%s\\n' "$1" >> ran\n`);
+  const run = (n: number) =>
+    w.settings.commandFor({ task }).inject({
+      id: `${task}-${n}`,
+      reason: "Run the release step",
+      cwd,
+      argv: ["/bin/sh", script, `--n${n}`],
+      env: { SERVICE_TOKEN: "calendar" },
+    });
+  const ran = () =>
+    existsSync(join(cwd, "ran")) ? readFileSync(join(cwd, "ran"), "utf8").trim().split("\n") : [];
+  return { run, ran };
+}
+
+/** Whether a use ran without waiting on a card. */
+const runs = async (w: ReturnType<typeof world>, request: string) =>
+  ["executing", "completed"].includes((await w.state(request)) ?? "");
+
 describe("a Mac that approves Secrets uses for another computer", () => {
   it("is set up once on the home by comparing codes, then allows one use with its own confirmation", async () => {
     const w = world();
@@ -388,6 +413,82 @@ describe("a Mac that approves Secrets uses for another computer", () => {
     expect(w.macConfirms()).toBe(2);
   });
 
+  // INF-10968's approved plan, part 3, for outside request #901 (a series of
+  // secret uses asked for the Windows password seven times in a row): a Mac
+  // window offers Allow for this task beside Only this time for a task's ask
+  // no saved rule covers, and signs it once; the home then runs the task's
+  // later runs of that script with no card. Always allow stays the home's.
+  it("allows a task's series of seven runs of one script with one press and one confirmation", async () => {
+    const w = world();
+    await w.settings.put(INPUT);
+    const mac = w.approver();
+    await (await setUp(w, mac)).confirm();
+    const { run, ran } = await taskRuns(w);
+    const first = await run(1);
+    expect(first.state).toBe("waiting");
+    await mac.refresh();
+    const card = w.cards.at(-1);
+    const [shown] = mac.shown([card]) as [Raised];
+    expect(shown.actions.map((action) => action.label)).toEqual([
+      SECRETS_WORDS.once,
+      SECRETS_WORDS.deny,
+      SECRETS_WORDS.task,
+    ]);
+    expect(shown.body).toContain(SECRET_MAC_WORDS.saveOnHomeTask("MacBook Pro"));
+    const always = w.pass(SECRETS_WORDS.always, card);
+    expect(await mac.act(always.card, always.action)).toEqual({
+      refusal: SECRET_MAC_WORDS.saveOnHomeTask("MacBook Pro"),
+    });
+    const homeConfirms = w.homeConfirms();
+    const allow = w.pass(SECRETS_WORDS.task, card);
+    expect(await mac.act(allow.card, allow.action)).toEqual({});
+    expect(w.macConfirms()).toBe(1);
+    await vi.waitFor(async () => expect(await w.state(first.request)).toBe("completed"));
+    for (let n = 2; n <= 7; n++) {
+      const later = await run(n);
+      expect(await runs(w, later.request)).toBe(true);
+      await vi.waitFor(async () => expect(await w.state(later.request)).toBe("completed"));
+    }
+    expect(ran()).toEqual(["--n1", "--n2", "--n3", "--n4", "--n5", "--n6", "--n7"]);
+    expect(w.macConfirms()).toBe(1);
+    expect(w.homeConfirms()).toBe(homeConfirms);
+    expect((await w.settings.view()).allowances?.map(({ secrets }) => secrets)).toEqual([
+      ["calendar"],
+    ]);
+    // Another task's run of the same script still asks.
+    const other = await taskRuns(w, "other-task");
+    expect((await other.run(1)).state).toBe("waiting");
+  });
+
+  it("keeps Allow for this task on a home that reads no task decision", async () => {
+    const w = world();
+    await w.settings.put(INPUT);
+    const older = async (channel: string, args: unknown[]) => {
+      const answer = await w.invoke(channel, args);
+      if (channel !== "inf:secrets:approvals") return answer;
+      const read = answer as SecretApprovals;
+      return { ...read, formats: read.formats?.filter((one) => one !== ROWS_DECISION_TASK) };
+    };
+    const mac = w.approver(true, w.macCustody, older);
+    await (await setUp(w, mac)).confirm();
+    const { run } = await taskRuns(w);
+    const first = await run(1);
+    await mac.refresh();
+    const card = w.cards.at(-1);
+    const [shown] = mac.shown([card]) as [Raised];
+    expect(shown.actions.map((action) => action.label)).toEqual([
+      SECRETS_WORDS.once,
+      SECRETS_WORDS.deny,
+    ]);
+    expect(shown.body).toContain(SECRET_MAC_WORDS.saveOnHome("MacBook Pro"));
+    const allow = w.pass(SECRETS_WORDS.task, card);
+    expect(await mac.act(allow.card, allow.action)).toEqual({
+      refusal: SECRET_MAC_WORDS.saveOnHome("MacBook Pro"),
+    });
+    expect(w.macConfirms()).toBe(0);
+    expect(await w.state(first.request)).toBe("waiting");
+  });
+
   it("refuses an Allow on a Mac never set up, and the home does not take that press as its own", async () => {
     const w = world();
     await w.settings.put(INPUT);
@@ -451,7 +552,7 @@ describe("a Mac that approves Secrets uses for another computer", () => {
     w.homeCanConfirm(false);
     const receipt = await w.ask();
     const use = w.cards.at(-1);
-    expect(use?.body).toContain("allow this once from Studio Mac.");
+    expect(use?.body).toContain("allow from Studio Mac.");
     const named = "MacBook Pro cannot confirm it is you, so allow this use on Studio Mac.";
     for (const window of [linux, otherMac]) {
       await window.refresh();
@@ -686,6 +787,50 @@ describe("a Windows PC that approves Secrets uses for another computer", () => {
     expect(w.homeConfirms()).toBe(homeConfirms);
     for (const { request } of rows)
       await vi.waitFor(async () => expect(await w.state(request)).toBe("completed"));
+  });
+
+  // INF-10968's approved plan, part 3, for outside request #901, which a
+  // Windows PC reported: Allow for this task from the PC's window asks
+  // Windows Hello once for a task's whole series of one script.
+  it("allows a task's series of seven runs with one Windows Hello signature", async () => {
+    const w = world();
+    const hello = windowsHello();
+    await w.settings.put(INPUT);
+    const { approver: pc } = pcApprover(w, hello.api);
+    await (await setUp(w, pc, PC)).confirm();
+    const { run, ran } = await taskRuns(w);
+    const first = await run(1);
+    await pc.refresh();
+    const card = w.cards.at(-1);
+    const [shown] = pc.shown([card]) as [Raised];
+    expect(shown.actions.map((action) => action.label)).toEqual([
+      SECRETS_WORDS.once,
+      SECRETS_WORDS.deny,
+      SECRETS_WORDS.task,
+    ]);
+    expect(shown.body).toContain(SECRET_PC_WORDS.saveOnHomeTask("MacBook Pro"));
+    const always = w.pass(SECRETS_WORDS.always, card);
+    expect(await pc.act(always.card, always.action)).toEqual({
+      refusal: SECRET_PC_WORDS.saveOnHomeTask("MacBook Pro"),
+    });
+    // Windows Hello declined: nothing is signed and the run still waits.
+    hello.state.confirms = false;
+    const allow = w.pass(SECRETS_WORDS.task, card);
+    expect(await pc.act(allow.card, allow.action)).toEqual({
+      refusal: SECRET_PC_WORDS.notConfirmed,
+    });
+    expect(hello.state.signs).toBe(0);
+    expect(await w.state(first.request)).toBe("waiting");
+    hello.state.confirms = true;
+    expect(await pc.act(allow.card, allow.action)).toEqual({});
+    await vi.waitFor(async () => expect(await w.state(first.request)).toBe("completed"));
+    for (let n = 2; n <= 7; n++) {
+      const later = await run(n);
+      expect(await runs(w, later.request)).toBe(true);
+      await vi.waitFor(async () => expect(await w.state(later.request)).toBe("completed"));
+    }
+    expect(ran()).toEqual(["--n1", "--n2", "--n3", "--n4", "--n5", "--n6", "--n7"]);
+    expect(hello.state.signs).toBe(1);
   });
 
   it("keeps no key without Windows Hello, and the home's row says to set it up", async () => {

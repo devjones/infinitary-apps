@@ -3640,6 +3640,10 @@
         <item quantity="one">Geheimnisse einmal an %1$s Programm geben</item>
         <item quantity="other">Geheimnisse einmal an %1$s Programme geben</item>
     </plurals>
+    <plurals name="phoneSecretsGiveTask">
+        <item quantity="one">Geheimnisse an %1$s Programm für seine Aufgabe geben</item>
+        <item quantity="other">Geheimnisse an %1$s Programme für ihre Aufgaben geben</item>
+    </plurals>
     <string name="phoneSecretsRefusedDenied">Diese Anfrage wurde abgelehnt. Nichts wurde erlaubt.</string>
     <string name="phoneSecretsRefusedExpired">Diese Anfrage ist abgelaufen. Deine Entscheidung wurde nicht angenommen.</string>
     <string name="phoneSecretsRefusedGone">Diese Anfrage ist nicht mehr verfügbar. Deine Entscheidung wurde nicht angenommen.</string>
@@ -4420,7 +4424,7 @@
     <string name="secretsApprovalComputer">Auf Computer</string>
     <string name="secretsApprovalConfirm">Jedes Ja fragt nach deinem Fingerabdruck oder Passwort.</string>
     <string name="secretsApprovalConfirmAlways">Die in Infinitary gezeigte genaue Nutzung der Geheimnisse jetzt und bei jeder erneuten Anfrage erlauben.</string>
-    <string name="secretsApprovalConfirmElsewhere">Dieser Computer kann nicht bestätigen, dass du es bist. Erlaube es darum einmal auf %1$s.</string>
+    <string name="secretsApprovalConfirmElsewhere">Dieser Computer kann nicht bestätigen, dass du es bist. Erlaube es darum auf %1$s.</string>
     <string name="secretsApprovalConfirmOnce">Die in Infinitary gezeigte genaue Nutzung der Geheimnisse einmal erlauben.</string>
     <plurals name="secretsApprovalConfirmRead">
         <item quantity="one">Genau dieses Lesen für %1$s Minuten oder %2$s Nutzung erlauben, je nachdem, was zuerst endet.</item>
@@ -4543,7 +4547,12 @@
         <item quantity="one">%1$s Nutzung der Geheimnisse auf %2$s einmal erlauben</item>
         <item quantity="other">%1$s Nutzungen der Geheimnisse auf %2$s einmal erlauben</item>
     </plurals>
+    <plurals name="secretsMacConfirmTask">
+        <item quantity="one">%1$s Nutzung der Geheimnisse auf %2$s für ihre Aufgabe erlauben</item>
+        <item quantity="other">%1$s Nutzungen der Geheimnisse auf %2$s für ihre Aufgaben erlauben</item>
+    </plurals>
     <string name="secretsMacHomeCannotConfirm">%2$s kann nicht bestätigen, dass du es bist. Erlaube diese Nutzung darum auf %1$s.</string>
+    <string name="secretsMacSaveOnHomeTask">Speichere eine Entscheidung auf %1$s. Dieser Mac kann nur für dieses Mal oder für diese Aufgabe erlauben.</string>
     <string name="secretsMoveReasonApprovers">Die Geheimnisse und freigebenden Geräte deines ersten Offiziers auf %1$s übertragen, so versiegelt, dass nur %1$s sie öffnen kann.</string>
     <string name="secretsMoveReplaceReason">Die Geheimnisse verwenden, die dein erster Offizier von seinem früheren Computer mitgebracht hat, die auf diesem Computer gespeicherten Werte ersetzen, alle gespeicherten Berechtigungen zurücksetzen und die mitgebrachten freigebenden Geräte behalten.</string>
     <string name="secretsMoveWaitingBody">Deine Geheimnisse sind mit deinem ersten Offizier gekommen, so versiegelt, dass nur dieser Computer sie öffnen kann. Sein Schlüsselbund war gesperrt oder belegt, daher sind sie noch nicht geöffnet. Entsperre ihn auf diesem Computer und wähle dann „Erneut versuchen“.</string>
@@ -4554,6 +4563,7 @@
     <string name="secretsPcNotConfirmed">Nichts wurde erlaubt. Windows Hello hat dich nicht bestätigt.</string>
     <string name="secretsPcNotSetUp">Dieser PC gibt keine Geheimnisse frei. Schalte dazu in seiner Zeile unter Einstellungen, Geräte die Option Gibt Geheimnisse frei ein und bestätige es dann auf %1$s.</string>
     <string name="secretsPcSaveOnHome">Speichere eine Entscheidung auf %1$s. Dieser PC kann nur für dieses Mal erlauben.</string>
+    <string name="secretsPcSaveOnHomeTask">Speichere eine Entscheidung auf %1$s. Dieser PC kann nur für dieses Mal oder für diese Aufgabe erlauben.</string>
     <string name="secretsRowsAllow">Erlauben</string>
     <string name="secretsRowsAlways">Genau jeder angehakte Lauf, aus jeder Aufgabe, bis du ihn in den Einstellungen entfernst</string>
     <string name="secretsRowsAskedBy">Aufgabe: %1$s</string>
@@ -4562,7 +4572,7 @@
         <item quantity="one">Die %1$s in Infinitary gezeigte genaue Nutzung der Geheimnisse jetzt und bei jeder erneuten Anfrage erlauben.</item>
         <item quantity="other">Die %1$s in Infinitary gezeigten genauen Nutzungen der Geheimnisse jetzt und bei jeder erneuten Anfrage erlauben.</item>
     </plurals>
-    <string name="secretsRowsConfirmElsewhere">Dieser Computer kann nicht bestätigen, dass du es bist. Erlaube es darum auf %1$s: Ein Nur dieses Mal dort erlaubt jede angehakte Zeile.</string>
+    <string name="secretsRowsConfirmElsewhere">Dieser Computer kann nicht bestätigen, dass du es bist. Erlaube es darum auf %1$s: Ein Druck dort erlaubt jede angehakte Zeile.</string>
     <plurals name="secretsRowsConfirmOnce">
         <item quantity="one">Die %1$s in Infinitary gezeigte genaue Nutzung der Geheimnisse einmal erlauben.</item>
         <item quantity="other">Die %1$s in Infinitary gezeigten genauen Nutzungen der Geheimnisse einmal erlauben.</item>

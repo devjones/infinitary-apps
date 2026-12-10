@@ -601,6 +601,12 @@
     "many": "Dar secretos a {count} programas una vez",
     "other": "Dar secretos a {count} programas una vez"
   },
+  "phoneSecretsGiveTask": {
+    "plural": "count",
+    "one": "Dar secretos a {count} programa para su tarea",
+    "many": "Dar secretos a {count} programas para sus tareas",
+    "other": "Dar secretos a {count} programas para sus tareas"
+  },
   "phoneSecretsRefusedDenied": "Esta solicitud se denegó. No se permitió nada.",
   "phoneSecretsRefusedExpired": "Esta solicitud caducó. Tu decisión no se aceptó.",
   "phoneSecretsRefusedGone": "Esta solicitud ya no está disponible. Tu decisión no se aceptó.",

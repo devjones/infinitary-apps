@@ -3765,6 +3765,11 @@
         <item quantity="many">Donner des secrets à %1$s programmes une fois</item>
         <item quantity="other">Donner des secrets à %1$s programmes une fois</item>
     </plurals>
+    <plurals name="phoneSecretsGiveTask">
+        <item quantity="one">Donner des secrets à %1$s programme pour sa tâche</item>
+        <item quantity="many">Donner des secrets à %1$s programmes pour leurs tâches</item>
+        <item quantity="other">Donner des secrets à %1$s programmes pour leurs tâches</item>
+    </plurals>
     <string name="phoneSecretsRefusedDenied">Cette demande a été refusée. Rien n’a été autorisé.</string>
     <string name="phoneSecretsRefusedExpired">Cette demande a expiré. Votre décision n’a pas été acceptée.</string>
     <string name="phoneSecretsRefusedGone">Cette demande n’est plus disponible. Votre décision n’a pas été acceptée.</string>
@@ -4583,7 +4588,7 @@
     <string name="secretsApprovalComputer">Sur l’ordinateur</string>
     <string name="secretsApprovalConfirm">Chaque oui demande votre empreinte digitale ou votre mot de passe.</string>
     <string name="secretsApprovalConfirmAlways">Autoriser l’utilisation exacte des Secrets affichée dans Infinitary maintenant et chaque fois qu’elle est redemandée.</string>
-    <string name="secretsApprovalConfirmElsewhere">Cet ordinateur ne peut pas confirmer que c’est vous : autorisez donc cette fois depuis %1$s.</string>
+    <string name="secretsApprovalConfirmElsewhere">Cet ordinateur ne peut pas confirmer que c’est vous : autorisez donc depuis %1$s.</string>
     <string name="secretsApprovalConfirmOnce">Autoriser une fois l’utilisation exacte des Secrets affichée dans Infinitary.</string>
     <plurals name="secretsApprovalConfirmRead">
         <item quantity="one">Autoriser cette lecture exacte pendant %1$s minutes ou %2$s utilisation, selon ce qui finit en premier.</item>
@@ -4712,7 +4717,13 @@
         <item quantity="many">autoriser une fois %1$s utilisations des Secrets sur %2$s</item>
         <item quantity="other">autoriser une fois %1$s utilisations des Secrets sur %2$s</item>
     </plurals>
+    <plurals name="secretsMacConfirmTask">
+        <item quantity="one">autoriser %1$s utilisation des Secrets pour sa tâche sur %2$s</item>
+        <item quantity="many">autoriser %1$s utilisations des Secrets pour leurs tâches sur %2$s</item>
+        <item quantity="other">autoriser %1$s utilisations des Secrets pour leurs tâches sur %2$s</item>
+    </plurals>
     <string name="secretsMacHomeCannotConfirm">%2$s ne peut pas confirmer que c’est vous : autorisez donc cette utilisation sur %1$s.</string>
+    <string name="secretsMacSaveOnHomeTask">Enregistrez une décision sur %1$s. Ce Mac ne peut autoriser que cette fois ou pour cette tâche.</string>
     <string name="secretsMoveReasonApprovers">Déplacer les Secrets et les appareils d’approbation de votre second vers %1$s, scellés pour que seul %1$s puisse les ouvrir.</string>
     <string name="secretsMoveReplaceReason">Utiliser les Secrets que votre second a apportés de son ancien ordinateur, remplacer les valeurs stockées sur cet ordinateur, réinitialiser toutes les autorisations enregistrées et garder les appareils d’approbation qu’il a apportés.</string>
     <string name="secretsMoveWaitingBody">Vos Secrets sont arrivés avec votre second, scellés pour que seul cet ordinateur puisse les ouvrir. Son trousseau était verrouillé ou occupé, ils ne sont donc pas encore ouverts. Déverrouillez-le sur cet ordinateur, puis appuyez sur Réessayer.</string>
@@ -4723,6 +4734,7 @@
     <string name="secretsPcNotConfirmed">Rien n’a été autorisé. Windows Hello ne vous a pas confirmé.</string>
     <string name="secretsPcNotSetUp">Ce PC n’approuve pas l’utilisation des secrets. Pour le configurer, activez Approuve l’utilisation des secrets sur sa ligne dans Réglages, Appareils, puis confirmez sur %1$s.</string>
     <string name="secretsPcSaveOnHome">Enregistrez une décision sur %1$s. Ce PC ne peut autoriser que cette fois.</string>
+    <string name="secretsPcSaveOnHomeTask">Enregistrez une décision sur %1$s. Ce PC ne peut autoriser que cette fois ou pour cette tâche.</string>
     <string name="secretsRowsAllow">Autoriser</string>
     <string name="secretsRowsAlways">Chaque exécution cochée exacte, depuis n’importe quelle tâche, jusqu’à ce que vous la retiriez dans les Réglages</string>
     <string name="secretsRowsAskedBy">Tâche : %1$s</string>
@@ -4732,7 +4744,7 @@
         <item quantity="many">Autoriser les %1$s utilisations exactes des Secrets affichées dans Infinitary maintenant et à chaque nouvelle demande.</item>
         <item quantity="other">Autoriser les %1$s utilisations exactes des Secrets affichées dans Infinitary maintenant et à chaque nouvelle demande.</item>
     </plurals>
-    <string name="secretsRowsConfirmElsewhere">Cet ordinateur ne peut pas confirmer que c’est vous : autorisez depuis %1$s, où un seul Seulement cette fois autorise toutes les lignes cochées.</string>
+    <string name="secretsRowsConfirmElsewhere">Cet ordinateur ne peut pas confirmer que c’est vous : autorisez depuis %1$s, où une seule pression autorise toutes les lignes cochées.</string>
     <plurals name="secretsRowsConfirmOnce">
         <item quantity="one">Autoriser une fois l’utilisation exacte des Secrets affichée dans Infinitary (%1$s).</item>
         <item quantity="many">Autoriser une fois les %1$s utilisations exactes des Secrets affichées dans Infinitary.</item>

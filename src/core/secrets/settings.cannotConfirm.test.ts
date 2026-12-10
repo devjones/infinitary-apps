@@ -184,16 +184,18 @@ describe("a use card on a computer that cannot confirm the person", () => {
     const enrolling = f.confirms();
     f.cannotConfirm();
     const use = await f.deploy();
-    expect(use.labels()).toEqual([SECRETS_WORDS.once, SECRETS_WORDS.deny]);
+    // A device signs Allow for this task too: here it is the one lasting allow (INF-10968's plan, part 3).
+    const offered = [SECRETS_WORDS.once, SECRETS_WORDS.deny, SECRETS_WORDS.task];
+    expect(use.labels()).toEqual(offered);
 
     await f.click(SECRETS_WORDS.once, use.card());
     expect(f.confirms()).toBe(enrolling);
     expect(await use.state()).toBe("waiting");
     expect((await f.settings.view()).message).toBe(
-      "This computer cannot confirm it is you, so allow this once from Kun’s iPhone.",
+      "This computer cannot confirm it is you, so allow from Kun’s iPhone.",
     );
-    expect(use.labels()).toEqual([SECRETS_WORDS.once, SECRETS_WORDS.deny]);
-    expect(use.card()?.body).toContain("allow this once from Kun’s iPhone.");
+    expect(use.labels()).toEqual(offered);
+    expect(use.card()?.body).toContain("allow from Kun’s iPhone.");
 
     // The phone carries out the Only this time this card kept.
     const approvals = await f.settings.approvals(PHONE);
@@ -452,7 +454,7 @@ describe("Secrets on a computer that cannot confirm the person, with an approvin
     f.cannotConfirm();
     const use = await f.deploy(await f.deployRun());
     expect(use.card()?.body).toContain(
-      "This computer cannot confirm it is you, so allow this once from Kun’s iPhone or Studio Mac.",
+      "This computer cannot confirm it is you, so allow from Kun’s iPhone or Studio Mac.",
     );
     expect((await f.settings.approvals("unenrolled")).approvers).toEqual([
       "Kun’s iPhone",

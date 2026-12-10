@@ -1753,6 +1753,20 @@
       <string>%1$ld개 프로그램에 비밀 정보를 한 번 제공</string>
     </dict>
   </dict>
+  <key>phoneSecretsGiveTask</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld개 프로그램에 각 작업 동안 비밀 정보를 제공</string>
+    </dict>
+  </dict>
   <key>phoneShortcutMoreCards</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -2367,6 +2381,20 @@
       <string>ld</string>
       <key>other</key>
       <string>%2$@에서 비밀 정보 사용 %1$ld건을 한 번 허용하기</string>
+    </dict>
+  </dict>
+  <key>secretsMacConfirmTask</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%2$@에서 비밀 정보 사용 %1$ld건을 각 작업에 허용하기</string>
     </dict>
   </dict>
   <key>secretsRowsConfirmAlways</key>

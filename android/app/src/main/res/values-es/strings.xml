@@ -3765,6 +3765,11 @@
         <item quantity="many">Dar secretos a %1$s programas una vez</item>
         <item quantity="other">Dar secretos a %1$s programas una vez</item>
     </plurals>
+    <plurals name="phoneSecretsGiveTask">
+        <item quantity="one">Dar secretos a %1$s programa para su tarea</item>
+        <item quantity="many">Dar secretos a %1$s programas para sus tareas</item>
+        <item quantity="other">Dar secretos a %1$s programas para sus tareas</item>
+    </plurals>
     <string name="phoneSecretsRefusedDenied">Esta solicitud se denegó. No se permitió nada.</string>
     <string name="phoneSecretsRefusedExpired">Esta solicitud caducó. Tu decisión no se aceptó.</string>
     <string name="phoneSecretsRefusedGone">Esta solicitud ya no está disponible. Tu decisión no se aceptó.</string>
@@ -4583,7 +4588,7 @@
     <string name="secretsApprovalComputer">En la computadora</string>
     <string name="secretsApprovalConfirm">Cada sí pide tu huella digital o tu contraseña.</string>
     <string name="secretsApprovalConfirmAlways">Permitir el uso exacto de Secretos que muestra Infinitary ahora y cada vez que se vuelva a pedir.</string>
-    <string name="secretsApprovalConfirmElsewhere">Este ordenador no puede confirmar que eres tú, así que permítelo esta vez desde %1$s.</string>
+    <string name="secretsApprovalConfirmElsewhere">Este ordenador no puede confirmar que eres tú, así que permítelo desde %1$s.</string>
     <string name="secretsApprovalConfirmOnce">Permitir una vez el uso exacto de Secretos que muestra Infinitary.</string>
     <plurals name="secretsApprovalConfirmRead">
         <item quantity="one">Permitir esta lectura exacta durante %1$s minutos o %2$s uso, lo que termine primero.</item>
@@ -4712,7 +4717,13 @@
         <item quantity="many">permitir una vez %1$s usos de Secretos en %2$s</item>
         <item quantity="other">permitir una vez %1$s usos de Secretos en %2$s</item>
     </plurals>
+    <plurals name="secretsMacConfirmTask">
+        <item quantity="one">permitir %1$s uso de Secretos para su tarea en %2$s</item>
+        <item quantity="many">permitir %1$s usos de Secretos para sus tareas en %2$s</item>
+        <item quantity="other">permitir %1$s usos de Secretos para sus tareas en %2$s</item>
+    </plurals>
     <string name="secretsMacHomeCannotConfirm">%2$s no puede confirmar que eres tú, así que permite este uso en %1$s.</string>
+    <string name="secretsMacSaveOnHomeTask">Guarda una decisión en %1$s. Este Mac solo puede permitir esta vez o para esta tarea.</string>
     <string name="secretsMoveReasonApprovers">Mudar los Secretos y los dispositivos que aprueban de tu primer oficial a %1$s, sellados para que solo %1$s pueda abrirlos.</string>
     <string name="secretsMoveReplaceReason">Usar los Secretos que tu primer oficial trajo de su computadora anterior, reemplazar los valores guardados en esta computadora, restablecer todos los permisos guardados y conservar los dispositivos que aprueban que trajo.</string>
     <string name="secretsMoveWaitingBody">Tus Secretos llegaron con tu primer oficial, sellados para que solo esta computadora pueda abrirlos. Su llavero estaba bloqueado u ocupado, así que aún no están abiertos. Desbloquéalo en esta computadora y luego pulsa Volver a intentar.</string>
@@ -4723,6 +4734,7 @@
     <string name="secretsPcNotConfirmed">No se permitió nada. Windows Hello no confirmó que eres tú.</string>
     <string name="secretsPcNotSetUp">Este PC no aprueba usos de secretos. Para configurarlo, activa Aprueba usos de secretos en su fila en Ajustes, Dispositivos, y luego confírmalo en %1$s.</string>
     <string name="secretsPcSaveOnHome">Guarda una decisión en %1$s. Este PC solo puede permitir esta vez.</string>
+    <string name="secretsPcSaveOnHomeTask">Guarda una decisión en %1$s. Este PC solo puede permitir esta vez o para esta tarea.</string>
     <string name="secretsRowsAllow">Permitir</string>
     <string name="secretsRowsAlways">Cada ejecución marcada exacta, desde cualquier tarea, hasta que la quites en Configuración</string>
     <string name="secretsRowsAskedBy">Tarea: %1$s</string>
@@ -4732,7 +4744,7 @@
         <item quantity="many">Permitir los %1$s usos exactos de Secretos que muestra Infinitary ahora y cada vez que se vuelvan a pedir.</item>
         <item quantity="other">Permitir los %1$s usos exactos de Secretos que muestra Infinitary ahora y cada vez que se vuelvan a pedir.</item>
     </plurals>
-    <string name="secretsRowsConfirmElsewhere">Este ordenador no puede confirmar que eres tú, así que permítelo desde %1$s: un solo Solo esta vez allí permite todas las filas marcadas.</string>
+    <string name="secretsRowsConfirmElsewhere">Este ordenador no puede confirmar que eres tú, así que permítelo desde %1$s: una sola pulsación allí permite todas las filas marcadas.</string>
     <plurals name="secretsRowsConfirmOnce">
         <item quantity="one">Permitir una vez el %1$s uso exacto de Secretos que muestra Infinitary.</item>
         <item quantity="many">Permitir una vez los %1$s usos exactos de Secretos que muestra Infinitary.</item>

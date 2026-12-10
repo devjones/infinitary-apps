@@ -888,6 +888,36 @@ import XCTest
         XCTAssertEqual(state["confirmed"] as? Int, asked, "A shared card allowed on this phone asks for no confirmation on the computer")
         XCTAssertEqual((state["cards"] as? [Any])?.count, 0)
 
+        // INF-10968's plan, part 3, for outside request #901 (a series of secret uses asked for the Windows password
+        // seven times in a row): this phone's Allow for this task on a task's first run asks for Face ID once, and the
+        // task's six later runs of the same script run with no card and no confirmation anywhere.
+        let series = try await home("secrets-request-series")
+        let seriesTitle = try XCTUnwrap(series["title"] as? String)
+        let seriesPass = try XCTUnwrap(series["pass"] as? String)
+        showCard(seriesTitle)
+        let allowTask = app.buttons["card-action-\(seriesPass)"]
+        XCTAssertTrue(allowTask.waitForPresence(timeout: 20), app.debugDescription)
+        waitUntilEnabled(allowTask)
+        reveal(allowTask)
+        picture("secrets-task-card")
+        tapOnPhone(allowTask, repeatDiscarded: false)
+        _ = waitForPhonePredicate(NSPredicate { _, _ in confirmationRefused() || permitted.exists }, object: nil, timeout: 10)
+        if permitted.exists { tapOnPhone(permitted, repeatDiscarded: false) }
+        _ = try await home("face-in-view")
+        let seriesEnded = waitForPhonePredicate(NSPredicate { _, _ in
+            confirmationRefused() || !self.cardHeading(seriesTitle).exists
+        }, object: nil, timeout: 30)
+        _ = try await home("face-away")
+        XCTAssertNil(confirmationProblem, "The phone did not confirm Allow for this task: \(confirmationProblem ?? "")")
+        XCTAssertEqual(seriesEnded, .completed, app.debugDescription)
+        let rest = try await home("secrets-series-rest")
+        XCTAssertTrue((rest["states"] as? [String] ?? []).allSatisfy { $0 != "waiting" }, "\(rest)")
+        state = try await home("secrets-state", method: "GET")
+        XCTAssertEqual(rest["series"] as? [String], (1...7).map { "--series-\($0)" })
+        XCTAssertEqual(state["confirmed"] as? Int, asked, "Allow for this task on this phone asks for no confirmation on the computer")
+        XCTAssertEqual((state["cards"] as? [Any])?.count, 0)
+        picture("secrets-task-allowed")
+
         // INF-7282's approved plan, part 2: once this phone approves, its Bring of a bring that gives a kept key to its
         // program asks for Face ID, as Allow once does, and the computer runs it on that signed Allow with no
         // confirmation of its own. Completion: Secrets keeps the vault's login, the vault ran once with the key, the

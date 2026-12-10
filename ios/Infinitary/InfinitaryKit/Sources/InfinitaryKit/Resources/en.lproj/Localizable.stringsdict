@@ -2003,6 +2003,22 @@
       <string>Give secrets to %1$ld programs once</string>
     </dict>
   </dict>
+  <key>phoneSecretsGiveTask</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Give secrets to %1$ld program for its task</string>
+      <key>other</key>
+      <string>Give secrets to %1$ld programs for their tasks</string>
+    </dict>
+  </dict>
   <key>phoneShortcutMoreCards</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -2705,6 +2721,22 @@
       <string>allow %1$ld Secrets use once on %2$@</string>
       <key>other</key>
       <string>allow %1$ld Secrets uses once on %2$@</string>
+    </dict>
+  </dict>
+  <key>secretsMacConfirmTask</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>allow %1$ld Secrets use for its task on %2$@</string>
+      <key>other</key>
+      <string>allow %1$ld Secrets uses for their tasks on %2$@</string>
     </dict>
   </dict>
   <key>secretsRowsConfirmAlways</key>

@@ -3640,6 +3640,10 @@
         <item quantity="one">Give secrets to %1$s program once</item>
         <item quantity="other">Give secrets to %1$s programs once</item>
     </plurals>
+    <plurals name="phoneSecretsGiveTask">
+        <item quantity="one">Give secrets to %1$s program for its task</item>
+        <item quantity="other">Give secrets to %1$s programs for their tasks</item>
+    </plurals>
     <string name="phoneSecretsRefusedDenied">This request was denied. Nothing was allowed.</string>
     <string name="phoneSecretsRefusedExpired">This request expired. Your decision was not accepted.</string>
     <string name="phoneSecretsRefusedGone">This request is no longer available. Your decision was not accepted.</string>
@@ -4420,7 +4424,7 @@
     <string name="secretsApprovalComputer">On computer</string>
     <string name="secretsApprovalConfirm">Each yes asks for your fingerprint or password.</string>
     <string name="secretsApprovalConfirmAlways">Allow the exact Secrets use shown in Infinitary now and every time it is asked again.</string>
-    <string name="secretsApprovalConfirmElsewhere">This computer cannot confirm it is you, so allow this once from %1$s.</string>
+    <string name="secretsApprovalConfirmElsewhere">This computer cannot confirm it is you, so allow from %1$s.</string>
     <string name="secretsApprovalConfirmOnce">Allow the exact Secrets use shown in Infinitary once.</string>
     <plurals name="secretsApprovalConfirmRead">
         <item quantity="one">Allow this exact read for %1$s minutes or %2$s use, whichever ends first.</item>
@@ -4543,7 +4547,12 @@
         <item quantity="one">allow %1$s Secrets use once on %2$s</item>
         <item quantity="other">allow %1$s Secrets uses once on %2$s</item>
     </plurals>
+    <plurals name="secretsMacConfirmTask">
+        <item quantity="one">allow %1$s Secrets use for its task on %2$s</item>
+        <item quantity="other">allow %1$s Secrets uses for their tasks on %2$s</item>
+    </plurals>
     <string name="secretsMacHomeCannotConfirm">%2$s cannot confirm it is you, so allow this use on %1$s.</string>
+    <string name="secretsMacSaveOnHomeTask">Save a decision on %1$s. This Mac can allow only this time or for this task.</string>
     <string name="secretsMoveReasonApprovers">Move your first mate\'s Secrets and approving devices to %1$s, sealed so only %1$s can open them.</string>
     <string name="secretsMoveReplaceReason">Use the Secrets your first mate brought from its earlier computer, replace this computer\'s stored values, reset all saved permissions and keep the approving devices it brought.</string>
     <string name="secretsMoveWaitingBody">Your Secrets came with your first mate, sealed so only this computer can open them. Its keychain was locked or busy, so they are not open yet. Unlock it on this computer, then press Try again.</string>
@@ -4554,6 +4563,7 @@
     <string name="secretsPcNotConfirmed">Nothing was allowed. Windows Hello did not confirm you.</string>
     <string name="secretsPcNotSetUp">This PC does not approve Secrets uses. To set it up, turn on Approves secret uses on its row in Settings, Devices, then confirm it on %1$s.</string>
     <string name="secretsPcSaveOnHome">Save a decision on %1$s. This PC can allow only this time.</string>
+    <string name="secretsPcSaveOnHomeTask">Save a decision on %1$s. This PC can allow only this time or for this task.</string>
     <string name="secretsRowsAllow">Allow</string>
     <string name="secretsRowsAlways">Each ticked run exactly, from any task, until removed in Settings</string>
     <string name="secretsRowsAskedBy">Task: %1$s</string>
@@ -4562,7 +4572,7 @@
         <item quantity="one">Allow the %1$s exact Secrets use shown in Infinitary now and every time it is asked again.</item>
         <item quantity="other">Allow the %1$s exact Secrets uses shown in Infinitary now and every time each is asked again.</item>
     </plurals>
-    <string name="secretsRowsConfirmElsewhere">This computer cannot confirm it is you, so allow from %1$s: one Only this time there allows every ticked row.</string>
+    <string name="secretsRowsConfirmElsewhere">This computer cannot confirm it is you, so allow from %1$s: one press there allows every ticked row.</string>
     <plurals name="secretsRowsConfirmOnce">
         <item quantity="one">Allow the %1$s exact Secrets use shown in Infinitary once.</item>
         <item quantity="other">Allow the %1$s exact Secrets uses shown in Infinitary once.</item>

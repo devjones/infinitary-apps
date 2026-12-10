@@ -3766,7 +3766,7 @@
 "secretsApprovalComputer" = "所在電腦";
 "secretsApprovalConfirm" = "每次允許都會要求你的指紋或密碼。";
 "secretsApprovalConfirmAlways" = "允許 Infinitary 中顯示的這次機密使用，現在以及之後每次再被請求時。";
-"secretsApprovalConfirmElsewhere" = "這台電腦無法確認是你本人，請在 %1$@ 上允許這一次。";
+"secretsApprovalConfirmElsewhere" = "這台電腦無法確認是你本人，請在 %1$@ 上允許。";
 "secretsApprovalConfirmOnce" = "允許一次 Infinitary 中顯示的這次機密使用。";
 "secretsApprovalConfirmTask" = "允許 Infinitary 中顯示的程式在其任務剩餘期間使用這些機密。";
 "secretsApprovalGoesIn" = "傳入為";
@@ -3866,6 +3866,7 @@
 "secretsKeySaveTitle" = "儲存另外存放的復原金鑰";
 "secretsMacConfirmBring" = "在 %1$@ 上帶入機密時，把保存的金鑰交給程式一次";
 "secretsMacHomeCannotConfirm" = "%2$@ 無法確認是你本人，請在 %1$@ 上允許這次使用。";
+"secretsMacSaveOnHomeTask" = "請在 %1$@ 上儲存決定。這台 Mac 只能允許僅此一次或在此任務中允許。";
 "secretsMoveReasonApprovers" = "把你的大副的機密和核准裝置搬到 %1$@，密封後只有 %1$@ 能打開。";
 "secretsMoveReplaceReason" = "使用大副從之前的電腦帶來的機密，取代這台電腦上儲存的值，重設所有已儲存的權限，並保留它帶來的核准裝置。";
 "secretsMoveWaitingBody" = "你的機密隨大副一起到達，已密封，只有這台電腦能開啟。它的鑰匙圈當時已鎖定或正忙，所以還沒有開啟。請在這台電腦上解鎖，然後按「再試一次」。";
@@ -3876,11 +3877,12 @@
 "secretsPcNotConfirmed" = "沒有允許任何內容。Windows Hello 未能確認你本人。";
 "secretsPcNotSetUp" = "這台電腦不核准使用機密。要設定，請在設定、裝置中這台電腦的那一列開啟「核准使用機密」，然後在 %1$@ 上確認。";
 "secretsPcSaveOnHome" = "請在 %1$@ 上儲存決定。這台電腦只能允許僅此一次。";
+"secretsPcSaveOnHomeTask" = "請在 %1$@ 上儲存決定。這台電腦只能允許僅此一次或在此任務中允許。";
 "secretsRowsAllow" = "允許";
 "secretsRowsAlways" = "完全相同的每個已勾選執行，來自任何任務，直到在設定中移除";
 "secretsRowsAskedBy" = "任務：%1$@";
 "secretsRowsConfirm" = "用指紋或密碼確認一次，即允許所有已勾選的列。你查看之後才到的使用會再次詢問。";
-"secretsRowsConfirmElsewhere" = "這台電腦無法確認是你本人，請在 %1$@ 上允許：在那裡按一次「僅此一次」，允許所有已勾選的列。";
+"secretsRowsConfirmElsewhere" = "這台電腦無法確認是你本人，請在 %1$@ 上允許：在那裡按一次，允許所有已勾選的列。";
 "secretsRowsDeny" = "拒絕每一列；每位船員都會收到通知";
 "secretsRowsEachTask" = "每個已勾選列的程式及其機密，可執行任何指令碼，限該列的任務";
 "secretsRowsJoined" = "在此卡片等待時加入";

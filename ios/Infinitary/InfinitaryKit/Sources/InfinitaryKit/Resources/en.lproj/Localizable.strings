@@ -3766,7 +3766,7 @@
 "secretsApprovalComputer" = "On computer";
 "secretsApprovalConfirm" = "Each yes asks for your fingerprint or password.";
 "secretsApprovalConfirmAlways" = "Allow the exact Secrets use shown in Infinitary now and every time it is asked again.";
-"secretsApprovalConfirmElsewhere" = "This computer cannot confirm it is you, so allow this once from %1$@.";
+"secretsApprovalConfirmElsewhere" = "This computer cannot confirm it is you, so allow from %1$@.";
 "secretsApprovalConfirmOnce" = "Allow the exact Secrets use shown in Infinitary once.";
 "secretsApprovalConfirmTask" = "Allow the program shown in Infinitary to use these secrets for the rest of its task.";
 "secretsApprovalGoesIn" = "goes in as";
@@ -3866,6 +3866,7 @@
 "secretsKeySaveTitle" = "Save the separate recovery key";
 "secretsMacConfirmBring" = "give kept keys to a program once to bring secrets on %1$@";
 "secretsMacHomeCannotConfirm" = "%2$@ cannot confirm it is you, so allow this use on %1$@.";
+"secretsMacSaveOnHomeTask" = "Save a decision on %1$@. This Mac can allow only this time or for this task.";
 "secretsMoveReasonApprovers" = "Move your first mate's Secrets and approving devices to %1$@, sealed so only %1$@ can open them.";
 "secretsMoveReplaceReason" = "Use the Secrets your first mate brought from its earlier computer, replace this computer's stored values, reset all saved permissions and keep the approving devices it brought.";
 "secretsMoveWaitingBody" = "Your Secrets came with your first mate, sealed so only this computer can open them. Its keychain was locked or busy, so they are not open yet. Unlock it on this computer, then press Try again.";
@@ -3876,11 +3877,12 @@
 "secretsPcNotConfirmed" = "Nothing was allowed. Windows Hello did not confirm you.";
 "secretsPcNotSetUp" = "This PC does not approve Secrets uses. To set it up, turn on Approves secret uses on its row in Settings, Devices, then confirm it on %1$@.";
 "secretsPcSaveOnHome" = "Save a decision on %1$@. This PC can allow only this time.";
+"secretsPcSaveOnHomeTask" = "Save a decision on %1$@. This PC can allow only this time or for this task.";
 "secretsRowsAllow" = "Allow";
 "secretsRowsAlways" = "Each ticked run exactly, from any task, until removed in Settings";
 "secretsRowsAskedBy" = "Task: %1$@";
 "secretsRowsConfirm" = "One confirmation with your fingerprint or password allows every ticked row. A use that arrives after you look asks again.";
-"secretsRowsConfirmElsewhere" = "This computer cannot confirm it is you, so allow from %1$@: one Only this time there allows every ticked row.";
+"secretsRowsConfirmElsewhere" = "This computer cannot confirm it is you, so allow from %1$@: one press there allows every ticked row.";
 "secretsRowsDeny" = "Refuses every row; each crewmate hears it";
 "secretsRowsEachTask" = "Each ticked row's program with its secrets, running any script, for that row's task";
 "secretsRowsJoined" = "Joined while this card waited";

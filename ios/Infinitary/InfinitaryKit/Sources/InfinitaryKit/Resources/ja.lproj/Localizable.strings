@@ -3766,7 +3766,7 @@
 "secretsApprovalComputer" = "コンピューター";
 "secretsApprovalConfirm" = "どの許可も、指紋かパスワードを求めます。";
 "secretsApprovalConfirmAlways" = "Infinitary に表示されたシークレットの使い方を、今回と、今後同じ依頼が来るたびに許可します。";
-"secretsApprovalConfirmElsewhere" = "このコンピュータではご本人の確認ができません。%1$@ で、今回だけ許可してください。";
+"secretsApprovalConfirmElsewhere" = "このコンピュータではご本人の確認ができません。%1$@ で許可してください。";
 "secretsApprovalConfirmOnce" = "Infinitary に表示されたシークレットの使い方を、そのまま1回だけ許可します。";
 "secretsApprovalConfirmTask" = "Infinitary に表示されたプログラムに、このタスクが終わるまでこれらのシークレットの使用を許可します。";
 "secretsApprovalGoesIn" = "渡し先";
@@ -3866,6 +3866,7 @@
 "secretsKeySaveTitle" = "アーカイブとは別の復元キーを保存";
 "secretsMacConfirmBring" = "%1$@ でシークレットを取り込むため、保管中のキーをプログラムに一度だけ渡す";
 "secretsMacHomeCannotConfirm" = "%2$@ ではご本人の確認ができません。%1$@ でこの使用を許可してください。";
+"secretsMacSaveOnHomeTask" = "%1$@で決定を保存してください。この Mac で許可できるのは今回のみか、このタスクでの許可です。";
 "secretsMoveReasonApprovers" = "一等航海士のシークレットと承認するデバイスを %1$@ へ移し、%1$@ だけが開けるように封をします。";
 "secretsMoveReplaceReason" = "一等航海士が以前のコンピューターから持ってきたシークレットを使い、このコンピューターに保存された値を置き換え、保存されたすべての許可をリセットし、持ってきた承認するデバイスを残します。";
 "secretsMoveWaitingBody" = "シークレットは、このコンピューターだけが開けるように封をして一等航海士と一緒に届きました。キーチェーンがロック中か使用中だったため、まだ開いていません。このコンピューターでロックを解除してから「もう一度試す」を押してください。";
@@ -3876,11 +3877,12 @@
 "secretsPcNotConfirmed" = "何も許可されませんでした。Windows Hello でご本人を確認できませんでした。";
 "secretsPcNotSetUp" = "この PC はシークレットの使用を承認しません。設定するには、設定、デバイスでこの PC の行にある「シークレットの使用を承認」をオンにし、%1$@で確認してください。";
 "secretsPcSaveOnHome" = "%1$@で決定を保存してください。この PC で許可できるのは今回のみです。";
+"secretsPcSaveOnHomeTask" = "%1$@で決定を保存してください。この PC で許可できるのは今回のみか、このタスクでの許可です。";
 "secretsRowsAllow" = "許可";
 "secretsRowsAlways" = "チェックした各実行そのもの。どのタスクからでも、設定で削除するまで";
 "secretsRowsAskedBy" = "タスク: %1$@";
 "secretsRowsConfirm" = "指紋かパスワードによる1回の確認で、チェックしたすべての行を許可します。見た後に届いた使い方は、改めて尋ねます。";
-"secretsRowsConfirmElsewhere" = "このコンピュータではご本人の確認ができません。%1$@ で許可してください。そこで「今回のみ」を1回押すと、チェックしたすべての行を許可します。";
+"secretsRowsConfirmElsewhere" = "このコンピュータではご本人の確認ができません。%1$@ で許可してください。そこで1回押すと、チェックしたすべての行を許可します。";
 "secretsRowsDeny" = "すべての行を断ります。各クルーに伝わります";
 "secretsRowsEachTask" = "チェックした各行のプログラムとそのシークレット。どのスクリプトでも、その行のタスクで";
 "secretsRowsJoined" = "このカードの待機中に追加";

@@ -2253,6 +2253,24 @@
       <string>Donner des secrets à %1$ld programmes une fois</string>
     </dict>
   </dict>
+  <key>phoneSecretsGiveTask</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Donner des secrets à %1$ld programme pour sa tâche</string>
+      <key>many</key>
+      <string>Donner des secrets à %1$ld programmes pour leurs tâches</string>
+      <key>other</key>
+      <string>Donner des secrets à %1$ld programmes pour leurs tâches</string>
+    </dict>
+  </dict>
   <key>phoneShortcutMoreCards</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -3043,6 +3061,24 @@
       <string>autoriser une fois %1$ld utilisations des Secrets sur %2$@</string>
       <key>other</key>
       <string>autoriser une fois %1$ld utilisations des Secrets sur %2$@</string>
+    </dict>
+  </dict>
+  <key>secretsMacConfirmTask</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>autoriser %1$ld utilisation des Secrets pour sa tâche sur %2$@</string>
+      <key>many</key>
+      <string>autoriser %1$ld utilisations des Secrets pour leurs tâches sur %2$@</string>
+      <key>other</key>
+      <string>autoriser %1$ld utilisations des Secrets pour leurs tâches sur %2$@</string>
     </dict>
   </dict>
   <key>secretsRowsConfirmAlways</key>

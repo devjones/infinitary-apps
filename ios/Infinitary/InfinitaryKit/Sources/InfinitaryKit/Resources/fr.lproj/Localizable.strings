@@ -3766,7 +3766,7 @@
 "secretsApprovalComputer" = "Sur l’ordinateur";
 "secretsApprovalConfirm" = "Chaque oui demande votre empreinte digitale ou votre mot de passe.";
 "secretsApprovalConfirmAlways" = "Autoriser l’utilisation exacte des Secrets affichée dans Infinitary maintenant et chaque fois qu’elle est redemandée.";
-"secretsApprovalConfirmElsewhere" = "Cet ordinateur ne peut pas confirmer que c’est vous : autorisez donc cette fois depuis %1$@.";
+"secretsApprovalConfirmElsewhere" = "Cet ordinateur ne peut pas confirmer que c’est vous : autorisez donc depuis %1$@.";
 "secretsApprovalConfirmOnce" = "Autoriser une fois l’utilisation exacte des Secrets affichée dans Infinitary.";
 "secretsApprovalConfirmTask" = "Autoriser le programme affiché dans Infinitary à utiliser ces secrets pendant le reste de sa tâche.";
 "secretsApprovalGoesIn" = "entre en tant que";
@@ -3866,6 +3866,7 @@
 "secretsKeySaveTitle" = "Enregistrer la clé de récupération séparée";
 "secretsMacConfirmBring" = "donner une fois des clés conservées à un programme pour importer des secrets sur %1$@";
 "secretsMacHomeCannotConfirm" = "%2$@ ne peut pas confirmer que c’est vous : autorisez donc cette utilisation sur %1$@.";
+"secretsMacSaveOnHomeTask" = "Enregistrez une décision sur %1$@. Ce Mac ne peut autoriser que cette fois ou pour cette tâche.";
 "secretsMoveReasonApprovers" = "Déplacer les Secrets et les appareils d’approbation de votre second vers %1$@, scellés pour que seul %1$@ puisse les ouvrir.";
 "secretsMoveReplaceReason" = "Utiliser les Secrets que votre second a apportés de son ancien ordinateur, remplacer les valeurs stockées sur cet ordinateur, réinitialiser toutes les autorisations enregistrées et garder les appareils d’approbation qu’il a apportés.";
 "secretsMoveWaitingBody" = "Vos Secrets sont arrivés avec votre second, scellés pour que seul cet ordinateur puisse les ouvrir. Son trousseau était verrouillé ou occupé, ils ne sont donc pas encore ouverts. Déverrouillez-le sur cet ordinateur, puis appuyez sur Réessayer.";
@@ -3876,11 +3877,12 @@
 "secretsPcNotConfirmed" = "Rien n’a été autorisé. Windows Hello ne vous a pas confirmé.";
 "secretsPcNotSetUp" = "Ce PC n’approuve pas l’utilisation des secrets. Pour le configurer, activez Approuve l’utilisation des secrets sur sa ligne dans Réglages, Appareils, puis confirmez sur %1$@.";
 "secretsPcSaveOnHome" = "Enregistrez une décision sur %1$@. Ce PC ne peut autoriser que cette fois.";
+"secretsPcSaveOnHomeTask" = "Enregistrez une décision sur %1$@. Ce PC ne peut autoriser que cette fois ou pour cette tâche.";
 "secretsRowsAllow" = "Autoriser";
 "secretsRowsAlways" = "Chaque exécution cochée exacte, depuis n’importe quelle tâche, jusqu’à ce que vous la retiriez dans les Réglages";
 "secretsRowsAskedBy" = "Tâche : %1$@";
 "secretsRowsConfirm" = "Une seule confirmation par votre empreinte digitale ou votre mot de passe autorise chaque ligne cochée. Une utilisation qui arrive ensuite redemande.";
-"secretsRowsConfirmElsewhere" = "Cet ordinateur ne peut pas confirmer que c’est vous : autorisez depuis %1$@, où un seul Seulement cette fois autorise toutes les lignes cochées.";
+"secretsRowsConfirmElsewhere" = "Cet ordinateur ne peut pas confirmer que c’est vous : autorisez depuis %1$@, où une seule pression autorise toutes les lignes cochées.";
 "secretsRowsDeny" = "Refuse chaque ligne ; chaque membre d’équipage en est informé";
 "secretsRowsEachTask" = "Le programme de chaque ligne cochée avec ses secrets, quel que soit le script, pour la tâche de cette ligne";
 "secretsRowsJoined" = "Ajoutée pendant que cette carte attendait";

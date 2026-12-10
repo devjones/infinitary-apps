@@ -3766,7 +3766,7 @@
 "secretsApprovalComputer" = "Trên máy tính";
 "secretsApprovalConfirm" = "Mỗi lần đồng ý đều yêu cầu dấu vân tay hoặc mật khẩu của bạn.";
 "secretsApprovalConfirmAlways" = "Cho phép đúng lần dùng Bí mật đang hiển thị trong Infinitary, cả lúc này và mọi lần được hỏi lại sau này.";
-"secretsApprovalConfirmElsewhere" = "Máy tính này không thể xác nhận đó là bạn, nên hãy cho phép lần này từ %1$@.";
+"secretsApprovalConfirmElsewhere" = "Máy tính này không thể xác nhận đó là bạn, nên hãy cho phép từ %1$@.";
 "secretsApprovalConfirmOnce" = "Cho phép đúng lần dùng Bí mật đang hiển thị trong Infinitary một lần.";
 "secretsApprovalConfirmTask" = "Cho phép chương trình hiển thị trong Infinitary dùng các bí mật này trong phần còn lại của tác vụ.";
 "secretsApprovalGoesIn" = "được truyền vào dưới tên";
@@ -3866,6 +3866,7 @@
 "secretsKeySaveTitle" = "Lưu khóa khôi phục riêng";
 "secretsMacConfirmBring" = "cấp các khóa đã lưu cho một chương trình một lần để lấy bí mật trên %1$@";
 "secretsMacHomeCannotConfirm" = "%2$@ không thể xác nhận đó là bạn, nên hãy cho phép lần dùng này trên %1$@.";
+"secretsMacSaveOnHomeTask" = "Hãy lưu quyết định trên %1$@. Máy Mac này chỉ có thể cho phép lần này hoặc trong tác vụ này.";
 "secretsMoveReasonApprovers" = "Chuyển Bí mật và các thiết bị duyệt của thuyền phó sang %1$@, được niêm phong để chỉ %1$@ mới mở được.";
 "secretsMoveReplaceReason" = "Dùng Bí mật mà thuyền phó mang từ máy tính trước, thay thế các giá trị đã lưu trên máy tính này, đặt lại mọi quyền đã lưu và giữ lại các thiết bị duyệt mà nó mang theo.";
 "secretsMoveWaitingBody" = "Bí mật của bạn đã chuyển sang cùng thuyền phó, được niêm phong để chỉ máy tính này mới mở được. Chuỗi khóa của máy đang bị khóa hoặc bận nên chúng chưa được mở. Hãy mở khóa trên máy tính này rồi nhấn Thử lại.";
@@ -3876,11 +3877,12 @@
 "secretsPcNotConfirmed" = "Không có gì được cho phép. Windows Hello không xác nhận được bạn.";
 "secretsPcNotSetUp" = "Máy tính này không duyệt việc dùng bí mật. Để thiết lập, hãy bật Duyệt việc dùng bí mật ở hàng của nó trong Cài đặt, Thiết bị, rồi xác nhận trên %1$@.";
 "secretsPcSaveOnHome" = "Hãy lưu quyết định trên %1$@. Máy tính này chỉ có thể cho phép lần này.";
+"secretsPcSaveOnHomeTask" = "Hãy lưu quyết định trên %1$@. Máy tính này chỉ có thể cho phép lần này hoặc trong tác vụ này.";
 "secretsRowsAllow" = "Cho phép";
 "secretsRowsAlways" = "Đúng từng lần chạy được chọn, từ bất kỳ tác vụ nào, cho đến khi gỡ bỏ trong Cài đặt";
 "secretsRowsAskedBy" = "Tác vụ: %1$@";
 "secretsRowsConfirm" = "Một lần xác nhận bằng dấu vân tay hoặc mật khẩu cho phép mọi dòng được chọn. Lần dùng đến sau khi bạn xem sẽ hỏi lại.";
-"secretsRowsConfirmElsewhere" = "Máy tính này không thể xác nhận đó là bạn, nên hãy cho phép từ %1$@: một lần nhấn Chỉ lần này ở đó cho phép mọi dòng được chọn.";
+"secretsRowsConfirmElsewhere" = "Máy tính này không thể xác nhận đó là bạn, nên hãy cho phép từ %1$@: một lần nhấn ở đó cho phép mọi dòng được chọn.";
 "secretsRowsDeny" = "Từ chối mọi dòng; từng thành viên tổ lái đều được báo";
 "secretsRowsEachTask" = "Chương trình của mỗi dòng được chọn cùng các bí mật của nó, chạy bất kỳ tập lệnh nào, trong tác vụ của dòng đó";
 "secretsRowsJoined" = "Thêm vào khi thẻ này đang chờ";

@@ -3766,7 +3766,7 @@
 "secretsApprovalComputer" = "Auf Computer";
 "secretsApprovalConfirm" = "Jedes Ja fragt nach deinem Fingerabdruck oder Passwort.";
 "secretsApprovalConfirmAlways" = "Die in Infinitary gezeigte genaue Nutzung der Geheimnisse jetzt und bei jeder erneuten Anfrage erlauben.";
-"secretsApprovalConfirmElsewhere" = "Dieser Computer kann nicht bestätigen, dass du es bist. Erlaube es darum einmal auf %1$@.";
+"secretsApprovalConfirmElsewhere" = "Dieser Computer kann nicht bestätigen, dass du es bist. Erlaube es darum auf %1$@.";
 "secretsApprovalConfirmOnce" = "Die in Infinitary gezeigte genaue Nutzung der Geheimnisse einmal erlauben.";
 "secretsApprovalConfirmTask" = "Erlaube dem in Infinitary gezeigten Programm, diese Geheimnisse für den Rest seiner Aufgabe zu nutzen.";
 "secretsApprovalGoesIn" = "geht hinein als";
@@ -3866,6 +3866,7 @@
 "secretsKeySaveTitle" = "Separaten Wiederherstellungsschlüssel sichern";
 "secretsMacConfirmBring" = "einem Programm einmal aufbewahrte Schlüssel geben, um Geheimnisse auf %1$@ zu übernehmen";
 "secretsMacHomeCannotConfirm" = "%2$@ kann nicht bestätigen, dass du es bist. Erlaube diese Nutzung darum auf %1$@.";
+"secretsMacSaveOnHomeTask" = "Speichere eine Entscheidung auf %1$@. Dieser Mac kann nur für dieses Mal oder für diese Aufgabe erlauben.";
 "secretsMoveReasonApprovers" = "Die Geheimnisse und freigebenden Geräte deines ersten Offiziers auf %1$@ übertragen, so versiegelt, dass nur %1$@ sie öffnen kann.";
 "secretsMoveReplaceReason" = "Die Geheimnisse verwenden, die dein erster Offizier von seinem früheren Computer mitgebracht hat, die auf diesem Computer gespeicherten Werte ersetzen, alle gespeicherten Berechtigungen zurücksetzen und die mitgebrachten freigebenden Geräte behalten.";
 "secretsMoveWaitingBody" = "Deine Geheimnisse sind mit deinem ersten Offizier gekommen, so versiegelt, dass nur dieser Computer sie öffnen kann. Sein Schlüsselbund war gesperrt oder belegt, daher sind sie noch nicht geöffnet. Entsperre ihn auf diesem Computer und wähle dann „Erneut versuchen“.";
@@ -3876,11 +3877,12 @@
 "secretsPcNotConfirmed" = "Nichts wurde erlaubt. Windows Hello hat dich nicht bestätigt.";
 "secretsPcNotSetUp" = "Dieser PC gibt keine Geheimnisse frei. Schalte dazu in seiner Zeile unter Einstellungen, Geräte die Option Gibt Geheimnisse frei ein und bestätige es dann auf %1$@.";
 "secretsPcSaveOnHome" = "Speichere eine Entscheidung auf %1$@. Dieser PC kann nur für dieses Mal erlauben.";
+"secretsPcSaveOnHomeTask" = "Speichere eine Entscheidung auf %1$@. Dieser PC kann nur für dieses Mal oder für diese Aufgabe erlauben.";
 "secretsRowsAllow" = "Erlauben";
 "secretsRowsAlways" = "Genau jeder angehakte Lauf, aus jeder Aufgabe, bis du ihn in den Einstellungen entfernst";
 "secretsRowsAskedBy" = "Aufgabe: %1$@";
 "secretsRowsConfirm" = "Eine Bestätigung mit deinem Fingerabdruck oder Passwort erlaubt jede angehakte Zeile. Was danach ankommt, fragt erneut.";
-"secretsRowsConfirmElsewhere" = "Dieser Computer kann nicht bestätigen, dass du es bist. Erlaube es darum auf %1$@: Ein Nur dieses Mal dort erlaubt jede angehakte Zeile.";
+"secretsRowsConfirmElsewhere" = "Dieser Computer kann nicht bestätigen, dass du es bist. Erlaube es darum auf %1$@: Ein Druck dort erlaubt jede angehakte Zeile.";
 "secretsRowsDeny" = "Lehnt jede Zeile ab; jedes Crewmitglied erfährt es";
 "secretsRowsEachTask" = "Das Programm jeder angehakten Zeile mit ihren Geheimnissen, mit jedem Skript, für die Aufgabe dieser Zeile";
 "secretsRowsJoined" = "Kam hinzu, während diese Karte wartete";

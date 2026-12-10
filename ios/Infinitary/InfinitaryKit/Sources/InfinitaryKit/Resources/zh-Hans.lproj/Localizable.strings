@@ -3766,7 +3766,7 @@
 "secretsApprovalComputer" = "所在电脑";
 "secretsApprovalConfirm" = "每次允许都会要求你的指纹或密码。";
 "secretsApprovalConfirmAlways" = "允许 Infinitary 中显示的这次机密使用，现在以及之后每次再被请求时。";
-"secretsApprovalConfirmElsewhere" = "这台电脑无法确认是你本人，请在 %1$@ 上允许这一次。";
+"secretsApprovalConfirmElsewhere" = "这台电脑无法确认是你本人，请在 %1$@ 上允许。";
 "secretsApprovalConfirmOnce" = "允许一次 Infinitary 中显示的这次机密使用。";
 "secretsApprovalConfirmTask" = "允许 Infinitary 中显示的程序在其任务剩余期间使用这些机密。";
 "secretsApprovalGoesIn" = "传入为";
@@ -3866,6 +3866,7 @@
 "secretsKeySaveTitle" = "保存单独的恢复密钥";
 "secretsMacConfirmBring" = "在 %1$@ 上导入机密时，将保存的密钥交给程序一次";
 "secretsMacHomeCannotConfirm" = "%2$@ 无法确认是你本人，请在 %1$@ 上允许这次使用。";
+"secretsMacSaveOnHomeTask" = "请在 %1$@ 上保存决定。这台 Mac 只能允许仅此一次或在此任务中允许。";
 "secretsMoveReasonApprovers" = "把你的大副的机密和批准设备搬到 %1$@，密封后只有 %1$@ 能打开。";
 "secretsMoveReplaceReason" = "使用大副从之前的电脑带来的机密，替换这台电脑上存储的值，重置所有已保存的权限，并保留它带来的批准设备。";
 "secretsMoveWaitingBody" = "你的机密随大副一起到达，已密封，只有这台电脑能打开。它的钥匙串当时已锁定或正忙，所以还没有打开。请在这台电脑上解锁，然后按“重试”。";
@@ -3876,11 +3877,12 @@
 "secretsPcNotConfirmed" = "没有允许任何内容。Windows Hello 未能确认你本人。";
 "secretsPcNotSetUp" = "这台电脑不批准机密使用。要设置，请在设置、设备中这台电脑的那一行打开“批准机密使用”，然后在 %1$@ 上确认。";
 "secretsPcSaveOnHome" = "请在 %1$@ 上保存决定。这台电脑只能允许仅此一次。";
+"secretsPcSaveOnHomeTask" = "请在 %1$@ 上保存决定。这台电脑只能允许仅此一次或在此任务中允许。";
 "secretsRowsAllow" = "允许";
 "secretsRowsAlways" = "完全相同的每个已勾选运行，来自任何任务，直到在设置中移除";
 "secretsRowsAskedBy" = "任务：%1$@";
 "secretsRowsConfirm" = "用指纹或密码确认一次，即允许所有已勾选的行。你查看之后才到的使用会再次询问。";
-"secretsRowsConfirmElsewhere" = "这台电脑无法确认是你本人，请在 %1$@ 上允许：在那里按一次“仅此一次”，允许所有已勾选的行。";
+"secretsRowsConfirmElsewhere" = "这台电脑无法确认是你本人，请在 %1$@ 上允许：在那里按一次，允许所有已勾选的行。";
 "secretsRowsDeny" = "拒绝每一行；每位船员都会收到通知";
 "secretsRowsEachTask" = "每个已勾选行的程序及其机密，可运行任何脚本，限该行的任务";
 "secretsRowsJoined" = "在此卡片等待时加入";

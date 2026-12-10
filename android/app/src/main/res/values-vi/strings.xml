@@ -3515,6 +3515,9 @@
     <plurals name="phoneSecretsGiveRows">
         <item quantity="other">Cấp bí mật cho %1$s chương trình một lần</item>
     </plurals>
+    <plurals name="phoneSecretsGiveTask">
+        <item quantity="other">Cấp bí mật cho %1$s chương trình trong tác vụ của chúng</item>
+    </plurals>
     <string name="phoneSecretsRefusedDenied">Yêu cầu này đã bị từ chối. Không có gì được cho phép.</string>
     <string name="phoneSecretsRefusedExpired">Yêu cầu này đã hết hạn. Quyết định của bạn không được chấp nhận.</string>
     <string name="phoneSecretsRefusedGone">Yêu cầu này không còn khả dụng. Quyết định của bạn không được chấp nhận.</string>
@@ -4257,7 +4260,7 @@
     <string name="secretsApprovalComputer">Trên máy tính</string>
     <string name="secretsApprovalConfirm">Mỗi lần đồng ý đều yêu cầu dấu vân tay hoặc mật khẩu của bạn.</string>
     <string name="secretsApprovalConfirmAlways">Cho phép đúng lần dùng Bí mật đang hiển thị trong Infinitary, cả lúc này và mọi lần được hỏi lại sau này.</string>
-    <string name="secretsApprovalConfirmElsewhere">Máy tính này không thể xác nhận đó là bạn, nên hãy cho phép lần này từ %1$s.</string>
+    <string name="secretsApprovalConfirmElsewhere">Máy tính này không thể xác nhận đó là bạn, nên hãy cho phép từ %1$s.</string>
     <string name="secretsApprovalConfirmOnce">Cho phép đúng lần dùng Bí mật đang hiển thị trong Infinitary một lần.</string>
     <plurals name="secretsApprovalConfirmRead">
         <item quantity="other">Cho phép đúng lần đọc này trong %1$s phút hoặc tối đa %2$s lần dùng, tùy điều kiện nào đến trước.</item>
@@ -4374,7 +4377,11 @@
     <plurals name="secretsMacConfirmRows">
         <item quantity="other">cho phép %1$s lần dùng Bí mật một lần trên %2$s</item>
     </plurals>
+    <plurals name="secretsMacConfirmTask">
+        <item quantity="other">cho phép %1$s lần dùng Bí mật trong tác vụ của từng lần trên %2$s</item>
+    </plurals>
     <string name="secretsMacHomeCannotConfirm">%2$s không thể xác nhận đó là bạn, nên hãy cho phép lần dùng này trên %1$s.</string>
+    <string name="secretsMacSaveOnHomeTask">Hãy lưu quyết định trên %1$s. Máy Mac này chỉ có thể cho phép lần này hoặc trong tác vụ này.</string>
     <string name="secretsMoveReasonApprovers">Chuyển Bí mật và các thiết bị duyệt của thuyền phó sang %1$s, được niêm phong để chỉ %1$s mới mở được.</string>
     <string name="secretsMoveReplaceReason">Dùng Bí mật mà thuyền phó mang từ máy tính trước, thay thế các giá trị đã lưu trên máy tính này, đặt lại mọi quyền đã lưu và giữ lại các thiết bị duyệt mà nó mang theo.</string>
     <string name="secretsMoveWaitingBody">Bí mật của bạn đã chuyển sang cùng thuyền phó, được niêm phong để chỉ máy tính này mới mở được. Chuỗi khóa của máy đang bị khóa hoặc bận nên chúng chưa được mở. Hãy mở khóa trên máy tính này rồi nhấn Thử lại.</string>
@@ -4385,6 +4392,7 @@
     <string name="secretsPcNotConfirmed">Không có gì được cho phép. Windows Hello không xác nhận được bạn.</string>
     <string name="secretsPcNotSetUp">Máy tính này không duyệt việc dùng bí mật. Để thiết lập, hãy bật Duyệt việc dùng bí mật ở hàng của nó trong Cài đặt, Thiết bị, rồi xác nhận trên %1$s.</string>
     <string name="secretsPcSaveOnHome">Hãy lưu quyết định trên %1$s. Máy tính này chỉ có thể cho phép lần này.</string>
+    <string name="secretsPcSaveOnHomeTask">Hãy lưu quyết định trên %1$s. Máy tính này chỉ có thể cho phép lần này hoặc trong tác vụ này.</string>
     <string name="secretsRowsAllow">Cho phép</string>
     <string name="secretsRowsAlways">Đúng từng lần chạy được chọn, từ bất kỳ tác vụ nào, cho đến khi gỡ bỏ trong Cài đặt</string>
     <string name="secretsRowsAskedBy">Tác vụ: %1$s</string>
@@ -4392,7 +4400,7 @@
     <plurals name="secretsRowsConfirmAlways">
         <item quantity="other">Cho phép đúng %1$s lần dùng Bí mật đang hiển thị trong Infinitary, ngay bây giờ và mỗi khi được hỏi lại.</item>
     </plurals>
-    <string name="secretsRowsConfirmElsewhere">Máy tính này không thể xác nhận đó là bạn, nên hãy cho phép từ %1$s: một lần nhấn Chỉ lần này ở đó cho phép mọi dòng được chọn.</string>
+    <string name="secretsRowsConfirmElsewhere">Máy tính này không thể xác nhận đó là bạn, nên hãy cho phép từ %1$s: một lần nhấn ở đó cho phép mọi dòng được chọn.</string>
     <plurals name="secretsRowsConfirmOnce">
         <item quantity="other">Cho phép đúng %1$s lần dùng Bí mật đang hiển thị trong Infinitary, mỗi lần một lần.</item>
     </plurals>
