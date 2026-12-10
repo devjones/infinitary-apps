@@ -315,6 +315,7 @@ export const MACOS: FarSystem = {
   update: {
     // Each form reads its copy whole before anything goes on: its input
     // ends only once this Mac's connection there has ended.
+    // i18n-exempt: a shell command run there, never shown
     bundle: [
       'T="$(mktemp -d -t firstmate)" || exit 3',
       "trap 'rm -rf \"$T\"' EXIT",
