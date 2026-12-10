@@ -1,3 +1,4 @@
+import { ANSWER_DONE_ACTION_ID } from "@shared/cardLeave";
 import type { Card } from "@shared/cards";
 import type { TaskRecord } from "../storage/taskRecords";
 import { cardEmitter } from "./cardEmit";
@@ -25,7 +26,7 @@ export function taskResultResponse(
   if (card.actions.some((entry) => entry.id === action && entry.until)) return false;
   // A declared choice retains its own meaning; bare close and put-away never receipt an answer.
   if (card.actions.some((entry) => entry.id === action)) return true;
-  return action === "answer-done" && card.answering === true && card.actions.length === 0;
+  return action === ANSWER_DONE_ACTION_ID && card.answering === true && card.actions.length === 0;
 }
 
 /** The same terminal choice that closes an answer task, for ask acceptance. */
