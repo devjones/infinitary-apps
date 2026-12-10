@@ -1,26 +1,14 @@
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
-import { chmod, mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { antigravityMissingText } from "@shared/antigravity";
 import type { ShellAuditBody } from "@shared/auditEvents";
 import type { CutOff } from "@shared/authFailure";
-import { HERE } from "@shared/deviceNames";
 import type { FmUsage } from "@shared/events";
 import * as m from "@shared/i18n/messages.generated";
 import type { Reasoning } from "@shared/reasoning";
-import { servedTextBlocks } from "@shared/servedFrame";
 import { hostEnv, withTaskShell } from "../hostEnv";
 import type { ServedInstructions, ServedState } from "../orchestrator/seat";
-import { hostPlatform } from "../platform";
 import { stageRunbookSkills } from "../runbooks/runbooks";
 import { modelTurnsErrorMessage, outputCapErrorMessage } from "../session/bounds";
-import {
-  PERSONAL_RESOURCE_RULES,
-  personalInstructionsText,
-  personalResources,
-} from "../session/personalResources";
-import { projectInstructions, projectSkillFolders } from "../session/projectResources";
 import type {
   ControlProfile,
   ModelSession,
@@ -60,9 +48,28 @@ import {
   hasAntigravityTokenFile,
   unlinkAntigravityToken,
 } from "./antigravityFolder";
+import {
+  ANTIGRAVITY_SEAT_AGENT,
+  antigravityCrewHome,
+  writeAntigravitySeatHome,
+} from "./antigravityHomes";
+import { antigravityInstructionsText } from "./antigravityInstructions";
+import {
+  addedUsage,
+  commandNames,
+  currentModelOf,
+  promptBlocks,
+  seatBlock,
+  updatedModelChoice,
+} from "./antigravityPrompts";
 import { AntigravityRecord } from "./antigravityRecord";
-import { withoutKeptAnswers, withoutKeptWords } from "./seatOutsideWords";
+import { AGY_OLDEST_SERVED, AGY_SEAT_OLDEST, ANTIGRAVITY_WORDS } from "./antigravityWords";
+import { withoutKeptAnswers } from "./seatOutsideWords";
 import { agyCut, agyFieldGuide, agyNotEnabled } from "./toolBudget";
+
+export { ANTIGRAVITY_SEAT_AGENT } from "./antigravityHomes";
+export { ANTIGRAVITY_WINDOWS_SHELL } from "./antigravityInstructions";
+export { AGY_OLDEST_SERVED, AGY_SEAT_OLDEST, ANTIGRAVITY_WORDS } from "./antigravityWords";
 
 /**
  * One Antigravity crewmate's conversation, run by the Antigravity program
@@ -142,19 +149,6 @@ const OPEN_WAIT_MS = 120_000;
 export const ANTIGRAVITY_MODEL_PROVIDER = "google-antigravity";
 
 /**
- * The oldest program served: 1.5.0 added `agy acp`, and 1.5.1 fixed a
- * cancelled prompt also stopping the next one and updates arriving after a
- * prompt's answer (the program's changelog).
- */
-export const AGY_OLDEST_SERVED = [1, 5, 1] as const;
-
-/**
- * The oldest program the first mate's seat runs on: 1.5.20 is the version
- * its custom agent, its tool config and its steer were checked on, signed in.
- */
-export const AGY_SEAT_OLDEST = [1, 5, 20] as const;
-
-/**
  * The tools the checked custom agent keeps beside the app's own, all on the
  * app's tool server or idle: its resource listing and reading, and its
  * background-task manager, which nothing in the seat can start a task for.
@@ -180,9 +174,6 @@ const SEAT_COMMANDS: ReadonlySet<string> = new Set(["plan", "grill-me", "learn"]
 // i18n-exempt: served to the model's conversation, never shown
 const SEAT_OPENING = "Infinitary is opening this conversation. There is nothing to answer.";
 
-/** The custom agent the first mate's seat runs as, inside the seat's own folder. */
-export const ANTIGRAVITY_SEAT_AGENT = "infinitary-firstmate";
-
 /**
  * Characters of streamed answer and thinking taken as one output token, to
  * hold a model request to the spec's `maxOutputTokens`: the program has no
@@ -195,55 +186,6 @@ const ACP_PROTOCOL_VERSION = 1;
 
 /** How long a cancelled turn may take to end before its program is stopped. */
 const CANCEL_GRACE_MS = 10_000;
-
-/** What a failed or refused session says, read when said so it speaks the current language. */
-export const ANTIGRAVITY_WORDS = {
-  get missing() {
-    return antigravityMissingText();
-  },
-  get old() {
-    return m.accountsAntigravityTooOld({ here: HERE.this, version: AGY_OLDEST_SERVED.join(".") });
-  },
-  get oldSeat() {
-    return m.accountsAntigravityTooOld({ here: HERE.this, version: AGY_SEAT_OLDEST.join(".") });
-  },
-  get notIsolated() {
-    return m.accountsAntigravitySeatNotIsolated({ here: HERE.this });
-  },
-  get noTools() {
-    return m.accountsAntigravityNoTools({ here: HERE.this });
-  },
-  get signedOut() {
-    return m.accountsAntigravitySignedOut({ here: HERE.this });
-  },
-  get spent() {
-    return m.accountsAntigravitySpent();
-  },
-  get ended() {
-    return m.accountsAntigravityEnded();
-  },
-  get busy() {
-    return m.accountsAntigravityBusy();
-  },
-  get noOneShot() {
-    return m.accountsAntigravityNoOneShot();
-  },
-  get repositorySkillsOff() {
-    return m.accountsAntigravityRepositorySkillsOff({ here: HERE.this });
-  },
-  get stopped() {
-    return m.accountsAntigravityStopped();
-  },
-  get noReader() {
-    return m.accountsAntigravityNoReader();
-  },
-  overBudget(tools: readonly string[]) {
-    return m.accountsAntigravityToolsOverBudget({ tools: tools.join(", ") });
-  },
-  toolCut(tool: string) {
-    return m.accountsAntigravityToolCut({ here: HERE.this, tool });
-  },
-};
 
 /**
  * The names a call of the program's own tools reads as (`toolNameOf`): a
@@ -307,15 +249,6 @@ export type AntigravitySessionDeps = {
   platform?: NodeJS.Platform;
 };
 
-/**
- * What an Antigravity crewmate on Windows is told about its shell
- * (docs/antigravity-client.md, "Instructions"): the program runs commands in
- * PowerShell there (PowerShell 7 when installed, else Windows PowerShell 5.1),
- * not bash, and the task commands' Windows launchers run in PowerShell by name.
- */
-// i18n-exempt: served to the crewmate's model, never shown
-export const ANTIGRAVITY_WINDOWS_SHELL =
-  "On Windows, your shell commands run in PowerShell (PowerShell 7 when installed, otherwise Windows PowerShell 5.1), not bash. Infinitary's task commands (such as infinitary-load-axi, infinitary-stops-axi, infinitary-secrets-axi, infinitary-files-axi and infinitary-integrations-axi) run there by name. When calling a task command from PowerShell, pass compact JSON (no spaces outside JSON strings, using \\u0022 for a quote inside a JSON string), use single quotes inside plain words, wrap a spaceless word holding & | < > in double quotes inside single quotes (as '\"R&D\"'), and pass untrusted text through a file where the command takes one (such as infinitary-feedback-axi draft --body-file). If your task has a browser, quote its refs such as '@g1:e5' or write them without @ (g1:e5), because PowerShell reads a bare @ref as splatting.";
 /** A refusal that carries the class it was typed with, when the program typed it. */
 class AntigravityRefusal extends Error {
   constructor(
@@ -694,7 +627,11 @@ export class AntigravitySession implements ModelSession {
     if (accountGeminiDir) {
       if (!hasAntigravityTokenFile(accountGeminiDir)) throw signedOut();
       if (this.seat) {
-        const seatHome = await this.writeSeatHome();
+        const seatHome = await writeAntigravitySeatHome(
+          this.deps.seatHome,
+          this.toolServer,
+          this.spec,
+        );
         const built = buildAgyFolderLaunch({
           kind: "seat",
           baseArgs: found.args,
@@ -707,7 +644,7 @@ export class AntigravitySession implements ModelSession {
         launch = { command: found.command, args: built.args };
         launchEnv = built.env;
       } else {
-        const crewHome = await this.crewHome();
+        const crewHome = await antigravityCrewHome(this.recordDir);
         const built = buildAgyFolderLaunch({
           kind: "crewmate",
           baseArgs: found.args,
@@ -720,14 +657,18 @@ export class AntigravitySession implements ModelSession {
         launchEnv = built.env;
       }
     } else if (this.seat) {
-      const seatHome = await this.writeSeatHome();
+      const seatHome = await writeAntigravitySeatHome(
+        this.deps.seatHome,
+        this.toolServer,
+        this.spec,
+      );
       unlinkAntigravityToken(seatHome);
       launch = {
         ...found,
         args: [...found.args, "--gemini-dir", seatHome, "--agent", ANTIGRAVITY_SEAT_AGENT],
       };
     } else {
-      const crewHome = await this.crewHome();
+      const crewHome = await antigravityCrewHome(this.recordDir);
       unlinkAntigravityToken(crewHome);
       launch = { ...found, args: [...found.args, "--gemini-dir", crewHome] };
     }
@@ -1576,124 +1517,16 @@ export class AntigravitySession implements ModelSession {
 
   // ---- instructions -----------------------------------------------------------
 
-  /**
-   * The app's instructions as the head of a prompt: the role's base, the
-   * served text, the working copy's own instruction file, read now, the
-   * person's own instructions under the personal opt-in, and the skills -
-   * the working copy's, the person's under the opt-in, then the runbook
-   * skills none of them names (FI3-789, as Pi and Claude serve them).
-   */
   private instructionsText(): string | undefined {
-    if (this.seat) {
-      // The seat's base prompt is its agent's system prompt (`writeSeatHome`).
-      const parts = [this.instructions?.text, this.fieldGuide].filter(Boolean);
-      // i18n-exempt: served to the first mate's model, never shown
-      return parts.length > 0
-        ? `<instructions>\n${parts.join("\n\n")}\n</instructions>`
-        : undefined;
-    }
-    const parts = [this.spec.instructions.base];
-    if (this.instructions?.text) parts.push(this.instructions.text);
-    if (this.fieldGuide) parts.push(this.fieldGuide);
-    if ((this.deps.platform ?? hostPlatform()) === "win32") {
-      parts.push(ANTIGRAVITY_WINDOWS_SHELL);
-    }
-    const project = projectInstructions(this.spec.cwd);
-    if (project) {
-      parts.push(
-        // i18n-exempt: served to the crewmate's model, never shown
-        `The working copy's own instructions, from ${project.path}:\n<project_instructions>\n${project.content}\n</project_instructions>`,
-      );
-    }
-    const projectSkills = projectSkillFolders(this.spec);
-    const personal = this.spec.personalResources
-      ? personalResources(
-          this.spec.personalRoot ?? this.deps.home,
-          new Set(projectSkills.map((skill) => skill.name)),
-          // The program is given no plugin's files, so its skills stay out
-          // under the policy as they always have here.
-          this.spec.noClaudePluginSkills ? { none: true } : undefined,
-        )
-      : undefined;
-    if (personal) {
-      parts.push(
-        personal.instructions
-          ? personalInstructionsText(personal.instructions)
-          : PERSONAL_RESOURCE_RULES,
-      );
-    }
-    const taken = new Set<string>();
-    const lines: string[] = [];
-    for (const skill of [...projectSkills, ...(personal?.skills ?? []), ...this.runbookSkills]) {
-      if (taken.has(skill.name)) continue;
-      taken.add(skill.name);
-      lines.push(skillLine(skill));
-    }
-    if (lines.length > 0) {
-      parts.push(
-        // i18n-exempt: served to the crewmate's model, never shown
-        `Your skills: when your work matches a skill's description, read its SKILL.md with your file tool before you go on, and follow it.\n${lines.join("\n")}`,
-      );
-    }
-    // i18n-exempt: served to the crewmate's model, never shown
-    return `Infinitary's instructions for this conversation follow. They hold for every turn until new ones arrive.\n<instructions>\n${parts.join("\n\n")}\n</instructions>`;
-  }
-
-  /**
-   * Writes the seat's own folder for the program (`--gemini-dir`): the
-   * custom agent, whose system prompt is the seat's base prompt and which
-   * leaves out the program's own tools and the person's customizations, and
-   * the config naming the app's tool server with its key and every tool
-   * loaded up front. Rewritten at every start: the key is the session's own.
-   */
-  private async writeSeatHome(): Promise<string> {
-    const home = this.deps.seatHome;
-    if (!home) throw new Error(ANTIGRAVITY_WORDS.noOneShot);
-    const address = await this.toolServer.start();
-    this.toolServer.takeListed();
-    // The app's tools run only inside a turn of an admitted seat (`prompt`).
-    this.toolServer.hold(true);
-    const agentDir = join(home, "config", "agents", ANTIGRAVITY_SEAT_AGENT);
-    await mkdir(agentDir, { recursive: true, mode: 0o700 });
-    await chmod(home, 0o700);
-    // i18n-exempt: the program's agent file, read by the program
-    const agent = `---\nname: ${ANTIGRAVITY_SEAT_AGENT}\ndescription: Infinitary's first mate.\nexcludeDefaultComponents: true\ninheritCustomizations: false\ninheritMcp: true\n---\n${this.spec.instructions.base}\n`;
-    await writeFile(join(agentDir, "agent.md"), agent, { mode: 0o600 });
-    const config = join(home, "config", "mcp_config.json");
-    const server = {
-      serverUrl: address.url,
-      headers: Object.fromEntries(address.headers.map((header) => [header.name, header.value])),
-      tools: Object.fromEntries(this.spec.tools.map((tool) => [tool.name, { eager: true }])),
-    };
-    await writeFile(
-      config,
-      `${JSON.stringify({ mcpServers: { [address.name]: server } }, null, 2)}\n`,
-      {
-        mode: 0o600,
-      },
-    );
-    // An existing file keeps its mode through a write.
-    await chmod(config, 0o600);
-    return home;
-  }
-
-  /**
-   * A crewmate's own folder for the program (`--gemini-dir`), beside its
-   * record and shared by the task's sessions, never the person's own
-   * Antigravity folder: the program loads the rules, skills, hooks and MCP
-   * servers it finds there, which nothing in `agy acp` turns off, and their
-   * tools and skills share its 20,000-token budget with the app's own, so a
-   * person's skills could make it cut one of the app's tools. For a folder
-   * account, `antigravity-cli` stays a real directory inside this folder so
-   * each task keeps its own `agy` conversations (`conversations/`, `brain/`),
-   * and only `antigravity-cli/antigravity-oauth-token` links to the account's
-   * token file (symlink on POSIX, hard link on Windows) without copying it.
-   */
-  private async crewHome(): Promise<string> {
-    const home = join(this.recordDir, "antigravity");
-    await mkdir(home, { recursive: true, mode: 0o700 });
-    await chmod(home, 0o700);
-    return home;
+    return antigravityInstructionsText({
+      seat: this.seat,
+      spec: this.spec,
+      instructions: this.instructions,
+      fieldGuide: this.fieldGuide,
+      platform: this.deps.platform,
+      home: this.deps.home,
+      runbookSkills: this.runbookSkills,
+    });
   }
 
   /**
@@ -1716,82 +1549,9 @@ export class AntigravitySession implements ModelSession {
   }
 }
 
-/** A skill as its model reads it: its name, where its SKILL.md is, and its description. */
-function skillLine(skill: { name: string; dir: string }): string {
-  const file = join(skill.dir, "SKILL.md");
-  let head = "";
-  try {
-    head = readFileSync(file, "utf8");
-  } catch {
-    // Unreadable: listed by its name and file alone.
-  }
-  const description = /^description:\s*(.+)$/m.exec(head)?.[1]?.trim();
-  return `- ${skill.name} (${file})${description ? `: ${description}` : ""}`;
-}
-
-/** A prompt's blocks: its words, then its images. */
-function promptBlocks(text: string, images?: SessionImage[]): Record<string, unknown>[] {
-  return [
-    // A person's typed words go as a text block of their own (`servedTextBlocks`).
-    ...servedTextBlocks(text).map((block) => ({ type: "text", text: block })),
-    ...(images ?? []).map((image) => ({
-      type: "image",
-      data: image.data,
-      mimeType: image.mimeType,
-    })),
-  ];
-}
-
-/** A block as the seat may receive it (`withoutKeptWords`). */
-function seatBlock(
-  block: Record<string, unknown>,
-  labels: readonly string[],
-): Record<string, unknown> {
-  return typeof block.text === "string"
-    ? { ...block, text: withoutKeptWords(block.text, labels) }
-    : block;
-}
-
-/** Two answers' usage added up; a prompt cut short by a steer reports none. */
-function addedUsage(sum: FmUsage | undefined, more: FmUsage | undefined): FmUsage | undefined {
-  if (!more) return sum;
-  if (!sum) return more;
-  const added: FmUsage = { ...sum };
-  for (const key of ["input", "output", "cacheRead", "cacheWrite", "reasoning"] as const) {
-    if (more[key] !== undefined) added[key] = (sum[key] ?? 0) + more[key];
-  }
-  return added;
-}
-
 /** A turn's cut, read fresh: an abort can arrive while the turn awaits its answer. */
-/** The names a command list gives, or none when it is not a list of named commands. */
-function commandNames(list: unknown): string[] {
-  if (!Array.isArray(list)) return [];
-  const names = list.map((command) =>
-    isRecord(command) && typeof command.name === "string" ? command.name : undefined,
-  );
-  return names.every((name) => name !== undefined) ? (names as string[]) : [];
-}
-
 function cutOf(turn: Running): string | undefined {
   return (turn as { cancel?: { cut?: string } }).cancel?.cut;
-}
-
-/** The model choice a session update carries, when it is a model update. */
-function updatedModelChoice(update: Record<string, unknown>): ModelChoice | undefined {
-  if (update.sessionUpdate === "current_model_update") {
-    return modelChoiceOf({
-      models: { currentModelId: update.currentModelId, availableModels: [] },
-    });
-  }
-  if (update.sessionUpdate === "config_option_update") {
-    return modelChoiceOf({ configOptions: update.configOptions });
-  }
-  return undefined;
-}
-
-function currentModelOf(update: Record<string, unknown>): string | undefined {
-  return updatedModelChoice(update)?.current;
 }
 
 function signedOut(): AntigravityRefusal {
