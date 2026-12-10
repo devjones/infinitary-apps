@@ -588,7 +588,7 @@ describe("the controls the Batches panel offers", () => {
   const waiting = { ...change, at: 1_000, afterKey: null, fix: false };
   const open = (
     over: Partial<NonNullable<PanelBatchRepo["open"]>> = {},
-  ): PanelBatchRepo["open"] => ({
+  ): NonNullable<PanelBatchRepo["open"]> => ({
     number: 31,
     url: "https://github.com/acme/meter/pull/31",
     head: "9f1e2d3c4b5a69788796a5b4c3d2e1f0a9b8c7d6",
