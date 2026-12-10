@@ -152,7 +152,11 @@ export type RemoteLoginOptions = {
    * computer set up waits until it is done. None in a test that keeps none.
    */
   connections?: {
-    hold: <T>(deviceId: string, operation: () => Promise<T>) => Promise<T>;
+    hold: <T>(
+      deviceId: string,
+      operation: (cut: () => Promise<void>) => Promise<T>,
+      how?: { keepUp?: boolean },
+    ) => Promise<T>;
     settingUp: <T>(operation: () => Promise<T>) => Promise<T>;
   };
   /** Where control sockets' folders are made; `/tmp` unless a test stands in its own. */
@@ -485,247 +489,259 @@ export class RemoteLogin {
     const address = device.remoteLogin ?? parseRemoteLoginAddress(options.address ?? "");
     if (!address) throw new Error(`${deviceLabel(device)} could not be reached at that address.`);
     return this.once(deviceId, deviceLabel(device), () =>
-      this.holding(deviceId, async () => {
-        // A joined computer brought to this Mac's version meanwhile is told
-        // no refusal or question its update no longer needs.
-        const stillNeeded = oneTime ? options.stillNeeded : undefined;
-        const step = this.stepper(address, "update", device, stillNeeded);
-        if (!this.builds.canSendAny()) return step.refuse("cannot-send");
-        if (oneTime) {
-          // A join link does not grant Remote Login. Ask for a verified host
-          // before signing in, and check the joined folder before installing.
-          const gated = await this.confirmHost(address, options.confirm);
-          if ("asks" in gated) {
-            stillNeeded?.();
-            return gated;
+      this.holding(
+        deviceId,
+        async (cut) => {
+          // Its connection stays up until its crew's work is saved over it,
+          // and ends before anything is sent there: the controller never runs
+          // from a copy being replaced.
+          const pause = async (lost: () => never): Promise<void> => {
+            await options.pause?.(lost);
+            await cut();
+          };
+          const steps = { ...options, pause };
+          // A joined computer brought to this Mac's version meanwhile is told
+          // no refusal or question its update no longer needs.
+          const stillNeeded = oneTime ? options.stillNeeded : undefined;
+          const step = this.stepper(address, "update", device, stillNeeded);
+          if (!this.builds.canSendAny()) return step.refuse("cannot-send");
+          if (oneTime) {
+            // A join link does not grant Remote Login. Ask for a verified host
+            // before signing in, and check the joined folder before installing.
+            const gated = await this.confirmHost(address, options.confirm);
+            if ("asks" in gated) {
+              stillNeeded?.();
+              return gated;
+            }
+            if ("refusal" in gated) return step.refuse(gated.refusal, reachOf(gated.reach));
+            const look = await this.look(address, "");
+            if ("refusal" in look) return step.refuse(look.refusal, reachOf(look.reach));
+            if (!look.joined) return step.packageAddressRefused();
+            if (look.home !== this.options.pairing.identity().pin)
+              return step.refuse("already-joined");
+            if (look.device !== deviceId) return step.refuse("another-computer");
+            // Do not switch an AppImage worker to the package in this path.
+            const far = farSystemOf(look.os);
+            const chip = far?.chips[look.arch ?? ""];
+            if (
+              far?.system !== "linux" ||
+              !chip ||
+              !ubuntuPackageRelease(look) ||
+              !look.pkg ||
+              look.keptAppImage
+            )
+              return step.packageAddressRefused();
+            step.say("updating", remoteLoginWords.updating(device), { deviceId });
+            const outcome = await this.ubuntu.updateUbuntu(
+              device,
+              look,
+              chip,
+              steps,
+              step,
+              address,
+              true,
+            );
+            if ("asks" in outcome) stillNeeded?.();
+            else this.options.pairing.rememberPackageUpdateAddress(deviceId, address);
+            return outcome;
           }
-          if ("refusal" in gated) return step.refuse(gated.refusal, reachOf(gated.reach));
-          const look = await this.look(address, "");
-          if ("refusal" in look) return step.refuse(look.refusal, reachOf(look.reach));
-          if (!look.joined) return step.packageAddressRefused();
-          if (look.home !== this.options.pairing.identity().pin)
-            return step.refuse("already-joined");
-          if (look.device !== deviceId) return step.refuse("another-computer");
-          // Do not switch an AppImage worker to the package in this path.
-          const far = farSystemOf(look.os);
-          const chip = far?.chips[look.arch ?? ""];
-          if (
-            far?.system !== "linux" ||
-            !chip ||
-            !ubuntuPackageRelease(look) ||
-            !look.pkg ||
-            look.keptAppImage
-          )
-            return step.packageAddressRefused();
+          const changed = await this.changedKey(address);
+          if (changed) return step.refuse(changed.refusal, reachOf(changed.reach));
           step.say("updating", remoteLoginWords.updating(device), { deviceId });
-          const outcome = await this.ubuntu.updateUbuntu(
-            device,
-            look,
-            chip,
-            options,
-            step,
-            address,
-            true,
-          );
-          if ("asks" in outcome) stillNeeded?.();
-          else this.options.pairing.rememberPackageUpdateAddress(deviceId, address);
-          return outcome;
-        }
-        const changed = await this.changedKey(address);
-        if (changed) return step.refuse(changed.refusal, reachOf(changed.reach));
-        step.say("updating", remoteLoginWords.updating(device), { deviceId });
-        // The system it said in its hello; one that never said is asked there.
-        let far = device.system ? farSystemNamed(device.system) : null;
-        let chip = far
-          ? (device.chip ?? (far.system === "macos" ? Object.values(far.chips)[0] : undefined))
-          : undefined;
-        let looked: Look | null = null;
-        if (!device.system || (far?.system === "linux" && !chip)) {
-          const look = await this.look(address, "");
-          if ("refusal" in look) return step.refuse(look.refusal, reachOf(look.reach));
-          looked = look;
-          far = farSystemOf(look.os);
-          chip = far?.chips[look.arch ?? ""];
-        }
-        if (!far || !chip) return step.refuse("other-system");
-        if (far.system === "linux" && this.builds.readsPublished()) {
-          if (!looked) {
+          // The system it said in its hello; one that never said is asked there.
+          let far = device.system ? farSystemNamed(device.system) : null;
+          let chip = far
+            ? (device.chip ?? (far.system === "macos" ? Object.values(far.chips)[0] : undefined))
+            : undefined;
+          let looked: Look | null = null;
+          if (!device.system || (far?.system === "linux" && !chip)) {
             const look = await this.look(address, "");
             if ("refusal" in look) return step.refuse(look.refusal, reachOf(look.reach));
             looked = look;
+            far = farSystemOf(look.os);
+            chip = far?.chips[look.arch ?? ""];
           }
-          const lookedChip = far.chips[looked.arch ?? ""];
-          if (looked.arch && !lookedChip) return step.refuse("other-system");
-          if (ubuntuPackageRelease(looked))
-            return this.ubuntu.updateUbuntu(device, looked, lookedChip ?? chip, options, step);
-        }
-        if (!this.builds.canSend(far, chip)) return step.refuse("cannot-send");
-        await options.pause?.(() => step.refuse("out-of-reach"));
-        const name = deviceLabel(device);
-        const download = device.onThisMac ? null : await this.builds.downloadFor(far, chip);
-        const idleTimeoutMs = this.options.idleTimeoutMs ?? IDLE_TIMEOUT_MS;
-        let ran: Awaited<ReturnType<typeof runSsh>> | undefined;
-        let starting = false;
-        // Infinitary began to go there: its download answered, or SSH read
-        // more of the copy than a pipe holds, which it does only once signed in.
-        let sending = false;
-        const sayStarting = () =>
-          step.say("updating", remoteLoginWords.starting(name), {
-            deviceId,
-            copy: { state: "starting" },
-          });
-        const start = () => {
-          starting = true;
-          sayStarting();
-        };
-        const backstopMs = this.options.sendTimeoutMs ?? SEND_TIMEOUT_MS;
-        if (download) {
-          let install: () => void = () => {};
-          const observe = this.downloadProgress(name, step, "updating", { deviceId });
-          ran = await runSsh({
-            ...this.sshFor(address),
-            command: [
-              "/bin/sh",
-              "-c",
-              MAC_DOWNLOAD_UPDATE,
-              "infinitary",
-              ...this.expected(deviceId),
-              onHomeMacWord(device),
-              download.sha256,
-              download.url,
-            ],
-            idleTimeoutMs,
-            timeoutMs: backstopMs,
-            stdin: async (sink) => {
-              install = () => {
-                sink.write(`${DOWNLOAD_INSTALL}\n`);
-              };
-              await new Promise<void>((resolve) => sink.once("close", resolve));
-            },
-            onLine: (line, activity) => {
-              sending = true;
-              if (line === DOWNLOAD_FETCHED) {
-                activity.end();
-                return false;
-              }
-              if (line === DOWNLOAD_READY && !starting) {
-                // Decide before sending the acknowledgement: a lost reply
-                // must never retry an update that may already have started.
-                activity.end();
-                start();
-                install();
-                return true;
-              }
-              return observe(line);
-            },
-          });
-          // Only a fetch/check/unpack failure retries. Never repeat work update.
-          if (!starting && (ran.stopped || [6, 7, 8].includes(ran.code ?? -1))) {
-            step.say("updating", remoteLoginWords.downloadFallback(name, ran.code === 7), {
-              deviceId,
-              copy: { state: "preparing" },
-            });
-            ran = undefined;
+          if (!far || !chip) return step.refuse("other-system");
+          if (far.system === "linux" && this.builds.readsPublished()) {
+            if (!looked) {
+              const look = await this.look(address, "");
+              if ("refusal" in look) return step.refuse(look.refusal, reachOf(look.reach));
+              looked = look;
+            }
+            const lookedChip = far.chips[looked.arch ?? ""];
+            if (looked.arch && !lookedChip) return step.refuse("other-system");
+            if (ubuntuPackageRelease(looked))
+              return this.ubuntu.updateUbuntu(device, looked, lookedChip ?? chip, steps, step);
           }
-        }
-        if (!ran) {
-          if (this.builds.fetches(far, chip))
-            step.say("updating", remoteLoginWords.gettingBuild(name), {
+          if (!this.builds.canSend(far, chip)) return step.refuse("cannot-send");
+          await pause(() => step.refuse("out-of-reach"));
+          const name = deviceLabel(device);
+          const download = device.onThisMac ? null : await this.builds.downloadFor(far, chip);
+          const idleTimeoutMs = this.options.idleTimeoutMs ?? IDLE_TIMEOUT_MS;
+          let ran: Awaited<ReturnType<typeof runSsh>> | undefined;
+          let starting = false;
+          // Infinitary began to go there: its download answered, or SSH read
+          // more of the copy than a pipe holds, which it does only once signed in.
+          let sending = false;
+          const sayStarting = () =>
+            step.say("updating", remoteLoginWords.starting(name), {
               deviceId,
-              copy: { state: "preparing" },
+              copy: { state: "starting" },
             });
-          const build = await this.builds.for(far, chip);
-          if ("refusal" in build) return step.refuse(build.refusal);
-          const script = far.update[build.form];
-          if (!script) return step.refuse("failed");
-          const run = { id: `copy-${randomUUID()}` };
-          const copy = copyCount((sent) => {
-            if (far.system === "macos")
-              step.say("updating", remoteLoginWords.sendingRow(name, sent), {
+          const start = () => {
+            starting = true;
+            sayStarting();
+          };
+          const backstopMs = this.options.sendTimeoutMs ?? SEND_TIMEOUT_MS;
+          if (download) {
+            let install: () => void = () => {};
+            const observe = this.downloadProgress(name, step, "updating", { deviceId });
+            ran = await runSsh({
+              ...this.sshFor(address),
+              command: [
+                "/bin/sh",
+                "-c",
+                MAC_DOWNLOAD_UPDATE,
+                "infinitary",
+                ...this.expected(deviceId),
+                onHomeMacWord(device),
+                download.sha256,
+                download.url,
+              ],
+              idleTimeoutMs,
+              timeoutMs: backstopMs,
+              stdin: async (sink) => {
+                install = () => {
+                  sink.write(`${DOWNLOAD_INSTALL}\n`);
+                };
+                await new Promise<void>((resolve) => sink.once("close", resolve));
+              },
+              onLine: (line, activity) => {
+                sending = true;
+                if (line === DOWNLOAD_FETCHED) {
+                  activity.end();
+                  return false;
+                }
+                if (line === DOWNLOAD_READY && !starting) {
+                  // Decide before sending the acknowledgement: a lost reply
+                  // must never retry an update that may already have started.
+                  activity.end();
+                  start();
+                  install();
+                  return true;
+                }
+                return observe(line);
+              },
+            });
+            // Only a fetch/check/unpack failure retries. Never repeat work update.
+            if (!starting && (ran.stopped || [6, 7, 8].includes(ran.code ?? -1))) {
+              step.say("updating", remoteLoginWords.downloadFallback(name, ran.code === 7), {
                 deviceId,
-                copy: { state: "sending", sent },
-                run,
+                copy: { state: "preparing" },
               });
-          }, this.options.copyEveryMs ?? COPY_EVERY_MS);
-          // That computer's tar stops at the archive's end, so it can start
-          // the update before this Mac hears its own packing end, most often
-          // on a loaded Mac. Starting waits for the copy's last count: a
-          // count said after it put the row back to sending while the
-          // update ran there (INF-11233).
-          let counted = false;
-          ran = await runSsh({
-            ...this.sshFor(address),
-            command: [
-              "/bin/sh",
-              "-c",
-              script,
-              "firstmate",
-              ...this.expected(deviceId),
-              onHomeMacWord(device),
-              ...(build.form === "bundle" ? [] : [build.sha256]),
-            ],
-            stdin: async (sink, activity) => {
-              let sent = 0;
-              try {
-                await sendCopy(build, sink, (bytes) => {
-                  activity();
-                  copy.add(bytes);
-                  sent += bytes;
-                  if (sent > PIPE_HOLDS) sending = true;
-                });
-              } finally {
-                copy.end();
-                counted = true;
-                if (starting) sayStarting();
-              }
-              activity.end();
-            },
-            onLine: (line, activity) => {
-              if (line === UPDATE_STARTING && !starting) {
-                activity.end();
-                starting = true;
-                if (counted) sayStarting();
-              }
-              return false;
-            },
-            ...(far.system === "macos"
-              ? { idleTimeoutMs, timeoutMs: backstopMs }
-              : { timeoutMs: backstopMs }),
-          });
-          copy.end();
-          // Stopped before it started there: what stopped it, never what SSH answered after.
-          if (ran.stopped && !starting) return step.stopped(name, ran.stopped);
-        }
-        const outcome = readWorkOutcome(ran.stdout);
-        if (outcome?.firstmate === "updated") {
-          if (outcome.background === "unavailable" || outcome.background === "unknown") {
-            this.options.pairing.noteSystem(deviceId, { automaticStartup: outcome.background });
-            step.caution([remoteLoginWords.startup(device, outcome.background)], { deviceId });
+              ran = undefined;
+            }
           }
-          step.say("done", remoteLoginWords.updated(device, outcome.background), { deviceId });
-          if (outcome.background === "failed")
-            step.caution(remoteLoginWords.notInBackground(device, "update"), { deviceId });
-          return this.device(deviceId);
-        }
-        if (outcome?.firstmate === "refused" && outcome.reason === POLICY_STABLE)
-          return step.policyStable(name, this.options.version ?? "");
-        if (outcome?.firstmate === "refused")
-          return step.refuse(
-            outcome.reason === "not-joined"
-              ? "not-set-up"
-              : outcome.reason === "busy"
-                ? "busy"
-                : outcome.reason === "other-home"
-                  ? "already-joined"
-                  : "failed",
-          );
-        if (starting) return step.uncertain(name);
-        if (ran.code === SSH_FAILED) {
-          const refused = await this.refusedOver(address, sshRefusal(ran.stderr), sending);
-          return step.refuse(refused.refusal, reachOf(refused.reach));
-        }
-        return step.refuse("failed");
-      }),
+          if (!ran) {
+            if (this.builds.fetches(far, chip))
+              step.say("updating", remoteLoginWords.gettingBuild(name), {
+                deviceId,
+                copy: { state: "preparing" },
+              });
+            const build = await this.builds.for(far, chip);
+            if ("refusal" in build) return step.refuse(build.refusal);
+            const script = far.update[build.form];
+            if (!script) return step.refuse("failed");
+            const run = { id: `copy-${randomUUID()}` };
+            const copy = copyCount((sent) => {
+              if (far.system === "macos")
+                step.say("updating", remoteLoginWords.sendingRow(name, sent), {
+                  deviceId,
+                  copy: { state: "sending", sent },
+                  run,
+                });
+            }, this.options.copyEveryMs ?? COPY_EVERY_MS);
+            // That computer's tar stops at the archive's end, so it can start
+            // the update before this Mac hears its own packing end, most often
+            // on a loaded Mac. Starting waits for the copy's last count: a
+            // count said after it put the row back to sending while the
+            // update ran there (INF-11233).
+            let counted = false;
+            ran = await runSsh({
+              ...this.sshFor(address),
+              command: [
+                "/bin/sh",
+                "-c",
+                script,
+                "firstmate",
+                ...this.expected(deviceId),
+                onHomeMacWord(device),
+                ...(build.form === "bundle" ? [] : [build.sha256]),
+              ],
+              stdin: async (sink, activity) => {
+                let sent = 0;
+                try {
+                  await sendCopy(build, sink, (bytes) => {
+                    activity();
+                    copy.add(bytes);
+                    sent += bytes;
+                    if (sent > PIPE_HOLDS) sending = true;
+                  });
+                } finally {
+                  copy.end();
+                  counted = true;
+                  if (starting) sayStarting();
+                }
+                activity.end();
+              },
+              onLine: (line, activity) => {
+                if (line === UPDATE_STARTING && !starting) {
+                  activity.end();
+                  starting = true;
+                  if (counted) sayStarting();
+                }
+                return false;
+              },
+              ...(far.system === "macos"
+                ? { idleTimeoutMs, timeoutMs: backstopMs }
+                : { timeoutMs: backstopMs }),
+            });
+            copy.end();
+            // Stopped before it started there: what stopped it, never what SSH answered after.
+            if (ran.stopped && !starting) return step.stopped(name, ran.stopped);
+          }
+          const outcome = readWorkOutcome(ran.stdout);
+          if (outcome?.firstmate === "updated") {
+            if (outcome.background === "unavailable" || outcome.background === "unknown") {
+              this.options.pairing.noteSystem(deviceId, { automaticStartup: outcome.background });
+              step.caution([remoteLoginWords.startup(device, outcome.background)], { deviceId });
+            }
+            step.say("done", remoteLoginWords.updated(device, outcome.background), { deviceId });
+            if (outcome.background === "failed")
+              step.caution(remoteLoginWords.notInBackground(device, "update"), { deviceId });
+            return this.device(deviceId);
+          }
+          if (outcome?.firstmate === "refused" && outcome.reason === POLICY_STABLE)
+            return step.policyStable(name, this.options.version ?? "");
+          if (outcome?.firstmate === "refused")
+            return step.refuse(
+              outcome.reason === "not-joined"
+                ? "not-set-up"
+                : outcome.reason === "busy"
+                  ? "busy"
+                  : outcome.reason === "other-home"
+                    ? "already-joined"
+                    : "failed",
+            );
+          if (starting) return step.uncertain(name);
+          if (ran.code === SSH_FAILED) {
+            const refused = await this.refusedOver(address, sshRefusal(ran.stderr), sending);
+            return step.refuse(refused.refusal, reachOf(refused.reach));
+          }
+          return step.refuse("failed");
+        },
+        { keepUp: true },
+      ),
     );
   }
 
@@ -1212,10 +1228,14 @@ export class RemoteLogin {
   }
 
   /** Runs `operation` with this Mac's SSH connection to the computer held, when it keeps one. */
-  private holding<T>(deviceId: string, operation: () => Promise<T>): Promise<T> {
+  private holding<T>(
+    deviceId: string,
+    operation: (cut: () => Promise<void>) => Promise<T>,
+    how?: { keepUp?: boolean },
+  ): Promise<T> {
     return this.options.connections
-      ? this.options.connections.hold(deviceId, operation)
-      : operation();
+      ? this.options.connections.hold(deviceId, operation, how)
+      : operation(async () => {});
   }
 
   /**

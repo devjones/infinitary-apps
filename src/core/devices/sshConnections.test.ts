@@ -568,6 +568,33 @@ describe.runIf(SSH_SERVER_AVAILABLE)(
       expect(at.record().lastIndexOf("forwarded ")).toBeGreaterThan(update);
     });
 
+    // A work computer's update cut every crew turn there, because its connection
+    // ended before the save could ask it to stop them safely (docs/devices.md,
+    // "Saving work before an update").
+    it("keeps the connection up while an update saves the crew's work there, and ends it before the copy goes", async () => {
+      const sshd = await server();
+      const them = otherUser();
+      const at = await home(sshd.ssh({ remote: them.env }));
+      at.start();
+      const device = await addChecked(at.remote, sshd.address);
+      await vi.waitFor(() => expect(at.up()).toBe(true), { timeout: 10_000 });
+
+      let upAtSave: boolean | undefined;
+      let recordAtSave = "";
+      await at.remote.update(device.id, {
+        pause: async () => {
+          upAtSave = at.up();
+          recordAtSave = at.record();
+        },
+      });
+      expect(upAtSave).toBe(true);
+      expect(recordAtSave).not.toContain("connect ended");
+      const record = at.record();
+      const ended = record.indexOf("connect ended");
+      expect(ended).toBeGreaterThanOrEqual(recordAtSave.length);
+      expect(ended).toBeLessThan(record.lastIndexOf("started: work update"));
+    });
+
     it("after an operation, a computer that cannot be reached reads reconnecting, not connecting for good", async () => {
       const sshd = await server();
       const them = otherUser();

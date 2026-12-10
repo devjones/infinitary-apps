@@ -329,8 +329,17 @@ export class SshConnections {
    * address, finding it again - with its connection held: ended first,
    * nothing tried while it runs, and tried again from the start after.
    * One at a time per computer.
+   *
+   * With `keepUp` the connection stays as it is until the operation calls
+   * `cut`: an update saves the crew's work there over that connection first
+   * (docs/devices.md, "Saving work before an update"), which a connection
+   * already ended could not ask.
    */
-  async hold<T>(deviceId: string, operation: () => Promise<T>): Promise<T> {
+  async hold<T>(
+    deviceId: string,
+    operation: (cut: () => Promise<void>) => Promise<T>,
+    how: { keepUp?: boolean } = {},
+  ): Promise<T> {
     const before = this.holds.get(deviceId) ?? Promise.resolve();
     let release: () => void = () => {};
     const mine = new Promise<void>((resolve) => {
@@ -339,16 +348,22 @@ export class SshConnections {
     const chained = before.then(() => mine);
     this.holds.set(deviceId, chained);
     await before;
-    const line = this.lines.get(deviceId);
-    try {
-      if (line && line.phase !== "closed") {
+    let cutting: Promise<void> | undefined;
+    const cut = () => {
+      cutting ??= (async () => {
+        const line = this.lines.get(deviceId);
+        if (!line || line.phase === "closed") return;
         this.clearTimer(line);
         line.phase = "held";
         line.quiet = false;
         this.options.changed();
         await line.master?.stop();
-      }
-      return await operation();
+      })();
+      return cutting;
+    };
+    try {
+      if (!how.keepUp) await cut();
+      return await operation(cut);
     } finally {
       // The line it held, or one the operation made - a computer found again
       // that reaches this Mac over its SSH from now on.
