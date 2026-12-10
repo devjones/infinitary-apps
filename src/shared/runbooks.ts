@@ -218,3 +218,14 @@ export const runbookSkillFilesSchema = z.strictObject({
   files: z.record(z.string(), z.string()),
 });
 export type RunbookSkillFiles = z.infer<typeof runbookSkillFilesSchema>;
+
+/**
+ * A runbook the home served a crew session, by id and where it came from,
+ * so the computer that runs the session can hold it to its own policy's
+ * `runbooks` locks and `disablePersonalResources` (`sessionPolicy`).
+ */
+export const servedRunbookSchema = z.strictObject({
+  id: runbookIdSchema,
+  source: z.enum(["builtin", "installed", "personal"]),
+});
+export type ServedRunbook = z.infer<typeof servedRunbookSchema>;
