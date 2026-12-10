@@ -337,7 +337,10 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/changePublication.ts": [stands("one record", BRANCH_HOME, 10)],
     "src/core/orchestrator/crewBrief.ts": [stands("owns", "the brief names the folders and files of the computer that runs the task", 2)],
     "src/core/orchestrator/crewFacts.ts": [stands("link", OUT_OF_REACH, 1)],
-    "src/core/orchestrator/crewSessions.ts": [stands("owns", OWN_SESSION, 7)],
+    "src/core/orchestrator/crewSessions.ts": [
+      stands("owns", OWN_SESSION, 7),
+      stands("owns", "a custom connection lives on the computer that runs the task, so its removal is read from that computer's own accounts", 2),
+    ],
     "src/core/orchestrator/crewToolHooks.ts": [stands("owns", TOOLS_THERE, 1)],
     "src/core/orchestrator/crewWebSearch.ts": [stands("older", "the routed web search reaches a computer only where its contract has the change that adds it", 4)],
     "src/core/orchestrator/keptApproval.ts": [stands("one record", BRANCH_HOME, 1)],

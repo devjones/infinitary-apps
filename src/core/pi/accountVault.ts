@@ -253,11 +253,8 @@ export class AccountVault {
   }
 
   /**
-   * The same rows as `views`, from each account's last status read and with
-   * nothing read now: what the account rules read of this computer's own
-   * accounts at the moment they choose (`ownAccountFacts`). An account not
-   * read yet reads connected, since not knowing is not ineligibility
-   * (`connectedSync`), unless a standing cut-off withholds it.
+   * The rows of `views` from each account's last status, reading nothing now, for the
+   * account rules (`ownAccountFacts`); an unread account reads connected (`connectedSync`).
    */
   viewsNow(): AccountView[] {
     return this.liveAccounts().map((account) =>

@@ -867,12 +867,8 @@ export class CrewSessions {
     const previousProvider = this.core.options.router?.servedProvider(taskId);
     const custom = previousProvider && isCustomApiProvider(previousProvider);
     const machine = this.core.facts.machineOf(record.id);
-    // A custom connection lives on the computer the task runs on: one that
-    // computer no longer lists is gone there, as one removed here is here.
-    // There, only a binding it names can be gone, and only once that
-    // computer said what it holds since this Mac started: a move clears the
-    // binding before the task resumes on the account the move chose, and a
-    // computer that said nothing yet has removed nothing known here.
+    // A custom connection is gone where the task runs once that computer no longer lists it;
+    // there, only a binding it names (a move clears it first), once it said what it holds.
     const here = machine === LOCAL_MACHINE_ID;
     const customThere = here || !custom ? undefined : this.accountThere(machine, record.id);
     const accounts = this.core.options.accounts;
