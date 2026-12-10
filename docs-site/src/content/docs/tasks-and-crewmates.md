@@ -120,6 +120,9 @@ To open a part's card, click the part, or move to it with the keyboard and press
 A task in your backlog whose parts do the work never asks for its own **Start**.
 The top of its **Info** tab says what its parts wait on instead, such as "Its last part waits for your Start", and the task closes by itself once its parts close.
 
+When you approve a plan of two or more parts that sits under no other task, its parts are filed under the plan itself.
+The plan stays closed as answered, and pinning it keeps its open parts together under it in **Pinned**.
+
 ## Tags
 
 A task can carry any of its project's tags, such as bug or feature.

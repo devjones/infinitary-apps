@@ -736,6 +736,80 @@ describe("a pinned task's parts in Pinned (INF-3512)", () => {
     expect(listed(both, "pinned")?.at(-1)).toEqual(["FI3-1363", 1]);
     expect(both.has("landed")).toBe(false);
   });
+
+  // The Dec 9 product audit's finding 5: a parentless plan files its parts under
+  // itself, so pinning the plan, closed as answered, pins the stream.
+  it("lists a pinned plan closed as answered at the top of Pinned, its live parts under it", () => {
+    const plan = task({
+      id: "plan",
+      key: "FI3-1370",
+      title: "Plan the frame",
+      status: "done",
+      activity: null,
+      closedReason: "answered",
+      closedAt: 300,
+      createdAt: 30,
+      pinnedAt: 700,
+    });
+    const building = { ...devices, id: "pp1", key: "FI3-1371", parentId: "plan" };
+    const queued = { ...later, id: "pp2", key: "FI3-1372", parentId: "plan" };
+    const rows = rowsOf(board({ tasks: [plan, building, queued, other] }), noFilter);
+    expect(listed(rows, "pinned")).toEqual([
+      ["FI3-1370", 0],
+      ["FI3-1371", 1],
+      ["FI3-1372", 1],
+    ]);
+    expect(rows.has("landed")).toBe(false);
+    expect(listed(rows, "working")).toEqual([["FI3-1400", 0]]);
+  });
+
+  // docs/task-record.md, "Minimized cards in Tasks": the board keeps a
+  // finished task with a put-aside card however old, under Waiting on you.
+  it("lists a task closed before the week under waiting on you while its card is put aside", () => {
+    const at = 4 * 7 * 24 * 60 * 60 * 1000;
+    const aside = task({
+      id: "aside",
+      key: "FI3-1390",
+      status: "done",
+      activity: null,
+      closedAt: 1,
+      minimizedCardId: "card-9",
+    });
+    const rows = rowsOf({ ...board({ tasks: [aside, other] }), at }, noFilter);
+    expect(listed(rows, "waiting")).toEqual([["FI3-1390", 0]]);
+  });
+
+  // The captain's answer on INF-11309's review: "Take closed plans out of Done
+  // after seven days unless pinned".
+  it("lists an unpinned plan answered before the week in no group, its live parts in their own", () => {
+    const week = 7 * 24 * 60 * 60 * 1000;
+    const at = 4 * week;
+    const plan = task({
+      id: "plan",
+      key: "FI3-1370",
+      title: "Plan the frame",
+      status: "done",
+      activity: null,
+      closedReason: "answered",
+      closedAt: at - week - 1,
+      createdAt: 30,
+    });
+    const building = { ...devices, id: "pp1", key: "FI3-1371", parentId: "plan" };
+    const rows = rowsOf({ ...board({ tasks: [plan, building, other] }), at }, noFilter);
+    expect(rows.has("landed")).toBe(false);
+    expect(listed(rows, "working")).toEqual([
+      ["FI3-1371", 0],
+      ["FI3-1400", 0],
+    ]);
+    const pinned = rowsOf(
+      { ...board({ tasks: [{ ...plan, pinnedAt: at - 1 }, building, other] }), at },
+      noFilter,
+    );
+    expect(listed(pinned, "pinned")).toEqual([
+      ["FI3-1370", 0],
+      ["FI3-1371", 1],
+    ]);
+  });
 });
 
 // INF-3750's option B, which the captain chose to start: the first board read

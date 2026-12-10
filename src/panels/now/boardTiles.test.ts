@@ -137,6 +137,53 @@ describe("the task board's lanes", () => {
     expect(boardLaneOf(tasks[0] as PanelTaskRow, at)).toBeNull();
   });
 
+  // The captain's answer on INF-11309's review: "Take closed plans out of Done
+  // after seven days unless pinned". A plan answered weeks ago rides the board
+  // as the parent of its live parts, which still name it.
+  it("keeps an unpinned parent closed before the week out of Done · 7d, its live part naming it and Find reaching it", () => {
+    const at = 4 * WEEK;
+    const plan = task({
+      id: "plan",
+      key: "FI3-1",
+      title: "Plan the Gemini sign-in",
+      status: "done",
+      closedReason: "answered",
+      closedAt: at - WEEK - DAY,
+    });
+    const part = task({
+      id: "part",
+      key: "FI3-2",
+      parentId: "plan",
+      status: "active",
+      activity: "running",
+    });
+    const recent = task({ id: "recent", key: "FI3-3", status: "done", closedAt: at - DAY });
+    const tiles = boardTilesOf({ ...board([plan, part, recent]), at }, noFilter);
+    expect(keys(tiles, "landed")).toEqual(["FI3-3"]);
+    expect(tiles.get("working")?.map((tile) => [tile.task.key, tile.word])).toEqual([
+      ["FI3-2", "part of FI3-1"],
+    ]);
+    const find = { ...noFilter, query: "Gemini" };
+    const read = { ...board([plan, part, recent]), at };
+    expect(boardEarlierOf([plan], read, find).tiles.map((tile) => tile.task.key)).toEqual([
+      "FI3-1",
+    ]);
+  });
+
+  // docs/task-record.md, "Minimized cards in Tasks": the board keeps a
+  // finished task with a put-aside card however old, under Waiting on you.
+  it("keeps a task closed before the week under Waiting on you while its card is put aside", () => {
+    const at = 4 * WEEK;
+    const aside = task({
+      id: "aside",
+      key: "FI3-9",
+      status: "done",
+      closedAt: at - WEEK - DAY,
+      minimizedCardId: "card-9",
+    });
+    expect(keys(boardTilesOf({ ...board([aside]), at }, noFilter), "waiting")).toEqual(["FI3-9"]);
+  });
+
   it("folds only program parts across lanes, while Find reaches a part (INF-1137 friction 8)", () => {
     const program = task({
       id: "program",
