@@ -1119,11 +1119,9 @@ export class AntigravitySession implements ModelSession {
   }
 
   /**
-   * A command the program runs for the agent, read from its own call: an
-   * `execute` call's input as the program reports it, so a shell prefix of
-   * the person's own cannot hide the command. The program's `run_command`
-   * names its input `CommandLine`, `Cwd` and `toolSummary`; an ACP agent's
-   * plain `command` and `cwd` are read too.
+   * A command the program runs for the agent, read from its own `execute` call, so a shell prefix
+   * of the person's own cannot hide it: `run_command`'s `CommandLine`, `Cwd` and `toolSummary`,
+   * or an ACP agent's plain `command` and `cwd`.
    */
   private noteShell(call: Record<string, unknown>): void {
     const callId = typeof call.toolCallId === "string" ? call.toolCallId : "";
@@ -1133,7 +1131,7 @@ export class AntigravitySession implements ModelSession {
       keys.map((key) => args[key]).find((value): value is string => typeof value === "string");
     const command = text("CommandLine", "command");
     if (command === undefined) return;
-    const cwd = text("Cwd", "cwd");
+    const cwd = text("Cwd", "cwd"); // i18n-exempt: the program's own input key, never shown
     const description = text("toolSummary", "description");
     this.shells.started(callId, {
       command,

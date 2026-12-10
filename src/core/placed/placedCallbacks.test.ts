@@ -1364,6 +1364,8 @@ describe("a task that runs on a computer that runs work", () => {
         id: "aud-7f3a",
         at: 1_796_862_000_000,
         task: { id: "t-browse" },
+        role: "crewmate" as const,
+        harness: "pi" as const,
         name: "shell.command" as const,
         callId: "toolu_1",
         command: "pnpm test",

@@ -92,9 +92,8 @@ export class PlacedRequests {
     // a collector drops it by its audit id (docs/audit-stream.md).
     if (channel === "inf:work:browser-event") {
       const { event } = request as InvokeRequest<"inf:work:browser-event">[0];
-      if (event.kind === "audit") {
-        const browsers = this.options.browsers?.();
-        if (!browsers) throw new NotHeldHere(`${HERE.This} is still starting.`);
+      const browsers = this.options.browsers?.();
+      if (event.kind === "audit" && browsers) {
         browsers.heardEvent(deviceId, asked.task, event);
         return { ok: true } as InvokeResponse<C>;
       }

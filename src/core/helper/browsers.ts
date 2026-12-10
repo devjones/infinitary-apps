@@ -631,6 +631,7 @@ export class ComputerBrowsers {
       .ask("inf:work:browser-event", [{ task, callId: randomUUID(), event }])
       .catch((error: unknown) =>
         this.options.log(
+          // i18n-exempt: a log line, never shown to a person
           `${event.kind === "audit" ? "an audit event" : `a browser's ${event.kind}`} did not reach the home: ${messageOf(error)}`,
         ),
       );
