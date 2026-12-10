@@ -2760,8 +2760,14 @@
 "phoneCardsSendReply" = "Enviar resposta";
 "phoneCardsSwipeAnswerFirst" = "Responda primeiro";
 "phoneCardsSwipeChoose" = "Escolher…";
+"phoneCardsSwipeNotSentChanged" = "Não enviado: o cartão mudou";
+"phoneCardsSwipeNotSentClosed" = "Não enviado: o cartão foi fechado";
+"phoneCardsSwipeNotSentOutOfReach" = "Não enviado: seu computador está fora de alcance";
 "phoneCardsSwipeOnComputer" = "No seu computador";
 "phoneCardsSwipeOtherChoices" = "Outras opções";
+"phoneCardsSwipeOutOfReach" = "Fora de alcance";
+"phoneCardsSwipeSending" = "Enviando";
+"phoneCardsSwipeStillLoading" = "Ainda carregando";
 "phoneCardsSwipeTakesATap" = "Precisa tocar";
 "phoneCardsSwipeUndo" = "Desfazer";
 "phoneCardsSwipeUndoChoice" = "Desfazer · %1$@";

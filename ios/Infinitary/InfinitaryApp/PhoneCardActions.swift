@@ -152,7 +152,10 @@ extension PhoneCardPane {
 
     /// Plays deck fly-off while the tapped card is still on stage, clears its draft (when carried), and sends through `session.change`.
     private func dispatchPrepared(_ prepared: PhoneSwipePreparedSend, flyOff: PhoneSwipeTapDirection) async -> Bool {
-        await deckBridge?.tapFlyOff?(flyOff)
+        // INF-11143: a fly-off that Undo, a chevron, the count's menu, the switch or a close took over sends nothing.
+        if let fly = deckBridge?.tapFlyOff, !(await fly(card.id, flyOff)) { return false }
+        let id = card.id
+        defer { deckBridge?.tapSettled?(id) }
         let held = PhoneCardHeld(photos: prepared.photos, notes: prepared.notes)
         // INF-2553: the card leaves at the tap with its words; a refusal brings it back to its place with them.
         if prepared.clearsDraft {

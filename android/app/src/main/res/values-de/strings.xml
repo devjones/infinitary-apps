@@ -3190,8 +3190,14 @@
     <string name="phoneCardsSendReply">Antwort senden</string>
     <string name="phoneCardsSwipeAnswerFirst">Erst antworten</string>
     <string name="phoneCardsSwipeChoose">Wählen…</string>
+    <string name="phoneCardsSwipeNotSentChanged">Nicht gesendet: Die Karte hat sich geändert</string>
+    <string name="phoneCardsSwipeNotSentClosed">Nicht gesendet: Die Karte wurde geschlossen</string>
+    <string name="phoneCardsSwipeNotSentOutOfReach">Nicht gesendet: Dein Computer ist außer Reichweite</string>
     <string name="phoneCardsSwipeOnComputer">Auf deinem Computer</string>
     <string name="phoneCardsSwipeOtherChoices">Weitere Optionen</string>
+    <string name="phoneCardsSwipeOutOfReach">Außer Reichweite</string>
+    <string name="phoneCardsSwipeSending">Wird gesendet</string>
+    <string name="phoneCardsSwipeStillLoading">Lädt noch</string>
     <string name="phoneCardsSwipeTakesATap">Nur per Tippen</string>
     <string name="phoneCardsSwipeUndo">Rückgängig</string>
     <string name="phoneCardsSwipeUndoChoice">Rückgängig · %1$s</string>

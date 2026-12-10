@@ -3190,8 +3190,14 @@
     <string name="phoneCardsSendReply">Send reply</string>
     <string name="phoneCardsSwipeAnswerFirst">Answer first</string>
     <string name="phoneCardsSwipeChoose">Choose…</string>
+    <string name="phoneCardsSwipeNotSentChanged">Not sent: the card changed</string>
+    <string name="phoneCardsSwipeNotSentClosed">Not sent: the card closed</string>
+    <string name="phoneCardsSwipeNotSentOutOfReach">Not sent: your computer is out of reach</string>
     <string name="phoneCardsSwipeOnComputer">On your computer</string>
     <string name="phoneCardsSwipeOtherChoices">Other choices</string>
+    <string name="phoneCardsSwipeOutOfReach">Out of reach</string>
+    <string name="phoneCardsSwipeSending">Sending</string>
+    <string name="phoneCardsSwipeStillLoading">Still loading</string>
     <string name="phoneCardsSwipeTakesATap">Takes a tap</string>
     <string name="phoneCardsSwipeUndo">Undo</string>
     <string name="phoneCardsSwipeUndoChoice">Undo · %1$s</string>

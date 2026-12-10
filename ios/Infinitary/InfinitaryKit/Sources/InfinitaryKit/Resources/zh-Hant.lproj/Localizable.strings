@@ -2760,8 +2760,14 @@
 "phoneCardsSendReply" = "傳送回覆";
 "phoneCardsSwipeAnswerFirst" = "請先作答";
 "phoneCardsSwipeChoose" = "選擇…";
+"phoneCardsSwipeNotSentChanged" = "未送出：卡片已變更";
+"phoneCardsSwipeNotSentClosed" = "未送出：卡片已關閉";
+"phoneCardsSwipeNotSentOutOfReach" = "未送出：連絡不上你的電腦";
 "phoneCardsSwipeOnComputer" = "在電腦上完成";
 "phoneCardsSwipeOtherChoices" = "其他選項";
+"phoneCardsSwipeOutOfReach" = "連絡不上";
+"phoneCardsSwipeSending" = "正在傳送";
+"phoneCardsSwipeStillLoading" = "仍在載入";
 "phoneCardsSwipeTakesATap" = "需要點按";
 "phoneCardsSwipeUndo" = "復原";
 "phoneCardsSwipeUndoChoice" = "復原 · %1$@";

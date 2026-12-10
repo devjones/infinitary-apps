@@ -2760,8 +2760,14 @@
 "phoneCardsSendReply" = "إرسال الرد";
 "phoneCardsSwipeAnswerFirst" = "أجب أولاً";
 "phoneCardsSwipeChoose" = "اختر…";
+"phoneCardsSwipeNotSentChanged" = "لم يُرسَل: تغيّرت البطاقة";
+"phoneCardsSwipeNotSentClosed" = "لم يُرسَل: أُغلقت البطاقة";
+"phoneCardsSwipeNotSentOutOfReach" = "لم يُرسَل: جهاز الكمبيوتر خارج المتناول";
 "phoneCardsSwipeOnComputer" = "على جهاز الكمبيوتر";
 "phoneCardsSwipeOtherChoices" = "خيارات أخرى";
+"phoneCardsSwipeOutOfReach" = "خارج المتناول";
+"phoneCardsSwipeSending" = "جارٍ الإرسال";
+"phoneCardsSwipeStillLoading" = "لا يزال قيد التحميل";
 "phoneCardsSwipeTakesATap" = "يتطلب نقرة";
 "phoneCardsSwipeUndo" = "تراجع";
 "phoneCardsSwipeUndoChoice" = "تراجع · %1$@";

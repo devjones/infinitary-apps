@@ -3083,8 +3083,14 @@
     <string name="phoneCardsSendReply">返信を送信</string>
     <string name="phoneCardsSwipeAnswerFirst">先に回答してください</string>
     <string name="phoneCardsSwipeChoose">選択…</string>
+    <string name="phoneCardsSwipeNotSentChanged">送信されていません：カードが変わりました</string>
+    <string name="phoneCardsSwipeNotSentClosed">送信されていません：カードが閉じられました</string>
+    <string name="phoneCardsSwipeNotSentOutOfReach">送信されていません：コンピュータに連絡がつきません</string>
     <string name="phoneCardsSwipeOnComputer">コンピュータで実行</string>
     <string name="phoneCardsSwipeOtherChoices">その他の選択肢</string>
+    <string name="phoneCardsSwipeOutOfReach">連絡がつきません</string>
+    <string name="phoneCardsSwipeSending">送信中</string>
+    <string name="phoneCardsSwipeStillLoading">読み込み中</string>
     <string name="phoneCardsSwipeTakesATap">タップが必要です</string>
     <string name="phoneCardsSwipeUndo">取り消す</string>
     <string name="phoneCardsSwipeUndoChoice">取り消す · %1$s</string>

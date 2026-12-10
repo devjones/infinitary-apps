@@ -3083,8 +3083,14 @@
     <string name="phoneCardsSendReply">답장 보내기</string>
     <string name="phoneCardsSwipeAnswerFirst">먼저 답해주세요</string>
     <string name="phoneCardsSwipeChoose">선택…</string>
+    <string name="phoneCardsSwipeNotSentChanged">보내지 않았어요: 카드가 바뀌었어요</string>
+    <string name="phoneCardsSwipeNotSentClosed">보내지 않았어요: 카드가 닫혔어요</string>
+    <string name="phoneCardsSwipeNotSentOutOfReach">보내지 않았어요: 컴퓨터에 연락이 닿지 않아요</string>
     <string name="phoneCardsSwipeOnComputer">컴퓨터에서 실행</string>
     <string name="phoneCardsSwipeOtherChoices">다른 선택지</string>
+    <string name="phoneCardsSwipeOutOfReach">연락 닿지 않음</string>
+    <string name="phoneCardsSwipeSending">보내는 중</string>
+    <string name="phoneCardsSwipeStillLoading">아직 불러오는 중</string>
     <string name="phoneCardsSwipeTakesATap">탭이 필요해요</string>
     <string name="phoneCardsSwipeUndo">실행 취소</string>
     <string name="phoneCardsSwipeUndoChoice">실행 취소 · %1$s</string>

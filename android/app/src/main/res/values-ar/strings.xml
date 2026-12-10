@@ -3618,8 +3618,14 @@
     <string name="phoneCardsSendReply">إرسال الرد</string>
     <string name="phoneCardsSwipeAnswerFirst">أجب أولاً</string>
     <string name="phoneCardsSwipeChoose">اختر…</string>
+    <string name="phoneCardsSwipeNotSentChanged">لم يُرسَل: تغيّرت البطاقة</string>
+    <string name="phoneCardsSwipeNotSentClosed">لم يُرسَل: أُغلقت البطاقة</string>
+    <string name="phoneCardsSwipeNotSentOutOfReach">لم يُرسَل: جهاز الكمبيوتر خارج المتناول</string>
     <string name="phoneCardsSwipeOnComputer">على جهاز الكمبيوتر</string>
     <string name="phoneCardsSwipeOtherChoices">خيارات أخرى</string>
+    <string name="phoneCardsSwipeOutOfReach">خارج المتناول</string>
+    <string name="phoneCardsSwipeSending">جارٍ الإرسال</string>
+    <string name="phoneCardsSwipeStillLoading">لا يزال قيد التحميل</string>
     <string name="phoneCardsSwipeTakesATap">يتطلب نقرة</string>
     <string name="phoneCardsSwipeUndo">تراجع</string>
     <string name="phoneCardsSwipeUndoChoice">تراجع · %1$s</string>

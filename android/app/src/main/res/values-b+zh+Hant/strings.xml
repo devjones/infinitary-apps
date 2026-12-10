@@ -3083,8 +3083,14 @@
     <string name="phoneCardsSendReply">傳送回覆</string>
     <string name="phoneCardsSwipeAnswerFirst">請先作答</string>
     <string name="phoneCardsSwipeChoose">選擇…</string>
+    <string name="phoneCardsSwipeNotSentChanged">未送出：卡片已變更</string>
+    <string name="phoneCardsSwipeNotSentClosed">未送出：卡片已關閉</string>
+    <string name="phoneCardsSwipeNotSentOutOfReach">未送出：連絡不上你的電腦</string>
     <string name="phoneCardsSwipeOnComputer">在電腦上完成</string>
     <string name="phoneCardsSwipeOtherChoices">其他選項</string>
+    <string name="phoneCardsSwipeOutOfReach">連絡不上</string>
+    <string name="phoneCardsSwipeSending">正在傳送</string>
+    <string name="phoneCardsSwipeStillLoading">仍在載入</string>
     <string name="phoneCardsSwipeTakesATap">需要點按</string>
     <string name="phoneCardsSwipeUndo">復原</string>
     <string name="phoneCardsSwipeUndoChoice">復原 · %1$s</string>

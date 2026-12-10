@@ -3083,8 +3083,14 @@
     <string name="phoneCardsSendReply">Gửi phản hồi</string>
     <string name="phoneCardsSwipeAnswerFirst">Trả lời trước</string>
     <string name="phoneCardsSwipeChoose">Chọn…</string>
+    <string name="phoneCardsSwipeNotSentChanged">Chưa gửi: thẻ đã thay đổi</string>
+    <string name="phoneCardsSwipeNotSentClosed">Chưa gửi: thẻ đã đóng</string>
+    <string name="phoneCardsSwipeNotSentOutOfReach">Chưa gửi: máy tính của bạn ngoài tầm với</string>
     <string name="phoneCardsSwipeOnComputer">Trên máy tính của bạn</string>
     <string name="phoneCardsSwipeOtherChoices">Các lựa chọn khác</string>
+    <string name="phoneCardsSwipeOutOfReach">Ngoài tầm với</string>
+    <string name="phoneCardsSwipeSending">Đang gửi</string>
+    <string name="phoneCardsSwipeStillLoading">Vẫn đang tải</string>
     <string name="phoneCardsSwipeTakesATap">Cần chạm để chọn</string>
     <string name="phoneCardsSwipeUndo">Hoàn tác</string>
     <string name="phoneCardsSwipeUndoChoice">Hoàn tác · %1$s</string>

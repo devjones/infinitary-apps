@@ -3083,8 +3083,14 @@
     <string name="phoneCardsSendReply">发送回复</string>
     <string name="phoneCardsSwipeAnswerFirst">请先作答</string>
     <string name="phoneCardsSwipeChoose">选择…</string>
+    <string name="phoneCardsSwipeNotSentChanged">未发送：卡片已更改</string>
+    <string name="phoneCardsSwipeNotSentClosed">未发送：卡片已关闭</string>
+    <string name="phoneCardsSwipeNotSentOutOfReach">未发送：无法联系你的电脑</string>
     <string name="phoneCardsSwipeOnComputer">在电脑上完成</string>
     <string name="phoneCardsSwipeOtherChoices">其他选项</string>
+    <string name="phoneCardsSwipeOutOfReach">无法联系</string>
+    <string name="phoneCardsSwipeSending">正在发送</string>
+    <string name="phoneCardsSwipeStillLoading">仍在载入</string>
     <string name="phoneCardsSwipeTakesATap">需要点按</string>
     <string name="phoneCardsSwipeUndo">撤销</string>
     <string name="phoneCardsSwipeUndoChoice">撤销 · %1$s</string>

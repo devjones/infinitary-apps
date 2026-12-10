@@ -2760,8 +2760,14 @@
 "phoneCardsSendReply" = "Gửi phản hồi";
 "phoneCardsSwipeAnswerFirst" = "Trả lời trước";
 "phoneCardsSwipeChoose" = "Chọn…";
+"phoneCardsSwipeNotSentChanged" = "Chưa gửi: thẻ đã thay đổi";
+"phoneCardsSwipeNotSentClosed" = "Chưa gửi: thẻ đã đóng";
+"phoneCardsSwipeNotSentOutOfReach" = "Chưa gửi: máy tính của bạn ngoài tầm với";
 "phoneCardsSwipeOnComputer" = "Trên máy tính của bạn";
 "phoneCardsSwipeOtherChoices" = "Các lựa chọn khác";
+"phoneCardsSwipeOutOfReach" = "Ngoài tầm với";
+"phoneCardsSwipeSending" = "Đang gửi";
+"phoneCardsSwipeStillLoading" = "Vẫn đang tải";
 "phoneCardsSwipeTakesATap" = "Cần chạm để chọn";
 "phoneCardsSwipeUndo" = "Hoàn tác";
 "phoneCardsSwipeUndoChoice" = "Hoàn tác · %1$@";

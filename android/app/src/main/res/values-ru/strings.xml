@@ -3404,8 +3404,14 @@
     <string name="phoneCardsSendReply">Отправить ответ</string>
     <string name="phoneCardsSwipeAnswerFirst">Сначала ответьте</string>
     <string name="phoneCardsSwipeChoose">Выбрать…</string>
+    <string name="phoneCardsSwipeNotSentChanged">Не отправлено: карточка изменилась</string>
+    <string name="phoneCardsSwipeNotSentClosed">Не отправлено: карточка закрыта</string>
+    <string name="phoneCardsSwipeNotSentOutOfReach">Не отправлено: компьютер вне досягаемости</string>
     <string name="phoneCardsSwipeOnComputer">На компьютере</string>
     <string name="phoneCardsSwipeOtherChoices">Другие варианты</string>
+    <string name="phoneCardsSwipeOutOfReach">Вне досягаемости</string>
+    <string name="phoneCardsSwipeSending">Отправка</string>
+    <string name="phoneCardsSwipeStillLoading">Ещё загружается</string>
     <string name="phoneCardsSwipeTakesATap">Нужно нажать</string>
     <string name="phoneCardsSwipeUndo">Отменить</string>
     <string name="phoneCardsSwipeUndoChoice">Отменить · %1$s</string>

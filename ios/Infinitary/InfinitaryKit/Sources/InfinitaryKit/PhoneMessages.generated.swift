@@ -2872,8 +2872,14 @@ public enum PhoneMessages {
     public static func `phoneCardsSendReply`() -> String { PhoneWords.format("phoneCardsSendReply", []) }
     public static func `phoneCardsSwipeAnswerFirst`() -> String { PhoneWords.format("phoneCardsSwipeAnswerFirst", []) }
     public static func `phoneCardsSwipeChoose`() -> String { PhoneWords.format("phoneCardsSwipeChoose", []) }
+    public static func `phoneCardsSwipeNotSentChanged`() -> String { PhoneWords.format("phoneCardsSwipeNotSentChanged", []) }
+    public static func `phoneCardsSwipeNotSentClosed`() -> String { PhoneWords.format("phoneCardsSwipeNotSentClosed", []) }
+    public static func `phoneCardsSwipeNotSentOutOfReach`() -> String { PhoneWords.format("phoneCardsSwipeNotSentOutOfReach", []) }
     public static func `phoneCardsSwipeOnComputer`() -> String { PhoneWords.format("phoneCardsSwipeOnComputer", []) }
     public static func `phoneCardsSwipeOtherChoices`() -> String { PhoneWords.format("phoneCardsSwipeOtherChoices", []) }
+    public static func `phoneCardsSwipeOutOfReach`() -> String { PhoneWords.format("phoneCardsSwipeOutOfReach", []) }
+    public static func `phoneCardsSwipeSending`() -> String { PhoneWords.format("phoneCardsSwipeSending", []) }
+    public static func `phoneCardsSwipeStillLoading`() -> String { PhoneWords.format("phoneCardsSwipeStillLoading", []) }
     public static func `phoneCardsSwipeTakesATap`() -> String { PhoneWords.format("phoneCardsSwipeTakesATap", []) }
     public static func `phoneCardsSwipeUndo`() -> String { PhoneWords.format("phoneCardsSwipeUndo", []) }
     public static func `phoneCardsSwipeUndoChoice`(`choice`: String) -> String { PhoneWords.format("phoneCardsSwipeUndoChoice", [`choice`]) }
@@ -9790,8 +9796,14 @@ extension PhoneWords {
         "phoneCardsSendReply": [],
         "phoneCardsSwipeAnswerFirst": [],
         "phoneCardsSwipeChoose": [],
+        "phoneCardsSwipeNotSentChanged": [],
+        "phoneCardsSwipeNotSentClosed": [],
+        "phoneCardsSwipeNotSentOutOfReach": [],
         "phoneCardsSwipeOnComputer": [],
         "phoneCardsSwipeOtherChoices": [],
+        "phoneCardsSwipeOutOfReach": [],
+        "phoneCardsSwipeSending": [],
+        "phoneCardsSwipeStillLoading": [],
         "phoneCardsSwipeTakesATap": [],
         "phoneCardsSwipeUndo": [],
         "phoneCardsSwipeUndoChoice": ["choice"],

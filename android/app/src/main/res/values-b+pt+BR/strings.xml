@@ -3297,8 +3297,14 @@
     <string name="phoneCardsSendReply">Enviar resposta</string>
     <string name="phoneCardsSwipeAnswerFirst">Responda primeiro</string>
     <string name="phoneCardsSwipeChoose">Escolher…</string>
+    <string name="phoneCardsSwipeNotSentChanged">Não enviado: o cartão mudou</string>
+    <string name="phoneCardsSwipeNotSentClosed">Não enviado: o cartão foi fechado</string>
+    <string name="phoneCardsSwipeNotSentOutOfReach">Não enviado: seu computador está fora de alcance</string>
     <string name="phoneCardsSwipeOnComputer">No seu computador</string>
     <string name="phoneCardsSwipeOtherChoices">Outras opções</string>
+    <string name="phoneCardsSwipeOutOfReach">Fora de alcance</string>
+    <string name="phoneCardsSwipeSending">Enviando</string>
+    <string name="phoneCardsSwipeStillLoading">Ainda carregando</string>
     <string name="phoneCardsSwipeTakesATap">Precisa tocar</string>
     <string name="phoneCardsSwipeUndo">Desfazer</string>
     <string name="phoneCardsSwipeUndoChoice">Desfazer · %1$s</string>

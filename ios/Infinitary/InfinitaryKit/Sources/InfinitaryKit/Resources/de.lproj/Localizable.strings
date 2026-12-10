@@ -2760,8 +2760,14 @@
 "phoneCardsSendReply" = "Antwort senden";
 "phoneCardsSwipeAnswerFirst" = "Erst antworten";
 "phoneCardsSwipeChoose" = "Wählen…";
+"phoneCardsSwipeNotSentChanged" = "Nicht gesendet: Die Karte hat sich geändert";
+"phoneCardsSwipeNotSentClosed" = "Nicht gesendet: Die Karte wurde geschlossen";
+"phoneCardsSwipeNotSentOutOfReach" = "Nicht gesendet: Dein Computer ist außer Reichweite";
 "phoneCardsSwipeOnComputer" = "Auf deinem Computer";
 "phoneCardsSwipeOtherChoices" = "Weitere Optionen";
+"phoneCardsSwipeOutOfReach" = "Außer Reichweite";
+"phoneCardsSwipeSending" = "Wird gesendet";
+"phoneCardsSwipeStillLoading" = "Lädt noch";
 "phoneCardsSwipeTakesATap" = "Nur per Tippen";
 "phoneCardsSwipeUndo" = "Rückgängig";
 "phoneCardsSwipeUndoChoice" = "Rückgängig · %1$@";
