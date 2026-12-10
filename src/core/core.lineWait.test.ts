@@ -153,7 +153,9 @@ it("serves one heavy-run wait and bounds the same hold by join time after admiss
       "Call move_task only on the captain's ask.",
     );
     const facts = JSON.parse(segments("has waited 30 minutes")[0]?.split("\nFacts: ")[1] ?? "null");
-    expect(facts.sourceRoom).toEqual({ cpu: 4, memoryBytes: 14_602_888_806 });
+    // The line has no reading of its own yet, so it compared no room and the wake names none.
+    expect(facts.run.reason).toBe("unavailable");
+    expect(facts).not.toHaveProperty("lineRoom");
     expect(facts.destinations).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ computerId: "desktop-builder" }),
