@@ -12,7 +12,7 @@ import { NOTE_RULE } from "./notePlaceRunCard.ts";
  * Each case is that run card: the round's picks card drawn as its row by the host, three issues
  * each offering "Start a plan now", the captain's picks and one note sent through the production
  * click, so the note's place reaches the first mate in the words the host reads from the body.
- * The three plans already run. Scored by `noteSpread` (`notePlaceScore.ts`) from the recorded calls.
+ * The three plans are queued, so a steer or goal change reaches each. Scored by `noteSpread` (`notePlaceScore.ts`) from the recorded calls.
  */
 
 export const ISSUES = [

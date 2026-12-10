@@ -420,7 +420,9 @@ export function seeder(tasks: TaskService, repoId: string, history: History) {
         title: `Plan #${issue}: ${title}`,
         goal,
         intent: readOnly(goal),
-        status: "idle",
+        // Queued, not idle: a plan with no crewmate session refuses a steer and a start, which
+        // the runner reads as a failed tool and cuts the run; a queued plan takes both.
+        status: "queued",
         kind: "work",
         shape: { kind: "plan" },
       });
