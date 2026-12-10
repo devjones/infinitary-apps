@@ -3197,6 +3197,7 @@
 "phoneSettingsGoogleSignedOut" = "Nicht angemeldet";
 "phoneSettingsGoogleSummary" = "Google: %1$@";
 "phoneSettingsIntegrations" = "Integrationen";
+"phoneSettingsLanguageFollowsAndroid" = "Infinitary folgt der Sprache dieses Telefons. %1$@ behält seine eigene Sprache, und die Crew schreibt in ihr.";
 "phoneSettingsLanguageOpen" = "In den Einstellungen ändern";
 "phoneSettingsLanguageScope" = "Wird auf der Seite von Infinitary in den Einstellungen dieses %2$@ eingestellt. %1$@ behält seine eigene Sprache, und die Crew schreibt in ihr.";
 "phoneSettingsNotifications" = "Mitteilungen";
@@ -3214,6 +3215,7 @@
 "phoneSettingsSwipeToDecideScope" = "Wische eine Karte in Richtung ihrer Hauptoption, um sie zu wählen, und in die andere Richtung für weitere Optionen. Nur auf diesem %1$@ eingestellt.";
 "phoneSettingsTextSize" = "Textgröße";
 "phoneSettingsTextSizeScope" = "Infinitary folgt der Textgröße dieses %1$@. Nur für Infinitary nutze „Textgröße“ im Kontrollzentrum.";
+"phoneSettingsTextSizeScopeAndroid" = "Infinitary folgt samt Karten der Schriftgröße dieses Telefons, einstellbar in seinen Einstellungen unter „Display“.";
 "phoneSettingsTheme" = "Darstellung";
 "phoneSettingsThemeScope" = "Nur auf diesem %2$@ eingestellt. %1$@ behält seine eigene.";
 "phoneSettingsThemeSummary" = "Darstellung: %1$@";

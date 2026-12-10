@@ -11,6 +11,14 @@ import okio.ByteString
 
 /** The connection's socket: a WebSocket to the computer, or a test's stand-in. The session reads both alike. */
 interface PhoneSocket {
+    companion object {
+        /**
+         * The most one message may be, in UTF-8 bytes: OkHttp closes the socket rather than queue more than 16 MiB
+         * (`RealWebSocket.MAX_QUEUE_SIZE`, fixed), so a longer message would cut the connection and be lost unsent.
+         */
+        const val MOST_BYTES = 16 * 1024 * 1024
+    }
+
     /** Sends one text message; throws once the socket has ended. */
     fun send(text: String)
 

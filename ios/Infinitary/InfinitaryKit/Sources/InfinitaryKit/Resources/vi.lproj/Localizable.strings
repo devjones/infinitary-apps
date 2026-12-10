@@ -3197,6 +3197,7 @@
 "phoneSettingsGoogleSignedOut" = "Chưa đăng nhập";
 "phoneSettingsGoogleSummary" = "Google: %1$@";
 "phoneSettingsIntegrations" = "Tích hợp";
+"phoneSettingsLanguageFollowsAndroid" = "Infinitary dùng theo ngôn ngữ của điện thoại này. %1$@ giữ nguyên ngôn ngữ riêng của máy và thủy thủ đoàn viết bằng ngôn ngữ đó.";
 "phoneSettingsLanguageOpen" = "Thay đổi trong Cài đặt";
 "phoneSettingsLanguageScope" = "Đặt trên trang của Infinitary trong Cài đặt của %2$@ này. %1$@ giữ nguyên ngôn ngữ riêng của máy và thủy thủ đoàn viết bằng ngôn ngữ đó.";
 "phoneSettingsNotifications" = "Thông báo";
@@ -3214,6 +3215,7 @@
 "phoneSettingsSwipeToDecideScope" = "Vuốt thẻ về phía lựa chọn chính để chọn, và vuốt ngược lại cho các lựa chọn khác. Chỉ áp dụng trên %1$@ này.";
 "phoneSettingsTextSize" = "Cỡ chữ";
 "phoneSettingsTextSizeScope" = "Infinitary dùng theo Cỡ chữ của %1$@ này. Để chỉnh riêng cho Infinitary, hãy dùng Cỡ chữ trong Trung tâm điều khiển.";
+"phoneSettingsTextSizeScopeAndroid" = "Infinitary, kể cả các thẻ, dùng theo cỡ chữ của điện thoại này, đặt trong Cài đặt, mục Màn hình.";
 "phoneSettingsTheme" = "Chủ đề";
 "phoneSettingsThemeScope" = "Chỉ áp dụng trên %2$@ này. %1$@ giữ chủ đề riêng của máy.";
 "phoneSettingsThemeSummary" = "Chủ đề: %1$@";

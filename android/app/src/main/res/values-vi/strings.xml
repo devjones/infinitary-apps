@@ -3577,6 +3577,7 @@
     <string name="phoneSettingsGoogleSignedOut">Chưa đăng nhập</string>
     <string name="phoneSettingsGoogleSummary">Google: %1$s</string>
     <string name="phoneSettingsIntegrations">Tích hợp</string>
+    <string name="phoneSettingsLanguageFollowsAndroid">Infinitary dùng theo ngôn ngữ của điện thoại này. %1$s giữ nguyên ngôn ngữ riêng của máy và thủy thủ đoàn viết bằng ngôn ngữ đó.</string>
     <string name="phoneSettingsLanguageOpen">Thay đổi trong Cài đặt</string>
     <string name="phoneSettingsLanguageScope">Đặt trên trang của Infinitary trong Cài đặt của %2$s này. %1$s giữ nguyên ngôn ngữ riêng của máy và thủy thủ đoàn viết bằng ngôn ngữ đó.</string>
     <string name="phoneSettingsNotifications">Thông báo</string>
@@ -3594,6 +3595,7 @@
     <string name="phoneSettingsSwipeToDecideScope">Vuốt thẻ về phía lựa chọn chính để chọn, và vuốt ngược lại cho các lựa chọn khác. Chỉ áp dụng trên %1$s này.</string>
     <string name="phoneSettingsTextSize">Cỡ chữ</string>
     <string name="phoneSettingsTextSizeScope">Infinitary dùng theo Cỡ chữ của %1$s này. Để chỉnh riêng cho Infinitary, hãy dùng Cỡ chữ trong Trung tâm điều khiển.</string>
+    <string name="phoneSettingsTextSizeScopeAndroid">Infinitary, kể cả các thẻ, dùng theo cỡ chữ của điện thoại này, đặt trong Cài đặt, mục Màn hình.</string>
     <string name="phoneSettingsTheme">Chủ đề</string>
     <string name="phoneSettingsThemeScope">Chỉ áp dụng trên %2$s này. %1$s giữ chủ đề riêng của máy.</string>
     <string name="phoneSettingsThemeSummary">Chủ đề: %1$s</string>

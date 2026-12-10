@@ -3328,6 +3328,7 @@ public enum PhoneMessages {
     public static func `phoneSettingsGoogleSignedOut`() -> String { PhoneWords.format("phoneSettingsGoogleSignedOut", []) }
     public static func `phoneSettingsGoogleSummary`(`account`: String) -> String { PhoneWords.format("phoneSettingsGoogleSummary", [`account`]) }
     public static func `phoneSettingsIntegrations`() -> String { PhoneWords.format("phoneSettingsIntegrations", []) }
+    public static func `phoneSettingsLanguageFollowsAndroid`(`computer`: String) -> String { PhoneWords.format("phoneSettingsLanguageFollowsAndroid", [`computer`]) }
     public static func `phoneSettingsLanguageOpen`() -> String { PhoneWords.format("phoneSettingsLanguageOpen", []) }
     public static func `phoneSettingsLanguageScope`(`computer`: String, `device`: String) -> String { PhoneWords.format("phoneSettingsLanguageScope", [`computer`, `device`]) }
     public static func `phoneSettingsNotifications`() -> String { PhoneWords.format("phoneSettingsNotifications", []) }
@@ -3345,6 +3346,7 @@ public enum PhoneMessages {
     public static func `phoneSettingsSwipeToDecideScope`(`device`: String) -> String { PhoneWords.format("phoneSettingsSwipeToDecideScope", [`device`]) }
     public static func `phoneSettingsTextSize`() -> String { PhoneWords.format("phoneSettingsTextSize", []) }
     public static func `phoneSettingsTextSizeScope`(`device`: String) -> String { PhoneWords.format("phoneSettingsTextSizeScope", [`device`]) }
+    public static func `phoneSettingsTextSizeScopeAndroid`() -> String { PhoneWords.format("phoneSettingsTextSizeScopeAndroid", []) }
     public static func `phoneSettingsTheme`() -> String { PhoneWords.format("phoneSettingsTheme", []) }
     public static func `phoneSettingsThemeScope`(`computer`: String, `device`: String) -> String { PhoneWords.format("phoneSettingsThemeScope", [`computer`, `device`]) }
     public static func `phoneSettingsThemeSummary`(`theme`: String) -> String { PhoneWords.format("phoneSettingsThemeSummary", [`theme`]) }
@@ -10269,6 +10271,7 @@ extension PhoneWords {
         "phoneSettingsGoogleSignedOut": [],
         "phoneSettingsGoogleSummary": ["account"],
         "phoneSettingsIntegrations": [],
+        "phoneSettingsLanguageFollowsAndroid": ["computer"],
         "phoneSettingsLanguageOpen": [],
         "phoneSettingsLanguageScope": ["computer", "device"],
         "phoneSettingsNotifications": [],
@@ -10286,6 +10289,7 @@ extension PhoneWords {
         "phoneSettingsSwipeToDecideScope": ["device"],
         "phoneSettingsTextSize": [],
         "phoneSettingsTextSizeScope": ["device"],
+        "phoneSettingsTextSizeScopeAndroid": [],
         "phoneSettingsTheme": [],
         "phoneSettingsThemeScope": ["computer", "device"],
         "phoneSettingsThemeSummary": ["theme"],

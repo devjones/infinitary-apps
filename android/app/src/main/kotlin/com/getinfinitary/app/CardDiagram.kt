@@ -39,6 +39,7 @@ import kotlinx.serialization.json.JsonElement
 fun CardDiagramCover(card: PhoneCard, opened: PhoneCardPlace, session: PhoneSession, onClose: (PhoneCardPlace?) -> Unit) {
     val palette = LocalPalette.current
     val dark = LocalDark.current
+    val colorTheme = LocalColorTheme.current
     val scope = rememberCoroutineScope()
     var place by remember { mutableStateOf<PhoneCardPlace?>(null) }
     val close = { onClose(place) }
@@ -62,7 +63,7 @@ fun CardDiagramCover(card: PhoneCard, opened: PhoneCardPlace, session: PhoneSess
                         override fun expand(stands: PhoneCardPlace) { place = stands }
                         override suspend fun action(id: String, value: JsonElement): JsonElement = throw IllegalStateException()
                     }
-                    CardBody(context, card, dark, JsonArray(emptyList()), events, scope, CardBody.assets(context, session), covering = opened)
+                    CardBody(context, card, dark, colorTheme, JsonArray(emptyList()), events, scope, CardBody.assets(context, session), covering = opened)
                         // The part's frame fills the page, so the view fills the room under the head.
                         .apply { layoutParams = ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT) }
                 },
