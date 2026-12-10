@@ -1440,13 +1440,19 @@ describe("the journeys the change requests (ci.yml, journeys.yml)", () => {
   });
 
   it("requests the listed journeys beside the branch check, not after it", () => {
-    const ci = loadYamlFile(".github/workflows/ci.yml") as { jobs: Record<string, Job & { uses?: string; with?: Record<string, string> }> };
+    const ci = loadYamlFile(".github/workflows/ci.yml") as {
+      jobs: Record<string, Job & { uses?: string; with?: Record<string, string> }>;
+    };
     const call = ci.jobs.journeys;
     expect(call?.uses).toBe("./.github/workflows/journeys.yml");
     // Only the code checks, which read the list, come first: the branch check's other jobs run beside it.
     expect(call?.needs).toBe("code-checks");
     const runs = (journeys: string, result = "success") =>
-      workflowValue(call?.if ?? "", { needs: { "code-checks": { result, outputs: { journeys } } } }, { success: false, failure: false, always: true, cancelled: false });
+      workflowValue(
+        call?.if ?? "",
+        { needs: { "code-checks": { result, outputs: { journeys } } } },
+        { success: false, failure: false, always: true, cancelled: false },
+      );
     expect(runs("3")).toBe(true);
     // An empty list, or a proof that already holds, requests nothing.
     expect(runs("")).toBe(false);
