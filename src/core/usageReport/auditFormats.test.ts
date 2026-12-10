@@ -1,6 +1,6 @@
 import type { AuditEvent } from "@shared/auditEvents";
 import { describe, expect, it } from "vitest";
-import { AUDIT_INPUT_MAX, orgAuditBodies } from "./auditFormats";
+import { AUDIT_COMMAND_LEAVES_MAX, AUDIT_INPUT_MAX, orgAuditBodies } from "./auditFormats";
 
 /**
  * Formal verification, bounded check. The rule, from the captain's answer
@@ -182,5 +182,121 @@ describe("what of an audit event leaves (bounded check)", () => {
         expect((on.flat["integration.input"] ?? "").length).toBeLessThanOrEqual(AUDIT_INPUT_MAX);
       }
     }
+  });
+});
+
+/**
+ * Formal verification, bounded check. The rule, from the same answer: a
+ * shell command leaves whole only where the managed setup turns on a tool's
+ * details, with every key the observer's redaction recognizes hidden and cut
+ * at 2,000 characters; with it off only the program goes, never an argument
+ * or the folder. Every command shape below is crossed with the switch and
+ * with each way a call answers, and each case's program is typed.
+ */
+const COMMANDS = [
+  { command: "pnpm test --filter core", program: "pnpm", hidden: ["--filter core"], secrets: [] },
+  {
+    command: "GITHUB_TOKEN=ghp_4f9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e gh pr list --state open",
+    program: "gh",
+    hidden: ["pr list"],
+    secrets: ["ghp_4f9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e"],
+  },
+  {
+    command:
+      "/usr/local/bin/curl -H 'Authorization: Bearer sk-live-4f9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c' https://api.example.com/v1/charges",
+    program: "curl",
+    hidden: ["curl -H"],
+    secrets: ["sk-live-4f9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c"],
+  },
+  {
+    command: "cd /Users/sam/acme && rm -rf build",
+    program: "cd",
+    hidden: ["/Users/sam/acme", "rm -rf"],
+    secrets: [],
+  },
+  {
+    command: `echo 'Quarterly numbers ${"x".repeat(AUDIT_COMMAND_LEAVES_MAX * 2)}'`,
+    program: "echo",
+    hidden: ["Quarterly numbers"],
+    secrets: [],
+  },
+] as const;
+
+const ANSWERS = [
+  { success: true, exitCode: 0, durationMs: 412 },
+  { success: false, exitCode: 2, durationMs: 90 },
+  { success: true, durationMs: 3_004, jobId: "a1b2c3d4" },
+  { success: false },
+] as const;
+
+describe("what of a shell command leaves (bounded check)", () => {
+  it(`covers every command shape with each answer: ${COMMANDS.length * ANSWERS.length * 2} cases`, () => {
+    for (const shape of COMMANDS)
+      for (const answer of ANSWERS) {
+        const event: AuditEvent = {
+          ...BASE,
+          harness: "pi",
+          name: "shell.command",
+          callId: "toolu_01",
+          command: shape.command,
+          description: "Run the unit tests",
+          folder: "packages/app",
+          ...answer,
+        };
+        const off = sent(event, false);
+        const label = `${shape.program} ${JSON.stringify(answer)}`;
+        expect(off.text, label).toContain('"stringValue":"claude_code.tool_result"');
+        expect(off.flat["event.name"], label).toBe("tool_result");
+        expect(off.flat.tool_name, label).toBe("Bash");
+        expect(off.flat.tool_use_id, label).toBe("toolu_01");
+        expect(off.flat.success, label).toBe(answer.success ? "true" : "false");
+        expect(JSON.parse(off.flat.tool_parameters ?? "{}"), label).toEqual({
+          bash_command: shape.program,
+        });
+        expect(off.flat, label).not.toHaveProperty("tool_input");
+        expect(off.flat, label).not.toHaveProperty("infinitary.shell.folder");
+        for (const words of [...shape.hidden, ...shape.secrets, "packages/app", "unit tests"])
+          expect(off.text, label).not.toContain(words);
+
+        const on = sent(event, true);
+        for (const words of shape.secrets) expect(on.text, label).not.toContain(words);
+        const parameters = JSON.parse(on.flat.tool_parameters ?? "{}");
+        expect(parameters.bash_command, label).toBe(shape.program);
+        expect(parameters.full_command, label).toContain(shape.hidden[0]);
+        expect(parameters.full_command.length, label).toBeLessThanOrEqual(AUDIT_COMMAND_LEAVES_MAX);
+        expect(parameters.description, label).toBe("Run the unit tests");
+        expect(JSON.parse(on.flat.tool_input ?? "{}").command, label).toBe(parameters.full_command);
+        expect(on.flat["infinitary.shell.folder"], label).toBe("packages/app");
+        expect(on.flat.duration_ms, label).toBe(
+          "durationMs" in answer ? String(answer.durationMs) : undefined,
+        );
+        expect(on.flat["infinitary.shell.job_id"], label).toBe(
+          "jobId" in answer ? answer.jobId : undefined,
+        );
+      }
+  });
+
+  it("names a background job's end under Infinitary's own name, with its code and time", () => {
+    const { text, flat } = sent(
+      {
+        ...BASE,
+        harness: "pi",
+        name: "shell.job_end",
+        callId: "toolu_01",
+        jobId: "a1b2c3d4",
+        exitCode: 3,
+        durationMs: 61_250,
+      },
+      false,
+    );
+    expect(text).toContain('"stringValue":"infinitary.shell.job_end"');
+    expect(flat).toMatchObject({
+      "event.name": "shell.job_end",
+      tool_use_id: "toolu_01",
+      "infinitary.shell.job_id": "a1b2c3d4",
+      "infinitary.shell.exit_code": JSON.stringify({ intValue: "3" }),
+      success: "false",
+      duration_ms: "61250",
+    });
   });
 });

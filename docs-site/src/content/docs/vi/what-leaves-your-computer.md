@@ -13,7 +13,7 @@ source:
   "#integrations-you-connect":
     "dd7b886dec3befd4"
   "#your-companys-usage-reporting":
-    "e24a583ce8460231"
+    "d7ded540f0390558"
   "#your-own-usage-reporting":
     "d2c1673e20be1e05"
   "#your-organizations-policy-address":
@@ -92,6 +92,7 @@ Infinitary cũng gửi tới thiết lập đó từng bước thất bại tron
 Lời gốc của lỗi chỉ được gửi khi thiết lập đó gửi chi tiết công cụ, với các khóa được ẩn.
 Nó cũng gửi tới thiết lập đó từng trang mà trình duyệt của thủy thủ đoàn mở hoặc bị từ chối, từng tệp nó tải xuống kèm kích thước và mã băm SHA-256 của tệp, và từng lệnh gọi tích hợp kèm điều đã cho phép nó, nhưng không bao giờ gửi khi chính bạn đang điều khiển trình duyệt.
 Địa chỉ đầy đủ của trang, tên tệp đã tải xuống và chi tiết của lệnh gọi chỉ được gửi khi thiết lập đó gửi chi tiết công cụ, với các khóa được ẩn; nếu không, chỉ có trang web và tên được gửi.
+Nó cũng gửi từng lệnh shell mà thuyền phó hoặc thủy thủ đoàn yêu cầu, kèm cách lệnh đó kết thúc, giống như Claude Code gửi lệnh của chính nó; toàn bộ lệnh và thư mục nơi lệnh chạy chỉ được gửi khi thiết lập đó gửi chi tiết công cụ, với các khóa được ẩn, nếu không thì chỉ có tên chương trình được gửi.
 Cứ vài phút, nó cũng gửi rằng ứng dụng đang chạy, kèm tên và tài khoản của máy tính, phiên bản và những gì chính sách của tổ chức bạn tắt.
 Nếu không tới được nơi đó, Infinitary giữ những gì định gửi trên máy tính tối đa 7 ngày, và Cài đặt → **Sử dụng** sẽ cho biết như vậy.
 Cài đặt → **Chung** nêu nơi đó dưới **Do tổ chức của bạn đặt**, và mỗi máy tính khác của bạn gửi lỗi của riêng nó tới thiết lập được quản lý trên máy đó.

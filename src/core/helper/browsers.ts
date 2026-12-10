@@ -126,6 +126,8 @@ export type ComputerAudit = {
   audit(owner: string, body: AuditBody): AuditEvent | undefined;
   auditAddress(): string | undefined;
   computerNames(): { name: string; account: string };
+  /** Each audit event this computer's own sessions made of their shell commands (`OrgTelemetry.sessionAudits`). */
+  sessionAudits?(listener: (owner: string, event: AuditEvent) => void): () => void;
 };
 
 type Watching = { sink: BrowserFrameSink; unwatch: () => void };
@@ -139,6 +141,8 @@ const BROWSER_POLICY = contractChange("task-browser-policy");
 const MANAGED_BROWSER_ENGINE = contractChange("managed-browser-engine");
 /** A home that takes a browser's audit events (`audit-events.md`). */
 const AUDIT_EVENTS = contractChange("audit-events");
+/** A home that takes the shell commands' audit events too (`audit-shell-commands.md`). */
+const AUDIT_SHELL_COMMANDS = contractChange("audit-shell-commands");
 
 export class ComputerBrowsers {
   /** The tasks whose browser has said anything here: the facts the home asks for. */
@@ -151,6 +155,7 @@ export class ComputerBrowsers {
   private readonly sending = new Map<string, { next?: HostBrowserFrame }>();
   private closed = false;
   private readonly unsubscribePolicy: (() => void) | undefined;
+  private readonly unsubscribeShell: (() => void) | undefined;
   readonly browsers: TaskBrowsers;
 
   private constructor(
@@ -181,13 +186,7 @@ export class ComputerBrowsers {
               const event = sender?.audit(task, body);
               if (!sender || !event) return;
               if (!listsChange(options.homeChanges?.() ?? null, AUDIT_EVENTS)) return;
-              const sentTo = sender.auditAddress();
-              this.event(task, {
-                kind: "audit",
-                event,
-                computer: sender.computerNames(),
-                ...(sentTo ? { sentTo } : {}),
-              });
+              this.crossAudit(task, event);
             },
             auditing: () =>
               options.audit?.auditAddress() !== undefined ||
@@ -241,6 +240,26 @@ export class ComputerBrowsers {
         ).sites,
     });
     this.unsubscribePolicy = options.policy?.subscribe(() => this.policyChanged());
+    // The shell commands this computer's own sessions ran, for the home's
+    // managed setup too, from a home that takes them; an older one hears none.
+    this.unsubscribeShell = options.audit?.sessionAudits?.((task, event) => {
+      if (this.closed || !listsChange(options.homeChanges?.() ?? null, AUDIT_SHELL_COMMANDS))
+        return;
+      this.crossAudit(task, event);
+    });
+  }
+
+  /** One audit event this computer heard, crossed to the home for its own managed setup. */
+  private crossAudit(task: string, event: AuditEvent): void {
+    const sender = this.options.audit;
+    if (!sender) return;
+    const sentTo = sender.auditAddress();
+    this.event(task, {
+      kind: "audit",
+      event,
+      computer: sender.computerNames(),
+      ...(sentTo ? { sentTo } : {}),
+    });
   }
 
   private policyChanged(): void {
@@ -398,6 +417,7 @@ export class ComputerBrowsers {
     if (this.closed) return;
     this.closed = true;
     this.unsubscribePolicy?.();
+    this.unsubscribeShell?.();
     for (const task of [...this.watching.keys()]) this.unwatch(task);
     this.browsers.closeAll();
     this.channel.close();
@@ -604,13 +624,16 @@ export class ComputerBrowsers {
     tell();
   }
 
-  /** Something the home does once for a task's browser, asked until it answers. */
+  /** Something the home does once for a task's browser, or an audit event, asked until it answers. */
   private event(task: string | undefined, event: BrowserOrderEvent): void {
     if (!task) return;
     void this.options
       .ask("inf:work:browser-event", [{ task, callId: randomUUID(), event }])
       .catch((error: unknown) =>
-        this.options.log(`a browser's ${event.kind} did not reach the home: ${messageOf(error)}`),
+        this.options.log(
+          // i18n-exempt: a log line, never shown to a person
+          `${event.kind === "audit" ? "an audit event" : `a browser's ${event.kind}`} did not reach the home: ${messageOf(error)}`,
+        ),
       );
   }
 }

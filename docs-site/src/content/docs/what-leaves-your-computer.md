@@ -63,6 +63,7 @@ Infinitary also sends that setup each failed step of your first mate's and your 
 The error's own words go only when that setup sends tool details, with keys hidden.
 It also sends that setup each page your crew's browser opens or is refused, each file it downloads with its size and SHA-256 hash, and each integration call with what allowed it, never while you hold the browser yourself.
 A page's whole address, a downloaded file's name and a call's details go only when that setup sends tool details, with keys hidden; otherwise only the site and names go.
+It also sends each shell command your first mate or crew asks for, with how it ended, as Claude Code sends its own; the whole command and the folder it ran in go only when that setup sends tool details, with keys hidden, and otherwise only the program's name.
 Every few minutes it also sends that the app is running, with the computer's name and account, its version and what your organization's policy turns off.
 If that place cannot be reached, Infinitary keeps what it would send on the computer for up to 7 days, and Settings → **Usage** says so.
 Settings → **General** names that place under **Set by your organization**, and each of your other computers sends its own errors to the setup managed there.

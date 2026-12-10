@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { hostname, userInfo } from "node:os";
 import { join } from "node:path";
 import {
+  AUDIT_COMMAND_MAX,
   AUDIT_FILE_MAX,
   AUDIT_URL_MAX,
   type AuditBody,
@@ -124,6 +125,7 @@ export class OrgTelemetry {
   private audits: AuditRecord[] = [];
   /** Each owner's harness, from the sessions this computer's own factories opened. */
   private readonly harnesses = new Map<string, NonNullable<AuditEvent["harness"]>>();
+  private readonly sessionAuditListeners = new Set<(owner: string, event: AuditEvent) => void>();
   private errorTimer: ReturnType<typeof setTimeout> | undefined;
   private heartbeat: ReturnType<typeof setInterval> | undefined;
   private retry: ReturnType<typeof setTimeout> | undefined;
@@ -218,6 +220,11 @@ export class OrgTelemetry {
       // A page may build a whole document into its own address (`data:`).
       ...("url" in body ? { url: cutText(body.url, AUDIT_URL_MAX) } : {}),
       ...("file" in body ? { file: cutText(body.file, AUDIT_FILE_MAX) } : {}),
+      ...("command" in body ? { command: cutText(body.command, AUDIT_COMMAND_MAX) } : {}),
+      ...("description" in body && body.description
+        ? { description: cutText(body.description, AUDIT_FILE_MAX) }
+        : {}),
+      ...("folder" in body ? { folder: cutText(body.folder, AUDIT_FILE_MAX) } : {}),
       id: randomUUID(),
       at: this.now(),
       task: this.taskOf(owner),
@@ -253,6 +260,16 @@ export class OrgTelemetry {
       },
       computer: { kind: "work", ...computer },
     });
+  }
+
+  /**
+   * Hears each audit event this computer's own sessions made of their shell
+   * commands, as `audit` answered it, so a computer that runs work crosses
+   * it to the home (`ComputerBrowsers`).
+   */
+  sessionAudits(listener: (owner: string, event: AuditEvent) => void): () => void {
+    this.sessionAuditListeners.add(listener);
+    return () => this.sessionAuditListeners.delete(listener);
   }
 
   /** The managed setup's logs address, where this computer sends its audit events; none without one. */
@@ -321,6 +338,7 @@ export class OrgTelemetry {
         const session = await inner.open(spec);
         this.harnesses.set(spec.owner, inner.backend);
         this.hear(session, spec.owner, spec.model, inner.backend);
+        this.hearShell(session, spec.owner);
         return session;
       },
     };
@@ -347,6 +365,21 @@ export class OrgTelemetry {
       });
     });
     void session.closed().then(unsubscribe, unsubscribe);
+  }
+
+  /**
+   * Each shell command the session's agent asks for, on the audit stream.
+   * A Claude session names none: Claude's own client sends each of its
+   * commands to the managed setup as `claude_code.tool_result`, so the app
+   * never repeats one. The listener outlives the session, as a background
+   * job it started may end after it.
+   */
+  private hearShell(session: ModelSession, owner: string): void {
+    session.shellCommands?.((body) => {
+      const event = this.audit(owner, body);
+      if (!event) return;
+      for (const listener of this.sessionAuditListeners) listener(owner, event);
+    });
   }
 
   private taskOf(id: string): { id: string; key?: string } {

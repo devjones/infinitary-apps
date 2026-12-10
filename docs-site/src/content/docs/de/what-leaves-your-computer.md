@@ -13,7 +13,7 @@ source:
   "#integrations-you-connect":
     "dd7b886dec3befd4"
   "#your-companys-usage-reporting":
-    "e24a583ce8460231"
+    "d7ded540f0390558"
   "#your-own-usage-reporting":
     "d2c1673e20be1e05"
   "#your-organizations-policy-address":
@@ -92,6 +92,7 @@ Infinitary schickt dieser Einrichtung außerdem jeden fehlgeschlagenen Schritt d
 Die eigenen Worte des Fehlers gehen nur mit, wenn diese Einrichtung Tool-Details schickt, mit verborgenen Schlüsseln.
 Außerdem schickt es dieser Einrichtung jede Seite, die der Browser deiner Crew öffnet oder die ihm verweigert wird, jede Datei, die er herunterlädt, mit Größe und SHA-256-Hash der Datei, und jeden Aufruf einer Integration mit dem, was ihn erlaubt hat, aber nie, solange du den Browser selbst übernommen hast.
 Die ganze Adresse einer Seite, der Name einer heruntergeladenen Datei und die Angaben eines Aufrufs gehen nur mit, wenn diese Einrichtung Tool-Details schickt, mit verborgenen Schlüsseln; sonst gehen nur die Website und die Namen.
+Außerdem schickt es jeden Shell-Befehl, den dein erster Offizier oder deine Crew ausführen lässt, mit dem, wie er endete, so wie Claude Code seine eigenen schickt; der ganze Befehl und der Ordner, in dem er lief, gehen nur mit, wenn diese Einrichtung Tool-Details schickt, mit verborgenen Schlüsseln, sonst nur der Name des Programms.
 Alle paar Minuten schickt es außerdem, dass die App läuft, mit dem Namen und Konto des Computers, ihrer Version und dem, was die Richtlinie deiner Organisation ausschaltet.
 Ist dieser Ort nicht erreichbar, bewahrt Infinitary auf dem Computer bis zu 7 Tage auf, was es schicken würde, und Einstellungen → **Nutzung** sagt das.
 Einstellungen → **Allgemein** nennt diesen Ort unter **Von deiner Organisation festgelegt**, und jeder deiner anderen Computer schickt seine eigenen Fehler an die dort verwaltete Einrichtung.

@@ -4,6 +4,11 @@ import { z } from "zod";
 export const AUDIT_URL_MAX = 8_192;
 /** The longest file name an event keeps. */
 export const AUDIT_FILE_MAX = 1_024;
+/**
+ * The longest command an event keeps. The sender cuts what leaves shorter,
+ * after hiding keys, so a key that straddles this bound never leaves.
+ */
+export const AUDIT_COMMAND_MAX = 8_192;
 
 /**
  * One audit event as the computer it happened on heard it
@@ -11,7 +16,8 @@ export const AUDIT_FILE_MAX = 1_024;
  * refused, a download's start or end, or an integration call. It holds the
  * whole address and input; the sender decides what of them leaves, by the
  * managed setup's tool-details switch, so a work computer can cross the
- * same event to the home, whose own setup decides there.
+ * same event to the home, whose own setup decides there. A shell command is
+ * one the agent asked for, read from its harness's own view of the call.
  */
 const auditBaseSchema = z.object({
   /** A new id per event, the same on every collector it reaches, so a collector can drop a repeat. */
@@ -71,8 +77,36 @@ export const auditBodySchema = z.discriminatedUnion("name", [
     outcome: z.enum(["ran", "refused", "unknown", "asked"]),
     input: z.unknown(),
   }),
+  z.object({
+    name: z.literal("shell.command"),
+    /** The harness's id for the call, as Claude's client sends `tool_use_id`. */
+    callId: z.string().min(1).max(256),
+    command: z.string().max(AUDIT_COMMAND_MAX),
+    /** The line the agent gave for what it does, where its tool takes one. */
+    description: z.string().max(AUDIT_FILE_MAX).optional(),
+    /** Where it ran, relative to the session's working copy (`.` for the copy itself). */
+    folder: z.string().max(AUDIT_FILE_MAX),
+    /** Whether the call answered without failing; a background job's start succeeds. */
+    success: z.boolean(),
+    /** The shell's exit code, where the call waited for it; null when a signal ended it. */
+    exitCode: z.number().int().nullable().optional(),
+    /** From the call's start to its answer, where both were heard. */
+    durationMs: z.number().int().nonnegative().optional(),
+    /** The background job the command became (`JobManager`). */
+    jobId: z.string().min(1).max(64).optional(),
+  }),
+  z.object({
+    name: z.literal("shell.job_end"),
+    callId: z.string().min(1).max(256),
+    jobId: z.string().min(1).max(64),
+    exitCode: z.number().int().nullable(),
+    /** From the command's start to the job's exit. */
+    durationMs: z.number().int().nonnegative(),
+  }),
 ]);
 export type AuditBody = z.infer<typeof auditBodySchema>;
+/** What a session hears of its own shell commands, in-process only. */
+export type ShellAuditBody = Extract<AuditBody, { name: "shell.command" | "shell.job_end" }>;
 
 export const auditEventSchema = z.intersection(auditBaseSchema, auditBodySchema);
 export type AuditEvent = z.infer<typeof auditBaseSchema> & AuditBody;

@@ -200,6 +200,11 @@ export class JobManager {
     capMs?: number;
     /** What the session's shell carries beyond the host's environment (`SessionSpec.shell`). */
     shell?: TaskShell;
+    /**
+     * The command became a job and that job exited on its own, as `onExit`
+     * hears it; a job its owner or the app's quit stopped never calls it.
+     */
+    jobEnded?: (end: { jobId: string; exitCode: number | null; durationMs: number }) => void;
   }): Promise<BashOutcome> {
     const id = randomUUID().slice(0, 8);
     // The shell's own id, which a task command passes on (`answering`).
@@ -329,14 +334,16 @@ export class JobManager {
           return;
         }
         if (job.stoppedBy) return;
+        const durationMs = this.now() - startedAt;
         this.options.onExit({
           jobId: id,
           ownerId: input.ownerId,
           command: input.command,
           exitCode: code,
-          durationMs: this.now() - startedAt,
+          durationMs,
           tail: renderOutput(job.output),
         });
+        input.jobEnded?.({ jobId: id, exitCode: code, durationMs });
       });
 
       if (input.background) {

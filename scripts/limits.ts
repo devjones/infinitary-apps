@@ -798,16 +798,23 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   // The approved plan's audit stream part (audit-browser-integrations): an
   // integration call's input cut at 2,000 characters, as the usage report cuts
   // a call's arguments; an address and a file name each kept to a bound the
-  // work request's schema holds.
+  // work request's schema holds. Its shell command part (audit-shell-commands)
+  // cuts a command's text the same way, and an event keeps the command to the
+  // address's bound.
   "src/core/usageReport/auditFormats.ts": {
     AUDIT_INPUT_MAX: {
       rests: "consent",
       way: "the input goes as its first 2,000 characters of JSON; the call itself runs with the whole input",
     },
+    AUDIT_COMMAND_LEAVES_MAX: {
+      rests: "consent",
+      way: "the command goes as its first 2,000 characters, keys hidden; the command itself runs whole",
+    },
   },
   "src/shared/auditEvents.ts": {
     AUDIT_URL_MAX: physical("the address goes cut; the page itself is unchanged"),
     AUDIT_FILE_MAX: physical("the file name goes cut; the saved file keeps its own name"),
+    AUDIT_COMMAND_MAX: physical("the command goes cut; the command itself runs whole"),
   },
   "src/core/usageReport/usageReportFormats.ts": {
     WORDS_ATTRIBUTE_MAX: physical(

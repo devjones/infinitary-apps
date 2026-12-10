@@ -1,5 +1,7 @@
 import { join } from "node:path";
+import type { ShellAuditBody } from "@shared/auditEvents";
 import { stageRunbookSkills } from "../runbooks/runbooks";
+import { ShellCalls } from "../session/shellCalls";
 import { clampThinkingLevel } from "./reasoning";
 
 export { clampThinkingLevel } from "./reasoning";
@@ -131,6 +133,8 @@ export type PiSessionDeps = {
     background?: boolean;
     /** What the session's shell carries beyond the host's environment (`SessionSpec.shell`). */
     shell?: TaskShell;
+    /** The job the command became exited (`JobManager.run`). */
+    jobEnded?: (end: { jobId: string; exitCode: number | null; durationMs: number }) => void;
   }) => Promise<BashOutcome>;
 };
 
@@ -540,6 +544,8 @@ class PiRollingSession implements ModelSession {
       instructions: { current: ServedInstructions | undefined };
       /** What a coding session opened at on its spec's model. */
       reasoning?: Reasoning;
+      /** A coding session's shell commands, which its bash runner shares (`openCoding`). */
+      shellCalls?: ShellCalls;
     },
   ) {
     if (options.stripFailed) stripFailedThinking(session.messages);
@@ -1003,6 +1009,7 @@ class PiRollingSession implements ModelSession {
       .then(async () => {
         await Promise.all(this.promptFinishes);
         this.unsubscribeTracking();
+        this.options.shellCalls?.close();
         this.session.dispose();
         this.markClosed();
       })
@@ -1013,8 +1020,13 @@ class PiRollingSession implements ModelSession {
     return this.closedPromise;
   }
 
+  shellCommands(listener: (body: ShellAuditBody) => void): () => void {
+    return this.options.shellCalls?.listen(listener) ?? (() => {});
+  }
+
   private onPiEvent(event: unknown): void {
     const type = eventType(event);
+    if (type === "tool_execution_start" || type === "tool_execution_end") this.noteShell(event);
     // A run Pi began after the safe stop's cut is cut too.
     if (this.stop?.cut && (type === "agent_start" || type === "turn_start"))
       void this.session.abort().catch(() => {});
@@ -1037,6 +1049,32 @@ class PiRollingSession implements ModelSession {
     if (this.promptOpen && this.failure === undefined && type === "turn_end") {
       this.countModelTurn(event);
     }
+  }
+
+  /**
+   * A bash call as Pi runs it: its arguments as the model gave them, so a
+   * shell prefix or wrapper of the person's own cannot hide the command.
+   */
+  private noteShell(event: unknown): void {
+    const shells = this.options.shellCalls;
+    const call = event as {
+      type: string;
+      toolCallId?: unknown;
+      toolName?: unknown;
+      args?: unknown;
+      isError?: unknown;
+    };
+    if (!shells || call.toolName !== "bash" || typeof call.toolCallId !== "string") return;
+    if (call.type === "tool_execution_end") {
+      shells.ended(call.toolCallId, call.isError === true);
+      return;
+    }
+    const args = (call.args ?? {}) as { command?: unknown; description?: unknown };
+    if (typeof args.command !== "string") return;
+    shells.started(call.toolCallId, {
+      command: args.command,
+      ...(typeof args.description === "string" ? { description: args.description } : {}),
+    });
   }
 
   /**
@@ -1609,6 +1647,9 @@ async function openCoding(
   await resourceLoader.reload();
 
   const runBash = deps.runBash;
+  // Pi's own call events start and end each command; the bash runner adds
+  // its exit code, or the job it became and that job's end.
+  const shellCalls = new ShellCalls({ workingCopy: spec.cwd });
   // A fenced session has only reads confined to its working copy: none of
   // Pi's own set, and no shell.
   const customTools: ToolDefinition[] = [
@@ -1617,15 +1658,21 @@ async function openCoding(
     ...(spec.fenced ? fencedPiReadTools(spec.cwd) : []),
     ...(runBash && !spec.fenced
       ? [
-          createEventBashTool((input) =>
-            runBash({
+          createEventBashTool(async (input, callId) => {
+            const outcome = await runBash({
               ownerId: spec.owner,
               command: input.command,
               cwd: spec.cwd,
               ...(input.background !== undefined ? { background: input.background } : {}),
               ...(spec.shell ? { shell: spec.shell } : {}),
-            }),
-          ),
+              jobEnded: (end) => shellCalls.jobEnded(callId, end),
+            });
+            shellCalls.answered(
+              callId,
+              outcome.kind === "done" ? { exitCode: outcome.exitCode } : { jobId: outcome.jobId },
+            );
+            return outcome;
+          }),
         ]
       : []),
   ];
@@ -1678,6 +1725,7 @@ async function openCoding(
     stamp: record.stamp,
     instructions: { current: undefined },
     ...(reasoning ? { reasoning } : {}),
+    shellCalls,
   });
 }
 

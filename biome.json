@@ -325,6 +325,7 @@
         "!src/core/usageReport/orgTelemetry.integration.test.ts",
         "!src/core/trustedRoots.integration.test.ts",
         "!src/core/usageReport/auditStream.integration.test.ts",
+        "!src/core/usageReport/shellAudit.integration.test.ts",
         "!src/core/usageReport/usageReporter.integration.test.ts",
         "!src/core/placed/placedClaudeCost.integration.test.ts",
         "!src/core/placed/managedBrowserOpen.integration.test.ts",
