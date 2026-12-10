@@ -205,6 +205,14 @@ describe("annotation reply delivery", () => {
           endKey: end.key,
         },
       ];
+      // The model reads each note with the line holding its words (INF-11399's plan, part 1).
+      const placed = notes.map((sent) => ({
+        ...sent,
+        where: {
+          found: true as const,
+          line: "A change the queue sent back showed as a plain failed check.",
+        },
+      }));
       h.supervisor.cardActions.replyToCard(
         id,
         "",
@@ -223,7 +231,7 @@ describe("annotation reply delivery", () => {
         },
       ]);
       await tickFirstmate();
-      expect(h.session.prompts[0]).toContain(pointedAtLines(notes).join("\n"));
+      expect(h.session.prompts[0]).toContain(pointedAtLines(placed).join("\n"));
       h.supervisor.cardActions.replyToCard(
         id,
         ANNOTATION_WORDS,
@@ -240,7 +248,7 @@ describe("annotation reply delivery", () => {
         sentAt: expect.any(Number),
       });
       await tickFirstmate();
-      expect(h.session.steers.at(-1)).toContain(pointedAtLines(notes).join("\n"));
+      expect(h.session.steers.at(-1)).toContain(pointedAtLines(placed).join("\n"));
       expect(h.tasks.capture.lastTurn()).toMatchObject({
         you: [ANNOTATION_WORDS, ...notes.map(noteText)].join("\n"),
         previous: { you: notes.map(noteText).join("\n") },
