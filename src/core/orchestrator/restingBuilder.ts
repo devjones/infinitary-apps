@@ -25,6 +25,14 @@ import type { TypedWake, WakeEnvelope, WakeFacts } from "./wakes";
  * The kinds a resting builder is not woken for, each read further by
  * `quietWhileResting`. A kind this list does not name is delivered, so a new
  * wake never stalls an approved change in silence.
+ *
+ * A background job's end (`job-exit`) is not listed: the builder started the
+ * job for its own work, such as a send-back's repair committed in the
+ * background, and that end can reach it after its conversation ended - an app
+ * quit, crash or client end that cut the job off and was told at the next
+ * start, or a computer that runs work reporting the job's count at zero
+ * before it sends the job's end. Kept to the timeline, that end would lose
+ * the work.
  */
 export const QUIET_WHILE_RESTING: ReadonlySet<WakeFacts["kind"]> = new Set<WakeFacts["kind"]>([
   "merge-line",
@@ -34,7 +42,6 @@ export const QUIET_WHILE_RESTING: ReadonlySet<WakeFacts["kind"]> = new Set<WakeF
   "base-approval-ended",
   "dependency-closed",
   "run-watch",
-  "job-exit",
   "job-bound",
   "batch-rebuild",
 ]);
@@ -116,8 +123,6 @@ function restingNews(facts: WakeFacts | undefined): SaidPart {
       return saidPart("keptRestingNewsDependencyClosed", { task: facts.dependency.key });
     case "run-watch":
       return saidPart("keptRestingNewsRunPassed", { run: facts.name });
-    case "job-exit":
-      return saidPart("keptRestingNewsJobEnded");
     case "job-bound":
       return saidPart("keptRestingNewsJobBound");
     case "batch-rebuild":
@@ -175,8 +180,10 @@ export function longChecksWake(
  * task, the lane is held, the captain stopped it or it waits in the backlog:
  * each of those has its own way on. A running job may still move the version
  * the approval waits at, as a send-back's repair committed in the background
- * does, and a resting builder hears its end only as a timeline line, so the
- * rest waits for the job to end. Answers whether the conversation ended.
+ * does, and its end is the builder's next turn (`QUIET_WHILE_RESTING` never
+ * keeps it), so the rest waits for the job to end rather than end a
+ * conversation that end would open again. Answers whether the conversation
+ * ended.
  */
 export async function restBuilder(core: CrewCore, taskId: string): Promise<boolean> {
   const runtime = core.tasks.get(taskId);
