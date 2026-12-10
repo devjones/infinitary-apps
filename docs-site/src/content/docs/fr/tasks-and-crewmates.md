@@ -11,7 +11,7 @@ source:
   "#a-tasks-card":
     "997a51cc0eb237c2"
   "#a-task-split-into-parts":
-    "426aecd18febc4fa"
+    "c785bee0ef72aedb"
   "#tags":
     "6bed00f97966b8f6"
   "#steering-a-crewmate":
