@@ -472,7 +472,10 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
         `Your task ${key}, "Outside intake list", in project Infinitary, where the project lives on GitHub as ${OWNER()}.`,
         `Goal: ${goal}`,
         "Read-only: you change no file and make no commit.",
-        `Your shell is the shell tool; your temporary folder is ${join(dir, "temp")}.`,
+        // A case's scratch folder is drawn fresh each build, so naming it would change the run
+        // sheet's fingerprint between the dry run and the live run: the shell resolves a relative
+        // path into the temporary folder instead.
+        "Your shell is the shell tool. Name files in your temporary folder by a relative path, such as list/open-1: the shell saves and reads them there.",
         "",
         "This seat has no file reads, so the sections of docs/outside-intake.md your goal works by are given here as your working copy holds them:",
         "",

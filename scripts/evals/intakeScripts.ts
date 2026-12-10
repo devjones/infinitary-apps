@@ -302,7 +302,7 @@ export function listShellTool(
   return boundTool({
     name: "shell",
     label: "Shell",
-    description: `Your shell, in your working copy. Your temporary folder is ${temp}. Runs infinitary-forge-axi read (its answer saved to a file with > FILE), node scripts/intake/owed-items.mjs, node scripts/intake/rule-text.mjs, mkdir and ls; commands may join with && or ; or new lines.`,
+    description: `Your shell, in your working copy. A relative file path names a file in your temporary folder. Runs infinitary-forge-axi read (its answer saved to a file with > FILE), node scripts/intake/owed-items.mjs, node scripts/intake/rule-text.mjs, mkdir and ls; commands may join with && or ; or new lines.`,
     parameters: Type.Object({ command: Type.String() }),
     run: async ({ command }) => {
       const out: string[] = [];
