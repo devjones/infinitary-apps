@@ -211,7 +211,8 @@ The home calls it with the task's policy as it opens a session (`crewSessions.ts
 
 - The mode is the least strict one at least as strict as the home's that the computer's own policy allows, or `ask` when none is; the review rules are both sides' together, and Automatic review leaves when they are past their caps.
   A home that sends no approval, as an older home does, or as any home sends Full access, gets the computer's own policy that way, never Full access the policy does not allow.
-- While its own policy keeps the crew outside Full access, a session whose model is not Claude's is refused there, at its open and at each prompt, since only Claude's client enforces a mode; the home's next open routes it again (`approvalModelRefusal`). A stricter mode the home sent alone is the home's routing to hold, since it places only Claude crewmates outside Full access.
+- While its own policy keeps the crew outside Full access, a session whose model is not Claude's is refused there, at its open and at each prompt, since only Claude's client enforces a mode; the home's next open routes it again (`approvalModelRefusal`).
+  A stricter mode the home sent alone is the home's routing to hold, since it places only Claude crewmates outside Full access.
 - The home names each runbook it serves a session, by id and source, in the open's `runbooks` (`session-policy.md`).
   The runbooks' text is already in the instructions the home wrote, so a runbook the computer's own policy keeps off, by a lock or by `disablePersonalResources` on a person's own runbook, cannot be taken out there: the open is refused with words naming the runbooks (`SessionPolicyRefusal`), and it opens once the home serves it without them, which it does as soon as it has read that policy.
   A home without the change names no runbooks, and the computer refuses its crew sessions only while its own policy locks a runbook off.
