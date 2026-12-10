@@ -26,6 +26,28 @@ export function testHomeKeys(plan: Record<string, unknown>): string[] {
   return keys;
 }
 
+/** The string values a part writes into each test target of its copy of the built test plan, as plutil key paths.
+ * INF-11497: Xcode builds the plan with XCTest's automatic screen recording on, so every test records the screen
+ * through the host's SimRenderServer and deletes the recording when it passes. Each iPhone and iPad stall of phone run
+ * 47994199415 and TestFlight runs 48508254089 and 48521035203 came while that recording ran: backboardd's IOSurface
+ * lookup to SimRenderServer went unanswered, the app's Core Animation commit waited on backboardd, and XCTest failed
+ * the part once the app's main thread was busy for 30 seconds. `keepNever` keeps no automatic capture, so XCTest
+ * starts none; the tests' own pictures are user attachments and keep their own lifetime. */
+export function partPlanEdits(plan: Record<string, unknown>, { home, budgets, siteVisit }:
+  { home: string; budgets: boolean; siteVisit: boolean }): [key: string, value: string][] {
+  return testHomeKeys(plan).flatMap((key) => {
+    const target = key.slice(0, -".EnvironmentVariables.PHONE_TEST_HOME".length);
+    return [
+      [key, home],
+      // Xcode does not inherit the launcher's environment into its test targets.
+      [`${target}.EnvironmentVariables.INFINITARY_PERF_BUDGETS`, budgets ? "1" : "0"],
+      // Only a run that asks for it lets the sample part visit the public privacy policy page.
+      [`${target}.EnvironmentVariables.INFINITARY_PHONE_SITE_VISIT`, siteVisit ? "1" : "0"],
+      [`${target}.SystemAttachmentLifetime`, "keepNever"],
+    ] satisfies [string, string][];
+  });
+}
+
 /** Where a part writes its own copy of the built test plan, the copy that names its test home: beside the built plan,
  * whose app and test runner a plan finds beside itself, and named for the simulator the part runs on as well as its
  * device and part. A device's lanes can run two passes of one part at once, and a copy named for the part alone gave

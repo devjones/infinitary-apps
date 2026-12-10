@@ -1551,6 +1551,7 @@ In a talk part, the first actual UIKit keyboard-queue timeout triggers a one-sec
 It retains `keyboard-timeout-stack.log` and the capture outcome, joins the sampler before deleting the simulator, and never retries a capture or changes the photo-selection, tap or focus assertions.
 A run without that fault records that no reproduction or stack capture is claimed.
 In every part, the first time XCTest reports that the app's main run loop never went idle, or the app's simulator log says an XCTest query found its main thread busy for 30 seconds, the runner takes one three-second stack sample of the app and of the simulator processes a turn with the keyboard up waits on: SpringBoard, backboardd, InputUI and kbd.
+It also samples every SimRenderServer and SimMetalHost on the Mac, CoreSimulator's host services that answer the simulator's IOSurface lookups, screen captures and Metal work; host metadata ties them to no one simulator, so on a Mac running several lanes the samples include the other lanes' services.
 The busy report arrives 30 seconds into a freeze, a minute or more before XCTest fails the query as a UI query timeout.
 It finds them as the simulator launcher's children from host process metadata alone, because a simulator command issued then can queue behind the stuck app, and confirms the app belongs to its own simulator before sampling.
 It retains `idle-timeout-<process>-<PID>.log` for each sample and the capture outcome in `idle-timeout-capture.log`, names a process it did not find or could not sample, joins the samplers before deleting the simulator, and never retries a capture or changes a test.
@@ -1832,6 +1833,8 @@ A dealt job's gate step is stopped at 30 minutes, inside the job's 34, or 46 for
 Both sequential and parallel device lanes must finish within that same limit.
 Two full checks at once, one on each of the Mac mini's virtual Macs, starve each other: their parts ran past XCTest's 20-minute allowance, and one check ran past the 90 minutes too (INF-2052).
 Xcode collects no diagnostics after a failed test (`-collect-test-diagnostics never`), since its collection held each failed part for ten minutes and the gate keeps its own failure logs (INF-2052).
+Each part's copy of the built test plan turns XCTest's automatic screen capture off (`SystemAttachmentLifetime` `keepNever`), so XCTest records no screen through the host's SimRenderServer; the tests' own named pictures are user attachments and keep their lifetime (INF-11497).
+While XCTest records there, SimRenderServer can leave backboardd's IOSurface lookup unanswered, which holds the app's Core Animation commit until XCTest finds its main thread busy for 30 seconds and fails the part.
 A job dealt nothing keeps its limit of 165 minutes for setup, the ordinary pass, cleanup and evidence upload, plus 90 for each of two further passes, without command-admission waits.
 Neither device's failure is ignored: both devices run every selected part, whether their lanes run side by side or sequentially, and any failing fails the gate; on a pull request the first failed part stops the rest.
 This pull-request lane neither signs a physical-device build nor publishes one; `ios-release.yml` runs the same native gates before its separately dispatched TestFlight upload.

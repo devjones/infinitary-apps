@@ -29,7 +29,7 @@ import { phoneBuildArguments, readPhoneBuildIdentity, useSharedPhoneBuild } from
 import { endPhoneHang, PHONE_COMMAND_BUDGET_MS, PhoneDeadlinePassed, phoneCommandBudget, phoneCommandName, phonePartBudget, withinPhoneDeadline } from "./phone-deadlines.ts";
 import { startPhoneGuestObserver } from "./phone-guest-observer.ts";
 import { buildPhoneFaceId, PHONE_BOOT_BUDGET_MS, PHONE_FACE_ID_BUDGET_MS, PHONE_PREWARM_BUDGET_MS, phoneFaceIdStarted, phonePrewarmFinished, phoneSharedCacheFolder, phoneSimulator, phoneSimulatorBooted, phoneSimulatorInEnglish, phoneXcode, removeEmptyPhoneSharedCache } from "./phone-simulator.ts";
-import { devicePartNames, PHONE_APP, PHONE_STORE_TEST, devicePhotos, endPhoneGate, firstPhoneLanes, macTestFilter, partHinge, PHONE_DEVICES, PHONE_PARTS, partOnMac, partPlanPath, type PhoneWork, phoneWork, phoneWorkPast, runSideBySide, type PhoneDevice, type PhoneJob, type PhonePassEnd, phonePassName, phoneSelectionRunsJourney, phoneTestSelection, phoneTestsStarted, phoneAnimationWaits, phoneExecutionArguments, phoneLanePlan, phoneLanes, phonePasses, phoneStopsEarly, PHONE_PART_TIMES, partTimes, runDeviceLanes, testHomeKeys } from "./phone-test-plan.ts";
+import { devicePartNames, PHONE_APP, PHONE_STORE_TEST, devicePhotos, endPhoneGate, firstPhoneLanes, macTestFilter, partHinge, PHONE_DEVICES, PHONE_PARTS, partOnMac, partPlanEdits, partPlanPath, type PhoneWork, phoneWork, phoneWorkPast, runSideBySide, type PhoneDevice, type PhoneJob, type PhonePassEnd, phonePassName, phoneSelectionRunsJourney, phoneTestSelection, phoneTestsStarted, phoneAnimationWaits, phoneExecutionArguments, phoneLanePlan, phoneLanes, phonePasses, phoneStopsEarly, PHONE_PART_TIMES, partTimes, runDeviceLanes } from "./phone-test-plan.ts";
 
 // INF-800: with CI mode on, the phone check runs only through CI (docs/testing.md).
 const refusal = ciModeRefusal("phone");
@@ -750,15 +750,9 @@ const everyPartOn = async (starting: Map<string, Promise<Lane>>, xcode: string) 
 const planFor = async (built: string, url: string, owned: string) => {
   const plan = partPlanPath(built, devices[0]!, values.part![0]!, owned);
   copyFileSync(built, plan);
-  for (const key of testHomeKeys(JSON.parse(await run("plutil", ["-convert", "json", "-o", "-", built])))) {
-    await run("plutil", ["-replace", key, "-string", url, plan]);
-    // Xcode does not inherit the launcher's environment into its test targets.
-    await run("plutil", ["-replace", key.replace(/PHONE_TEST_HOME$/, "INFINITARY_PERF_BUDGETS"),
-      "-string", GRADES_BUDGETS ? "1" : "0", plan]);
-    // Only a run that asks for it lets the sample part visit the public privacy policy page.
-    await run("plutil", ["-replace", key.replace(/PHONE_TEST_HOME$/, "INFINITARY_PHONE_SITE_VISIT"),
-      "-string", process.env.INFINITARY_PHONE_SITE_VISIT === "1" ? "1" : "0", plan]);
-  }
+  for (const [key, value] of partPlanEdits(JSON.parse(await run("plutil", ["-convert", "json", "-o", "-", built])),
+    { home: url, budgets: GRADES_BUDGETS, siteVisit: process.env.INFINITARY_PHONE_SITE_VISIT === "1" }))
+    await run("plutil", ["-replace", key, "-string", value, plan]);
   return plan;
 };
 // One part on the simulator the gate started for its device, with its own test home; the gate made the
@@ -800,6 +794,7 @@ const onePart = async () => {
     idleStack = capturePhoneIdleTimeout({ evidence, owner, processes,
       children: async () => processes((await run("/usr/bin/pgrep", ["-P", String(owner.launcher.pid)]))
         .split(/\s+/).filter(Boolean).map(Number)),
+      host: async () => phoneProcessTable(await run("/bin/ps", ["-A", "-o", "pid=,ppid=,lstart=,comm="])),
       sample: async (pid, destination) => { await run("/usr/bin/sample", [String(pid), "3", "1", "-mayDie", "-file", destination]); },
     });
     if (values["guest-observer"] && values.part![0]!.startsWith("cards-")) {

@@ -29,6 +29,7 @@ import {
   partDevices,
   partIdentifier,
   partOnMac,
+  partPlanEdits,
   partPlanPath,
   partRunsJourney,
   partSelection,
@@ -75,6 +76,19 @@ describe("the phone check's built test plan", () => {
     for (const target of ["InfinitaryTests", "InfinitaryUITests"])
       delete without[target].EnvironmentVariables.PHONE_TEST_HOME;
     expect(() => testHomeKeys(without)).toThrow(/no PHONE_TEST_HOME/);
+  });
+  // INF-11497: the iPhone and iPad stalls of TestFlight runs 48508254089 and 48521035203 came while XCTest's automatic
+  // screen recording ran through the host's SimRenderServer. The test home has the shape `startPhoneHome` serves.
+  it("writes each target's test home, budgets and site visit, and turns XCTest's automatic screen capture off", () => {
+    const home = "http://127.0.0.1:51573/3f0c9e2a7d4b4c61a8e5f1b2c3d4e5f60718293a4b5c6d7e";
+    expect(partPlanEdits(built, { home, budgets: true, siteVisit: false })).toEqual(
+      ["InfinitaryUITests", "InfinitaryTests"].flatMap((target) => [
+        [`${target}.EnvironmentVariables.PHONE_TEST_HOME`, home],
+        [`${target}.EnvironmentVariables.INFINITARY_PERF_BUDGETS`, "1"],
+        [`${target}.EnvironmentVariables.INFINITARY_PHONE_SITE_VISIT`, "0"],
+        [`${target}.SystemAttachmentLifetime`, "keepNever"],
+      ]),
+    );
   });
   it("gives each simulator its own copy beside the built plan, so two passes of one part never share a test home", () => {
     // Phone run 43797348609: the edited talk-drafts part's first two passes ran at once on the iPhone's two lanes, each
