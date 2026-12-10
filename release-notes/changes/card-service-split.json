@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "card-service-split",
-      "reason": "Internal: the card stack and its tests split into files by owner (emitting, threads, evidence, the host's own cards and a settle card's facts), with an unused hook and dead helpers removed and the same test names; nothing a person sees changes."
+      "reason": "Internal: the card stack's resolution, plan-step and host-fact code moves to their own files; nothing a person sees changes."
     }
   ]
 }
