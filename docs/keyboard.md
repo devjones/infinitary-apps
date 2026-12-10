@@ -570,6 +570,7 @@ The task record's body is a page of its own, which the window's label cannot rea
 - A side panel's busy dot, while its work runs.
 - A collapsed panel's summary while any of its parts is left out, named by every part whole (`SaidParts.tsx`).
 - The Batches panel: a left-out row's next step in a sentence and why it was left out (`docs/forge.md`, "The Batches panel").
+- A card's button that opens a place in Settings: the place, such as Settings › Integrations › Infinitary command (`src/renderer/src/settings/placeWords.ts`).
 - A panel's status mark, named by its most urgent line; Enter or Space opens its details, and Esc closes them with focus back on the mark (`docs/personal-panels.md`, "The status mark").
 
 A dot inside a control, or one whose words are already written beside it, stays out of the Tab order: an Activity line's kind dot is such a dot, because the line's own words say what its color does, so it shows nothing on rest.
@@ -768,6 +769,7 @@ Focus that rests anywhere else, such as in a side panel, stays there when a card
 Closing something that opened over the work returns focus where it was: command search gives back the control it remembered ("Command search"), and leaving Settings lands by the fact from before Settings opened, in the main message when no card is left.
 A pointer click that removes its own control, such as Got it, leaves the caret in the main message.
 A card's Sign in for a model account opens Settings -> Intelligence with focus on that account's row, or on its group's Add account foot for a new account: on the sign-in step's first control once it shows, else the row's or foot's own button, else its actions menu (`AccountGroup`, `src/renderer/src/settings/accountArrival.ts`); focus the landing placed, or that fell back while the row's button turned pending, moves to the step when it shows a round trip later, while a control the person moved to keeps it; for a computer that has not reported its rows yet, focus rests on the waiting line's Cancel; the row stays marked until focus or a press leaves it.
+A card's button that opens one Settings row (an open effect's section and item from `src/shared/settingsPlaces.ts`), the first mate's `show-settings` and a panel's `openSettings` naming such a row open its section with focus on the row's first control, ringed, once that control enables; the row stays marked until focus or a press leaves it, a later visit to the section in the same Settings lands nowhere, and a row this window does not draw leaves focus where the section puts it beside one line saying so (`src/renderer/src/settings/settingsLanding.ts`).
 A card the person points at, and a card the first mate brings forward, still take focus ("Cards and frames"); sending, starting a draft and recall still focus the main message.
 Dictation writes into the field that has focus - the main message, a card's reply, a note's comment or the crewmate's message box - and that field keeps focus; with focus anywhere else the words go to the main message, which takes focus (`docs/composer.md`, "Where the words go").
 

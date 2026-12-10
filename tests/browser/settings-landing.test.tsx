@@ -16,13 +16,21 @@ import { shown } from "./devicesTab";
 
 const FILLER = ["start-at-login", "show-in-dock", "crew-actions", "dictation", "your-panels"];
 
-function General({ rows }: { rows: readonly string[] }) {
+type Drawn = {
+  /** The section shown, as Settings' tabs choose it. */
+  section?: string;
+  rows: readonly string[];
+  /** Rows whose read has not answered yet, their control disabled. */
+  waiting?: readonly string[];
+};
+
+function Shown({ section = "general", rows, waiting = [] }: Drawn) {
   const region = useRef<HTMLDivElement>(null);
-  const missing = useSettingsLanding("general", region);
+  const missing = useSettingsLanding(section, region);
   return (
     <div
       ref={region}
-      data-settings-section="general"
+      data-settings-section={section}
       style={{ height: 160, overflowY: "auto", display: "grid", gap: 12 }}
     >
       {missing && (
@@ -36,25 +44,34 @@ function General({ rows }: { rows: readonly string[] }) {
           id={id}
           title={id}
           description="A row of Settings."
-          control={<Switch checked={false} aria-label={id} onChange={() => {}} />}
+          control={
+            <Switch
+              checked={false}
+              disabled={waiting.includes(id)}
+              aria-label={id}
+              onChange={() => {}}
+            />
+          }
         />
       ))}
     </div>
   );
 }
 
-function mountGeneral(rows: readonly string[]) {
+function mountGeneral(rows: readonly string[], waiting: readonly string[] = []) {
   const mount = document.createElement("div");
   const outside = document.createElement("button");
   outside.textContent = "Elsewhere";
   document.body.append(mount, outside);
   const root = createRoot(mount);
-  const draw = (next: readonly string[]) => flushSync(() => root.render(<General rows={next} />));
-  draw(rows);
+  const show = (drawn: Drawn) => flushSync(() => root.render(<Shown {...drawn} />));
+  const draw = (next: readonly string[]) => show({ rows: next });
+  show({ rows, waiting });
   return {
     mount,
     outside,
     draw,
+    show,
     close: () => {
       root.unmount();
       mount.remove();
@@ -109,7 +126,7 @@ test("a row this window does not draw opens its section with one line naming it,
   }
 });
 
-test("a landing on another section waits until that section shows", async () => {
+test("a landing on another section waits until that section shows, then lands there", async () => {
   const general = mountGeneral([...FILLER, "notifications"]);
   try {
     await shown('[data-setting="notifications"]');
@@ -121,6 +138,47 @@ test("a landing on another section waits until that section shows", async () => 
       section: "appearance",
       item: "theme",
     });
+    general.show({ section: "appearance", rows: ["language", "size", "theme"] });
+    const theme = await shown('[data-setting="theme"][data-setting-landed="on"]');
+    expect(document.activeElement).toBe(theme.querySelector('[role="switch"]'));
+  } finally {
+    general.close();
+  }
+});
+
+test("a landing lands once: coming back to its section leaves focus where it is and marks nothing", async () => {
+  const general = mountGeneral([...FILLER, "notifications"]);
+  try {
+    await shown('[data-setting="notifications"]');
+    useShellStore.setState({ settingsLanding: { section: "general", item: "notifications" } });
+    await shown('[data-setting="notifications"][data-setting-landed="on"]');
+    general.outside.focus();
+    await expect.poll(() => general.mount.querySelector("[data-setting-landed]")).toBeNull();
+    general.show({ section: "appearance", rows: ["language", "theme"] });
+    general.show({ section: "general", rows: [...FILLER, "notifications"] });
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+    expect(document.activeElement).toBe(general.outside);
+    expect(general.mount.querySelector("[data-setting-landed]")).toBeNull();
+  } finally {
+    general.close();
+  }
+});
+
+test("a row drawn before its read answers rings its control once the control enables", async () => {
+  const rows = [...FILLER, "notifications"];
+  const general = mountGeneral(rows, ["notifications"]);
+  try {
+    const row = await shown('[data-setting="notifications"]');
+    useShellStore.setState({ settingsLanding: { section: "general", item: "notifications" } });
+    await expect.poll(() => row.getAttribute("data-setting-landed")).toBe("on");
+    const toggle = row.querySelector<HTMLElement>('[role="switch"]');
+    expect(toggle?.hasAttribute("disabled")).toBe(true);
+    expect(document.activeElement).not.toBe(toggle);
+    general.show({ rows });
+    await expect.poll(() => document.activeElement).toBe(toggle);
+    expect(toggle?.matches(":focus-visible")).toBe(true);
+    expect(row.getAttribute("data-setting-landed")).toBe("on");
   } finally {
     general.close();
   }

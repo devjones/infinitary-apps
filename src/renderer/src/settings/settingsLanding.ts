@@ -39,20 +39,38 @@ const CONTROL =
   'button:not([disabled]), [role="switch"]:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
 
 /**
- * Lands on a drawn row: in view, its first control focused with the ring
- * (unless focus is already inside, as a section's own arrival may put it),
- * and the row marked until focus or a press leaves it.
+ * Lands on a drawn row: in view, its first enabled control focused with the
+ * ring, and the row marked until focus or a press leaves it. A row drawn
+ * before its read answers holds its control disabled, so the row is watched
+ * until a control enables, and that control takes focus then unless focus
+ * left the row meanwhile (as `AccountGroup`'s own landing waits).
+ * Focus already inside the row, as a section's own arrival may put it, stays.
  */
 export function landOn(row: HTMLElement): void {
-  row.scrollIntoView?.({ block: "nearest" });
-  if (!row.contains(document.activeElement)) {
-    const control = row.querySelector<HTMLElement>(CONTROL);
-    if (control) focusWithRing(control);
-  }
-  row.setAttribute("data-setting-landed", "on");
   const doc = row.ownerDocument;
+  row.scrollIntoView?.({ block: "nearest" });
+  row.setAttribute("data-setting-landed", "on");
+  // Focus moving out of the row is the person moving on: `leave` stops the watch.
+  const ring = (): boolean => {
+    if (row.contains(doc.activeElement)) return true;
+    const control = row.querySelector<HTMLElement>(CONTROL);
+    if (!control) return false;
+    focusWithRing(control);
+    return true;
+  };
+  const enabling = new MutationObserver(() => {
+    if (ring()) enabling.disconnect();
+  });
+  if (!ring())
+    enabling.observe(row, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["disabled", "tabindex"],
+    });
   const leave = (event: Event) => {
     if (event.target instanceof Node && row.contains(event.target)) return;
+    enabling.disconnect();
     doc.removeEventListener("focusin", leave, true);
     doc.removeEventListener("pointerdown", leave, true);
     // The mark fades over --dur-quick, which reduced motion reads as 0: a cut.
@@ -62,7 +80,7 @@ export function landOn(row: HTMLElement): void {
       return;
     }
     row.setAttribute("data-setting-landed", "leaving");
-    row.ownerDocument.defaultView?.setTimeout(() => {
+    doc.defaultView?.setTimeout(() => {
       if (row.getAttribute("data-setting-landed") === "leaving")
         row.removeAttribute("data-setting-landed");
     }, fade);
@@ -96,11 +114,18 @@ export function useSettingsLanding(
   useEffect(() => {
     setMissing(null);
     const root = region.current;
-    if (!active || active.place.section !== section || !root) return;
+    if (!active || !root) return;
+    // A landing lands once: leaving its section, or landing, ends it, so a
+    // later visit to the section in the same Settings leaves focus where it is.
+    if (active.place.section !== section) {
+      setActive(null);
+      return;
+    }
     const selector = `[data-setting="${CSS.escape(active.place.item)}"]`;
     const drawn = root.querySelector<HTMLElement>(selector);
     if (drawn) {
       landOn(drawn);
+      setActive(null);
       return;
     }
     const view = root.ownerDocument.defaultView ?? window;
@@ -110,8 +135,8 @@ export function useSettingsLanding(
       if (row) {
         observer.disconnect();
         view.clearTimeout(settle);
-        setMissing(null);
         landOn(row);
+        setActive(null);
         return;
       }
       view.clearTimeout(settle);
