@@ -29,6 +29,7 @@ import { alreadyAllowed } from "../tasks/alreadyAllowed";
 import { crewFilingStateOf, hasStartQueueWait, queueWaitOf } from "../tasks/queueWait";
 import { TaskService } from "../tasks/taskService";
 import { crewTally } from "../tasks/workPresentation";
+import { unstartedReviewWords } from "./carefulReview";
 import { ciFactOf } from "./ciFact";
 import { moveHoldsLane } from "./computerMoveEligibility";
 import { costCardId } from "./costLimits";
@@ -633,9 +634,13 @@ export class CrewFacts {
         : `reviews ${builder?.key || record.parentId}${sizeAt(record.delivery?.headSha, record.delivery?.reviewLines)}`;
     }
     const owed = this.core.ladder.carefulUnreviewed(record);
-    if (owed)
+    if (owed) {
+      const unstarted = this.core.ladder.unstartedReview(record, this.core.now());
       // i18n-exempt: crew status served to the first mate, stays English
-      return `waiting for its Careful review: committed at ${owed.head.slice(0, 7)}, no review open and no pass covering it`;
+      return unstarted
+        ? `waiting for its Careful review: committed at ${owed.head.slice(0, 7)}, no pass covering it, and ${unstartedReviewWords(unstarted)}`
+        : `waiting for its Careful review: committed at ${owed.head.slice(0, 7)}, no review open and no pass covering it`;
+    }
     // A review happens at any care (INF-1875).
     const verdict = record.delivery?.reviewVerdict;
     // A pass names the version it read, and says when it does not cover

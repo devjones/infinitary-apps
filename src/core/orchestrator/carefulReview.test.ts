@@ -22,6 +22,7 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { seedTask } from "../tasks/seedTask";
 import { seedProject } from "../workspace/seedProject";
+import { IDLE_WAKE_MS } from "./idleLadder";
 import { carefulUnreviewedText } from "./reportWakes";
 
 fakeCrewTimersEachTest();
@@ -29,6 +30,10 @@ fakeCrewTimersEachTest();
 const REPORT =
   "Intent: the meter test passes. What changed: the test awaits the flush. Verified: pnpm test. Risk: low. Not done: nothing. The fix is committed and ready for the Careful code review.";
 const HEAD = "9c2e4b1a7d3f5e6c8b0a1d2e3f4a5b6c7d8e9f01";
+// What a start refused for a spent allowance says (INF-10760's own refusal, its computer unnamed).
+const SPENT =
+  "This Mac's Claude allowance for hard tasks is spent; it resets 1pm. Signed in there with room: GPT-5.6 Luna, GPT-5.6 Sol.";
+const HOUR = 60 * 60 * 1000;
 
 describe("Careful work committed with no review open", () => {
   async function builder() {
@@ -63,7 +68,19 @@ describe("Careful work committed with no review open", () => {
     const lastSort = () => h.sorts.filter((sort) => sort.taskId === taskId).at(-1);
     const wake = () => h.ops.filter((line) => line.includes(`reported on task ${taskId}`)).at(-1);
     const review = () => h.supervisor.facts.crewStatus(taskId)[0]?.review;
-    return { h, taskId, commit, report, lastSort, wake, review };
+    // A review the first mate started whose start was refused, as the host's start leaves it.
+    const refusedReview = () => {
+      seedTask(h.tasks, {
+        id: "review-of-meter",
+        parentId: taskId,
+        title: "Review: Fix the meter test",
+        status: "queued",
+        shape: { kind: "review", kind_source: "host:review" },
+      });
+      h.tasks.starts.returnStart("review-of-meter", { kind: "failed", reason: SPENT });
+      return h.tasks.get("review-of-meter")?.key || "review-of-meter";
+    };
+    return { h, taskId, commit, report, lastSort, wake, review, refusedReview };
   }
 
   it("wakes the first mate with the committed version and names the wait in crew status", async () => {
@@ -94,6 +111,55 @@ describe("Careful work committed with no review open", () => {
       parentId: b.taskId,
       title: "Review: Fix the meter test",
       status: "running",
+      shape: { kind: "review", kind_source: "host:review" },
+    });
+    await b.report();
+    expect(b.lastSort()?.rule).not.toBe("careful-unreviewed");
+    expect(b.review()).not.toContain("waiting for its Careful review");
+  });
+
+  // INF-11397 part 2: INF-10752's review INF-10760 could not start for a
+  // spent allowance and counted as open, so nothing woke anyone for 32 hours.
+  it("wakes the first mate naming a review whose start was refused, its reason and its wait", async () => {
+    const b = await builder();
+    b.commit();
+    const key = b.refusedReview();
+    vi.advanceTimersByTime(32 * HOUR);
+    await b.report();
+    expect(b.lastSort()).toMatchObject({ rule: "careful-unreviewed", verdict: "captain" });
+    const wake = b.wake() ?? "";
+    expect(wake).toContain(`its review ${key} could not start (${SPENT})`);
+    expect(wake).toContain("has waited 1d 8h since its start was first refused");
+    expect(wake).toContain(`start ${key} when it can rather than filing another review`);
+    expect(wake).not.toContain("start its review with review_of");
+    expect(b.review()).toContain(`its review ${key} could not start (${SPENT})`);
+  });
+
+  it("wakes the first mate once its builder idles after its review's start was refused", async () => {
+    const b = await builder();
+    b.commit();
+    await b.report();
+    const key = b.refusedReview();
+    const idleWakes = () => b.h.ops.filter((line) => line.includes('"held": "idle-stall"'));
+    const start = Date.now();
+    b.h.supervisor.watch.reconcileIdle(start);
+    b.h.supervisor.watch.reconcileIdle(start + IDLE_WAKE_MS);
+    b.h.supervisor.watch.reconcileIdle(start + IDLE_WAKE_MS + IDLE_WAKE_MS);
+    await tick();
+    expect(idleWakes()).toHaveLength(1);
+    expect(idleWakes()[0]).toContain(`It waits on its review: its review ${key} could not start`);
+    expect(idleWakes()[0]).toContain("so the host did not nudge it");
+  });
+
+  it("says nothing of it while a review queued normally waits to start", async () => {
+    const b = await builder();
+    b.commit();
+    seedTask(b.h.tasks, {
+      id: "review-of-meter",
+      parentId: b.taskId,
+      title: "Review: Fix the meter test",
+      status: "queued",
+      startPolicy: "when-ready",
       shape: { kind: "review", kind_source: "host:review" },
     });
     await b.report();

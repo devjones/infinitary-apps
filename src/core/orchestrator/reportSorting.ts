@@ -276,6 +276,7 @@ export class ReportSorting {
         ...(earlierPass ? { earlierPass } : {}),
         ...(witnesses.proofUnread ? { proofUnread: witnesses.proofUnread } : {}),
         ...(witnesses.carefulUnreviewed ? { carefulUnreviewed: witnesses.carefulUnreviewed } : {}),
+        ...(witnesses.unstartedReview ? { unstartedReview: witnesses.unstartedReview } : {}),
       },
     };
     return { wake, record, witnesses, stall, recoveryWays, waiting, review };
