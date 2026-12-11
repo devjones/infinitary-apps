@@ -182,6 +182,19 @@ describe("macOS Keychain custody", () => {
     expect(await custody.writable?.()).toBe(takes);
   });
 
+  // Intent: docs/architecture.md, the Keychain's dialog switch is set before
+  // every call, a status query included.
+  it("turns the Keychain's dialog off before it reads the Keychain's state", async () => {
+    const { api, interaction } = keychain();
+    const silencedFirst: boolean[][] = [];
+    api.state = () => {
+      silencedFirst.push([...interaction]);
+      return { status: 0, flags: 7 };
+    };
+    await createDarwinSecretCustody(api, { service: SERVICE, interactive: true }).writable?.();
+    expect(silencedFirst).toEqual([[false]]);
+  });
+
   it("reports a locked Keychain's removal as locked, never removed", async () => {
     const custody = createDarwinSecretCustody(keychain(-25308).api, { service: SERVICE });
     expect(await custody.remove?.("root")).toBe("locked");

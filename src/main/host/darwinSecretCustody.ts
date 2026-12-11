@@ -123,6 +123,8 @@ export function createDarwinSecretCustody(
       inKeychainTurn(() => {
         if (!api) return false;
         try {
+          // A status query counts as the first touch (docs/architecture.md), so silence it too.
+          api.setUserInteractionAllowed(false);
           const { status, flags } = api.state();
           const open = SEC_UNLOCKED | SEC_WRITE_PERMITTED;
           return status === SEC_SUCCESS && (flags & open) === open;

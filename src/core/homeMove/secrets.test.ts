@@ -1,7 +1,11 @@
 import { createPrivateKey, generateKeyPairSync, type KeyObject, sign } from "node:crypto";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { HomeMoveOrderChannel } from "@shared/homeMove";
+import {
+  HOME_MOVE_TEXT_MAX,
+  type HomeMoveOrderChannel,
+  homeMoveReadySchema,
+} from "@shared/homeMove";
 import { SECRET_DEVICE_WORDS, SECRETS_WORDS } from "@shared/secrets";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -701,6 +705,39 @@ describe("Secrets crossing in a move", () => {
     expect((await outgoing.ready("mini")).gaps.find((gap) => gap.id === "secrets")?.text).toBe(
       HOME_MOVE_WORDS.secretsMove("Mac mini", true, "devices"),
     );
+  });
+
+  // Intent: docs/secrets.md, "a store already holding the root is never
+  // asked": a destination keeping its lock takes the Secrets with no default
+  // keyring, and one with nowhere to keep a first lock offers none.
+  it.each([
+    ["keeping its lock", true, HOME_MOVE_WORDS.secretsMove("Mac mini", false, "devices")],
+    ["with no lock kept", false, HOME_MOVE_WORDS.secretsStay("Mac mini", "no-lock")],
+  ] as const)(
+    "says what a computer with no default keyring, %s, does with the Secrets",
+    async (_name, kept, line) => {
+      const { lock, outgoing } = await secretsMove();
+      if (kept) await lock.write("root", Buffer.from(JSON.stringify(makeLock())));
+      lock.lacks = "no-keyring";
+      expect((await outgoing.ready("mini")).gaps.find((gap) => gap.id === "secrets")?.text).toBe(
+        line,
+      );
+    },
+  );
+
+  // Intent: the task goal, the Ready list says which integrations need signing
+  // in again; however many, the window still reads the list and offers Move now.
+  it("cuts a long list of integrations to a line the window reads", async () => {
+    const { outgoing } = await secretsMove({
+      moveSecrets: undefined,
+      integrationsSignedIn: () =>
+        Array.from({ length: 60 }, (_, at) => ({ name: `Team notes ${at}`, inSecrets: true })),
+    });
+    const ready = homeMoveReadySchema.parse(await outgoing.ready("mini"));
+    const line = ready.gaps.find((gap) => gap.id === "integrations")?.text;
+    expect(line?.startsWith("Team notes 0, Team notes 1, ")).toBe(true);
+    expect(line?.endsWith("…")).toBe(true);
+    expect(line).toHaveLength(HOME_MOVE_TEXT_MAX);
   });
 
   it("leaves a sign-in Secrets keep off the signed-in-here-only line when the Secrets go", async () => {

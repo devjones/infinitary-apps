@@ -425,7 +425,11 @@ export class OutgoingHomeMove {
     const { left, ...ready } = await this.readyList(deviceId, leave, address, options, signal);
     signal?.throwIfAborted();
     return {
-      ready: { ...ready, gaps: ready.gaps.slice(0, 64) },
+      // Names and paths can grow a line past what a window reads, which refuses the whole list.
+      ready: {
+        ...ready,
+        gaps: ready.gaps.slice(0, 64).map((gap) => ({ ...gap, text: homeMoveText(gap.text) })),
+      },
       secrets: ready.secrets,
       ...(ready.stay ? { stay: ready.stay } : {}),
       left: left ?? 0,

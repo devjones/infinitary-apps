@@ -687,9 +687,12 @@ export class IncomingHomeMove {
 
   private async lockFacts(): Promise<{ lock: boolean; writable?: boolean }> {
     const custody = this.options.lock;
-    // A store with nothing to keep a first key in has no lock to offer, locked or not.
-    if (!custody || (await custody.setup?.())) return { lock: false };
-    return { lock: true, writable: await lockReady(custody) };
+    if (!custody) return { lock: false };
+    const writable = await lockReady(custody);
+    // A store holding its key is never asked what it lacks (docs/secrets.md);
+    // one with nowhere to keep a first key has no lock to offer, locked or not.
+    if (!writable && (await custody.setup?.())) return { lock: false };
+    return { lock: true, writable };
   }
 
   private async receive(piece: {
