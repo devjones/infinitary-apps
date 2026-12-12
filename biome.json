@@ -426,6 +426,7 @@
         "!src/core/hostEnv.test.ts",
         "!src/core/jobs/jobManager.test.ts",
         "!src/core/jobs/jobStop.integration.test.ts",
+        "!src/core/hooks/hookRunner.integration.test.ts",
         "!src/core/placed/fseventsdAutoRestart.integration.test.ts",
         "!src/core/placed/fseventsdRestart.integration.test.ts",
         "!src/core/terminalStep/wrapper.integration.test.ts",
