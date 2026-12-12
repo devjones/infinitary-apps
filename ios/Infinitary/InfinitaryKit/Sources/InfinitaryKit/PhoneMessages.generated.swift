@@ -5101,6 +5101,7 @@ public enum PhoneMessages {
     public static func `settingsDevicesTailscaleOtherTailnet`(`device`: String, `home`: String, `tailnet`: String) -> String { PhoneWords.format("settingsDevicesTailscaleOtherTailnet", [`device`, `home`, `tailnet`]) }
     public static func `settingsDevicesTailscalePhoneInApp`() -> String { PhoneWords.format("settingsDevicesTailscalePhoneInApp", []) }
     public static func `settingsDevicesTailscalePhoneTurnOn`(`device`: String) -> String { PhoneWords.format("settingsDevicesTailscalePhoneTurnOn", [`device`]) }
+    public static func `settingsDevicesTailscalePhoneTurnOnAndroid`(`device`: String) -> String { PhoneWords.format("settingsDevicesTailscalePhoneTurnOnAndroid", [`device`]) }
     public static func `settingsDevicesTailscaleSignIn`() -> String { PhoneWords.format("settingsDevicesTailscaleSignIn", []) }
     public static func `settingsDevicesTailscaleSignOut`() -> String { PhoneWords.format("settingsDevicesTailscaleSignOut", []) }
     public static func `settingsDevicesTailscaleStarting`() -> String { PhoneWords.format("settingsDevicesTailscaleStarting", []) }
@@ -12504,6 +12505,7 @@ extension PhoneWords {
         "settingsDevicesTailscaleOtherTailnet": ["device", "home", "tailnet"],
         "settingsDevicesTailscalePhoneInApp": [],
         "settingsDevicesTailscalePhoneTurnOn": ["device"],
+        "settingsDevicesTailscalePhoneTurnOnAndroid": ["device"],
         "settingsDevicesTailscaleSignIn": [],
         "settingsDevicesTailscaleSignOut": [],
         "settingsDevicesTailscaleStarting": [],

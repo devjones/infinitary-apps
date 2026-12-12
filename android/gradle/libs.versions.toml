@@ -19,6 +19,7 @@ lifecycle = "2.11.1"
 webkit = "1.18.0"
 camera = "1.7.0"
 zxing = "3.5.4"
+browser = "1.9.0"
 haze = "2.2.0"
 # Macrobenchmark journeys and the Baseline Profile the release build carries (docs/android-build.md, "Frame timing").
 benchmark = "1.5.0"
@@ -57,6 +58,7 @@ camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "cam
 camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "camera" }
 camera-view = { module = "androidx.camera:camera-view", version.ref = "camera" }
 zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
+browser = { module = "androidx.browser:browser", version.ref = "browser" }
 haze = { module = "dev.chrisbanes.haze:haze", version.ref = "haze" }
 haze-blur = { module = "dev.chrisbanes.haze:haze-blur", version.ref = "haze" }
 roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = "roborazzi" }
