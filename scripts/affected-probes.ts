@@ -91,6 +91,7 @@ export const PROBES = [
       "src/shared/thisMac.ts",
       "src/shared/work.ts",
       "src/shared/workBrowsers.ts",
+      "src/shared/workCopyOrders.ts",
       "src/shared/workUpdate.ts",
       "tests/helpers/computerClaude.ts",
       "tests/helpers/connectionClient.ts",
